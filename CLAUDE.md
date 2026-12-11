@@ -31,12 +31,22 @@ showing the overworld and the flower-growing animation).
 
 ## Status (keep this current)
 - v0.1.0: playable core loop (farm -> sell -> upgrade -> night fight -> autosave at dawn).
+- v0.2.0: per-spot planting + watering, neighbor's own farm (steal at night), solid
+  buildings, 2x follow camera, fullscreen. Save format v2.
+- New art comes from the user's OpenToonz work: follow `docs/OPENTOONZ_PIPELINE.md`
+  (raw exports in `art_source/exports/`, game-ready in `assets/`).
 - Next up: see `docs/ROADMAP.md`.
 
 ## Gotchas
 - `docs/`, `reference/`, `tools/` contain a `.gdignore` so Godot does not import them.
-- Characters do not collide with buildings (nothing on physics layer 1 yet);
-  movement is clamped to `GameConfig.WALK_AREA`.
+- Buildings are solid via FOOTPRINT shapes on layer 4 (characters mask 1+4 = 9).
+  Movement is also clamped to `GameConfig.WALK_AREA`.
+- Farm plots = soil sprite + 8 `CropSpot`s; plant art comes from
+  `crops_{red,blue}_atlas.png` (8 cols x 5 rows of full 198x95 frames). `SPOT_CENTERS`
+  exists in BOTH farm_plot.gd and the extraction tool: keep them in sync.
+- The game starts fullscreen; while developing, press F11 to get a window.
+- `tools/run_checks.sh` is the real gate: it also catches runtime SCRIPT ERRORs the
+  smoke test alone would miss.
 - `house.gd` is a `@tool` script (so the sprite anchors correctly in the editor);
   gameplay code in it is guarded by `Engine.is_editor_hint()`.
 - `TimeManager.begin()` does NOT emit day_started/night_started; those only fire on a real

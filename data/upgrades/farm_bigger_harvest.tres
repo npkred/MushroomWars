@@ -6,9 +6,9 @@
 script = ExtResource("1_data")
 id = &"farm_bigger_harvest"
 display_name = "Bigger Harvest"
-description = "+2 flowers every time you harvest, per level."
+description = "Each patch you harvest has +25% chance of an extra flower, per level."
 category = 1
-max_level = 5
+max_level = 4
 base_cost = 15
 cost_multiplier = 1.6
-value_per_level = 2
+value_per_level = 0.25

@@ -12,7 +12,17 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [x] Save/load (autosave at dawn), title screen, pause
 - [x] Smoke test + screenshot tour + check script
 
-## v0.2: feel and feedback
+## v0.2.0: farming and camera (DONE)
+- [x] Buildings are solid (footprint collision), neighbor detours around them
+- [x] Neighbor has his own (mirrored, blue) farm and tends it by day
+- [x] Steal the neighbor's blooming flowers at night
+- [x] 2x zoomed camera following the player, fullscreen by default (F11)
+- [x] Plant one seed at a time (8 spots per plot)
+- [x] Watering: plants only grow while watered
+- [x] Save format v2 with migration from v1
+- [x] OpenToonz art pipeline guide
+
+## v0.3: feel and feedback
 - [ ] Sound effects and music (Audio autoload)
 - [ ] Walk/attack animations
 - [ ] Damage numbers, screen shake on big hits
@@ -20,9 +30,11 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [ ] Night sky art, lantern light around the player (PointLight2D)
 - [ ] Coin/flower icons in the HUD
 
-## v0.3: more to do
+## v0.4: more to do
 - [ ] More farm plots (upgrade), and maybe different flower types
 - [ ] Neighbor tramples your flowers at night (`GameConfig` toggle)
+- [ ] Watering can with limited water + a well to refill it
+- [ ] Higher-res art (2x) so the zoomed camera looks crisp
 - [ ] Defensive items: fences, traps, a guard snail?
 - [ ] Neighbor learns: buys his own upgrades with "his" coins
 - [ ] A win condition (survive N nights / neighbor moves out)
@@ -35,6 +47,7 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [ ] 2-player mode (one plays blue)?
 
 ## Known issues
-- Characters walk through buildings (no collision on layer 1 yet).
-- The neighbor walks in a straight line (no pathfinding; fine on one screen).
+- The neighbor has no real pathfinding: he walks straight and detours upward
+  when blocked. Fine around single buildings, but could jam in tight spaces.
+- Sprites are sketch resolution, so they're a bit soft at 2x zoom.
 - Leaving mid-night and loading puts everyone back at spawn.

@@ -10,10 +10,11 @@ his house for bonus coins.
 
 Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 
-| Day: farming | Night: the neighbor attacks |
+| Day: plant, water, harvest | The neighbor's farm |
 |---|---|
-| ![day](docs/screenshots/02_day_farming.png) | ![night](docs/screenshots/03_night_neighbor_attacks.png) |
-| ![title](docs/screenshots/01_title.png) | ![shop](docs/screenshots/04_shop.png) |
+| ![day](docs/screenshots/02_day_farming.png) | ![neighbor farm](docs/screenshots/02b_neighbor_farm.png) |
+| **Night: the neighbor attacks** | **Shop** |
+| ![night](docs/screenshots/03_night_neighbor_attacks.png) | ![shop](docs/screenshots/04_shop.png) |
 
 ---
 
@@ -28,9 +29,10 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | Key | Action |
 |-----|--------|
 | WASD / Arrow keys | Move |
-| E | Interact (plant, harvest, open shop, read sign) |
-| Space / J | Attack (does damage at night) |
+| E | Interact: plant one seed, water, harvest, open shop, read sign, steal (night) |
+| Space / J | Attack (night only) |
 | F5 (in game) | Quick save |
+| F11 | Toggle fullscreen (the game starts fullscreen) |
 | Esc | Pause / close shop |
 | F9 | *Debug builds only:* skip to next day/night phase |
 
@@ -43,6 +45,7 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | Change a number (HP, prices, day length) | [`data/game_config.gd`](data/game_config.gd) + [`docs/BALANCING.md`](docs/BALANCING.md) |
 | Add/edit an upgrade | [`data/upgrades/`](data/upgrades/) + [`docs/HOW_TO.md`](docs/HOW_TO.md) |
 | Replace or add art | [`docs/ART_AND_ASSETS.md`](docs/ART_AND_ASSETS.md) |
+| Draw new art in OpenToonz | [`docs/OPENTOONZ_PIPELINE.md`](docs/OPENTOONZ_PIPELINE.md) |
 | Know how saving works | [`docs/SAVE_SYSTEM.md`](docs/SAVE_SYSTEM.md) |
 | Build a playable .exe | [`docs/BUILD_AND_EXPORT.md`](docs/BUILD_AND_EXPORT.md) |
 | See what's next | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
@@ -54,6 +57,7 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 ```
 MushroomWars/
 ├── project.godot          Godot project settings (autoloads, input map, window)
+├── art_source/            Raw art: OpenToonz scenes + PNG exports (Godot ignores this folder)
 ├── assets/                Final art, audio, fonts used by the game
 │   ├── sprites/{characters,buildings,farm,environment,ui}/
 │   ├── audio/{music,sfx}/
@@ -64,10 +68,10 @@ MushroomWars/
 │   ├── world/             The overworld map
 │   ├── characters/        player/ (red) and neighbor/ (blue)
 │   ├── buildings/         house/, shop/, town_sign/
-│   ├── farm/              farm_plot/
+│   ├── farm/              farm_plot/ (soil + spots), crop_spot/ (one plant)
 │   └── ui/                hud/, shop_menu/, title_screen/, game_theme.tres
 ├── scripts/               Code shared by many scenes
-│   ├── autoload/          Global singletons (Events, GameState, TimeManager, SaveManager)
+│   ├── autoload/          Global singletons (Events, GameState, TimeManager, SaveManager, DisplaySettings)
 │   ├── components/        Reusable nodes (HealthComponent)
 │   └── utils/             Helpers (Fx tweens)
 ├── tests/                 Headless smoke test

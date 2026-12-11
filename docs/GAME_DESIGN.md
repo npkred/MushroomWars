@@ -10,7 +10,7 @@ house from him, and sneak over to smash his.
 ## Core loop
 ```
          ┌──────────────────────── DAY (2 min) ─────────────────────────┐
-         │  plant seeds -> flowers grow -> harvest -> sell at SHOP      │
+         │  plant seeds one by one -> WATER them -> harvest -> sell     │
          │  spend coins on HOUSE / FARM / MUSHROOM upgrades             │
          └──────────────────────────────┬───────────────────────────────┘
                                         v
@@ -31,10 +31,11 @@ One screen, side-on view, 1920x1080. Left to right:
 | Thing | Where | What it does |
 |-------|-------|--------------|
 | SHOP tower (tall red mushroom) | far left | Sell flowers, buy upgrades. Day only. |
-| Farm plot | left, in front of your house | Plant (2 coins), wait, harvest 6+ flowers |
+| Your farm plot | left, in front of your house | 8 spots: plant (1 coin each), water, harvest 2+ flowers each |
 | Red house (yours) | left-centre | Defend it. 0 HP = game over |
 | Blue house (neighbor) | centre | Raid it at night for coins |
-| Blue mushroom (neighbor) | right of his house | The enemy AI |
+| Neighbor's farm plot (mirrored) | right of his house | He farms it by day; you can steal his blooms at night |
+| Blue mushroom (neighbor) | by his farm | The enemy AI |
 | TOWN sign | far right | Future area (not built yet) |
 | Road | along the bottom | Decoration for now |
 
@@ -43,19 +44,33 @@ One screen, side-on view, 1920x1080. Left to right:
 When knocked out: disappears for 4 s, respawns at the start spot, full HP.
 
 **Blue mushroom (neighbor).** State machine:
-`HOME` (day, wanders) -> `MARCH` (night) -> `ATTACK_HOUSE`, switching to
+`HOME` / `FARM` (day: tends his plot spot by spot) -> `MARCH` (night) -> `ATTACK_HOUSE`, switching to
 `CHASE_PLAYER` when you get within 200 px or hit his house, then
 `RETREAT` at dawn. When knocked out he is gone for 12 s.
 He gets more HP and damage every night.
 
 ## Farming
+Each plot has **8 spots** (2 per furrow), planted **one seed at a time**: walk up,
+the nearest spot gets a yellow ring, press E.
+
 5 growth stages, taken straight from the sketch animation:
-empty soil -> seeded -> sprout -> growing -> budding -> **blooming**.
-Each stage takes 10 s (faster with Fertilizer). Plants only grow in daylight.
+empty -> seeded -> sprout -> growing -> budding -> **blooming**.
+Each stage takes 10 s of growth (faster with Fertilizer).
+
+**Watering:** a plant only grows while it has water. One watering lasts 20 s of
+growth, so a plant needs about 2 waterings. Thirsty plants show a bobbing blue
+drop; watered soil is darker. Plants only grow in daylight (you can still water at night).
+
+E on a spot does the obvious thing: plant if empty, water if thirsty, harvest if blooming.
+
+**The neighbor's farm** works the same with blue flowers. His spots are off limits
+by day; at night you can **steal** his blooming flowers (2 each).
 
 ## Economy
-- Seeds: 2 coins per planting
+- Seeds: 1 coin per spot
+- Each harvested spot: 2 flowers (Bigger Harvest: chance of +1)
 - Flowers sell for 3 coins each (more with Prettier Flowers)
+- Stealing a blooming neighbor spot at night: 2 flowers
 - Knock out the neighbor: +5 coins
 - Flatten his house: +25 coins
 
@@ -65,7 +80,7 @@ Each stage takes 10 s (faster with Fertilizer). Plants only grow in daylight.
 | House | Sturdy Walls | +50 house max HP | 5 |
 | House | Thorny Fence | Neighbor takes 3 damage each time he hits your house | 3 |
 | Farm | Fertilizer | +25% growth speed | 5 |
-| Farm | Bigger Harvest | +2 flowers per harvest | 5 |
+| Farm | Bigger Harvest | +25% chance of 1 extra flower per spot | 4 |
 | Farm | Prettier Flowers | +1 coin per flower | 4 |
 | Mushroom | Spore Punch | +5 attack damage | 5 |
 | Mushroom | Mushroom Boots | +30 move speed | 3 |
@@ -77,12 +92,17 @@ Exact numbers: `data/upgrades/*.tres`. Cost curve: `base_cost * multiplier ^ lev
 - **Win:** none yet. Ideas are in `ROADMAP.md`: survive N nights, or the
   neighbor moves out after his house is flattened X times.
 
+## Camera
+The camera follows you, zoomed in 2x, and the game runs fullscreen (F11 toggles).
+Buildings are solid: you walk around them or behind them.
+
 ## Tone and art
 Hand-drawn, thick black outlines, flat saturated colours (see `reference/`).
 Silly, not scary.
 
 ## Open questions
-- Should the neighbor also trample your flowers at night?
+- Should the neighbor also trample your flowers at night (revenge for stealing)?
+- Should watering need a watering can that you refill at a well?
 - More farm plots as an upgrade (needs room on screen, or a scrolling map)?
 - What is in TOWN? More shops, quests, a second neighbor?
 - Should there be a real "win"?

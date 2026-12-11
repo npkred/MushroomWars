@@ -1,7 +1,12 @@
 # Art and assets
 
-All v0.1 art was cut from the concept video `reference/mushroomgamesketchup.mp4`
+All current art was cut from the concept video `reference/mushroomgamesketchup.mp4`
 by `tools/extract_sprites_from_sketch.py` (which also documents how).
+**Making new art in OpenToonz:** see [`OPENTOONZ_PIPELINE.md`](OPENTOONZ_PIPELINE.md).
+Raw art goes in `art_source/`, game-ready art in `assets/`.
+
+> The camera zooms 2x, so these sketch-size sprites show slightly soft.
+> Redrawing at 2x resolution (OpenToonz guide, option B) makes them crisp.
 
 ## Inventory
 | File | Size (px) | Used by | Anchor in world |
@@ -13,8 +18,14 @@ by `tools/extract_sprites_from_sketch.py` (which also documents how).
 | `sprites/characters/red_mushroom.png` | 56x64 | Player | spawn (264, 696) |
 | `sprites/characters/blue_mushroom.png` | 58x64 | Neighbor | home (1155, 736) |
 | `sprites/environment/town_sign.png` | 150x104 | TownSign | (1811, 868) |
-| `sprites/farm/farm_plot_empty.png` | 198x95 | FarmPlot stage EMPTY | (331, 825) |
-| `sprites/farm/farm_plot_stage_0..4.png` | 198x95 | seeded, sprout, growing, budding, blooming | same |
+| `sprites/farm/farm_plot_empty.png` | 198x95 | FarmPlot/Soil (both plots; blue one flipped) | red (331, 825), blue (1165, 856) |
+| `sprites/farm/crops_red_atlas.png` | 1584x475 | CropSpot plants, your plot | 8 columns = spots, 5 rows = seeded..blooming, each cell 198x95 |
+| `sprites/farm/crops_blue_atlas.png` | 1584x475 | CropSpot plants, neighbor's plot | same, petals recoloured blue |
+
+The atlases are cut from the 5 sketch frames (kept whole in `reference/farm_plot_stages/`):
+each spot keeps only the plants nearest to it, so 8 spots at the same stage
+look exactly like the original frame. Spot centres: `SPOT_CENTERS` in both
+`farm_plot.gd` and the tool.
 
 Anchor = the sprite's **bottom-centre** (see ARCHITECTURE.md). Exact boxes: `reference/sprite_positions.json`.
 

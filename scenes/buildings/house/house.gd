@@ -5,6 +5,8 @@ extends StaticBody2D
 ##   RED  = your house. The neighbor attacks it at night. If it falls: game over.
 ##   BLUE = the neighbor's house. Raid it at night for coins.
 ##          It is rebuilt (bigger) every dawn.
+## The collision shape is only the FOOTPRINT (base of the house), so characters
+## bump into the walls but can walk behind the cap (y-sorting draws them behind).
 
 ## Emitted with whoever hit the house (used by the neighbor to defend).
 signal damaged_by(attacker: Node)

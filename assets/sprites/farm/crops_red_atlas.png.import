@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://e4mk2h7ntg76"
-path="res://.godot/imported/farm_plot_stage_3.png-a195ae2cff0abed0a1739fa227fa433f.ctex"
+uid="uid://cx7x36k5nkgqa"
+path="res://.godot/imported/crops_red_atlas.png-0d8d5cb43bfd455aa29ed85c7e445716.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/farm/farm_plot_stage_3.png"
-dest_files=["res://.godot/imported/farm_plot_stage_3.png-a195ae2cff0abed0a1739fa227fa433f.ctex"]
+source_file="res://assets/sprites/farm/crops_red_atlas.png"
+dest_files=["res://.godot/imported/crops_red_atlas.png-0d8d5cb43bfd455aa29ed85c7e445716.ctex"]
 
 [params]
 

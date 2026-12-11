@@ -88,9 +88,18 @@ func delete_save() -> void:
 ## Upgrade old save files to the current format here.
 func _migrate(data: Dictionary) -> Dictionary:
 	var version := int(data.get("version", 1))
-	# Example for the future:
-	# if version < 2:
-	#     data["game_state"]["new_field"] = default_value
+	if version < 2:
+		# v1 had one whole-plot crop: {stage, progress}. v2 plants spot by spot.
+		var nodes: Dictionary = data.get("nodes", {})
+		var old: Dictionary = nodes.get("farm_plot_1", {})
+		if old.has("stage"):
+			var spots := []
+			for i in FarmPlot.SPOT_CENTERS.size():
+				spots.append({"stage": old.get("stage", 0), "progress": old.get("progress", 0.0), "water": 0.0})
+			nodes["farm_plot_1"] = {"spots": spots}
+		data["nodes"] = nodes
+		data["version"] = 2
+	# Next format change: add "if version < 3:" here.
 	if version > GameConfig.SAVE_VERSION:
 		push_warning("Save is from a newer version of the game (%d)." % version)
 	return data

@@ -92,11 +92,11 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
 offset_top = -40.0
-offset_right = 900.0
+offset_right = 1400.0
 offset_bottom = -8.0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 20
-text = "WASD move   E interact   Space attack   F5 save   Esc pause"
+text = "WASD move   E plant / water / harvest / shop   Space attack   F5 save   F11 fullscreen   Esc pause"
 
 [node name="PausePanel" type="PanelContainer" parent="."]
 unique_name_in_owner = true

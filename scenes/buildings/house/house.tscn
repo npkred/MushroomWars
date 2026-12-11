@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="3_health"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(130, 150)
+size = Vector2(120, 36)
 
 [node name="House" type="StaticBody2D"]
 collision_layer = 8
@@ -19,7 +19,7 @@ centered = false
 offset = Vector2(-92, -184)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -80)
+position = Vector2(0, -32)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="HealthComponent" type="Node" parent="."]

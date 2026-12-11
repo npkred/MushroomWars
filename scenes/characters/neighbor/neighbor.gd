@@ -2,12 +2,17 @@ class_name Neighbor
 extends CharacterBody2D
 ## The evil blue mushroom next door. Simple state-machine AI.
 ##
-##  DAY   -> stays home and wanders a little.
+##  DAY   -> farms his own plot: plants, waters and harvests one spot at a
+##           a time (FARM state), otherwise wanders near home.
 ##  NIGHT -> marches to your house and hits it. Chases you if you come close
 ##           or if you attack HIS house. Retreats at dawn.
 ## Gets stronger every night (see GameState.get_neighbor_*()).
+## Buildings are solid: when he bumps into one he detours "behind" it (up).
 
-enum State { HOME, MARCH, ATTACK_HOUSE, CHASE_PLAYER, RETREAT, KNOCKED_OUT }
+enum State { HOME, MARCH, ATTACK_HOUSE, CHASE_PLAYER, RETREAT, KNOCKED_OUT, FARM }
+
+## Seconds to keep steering upward after getting blocked by a building.
+const DETOUR_SEC := 0.6
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var health: HealthComponent = $HealthComponent
@@ -17,6 +22,10 @@ var state: State = State.HOME
 var home_position: Vector2
 var _attack_cooldown: float = 0.0
 var _wander_time: float = 0.0
+var _detour_time: float = 0.0
+var _farm_think: float = 0.0
+var _farm_work: float = 0.0
+var _farm_target: CropSpot = null
 
 
 func _ready() -> void:
@@ -44,6 +53,20 @@ func _physics_process(delta: float) -> void:
 			_wander_time += delta
 			var wander := home_position + Vector2(sin(_wander_time * 0.7) * 40.0, 0)
 			_move_toward(wander, GameConfig.NEIGHBOR_SPEED * 0.3)
+			if TimeManager.is_day():
+				_farm_think -= delta
+				if _farm_think <= 0.0:
+					_farm_think = GameConfig.NEIGHBOR_FARM_THINK_SEC
+					_look_for_farm_job()
+		State.FARM:
+			if not TimeManager.is_day() or not is_instance_valid(_farm_target) or not _farm_target.needs_work():
+				state = State.HOME
+			elif _move_toward(_farm_target.global_position, GameConfig.NEIGHBOR_SPEED * 0.6, 6.0):
+				_farm_work += delta
+				if _farm_work >= GameConfig.NEIGHBOR_FARM_ACTION_SEC:
+					_farm_target.do_work()
+					Fx.pop(sprite, 0.15)
+					state = State.HOME
 		State.MARCH:
 			if _player_in_aggro(player):
 				state = State.CHASE_PLAYER
@@ -86,12 +109,32 @@ func _move_toward(target: Vector2, speed: float, stop_distance: float = 8.0) -> 
 	if to_target.length() <= stop_distance:
 		velocity = Vector2.ZERO
 		return true
-	velocity = to_target.normalized() * speed
+	var dir := to_target.normalized()
+	if _detour_time > 0.0:
+		_detour_time -= get_physics_process_delta_time()
+		dir = (dir + Vector2(0, -1.5)).normalized()
+	velocity = dir * speed
 	if absf(velocity.x) > 1.0:
 		sprite.flip_h = velocity.x < 0
+	var before := global_position
 	move_and_slide()
+	# Stuck on a building? Go around it for a moment.
+	if get_slide_collision_count() > 0 \
+			and global_position.distance_to(before) < speed * get_physics_process_delta_time() * 0.5:
+		_detour_time = DETOUR_SEC
 	global_position = global_position.clamp(GameConfig.WALK_AREA.position, GameConfig.WALK_AREA.end)
 	return false
+
+
+func _look_for_farm_job() -> void:
+	var plot := get_tree().get_first_node_in_group("blue_plot") as FarmPlot
+	if plot == null:
+		return
+	var job := plot.get_next_job()
+	if job:
+		_farm_target = job
+		_farm_work = 0.0
+		state = State.FARM
 
 
 func take_damage(amount: int, _attacker: Node = null) -> void:
@@ -140,7 +183,7 @@ func _on_day_started(_day: int) -> void:
 
 
 func _on_own_house_attacked(_attacker: Node) -> void:
-	if state in [State.MARCH, State.ATTACK_HOUSE, State.HOME]:
+	if state in [State.MARCH, State.ATTACK_HOUSE, State.HOME, State.FARM]:
 		state = State.CHASE_PLAYER
 
 

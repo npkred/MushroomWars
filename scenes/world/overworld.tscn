@@ -20,9 +20,15 @@ centered = false
 [node name="Ground" type="Node2D" parent="."]
 z_index = -10
 
-[node name="FarmPlot" parent="Ground" instance=ExtResource("2_plot")]
+[node name="RedFarmPlot" parent="Ground" instance=ExtResource("2_plot")]
 position = Vector2(331, 825)
 save_id = "farm_plot_1"
+
+[node name="BlueFarmPlot" parent="Ground" instance=ExtResource("2_plot")]
+position = Vector2(1165, 856)
+team = 1
+mirrored = true
+save_id = "blue_farm_plot"
 
 [node name="YSort" type="Node2D" parent="."]
 y_sort_enabled = true

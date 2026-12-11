@@ -1,10 +1,13 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/buildings/town_sign/town_sign.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/town_sign.png" id="2_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sign"]
 size = Vector2(150, 100)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_post"]
+size = Vector2(28, 16)
 
 [node name="TownSign" type="Area2D"]
 collision_layer = 16
@@ -20,3 +23,11 @@ offset = Vector2(-75, -104)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -50)
 shape = SubResource("RectangleShape2D_sign")
+
+[node name="Post" type="StaticBody2D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Post"]
+position = Vector2(-13, -10)
+shape = SubResource("RectangleShape2D_post")

@@ -25,11 +25,24 @@ Edit `data/game_config.gd`. Write the reason in `docs/BALANCING.md`.
    `return BASE + int(get_upgrade_value(&"my_new_id"))`, and use that function where it matters.
 5. Add it to the table in `docs/GAME_DESIGN.md`. Run the checks.
 
+## Change the zoom
+`GameConfig.CAMERA_ZOOM` (2.0 = twice as big). The camera is limited to the 1920x1080 world.
+
+## Add more planting spots
+Add a centre to `SPOT_CENTERS` in **both** `scenes/farm/farm_plot/farm_plot.gd` and
+`tools/extract_sprites_from_sketch.py`, rerun the tool (it rebuilds the crop atlases),
+and run the checks. Old saves keep working (missing spots load as empty).
+
+## Make something solid
+Add a `StaticBody2D` with a `CollisionShape2D` covering only its **footprint**,
+on physics layer 4 (buildings, value 8). See `shop.tscn` (`Footprint`).
+
 ## Add a new interactable (chest, well, NPC...)
 1. New scene: root `Area2D`, `collision_layer = 16` (interactables), plus a `CollisionShape2D`.
 2. Script: `add_to_group("interactable")` in `_ready`, and implement
    `get_interact_prompt() -> String` and `interact(player) -> void`.
-3. Drop it into `Overworld/YSort`.
+3. Optional: `set_highlighted(on: bool)` to show it's the one E will use (see CropSpot).
+4. Drop it into `Overworld/YSort`.
 
 ## Make something saveable
 1. `add_to_group("saveable")`, give it an exported, unique `save_id: String`.

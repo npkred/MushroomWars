@@ -19,7 +19,7 @@
 ## What's in it
 ```json
 {
-  "version": 1,
+  "version": 2,
   "saved_at": "2026-12-11T05:30:00",
   "game_state": { "coins": 40, "flowers": 0, "day_number": 3,
                   "upgrade_levels": { "house_walls": 2 } },
@@ -27,12 +27,19 @@
   "nodes": {
     "red_house":   { "hp": 240, "destroyed": false },
     "blue_house":  { "hp": 230, "destroyed": false },
-    "farm_plot_1": { "stage": 3, "progress": 4.2 }
+    "farm_plot_1":    { "spots": [ { "stage": 3, "progress": 4.2, "water": 12.0 }, ... 8 entries ] },
+    "blue_farm_plot": { "spots": [ ... ] }
   }
 }
 ```
 Not saved on purpose: character positions and the neighbor's AI state. On load
 everyone starts at their spawn point.
+
+## Version history
+| Version | Change | Migration |
+|---------|--------|-----------|
+| 1 | v0.1.0 format | - |
+| 2 | Farm plots became 8 spots with water; neighbor plot added | v1 `farm_plot_1 {stage, progress}` is copied to all 8 spots (unwatered) |
 
 ## Changing the format safely
 1. Bump `GameConfig.SAVE_VERSION`.

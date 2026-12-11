@@ -2,8 +2,10 @@ class_name Player
 extends CharacterBody2D
 ## The red mushroom (you).
 ##
-## Controls: WASD/arrows move, E interacts (plant, harvest, shop),
+## Controls: WASD/arrows move, E interacts (plant, water, harvest, shop),
 ## Space/J attacks (only does damage at night).
+## Has the game Camera2D as a child (zoom from GameConfig.CAMERA_ZOOM).
+## Collides with buildings (physics layer 4) but walks over farm plots.
 ## Stats (speed, damage) come from GameState so upgrades apply instantly.
 
 @onready var sprite: Sprite2D = $Sprite2D
@@ -12,12 +14,14 @@ extends CharacterBody2D
 @onready var interact_area: Area2D = $InteractArea
 @onready var attack_fx: Polygon2D = $AttackArea/AttackFx
 @onready var health_bar: ProgressBar = $HealthBar
+@onready var camera: Camera2D = $Camera2D
 
 var spawn_position: Vector2
 var facing: float = 1.0 ## 1 = right, -1 = left
 var _attack_cooldown: float = 0.0
 var _knocked_out: bool = false
 var _current_interactable: Node = null
+var _last_prompt: String = ""
 
 
 func _ready() -> void:
@@ -27,6 +31,9 @@ func _ready() -> void:
 	health.health_changed.connect(_on_health_changed)
 	health.died.connect(_on_died)
 	attack_fx.visible = false
+	camera.zoom = Vector2.ONE * GameConfig.CAMERA_ZOOM
+	camera.position_smoothing_speed = GameConfig.CAMERA_SMOOTHING_SPEED
+	camera.reset_smoothing.call_deferred()
 	_on_health_changed(health.current_health, health.max_health)
 
 
@@ -54,9 +61,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("attack"):
 		attack()
-	elif event.is_action_pressed("interact") and _current_interactable:
+	elif event.is_action_pressed("interact") and is_instance_valid(_current_interactable):
 		_current_interactable.interact(self)
-		_update_interact_prompt(true)
+		_update_interact_prompt()
 
 
 func attack() -> void:
@@ -65,15 +72,14 @@ func attack() -> void:
 	_attack_cooldown = GameConfig.PLAYER_ATTACK_COOLDOWN
 	_play_attack_fx()
 	for body in attack_area.get_overlapping_bodies():
-		if body == self:
+		if body == self or not body.has_method("take_damage"):
 			continue
-		if body.is_in_group("enemy") and body.has_method("take_damage"):
-			body.take_damage(GameState.get_player_damage(), self)
-		elif body.is_in_group("blue_house") and body.has_method("take_damage"):
+		if body.is_in_group("enemy") or body.is_in_group("blue_house"):
 			if TimeManager.is_night():
 				body.take_damage(GameState.get_player_damage(), self)
 			else:
 				Events.show_message.emit("No fighting in daylight! Wait for the night.")
+				return
 
 
 func take_damage(amount: int, _attacker: Node = null) -> void:
@@ -89,8 +95,10 @@ func is_knocked_out() -> bool:
 
 # --- Interaction -----------------------------------------------------------------
 
-## Picks the closest "interactable" in reach and shows its prompt.
-func _update_interact_prompt(force: bool = false) -> void:
+## Picks the closest "interactable" in reach, highlights it (if it can be
+## highlighted) and shows its prompt. Prompt text is re-read every frame so
+## live values (growth %) stay current; the signal only fires on changes.
+func _update_interact_prompt() -> void:
 	var best: Node = null
 	var best_dist := INF
 	for area in interact_area.get_overlapping_areas():
@@ -99,11 +107,17 @@ func _update_interact_prompt(force: bool = false) -> void:
 			if d < best_dist:
 				best = area
 				best_dist = d
-	if best != _current_interactable or force:
+	if best != _current_interactable:
+		if is_instance_valid(_current_interactable) and _current_interactable.has_method("set_highlighted"):
+			_current_interactable.set_highlighted(false)
 		_current_interactable = best
-		var text := ""
-		if best and best.has_method("get_interact_prompt"):
-			text = best.get_interact_prompt()
+		if best and best.has_method("set_highlighted"):
+			best.set_highlighted(true)
+	var text := ""
+	if best and best.has_method("get_interact_prompt"):
+		text = best.get_interact_prompt()
+	if text != _last_prompt:
+		_last_prompt = text
 		Events.interact_prompt_changed.emit(text)
 
 

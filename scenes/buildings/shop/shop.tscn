@@ -1,10 +1,13 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/buildings/shop/shop.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/shop.png" id="2_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
 size = Vector2(120, 90)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_footprint"]
+size = Vector2(84, 30)
 
 [node name="Shop" type="Area2D"]
 collision_layer = 16
@@ -20,3 +23,11 @@ offset = Vector2(-54, -281)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -45)
 shape = SubResource("RectangleShape2D_door")
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Footprint"]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_footprint")

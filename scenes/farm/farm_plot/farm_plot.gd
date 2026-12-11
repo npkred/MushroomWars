@@ -1,103 +1,74 @@
 class_name FarmPlot
-extends Area2D
-## A patch of soil that grows red flowers.
+extends Node2D
+## A patch of soil split into CropSpots that are planted one at a time.
+## Used for both farms: yours (RED, red flowers) and the neighbor's (BLUE,
+## blue flowers, drawn mirrored).
 ##
-## EMPTY --[E, pay seeds]--> SEEDED -> SPROUT -> GROWING -> BUDDING -> BLOOMING
-## BLOOMING --[E]--> harvest flowers, back to EMPTY.
-## Grows only during the day (GameConfig.GROWS_AT_NIGHT). The 5 growth
-## textures come straight from the original sketch video.
+## Spot art: one atlas per flower colour, made by
+## tools/extract_sprites_from_sketch.py from the original sketch frames.
+## When every spot is at the same stage the plot looks exactly like the sketch.
 
-enum Stage { EMPTY, SEEDED, SPROUT, GROWING, BUDDING, BLOOMING }
-
-const STAGE_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/sprites/farm/farm_plot_empty.png"),
-	preload("res://assets/sprites/farm/farm_plot_stage_0.png"),
-	preload("res://assets/sprites/farm/farm_plot_stage_1.png"),
-	preload("res://assets/sprites/farm/farm_plot_stage_2.png"),
-	preload("res://assets/sprites/farm/farm_plot_stage_3.png"),
-	preload("res://assets/sprites/farm/farm_plot_stage_4.png"),
+## Spot centres in plot-sprite pixels (198x95 image).
+## KEEP IN SYNC with SPOT_CENTERS in tools/extract_sprites_from_sketch.py
+const SPOT_CENTERS: Array[Vector2] = [
+	Vector2(27, 39), Vector2(59, 22), Vector2(58, 47), Vector2(92, 26),
+	Vector2(97, 50), Vector2(129, 30), Vector2(127, 58), Vector2(152, 41),
 ]
+const PLOT_SIZE := Vector2(198, 95)
+const ATLASES := {
+	GameConfig.Team.RED: preload("res://assets/sprites/farm/crops_red_atlas.png"),
+	GameConfig.Team.BLUE: preload("res://assets/sprites/farm/crops_blue_atlas.png"),
+}
+const CROP_SPOT_SCENE_PATH := "res://scenes/farm/crop_spot/crop_spot.tscn"
 
-## Unique key in the save file. Give every plot a different one!
+@export var team: GameConfig.Team = GameConfig.Team.RED
+## Draw the plot flipped left-right (the neighbor's farm faces yours).
+@export var mirrored: bool = false
+## Unique key in the save file.
 @export var save_id: String = "farm_plot_1"
 
-@onready var sprite: Sprite2D = $Sprite2D
-@onready var grow_bar: ProgressBar = $GrowBar
+@onready var soil: Sprite2D = $Soil
+@onready var spots_root: Node2D = $Spots
 
-var stage: Stage = Stage.EMPTY
-## Seconds of growth in the current stage.
-var progress: float = 0.0
+var spots: Array[CropSpot] = []
 
 
 func _ready() -> void:
-	add_to_group("interactable")
 	add_to_group("saveable")
-	_refresh_visual(false)
+	add_to_group("red_plot" if team == GameConfig.Team.RED else "blue_plot")
+	soil.flip_h = mirrored
+	var top_left := Vector2(-PLOT_SIZE.x / 2.0, -PLOT_SIZE.y)
+	var spot_scene: PackedScene = load(CROP_SPOT_SCENE_PATH)
+	for i in SPOT_CENTERS.size():
+		var spot := spot_scene.instantiate() as CropSpot
+		var pos := SPOT_CENTERS[i] + top_left
+		if mirrored:
+			pos.x = -pos.x
+		spot.position = pos
+		spot.name = "Spot%d" % i
+		spots_root.add_child(spot)
+		spot.setup(team, i, ATLASES[team], top_left, mirrored)
+		spots.append(spot)
 
 
-func _process(delta: float) -> void:
-	if not _is_growing():
-		return
-	if TimeManager.is_night() and not GameConfig.GROWS_AT_NIGHT:
-		return
-	progress += delta * GameState.get_growth_multiplier()
-	if progress >= GameConfig.GROWTH_STAGE_SEC:
-		progress = 0.0
-		stage = (stage + 1) as Stage
-		_refresh_visual(true)
-	grow_bar.value = progress / GameConfig.GROWTH_STAGE_SEC
-
-
-func get_interact_prompt() -> String:
-	match stage:
-		Stage.EMPTY:
-			return "[E] Plant seeds (%d coins)" % GameConfig.SEED_COST
-		Stage.BLOOMING:
-			return "[E] Harvest %d flowers" % GameState.get_harvest_amount()
-		_:
-			return "Growing... (%s)" % Stage.keys()[stage].capitalize()
-
-
-func interact(_player: Node) -> void:
-	match stage:
-		Stage.EMPTY:
-			if GameState.try_spend(GameConfig.SEED_COST):
-				stage = Stage.SEEDED
-				progress = 0.0
-				_refresh_visual(true)
-			else:
-				Events.show_message.emit("Not enough coins for seeds!")
-		Stage.BLOOMING:
-			var amount := GameState.get_harvest_amount()
-			GameState.add_flowers(amount)
-			Events.show_message.emit("Harvested %d flowers! Sell them at the shop." % amount)
-			stage = Stage.EMPTY
-			progress = 0.0
-			_refresh_visual(true)
-		_:
-			if TimeManager.is_night() and not GameConfig.GROWS_AT_NIGHT:
-				Events.show_message.emit("Flowers sleep at night. They grow again in the morning.")
-
-
-func _is_growing() -> bool:
-	return stage != Stage.EMPTY and stage != Stage.BLOOMING
-
-
-func _refresh_visual(animate: bool) -> void:
-	sprite.texture = STAGE_TEXTURES[stage]
-	grow_bar.visible = _is_growing()
-	grow_bar.value = progress / GameConfig.GROWTH_STAGE_SEC
-	if animate:
-		Fx.pop(sprite, 0.1)
+## First spot that needs planting, watering or harvesting (neighbor AI).
+func get_next_job() -> CropSpot:
+	for spot in spots:
+		if spot.needs_work():
+			return spot
+	return null
 
 
 # --- Save --------------------------------------------------------------------
 
 func save_data() -> Dictionary:
-	return {"stage": int(stage), "progress": progress}
+	var list := []
+	for spot in spots:
+		list.append(spot.save_data())
+	return {"spots": list}
 
 
 func load_data(data: Dictionary) -> void:
-	stage = clampi(int(data.get("stage", 0)), 0, Stage.BLOOMING) as Stage
-	progress = float(data.get("progress", 0.0))
-	_refresh_visual(false)
+	var list: Array = data.get("spots", [])
+	for i in mini(list.size(), spots.size()):
+		spots[i].load_data(list[i])

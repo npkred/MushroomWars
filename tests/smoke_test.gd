@@ -6,7 +6,7 @@ extends SceneTree
 ## Exit code 0 = pass, 1 = fail.
 ## NOTE: a -s script compiles BEFORE autoloads exist, so this file must not
 ## name classes that use autoloads (Player, House, ...). Use untyped vars and
-## plain ints for their enums (FarmPlot.Stage: SEEDED=1, BLOOMING=5;
+## plain ints for their enums (CropSpot.Stage: EMPTY=0, SEEDED=1, BLOOMING=5;
 ## Neighbor.State: MARCH=1). Run it before every commit (docs/HOW_TO.md).
 
 var _failures: Array[String] = []
@@ -53,25 +53,60 @@ func _run() -> void:
 	check(gs.coins == GameConfig.START_COINS, "start coins")
 
 	var player = get_first_node_in_group("player")
-	var plot = current_scene.get_node("Overworld/Ground/FarmPlot")
+	var plot = get_first_node_in_group("red_plot")
+	var blue_plot = get_first_node_in_group("blue_plot")
 	var red_house = get_first_node_in_group("red_house")
 	var blue_house = get_first_node_in_group("blue_house")
 	var neighbor = get_first_node_in_group("enemy")
 	check(player != null and red_house != null and blue_house != null and neighbor != null, "world nodes exist")
+	check(plot != null and blue_plot != null, "both farm plots exist")
+	check(plot.spots.size() == 8 and blue_plot.spots.size() == 8, "plots have 8 spots each")
 
-	print("Farming")
-	plot.interact(player)
-	check(plot.stage == 1, "planting seeds")
-	check(gs.coins == GameConfig.START_COINS - GameConfig.SEED_COST, "seeds cost coins")
-	plot.progress = GameConfig.GROWTH_STAGE_SEC * 4.0
+	print("Camera + collision")
+	var cam = player.get_node("Camera2D")
+	check(cam.is_current() and cam.zoom == Vector2.ONE * GameConfig.CAMERA_ZOOM, "zoomed camera follows player")
+	var house_side := Transform2D(0.0, red_house.global_position + Vector2(-110, -20))
+	check(player.test_move(house_side, Vector2(120, 0)), "player bumps into a house")
+	var behind := Transform2D(0.0, red_house.global_position + Vector2(0, -120))
+	check(not player.test_move(behind, Vector2(60, 0)), "player can walk behind a house")
+
+	print("Farming: one seed at a time + watering")
+	var spot = plot.spots[0]
+	spot.interact(player)
+	check(spot.stage == 1, "planting one seed")
+	check(plot.spots[1].stage == 0, "other spots stay empty")
+	check(gs.coins == GameConfig.START_COINS - GameConfig.SEED_COST, "one seed costs SEED_COST")
+	check(spot.is_thirsty(), "new seed needs water")
+	await wait_frames(10)
+	check(spot.progress == 0.0, "dry plant does not grow")
+	spot.interact(player)
+	check(spot.water > 0.0 and not spot.is_thirsty(), "watering")
+	await wait_frames(10)
+	check(spot.progress > 0.0, "watered plant grows")
 	for i in 4:
-		plot.progress = GameConfig.GROWTH_STAGE_SEC
+		spot.water = GameConfig.WATER_LASTS_SEC
+		spot.progress = GameConfig.GROWTH_STAGE_SEC
 		await wait_frames(2)
-	check(plot.stage == 5, "flowers bloom")
-	plot.interact(player)
-	check(gs.flowers == GameConfig.FLOWERS_PER_HARVEST, "harvest gives flowers")
+	check(spot.stage == 5, "flowers bloom")
+	spot.interact(player)
+	check(gs.flowers >= GameConfig.FLOWERS_PER_SPOT and spot.stage == 0, "harvest gives flowers and empties spot")
+	var flowers_now: int = gs.flowers
 	var earned: int = gs.sell_all_flowers()
-	check(earned == GameConfig.FLOWERS_PER_HARVEST * GameConfig.FLOWER_SELL_PRICE, "selling gives coins")
+	check(earned == flowers_now * GameConfig.FLOWER_SELL_PRICE, "selling gives coins")
+
+	print("Neighbor farms his plot")
+	Engine.time_scale = 4.0
+	var planted := false
+	for i in 900:
+		await physics_frame
+		for s2 in blue_plot.spots:
+			if s2.stage > 0:
+				planted = true
+		if planted:
+			break
+	Engine.time_scale = 1.0
+	check(planted, "neighbor plants his own spots during the day")
+	check(blue_plot.spots[0].get_interact_prompt().begins_with("Neighbor"), "his spots are not yours to farm")
 
 	print("Upgrades")
 	gs.add_coins(500)
@@ -95,6 +130,14 @@ func _run() -> void:
 		if red_house.health.current_health < hp_before:
 			break
 	check(red_house.health.current_health < hp_before, "neighbor damages your house")
+
+	print("Steal")
+	var bspot = blue_plot.spots[7]
+	bspot.stage = 5
+	bspot._refresh_visual(false)
+	var fl: int = gs.flowers
+	bspot.interact(player)
+	check(gs.flowers == fl + GameConfig.FLOWERS_PER_SPOT and bspot.stage == 0, "steal blue flowers at night")
 
 	print("Combat")
 	player.global_position = neighbor.global_position + Vector2(-30, 0)
@@ -132,6 +175,17 @@ func _run() -> void:
 	check(sm.load_game(), "load_game succeeds")
 	check(gs.coins == saved_coins and gs.day_number == 2, "coins and day restored")
 	check(gs.get_upgrade_level(&"house_walls") == 1, "upgrades restored")
+
+	print("Old (v1) save migrates")
+	var f := FileAccess.open(GameConfig.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"version": 1, "game_state": {"coins": 7, "day_number": 4}, "time": {"phase": 0, "time_left": 50.0}, "nodes": {"farm_plot_1": {"stage": 3, "progress": 2.0}}}))
+	f.close()
+	check(sm.load_game(), "v1 save loads")
+	change_scene_to_file("res://scenes/main/main.tscn")
+	await wait_frames(5)
+	plot = get_first_node_in_group("red_plot")
+	check(gs.coins == 7 and gs.day_number == 4, "v1 values restored")
+	check(plot.spots[5].stage == 3, "v1 whole-plot crop becomes per-spot crops")
 
 	print("Game over")
 	change_scene_to_file("res://scenes/main/main.tscn")

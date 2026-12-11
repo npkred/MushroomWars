@@ -43,20 +43,30 @@ func _run() -> void:
 	sm.clear_pending()
 	change_scene_to_file("res://scenes/main/main.tscn")
 	await wait(0.5)
-	var plot = current_scene.get_node("Overworld/Ground/FarmPlot")
+	var plot = get_first_node_in_group("red_plot")
 	var player = get_first_node_in_group("player")
-	player.global_position = Vector2(300, 720)
-	plot.interact(player)
-	plot.stage = 3
-	plot.progress = 5.0
-	plot._refresh_visual(false)
-	await wait(0.4)
+	# A mix of stages so every look is visible: empty, thirsty, watered, blooming.
+	var stages := [5, 4, 3, 2, 1, 0, 5, 3]
+	for i in plot.spots.size():
+		var spot = plot.spots[i]
+		spot.stage = stages[i]
+		spot.water = GameConfig.WATER_LASTS_SEC if i % 3 != 1 else 0.0
+		spot._refresh_visual(false)
+	var blue_plot = get_first_node_in_group("blue_plot")
+	for i in blue_plot.spots.size():
+		blue_plot.spots[i].stage = [5, 4, 2, 5, 3, 1, 5, 4][i]
+		blue_plot.spots[i]._refresh_visual(false)
+	player.global_position = Vector2(330, 870)
+	await wait(1.2)
 	await shot("02_day_farming")
+	player.global_position = Vector2(1180, 740)
+	await wait(1.2)
+	await shot("02b_neighbor_farm")
 
 	tm.advance_phase()
 	tm.time_left = 40.0
-	player.global_position = Vector2(700, 800)
-	await wait(4.0)
+	player.global_position = Vector2(640, 800)
+	await wait(5.0)
 	await shot("03_night_neighbor_attacks")
 
 	tm.advance_phase()

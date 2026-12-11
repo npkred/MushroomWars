@@ -16,7 +16,8 @@ How the code is put together. If you add a system, signal or folder, update this
 | `Events` | `scripts/autoload/events.gd` | Signal bus |
 | `GameState` | `scripts/autoload/game_state.gd` | Coins, flowers, day, upgrade levels, derived stats |
 | `TimeManager` | `scripts/autoload/time_manager.gd` | Day/night phase + timer |
-| `SaveManager` | `scripts/autoload/save_manager.gd` | JSON save/load, autosave at dawn |
+| `SaveManager` | `scripts/autoload/save_manager.gd` | JSON save/load, autosave at dawn, migrations |
+| `DisplaySettings` | `scripts/autoload/display_settings.gd` | Fullscreen by default, F11 toggles |
 
 ## Global classes (`class_name`)
 | Class | File | Kind |
@@ -29,7 +30,8 @@ How the code is put together. If you add a system, signal or folder, update this
 | `Player` | `scenes/characters/player/player.gd` | Red mushroom |
 | `Neighbor` | `scenes/characters/neighbor/neighbor.gd` | Blue mushroom AI |
 | `House` | `scenes/buildings/house/house.gd` | Both houses (`team` export) |
-| `FarmPlot` | `scenes/farm/farm_plot/farm_plot.gd` | Growing flowers |
+| `FarmPlot` | `scenes/farm/farm_plot/farm_plot.gd` | Soil + 8 CropSpots; `team`, `mirrored` exports |
+| `CropSpot` | `scenes/farm/crop_spot/crop_spot.gd` | One planting spot: stage, growth, water |
 
 ## Scene tree at runtime
 ```
@@ -39,10 +41,14 @@ root
     ├── Overworld (scenes/world/overworld.tscn)
     │   ├── Background        Sprite2D, z -100
     │   ├── Ground            z -10: things you walk ON
-    │   │   └── FarmPlot
+    │   │   ├── RedFarmPlot   (team RED, save_id farm_plot_1)
+    │   │   │   ├── Soil
+    │   │   │   └── Spots/Spot0..7   CropSpot (wet patch z-10, plant z-9, overlay z-8)
+    │   │   └── BlueFarmPlot  (team BLUE, mirrored, save_id blue_farm_plot)
     │   └── YSort             y_sort_enabled: things you walk AROUND
-    │       ├── Shop, RedHouse, BlueHouse, TownSign
+    │       ├── Shop, RedHouse, BlueHouse, TownSign   (solid footprints)
     │       ├── Player
+    │       │   └── Camera2D  zoom GameConfig.CAMERA_ZOOM, limited to the 1920x1080 world
     │       └── Neighbor
     ├── NightTint             CanvasModulate (world only, UI unaffected)
     ├── HUD                   CanvasLayer 1 (process_mode ALWAYS: pause/game over)
@@ -76,24 +82,31 @@ Flow: `title_screen.tscn` (main scene in project settings) -> New Game / Continu
 | `player` | Player | Find the player from anywhere |
 | `enemy` | Neighbor | Player attacks hit these |
 | `red_house` / `blue_house` | House (by team) | AI targets, attack rules |
-| `interactable` | Shop, FarmPlot, TownSign | Player's E key. Needs `interact(player)` + `get_interact_prompt()` |
-| `saveable` | House x2, FarmPlot | SaveManager. Needs `save_id`, `save_data()`, `load_data()` |
+| `interactable` | Shop, CropSpot, TownSign | Player's E key. Needs `interact(player)` + `get_interact_prompt()`; optional `set_highlighted(on)` |
+| `saveable` | House x2, FarmPlot x2 | SaveManager. Needs `save_id`, `save_data()`, `load_data()` |
+| `red_plot` / `blue_plot` | FarmPlot (by team) | Neighbor finds his farm; tests |
 
 ## Physics layers
 | # | Name | On it | Notes |
 |---|------|-------|-------|
-| 1 | world | (nothing yet) | Characters' mask; add walls here later |
-| 2 | player | Player | |
-| 3 | enemy | Neighbor | Player AttackArea masks this |
-| 4 | buildings | Houses | Player AttackArea masks this (raids) |
-| 5 | interactables | Shop, FarmPlot, TownSign | Player InteractArea masks this |
+| 1 | world | (nothing yet) | For future walls/fences |
+| 2 | player | Player | Mask: world + buildings |
+| 3 | enemy | Neighbor | Mask: world + buildings. Player AttackArea masks this |
+| 4 | buildings | House footprints, Shop/Footprint, TownSign/Post | Solid. Player AttackArea masks this (raids) |
+| 5 | interactables | Shop, CropSpots, TownSign | Player InteractArea masks this |
+
+Building collision is only the **footprint** (base) of each building, so you
+bump into walls but can walk behind a cap. The neighbor steers upward for
+0.6 s when blocked (`Neighbor.DETOUR_SEC`): a cheap way around, no pathfinding.
 
 ## Input actions
 `move_left/right/up/down` (WASD + arrows), `interact` (E), `attack` (Space, J),
-`pause` (Esc), `quick_save` (F5), `debug_skip_phase` (F9, debug builds only).
+`pause` (Esc), `quick_save` (F5), `toggle_fullscreen` (F11), `debug_skip_phase` (F9, debug builds only).
 
 ## Coordinate conventions
-- World = 1920x1080 pixels, origin top-left. Window opens at 1280x720 and scales (`canvas_items`).
+- World = 1920x1080 pixels, origin top-left. The game starts fullscreen (window mode 3),
+  stretch `canvas_items` + aspect `expand` (wider screens see a bit more world).
+- The Camera2D on the Player zooms in 2x, so about 960x540 world pixels are visible at once.
 - Every world sprite has its origin at the **bottom-centre** (`centered = false`,
   `offset = (-w/2, -h)`), so `position` = where it touches the ground and y-sort just works.
 - Characters walk inside `GameConfig.WALK_AREA`.

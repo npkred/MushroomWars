@@ -118,8 +118,14 @@ func get_thorns_damage() -> int:
 func get_growth_multiplier() -> float:
 	return 1.0 + get_upgrade_value(&"farm_fertilizer")
 
-func get_harvest_amount() -> int:
-	return GameConfig.FLOWERS_PER_HARVEST + int(get_upgrade_value(&"farm_bigger_harvest"))
+## Flowers from harvesting ONE of your spots. Bigger Harvest gives a chance
+## (25% per level) of one extra flower; 100% = always one extra.
+func roll_harvest_amount() -> int:
+	var bonus := get_upgrade_value(&"farm_bigger_harvest")
+	var amount := GameConfig.FLOWERS_PER_SPOT + int(bonus)
+	if randf() < bonus - floorf(bonus):
+		amount += 1
+	return amount
 
 func get_flower_price() -> int:
 	return GameConfig.FLOWER_SELL_PRICE + int(get_upgrade_value(&"farm_flower_quality"))
