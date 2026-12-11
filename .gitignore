@@ -1,0 +1,22 @@
+# Godot 4 generated folders (rebuilt automatically when the project is opened)
+.godot/
+.import/
+/android/
+
+# Exported game builds (see docs/BUILD_AND_EXPORT.md)
+/builds/
+*.exe
+*.pck
+*.x86_64
+*.dmg
+*.apk
+
+# Editor / OS clutter
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Source-art scratch from tools/ (keep final art in assets/)
+/tools/_scratch/

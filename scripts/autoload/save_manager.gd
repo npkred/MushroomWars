@@ -1,0 +1,107 @@
+extends Node
+## Save / load to disk (autoload name: SaveManager).
+##
+## File: GameConfig.SAVE_PATH (user://savegame.json). "user://" is a per-user
+## folder Godot manages; see docs/SAVE_SYSTEM.md for where it is on each OS.
+##
+## What is saved:
+##   * GameState  (coins, flowers, day, upgrades)
+##   * TimeManager (phase + time left)
+##   * every node in the "saveable" group. Such a node needs:
+##       - a unique `save_id: String` property
+##       - save_data() -> Dictionary
+##       - load_data(data: Dictionary) -> void
+##
+## When it saves: automatically at every dawn, on F5 (quick_save),
+## on "Save & Quit" and when the window is closed during play.
+##
+## Bump GameConfig.SAVE_VERSION when the format changes and handle old
+## versions in _migrate().
+
+## Per-node data read from disk, applied once the world scene exists.
+var _pending_node_data: Dictionary = {}
+
+
+func _ready() -> void:
+	Events.day_started.connect(_on_day_started)
+
+
+func has_save() -> bool:
+	return FileAccess.file_exists(GameConfig.SAVE_PATH)
+
+
+func save_game() -> bool:
+	var nodes := {}
+	for node in get_tree().get_nodes_in_group("saveable"):
+		if node.has_method("save_data"):
+			nodes[node.save_id] = node.save_data()
+	var data := {
+		"version": GameConfig.SAVE_VERSION,
+		"saved_at": Time.get_datetime_string_from_system(),
+		"game_state": GameState.to_save_dict(),
+		"time": TimeManager.to_save_dict(),
+		"nodes": nodes,
+	}
+	var file := FileAccess.open(GameConfig.SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		push_error("Could not write save: %s" % error_string(FileAccess.get_open_error()))
+		return false
+	file.store_string(JSON.stringify(data, "\t"))
+	Events.game_saved.emit()
+	return true
+
+
+## Reads the save into GameState/TimeManager. Node data is applied later by
+## apply_pending_node_data() once the world scene is loaded.
+func load_game() -> bool:
+	if not has_save():
+		return false
+	var text := FileAccess.get_file_as_string(GameConfig.SAVE_PATH)
+	var parsed: Variant = JSON.parse_string(text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("Save file is corrupted: %s" % GameConfig.SAVE_PATH)
+		return false
+	var data: Dictionary = _migrate(parsed)
+	GameState.from_save_dict(data.get("game_state", {}))
+	TimeManager.from_save_dict(data.get("time", {}))
+	_pending_node_data = data.get("nodes", {})
+	Events.game_loaded.emit()
+	return true
+
+
+func apply_pending_node_data() -> void:
+	for node in get_tree().get_nodes_in_group("saveable"):
+		if _pending_node_data.has(node.save_id) and node.has_method("load_data"):
+			node.load_data(_pending_node_data[node.save_id])
+	_pending_node_data = {}
+
+
+func clear_pending() -> void:
+	_pending_node_data = {}
+
+
+func delete_save() -> void:
+	if has_save():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(GameConfig.SAVE_PATH))
+
+
+## Upgrade old save files to the current format here.
+func _migrate(data: Dictionary) -> Dictionary:
+	var version := int(data.get("version", 1))
+	# Example for the future:
+	# if version < 2:
+	#     data["game_state"]["new_field"] = default_value
+	if version > GameConfig.SAVE_VERSION:
+		push_warning("Save is from a newer version of the game (%d)." % version)
+	return data
+
+
+func _on_day_started(_day: int) -> void:
+	# Deferred so houses finish their dawn repairs before we write the file.
+	if TimeManager.running:
+		save_game.call_deferred()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and TimeManager.running and not GameState.is_game_over:
+		save_game()

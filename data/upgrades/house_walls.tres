@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/upgrade_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"house_walls"
+display_name = "Sturdy Walls"
+description = "Thicker mushroom walls. +50 max HP for your house per level."
+category = 0
+max_level = 5
+base_cost = 15
+cost_multiplier = 1.6
+value_per_level = 50

@@ -1,0 +1,50 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/overworld_background.png" id="1_bg"]
+[ext_resource type="PackedScene" path="res://scenes/farm/farm_plot/farm_plot.tscn" id="2_plot"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/shop/shop.tscn" id="3_shop"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/house/house.tscn" id="4_house"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/house_red.png" id="5_red"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/house_blue.png" id="6_blue"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/town_sign/town_sign.tscn" id="7_sign"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player/player.tscn" id="8_player"]
+[ext_resource type="PackedScene" path="res://scenes/characters/neighbor/neighbor.tscn" id="9_neighbor"]
+
+[node name="Overworld" type="Node2D"]
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -100
+texture = ExtResource("1_bg")
+centered = false
+
+[node name="Ground" type="Node2D" parent="."]
+z_index = -10
+
+[node name="FarmPlot" parent="Ground" instance=ExtResource("2_plot")]
+position = Vector2(331, 825)
+save_id = "farm_plot_1"
+
+[node name="YSort" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Shop" parent="YSort" instance=ExtResource("3_shop")]
+position = Vector2(116, 827)
+
+[node name="RedHouse" parent="YSort" instance=ExtResource("4_house")]
+position = Vector2(462, 842)
+texture = ExtResource("5_red")
+
+[node name="BlueHouse" parent="YSort" instance=ExtResource("4_house")]
+position = Vector2(962, 861)
+team = 1
+save_id = "blue_house"
+texture = ExtResource("6_blue")
+
+[node name="TownSign" parent="YSort" instance=ExtResource("7_sign")]
+position = Vector2(1811, 868)
+
+[node name="Player" parent="YSort" instance=ExtResource("8_player")]
+position = Vector2(264, 696)
+
+[node name="Neighbor" parent="YSort" instance=ExtResource("9_neighbor")]
+position = Vector2(1155, 736)

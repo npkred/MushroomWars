@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/upgrade_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"player_strength"
+display_name = "Spore Punch"
+description = "Hit harder. +5 attack damage per level."
+category = 2
+max_level = 5
+base_cost = 15
+cost_multiplier = 1.6
+value_per_level = 5

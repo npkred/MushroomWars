@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/upgrade_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"farm_flower_quality"
+display_name = "Prettier Flowers"
+description = "The shop pays more. +1 coin per flower, per level."
+category = 1
+max_level = 4
+base_cost = 25
+cost_multiplier = 1.8
+value_per_level = 1

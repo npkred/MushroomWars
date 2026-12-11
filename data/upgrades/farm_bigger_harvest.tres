@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/upgrade_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"farm_bigger_harvest"
+display_name = "Bigger Harvest"
+description = "+2 flowers every time you harvest, per level."
+category = 1
+max_level = 5
+base_cost = 15
+cost_multiplier = 1.6
+value_per_level = 2
