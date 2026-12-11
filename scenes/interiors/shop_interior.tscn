@@ -1,0 +1,102 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scenes/interiors/interior.gd" id="1_r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/shop_interior.png" id="2_r"]
+[ext_resource type="PackedScene" path="res://scenes/world/door/door.tscn" id="3_r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/furniture/counter.png" id="4_r"]
+[ext_resource type="Script" path="res://scenes/interiors/props/shopkeeper.gd" id="5_r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/shopkeeper.png" id="6_r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/furniture/plant_pot.png" id="7_r"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
+size = Vector2(300, 40)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_2"]
+radius = 60.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3"]
+size = Vector2(40, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4"]
+size = Vector2(40, 16)
+
+[node name="ShopInterior" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_r")
+display_name = "Shop"
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -50
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_r")
+centered = false
+
+[node name="EntrySpawn" type="Marker2D" parent="."]
+position = Vector2(480, 470)
+
+[node name="ExitDoor" parent="." instance=ExtResource("3_r")]
+position = Vector2(480, 528)
+prompt = "[E] Go outside"
+is_exit = true
+
+[node name="Counter" type="StaticBody2D" parent="."]
+position = Vector2(480, 300)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Counter"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_r")
+centered = false
+offset = Vector2(-310, -210)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Counter"]
+position = Vector2(0, -20.0)
+shape = SubResource("RectangleShape2D_1")
+
+[node name="Shopkeeper" type="Area2D" parent="."]
+position = Vector2(480, 232)
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("5_r")
+
+[node name="Sprite2D" type="Sprite2D" parent="Shopkeeper"]
+scale = Vector2(1.0, 1.0)
+texture = ExtResource("6_r")
+centered = false
+offset = Vector2(-28, -64)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Shopkeeper"]
+position = Vector2(0, 100)
+shape = SubResource("CircleShape2D_2")
+
+[node name="PlantLeft" type="StaticBody2D" parent="."]
+position = Vector2(90, 300)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="PlantLeft"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("7_r")
+centered = false
+offset = Vector2(-55, -170)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlantLeft"]
+position = Vector2(0, -8.0)
+shape = SubResource("RectangleShape2D_3")
+
+[node name="PlantRight" type="StaticBody2D" parent="."]
+position = Vector2(870, 300)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="PlantRight"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("7_r")
+centered = false
+offset = Vector2(-55, -170)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlantRight"]
+position = Vector2(0, -8.0)
+shape = SubResource("RectangleShape2D_4")

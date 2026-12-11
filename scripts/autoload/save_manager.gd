@@ -99,7 +99,14 @@ func _migrate(data: Dictionary) -> Dictionary:
 			nodes["farm_plot_1"] = {"spots": spots}
 		data["nodes"] = nodes
 		data["version"] = 2
-	# Next format change: add "if version < 3:" here.
+	if version < 3:
+		# v3 added weapons. Old saves start with fists only.
+		var gs: Dictionary = data.get("game_state", {})
+		gs["owned_weapons"] = gs.get("owned_weapons", ["fists"])
+		gs["equipped_weapon"] = gs.get("equipped_weapon", "fists")
+		data["game_state"] = gs
+		data["version"] = 3
+	# Next format change: add "if version < 4:" here.
 	if version > GameConfig.SAVE_VERSION:
 		push_warning("Save is from a newer version of the game (%d)." % version)
 	return data

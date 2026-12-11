@@ -30,17 +30,17 @@ One screen, side-on view, 1920x1080. Left to right:
 
 | Thing | Where | What it does |
 |-------|-------|--------------|
-| SHOP tower (tall red mushroom) | far left | Sell flowers, buy upgrades. Day only. |
+| SHOP tower (tall red mushroom) | far left | Walk in (day only): the shopkeeper sells upgrades + weapons and buys flowers |
 | Your farm plot | left, in front of your house | 8 spots: plant (1 coin each), water, harvest 2+ flowers each |
-| Red house (yours) | left-centre | Defend it. 0 HP = game over |
-| Blue house (neighbor) | centre | Raid it at night for coins |
+| Red house (yours) | left-centre | Defend it. 0 HP = game over. Walk in to nap |
+| Blue house (neighbor) | centre | Raid it at night for coins, or sneak in and loot his chest |
 | Neighbor's farm plot (mirrored) | right of his house | He farms it by day; you can steal his blooms at night |
 | Blue mushroom (neighbor) | by his farm | The enemy AI |
 | TOWN sign | far right | Future area (not built yet) |
 | Road | along the bottom | Decoration for now |
 
 ## Characters
-**Red mushroom (player).** 100 HP. Moves in 8 directions. Melee "spore punch".
+**Red mushroom (player).** 100 HP. Moves in 8 directions. Fights with the equipped weapon (fists, sword or bow), aimed the way it last walked.
 When knocked out: disappears for 4 s, respawns at the start spot, full HP.
 
 **Blue mushroom (neighbor).** State machine:
@@ -48,6 +48,28 @@ When knocked out: disappears for 4 s, respawns at the start spot, full HP.
 `CHASE_PLAYER` when you get within 200 px or hit his house, then
 `RETREAT` at dawn. When knocked out he is gone for 12 s.
 He gets more HP and damage every night.
+
+## Weapons
+Bought in the shop's **Weapons** tab, switched with **Q** (or Equip in the shop).
+Attacking only works at night.
+
+| Weapon | Cost | Damage | Cooldown | How it hits |
+|--------|------|--------|----------|-------------|
+| Fists | start | 10 | 0.4 s | Short punch in front of you |
+| Sword | 30 | 20 | 0.5 s | Wider swing, hits everything in front |
+| Bow | 45 | 12 | 0.7 s | Arrow flies up to 560 px, stops at the first enemy or building |
+
+Mushroom Muscles adds +5 damage per level to every weapon. Data: `data/weapons/*.tres`.
+
+## Interiors
+Walk up to a door and press **E**; the screen fades and you are inside.
+The world keeps going outside (the night timer runs, the neighbor keeps attacking your house!).
+
+| Room | Open | Inside |
+|------|------|--------|
+| Shop | day | Shopkeeper behind the counter: E opens the shop menu |
+| Your house | always | Bed: nap to heal to full, once per day and once per night |
+| Neighbor's house | night | His chest: coins once per night (10 + 5 per night after the first) |
 
 ## Farming
 Each plot has **8 spots** (2 per furrow), planted **one seed at a time**: walk up,
@@ -73,6 +95,8 @@ by day; at night you can **steal** his blooming flowers (2 each).
 - Stealing a blooming neighbor spot at night: 2 flowers
 - Knock out the neighbor: +5 coins
 - Flatten his house: +25 coins
+- Loot his chest at night: 10 coins (+5 per night)
+- Weapons: sword 30, bow 45 coins
 
 ## Upgrades
 | Category | Upgrade | Effect per level | Max |
@@ -82,7 +106,7 @@ by day; at night you can **steal** his blooming flowers (2 each).
 | Farm | Fertilizer | +25% growth speed | 5 |
 | Farm | Bigger Harvest | +25% chance of 1 extra flower per spot | 4 |
 | Farm | Prettier Flowers | +1 coin per flower | 4 |
-| Mushroom | Spore Punch | +5 attack damage | 5 |
+| Mushroom | Mushroom Muscles | +5 damage with every weapon | 5 |
 | Mushroom | Mushroom Boots | +30 move speed | 3 |
 
 Exact numbers: `data/upgrades/*.tres`. Cost curve: `base_cost * multiplier ^ level`.
@@ -102,6 +126,7 @@ Silly, not scary.
 
 ## Open questions
 - Should the neighbor also trample your flowers at night (revenge for stealing)?
+- Arrow ammo (bought in the shop)? Should the neighbor get weapons too?
 - Should watering need a watering can that you refill at a well?
 - More farm plots as an upgrade (needs room on screen, or a scrolling map)?
 - What is in TOWN? More shops, quests, a second neighbor?

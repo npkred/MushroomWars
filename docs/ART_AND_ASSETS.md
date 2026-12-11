@@ -29,6 +29,28 @@ look exactly like the original frame. Spot centres: `SPOT_CENTERS` in both
 
 Anchor = the sprite's **bottom-centre** (see ARCHITECTURE.md). Exact boxes: `reference/sprite_positions.json`.
 
+### Placeholder art (v0.3), made by `tools/make_placeholder_art.py`
+Drawn at **2x** and shown with `scale = 0.5`, so it stays crisp with the 2x camera.
+Rerun the tool to regenerate (fixed random seed, same result every time).
+Replace with OpenToonz art by keeping the file names (and the 2x size, or fix the scale).
+
+| File | Size (px, 2x) | Used by |
+|------|---------------|---------|
+| `sprites/weapons/sword.png` | 120x40 | Held sword. Pointing **right**, grip at the left |
+| `sprites/weapons/bow.png` | 60x120 | Held bow, string on the left |
+| `sprites/weapons/arrow.png` | 100x24 | Arrow in flight, pointing right |
+| `sprites/weapons/fists_icon.png` | 64x64 | Shop/HUD icon for fists |
+| `sprites/interiors/shop_interior.png` | 1920x1080 | ShopInterior background (room 960x540) |
+| `sprites/interiors/house_interior_red.png`, `_blue.png` | 1920x1080 | House room backgrounds |
+| `sprites/furniture/bed_red.png`, `bed_blue.png` | 420x250 | Beds |
+| `sprites/furniture/table.png` | 300x210 | Tables |
+| `sprites/furniture/chest_closed.png`, `chest_open.png` | 180x150 | Neighbor's loot chest |
+| `sprites/furniture/counter.png` | 620x210 | Shop counter |
+| `sprites/furniture/plant_pot.png` | 110x170 | Decoration |
+| `sprites/characters/shopkeeper.png` | 56x64 (1x) | Purple recolour of the red mushroom |
+
+Room backgrounds: wall down to y 460 (2x), floor below, exit gap at the bottom centre.
+
 ## Replacing a sprite
 - **Same size:** just overwrite the PNG. Done.
 - **New size:** overwrite the PNG, then in the scene set the Sprite2D `offset` to
@@ -41,5 +63,7 @@ Anchor = the sprite's **bottom-centre** (see ARCHITECTURE.md). Exact boxes: `ref
 - Damaged and destroyed versions of each house
 - Upgraded house looks (walls, thorny fence)
 - Night sky (stars, moon) instead of the colour tint
+- Real art for weapons, furniture, the 3 rooms and the shopkeeper (now placeholders)
+- Arrow hit / sword slash effects
 - UI icons for coins, flowers, each upgrade (`UpgradeData.icon` is ready for them)
 - A font (drop a `.ttf` in `assets/fonts/` and set it in `scenes/ui/game_theme.tres`)

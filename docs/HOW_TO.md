@@ -25,6 +25,27 @@ Edit `data/game_config.gd`. Write the reason in `docs/BALANCING.md`.
    `return BASE + int(get_upgrade_value(&"my_new_id"))`, and use that function where it matters.
 5. Add it to the table in `docs/GAME_DESIGN.md`. Run the checks.
 
+## Add a weapon
+1. Copy `data/weapons/sword.tres` (melee) or `bow.tres` (ranged) and change `id`
+   (unique, never rename: it's in save files), name, description, damage,
+   cooldown, `reach` (melee radius / arrow range), `projectile_speed`, cost.
+2. Give it art: `held_texture` (drawn pointing **right**, handle on the left) and an `icon`.
+3. Add its path to `PATHS` in `data/weapons/weapon_catalog.gd` (order = Q cycle order and shop order).
+4. It shows up in the shop's Weapons tab automatically. Add it to `docs/GAME_DESIGN.md`
+   and `docs/BALANCING.md`, run the checks.
+
+## Add a room (interior) with a door
+1. Copy `scenes/interiors/red_house_interior.tscn`. The root uses `interior.gd`:
+   set `display_name`, `room_size` and `walk_rect`. Keep the `EntrySpawn` marker
+   and the `ExitDoor` (a `Door` with `is_exit` on).
+2. Background: a 1920x1080 PNG (2x) with scale 0.5, z_index -50.
+   Furniture: sprites anchored bottom-centre + a small footprint `StaticBody2D` on layer 4.
+3. In `overworld.tscn`, instance it under `YSort` **far right of the map** (next free
+   x: 6600, rooms are 1400 apart) and add a `Marker2D` under `Markers` where the exit
+   should drop you; point the room's `exit_marker` at it.
+4. Add a `Door` (`scenes/world/door/door.tscn`) outside at the building's door, with
+   `interior` pointing at the room. `access` limits it to day or night.
+
 ## Change the zoom
 `GameConfig.CAMERA_ZOOM` (2.0 = twice as big). The camera is limited to the 1920x1080 world.
 
@@ -42,7 +63,7 @@ on physics layer 4 (buildings, value 8). See `shop.tscn` (`Footprint`).
 2. Script: `add_to_group("interactable")` in `_ready`, and implement
    `get_interact_prompt() -> String` and `interact(player) -> void`.
 3. Optional: `set_highlighted(on: bool)` to show it's the one E will use (see CropSpot).
-4. Drop it into `Overworld/YSort`.
+4. Drop it into `Overworld/YSort` (or into a room). Examples: `scenes/interiors/props/`.
 
 ## Make something saveable
 1. `add_to_group("saveable")`, give it an exported, unique `save_id: String`.

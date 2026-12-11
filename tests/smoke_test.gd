@@ -29,6 +29,18 @@ func wait_frames(n: int) -> void:
 		await process_frame
 
 
+func wait_sec(sec: float) -> void:
+	await create_timer(sec).timeout
+
+
+## Attack with the equipped weapon (attacks happen on the next physics frame).
+func swing(player) -> void:
+	player._attack_cooldown = 0.0
+	player.attack()
+	await physics_frame
+	await physics_frame
+
+
 func _run() -> void:
 	# Fail instead of hanging forever if something stalls.
 	create_timer(60.0).timeout.connect(func() -> void:
@@ -51,6 +63,7 @@ func _run() -> void:
 	check(current_scene.name == "Main", "main scene loads")
 	check(tm.running and tm.is_day(), "day clock running")
 	check(gs.coins == GameConfig.START_COINS, "start coins")
+	check(gs.owned_weapons == [&"fists"] and gs.equipped_weapon == &"fists", "start with fists only")
 
 	var player = get_first_node_in_group("player")
 	var plot = get_first_node_in_group("red_plot")
@@ -118,6 +131,16 @@ func _run() -> void:
 	for data in UpgradeCatalog.all():
 		check(String(data.id) != "" and data.display_name != "", "upgrade %s has id + name" % data.id)
 
+	print("Weapons")
+	check(WeaponCatalog.all().size() == WeaponCatalog.PATHS.size(), "all weapons load")
+	check(gs.buy_weapon(&"sword") and gs.equipped_weapon == &"sword", "buy + auto-equip sword")
+	check(player.weapon_sprite.visible, "sword shows in hand")
+	check(not gs.buy_weapon(&"sword"), "can't buy the same weapon twice")
+	check(gs.buy_weapon(&"bow") and gs.equipped_weapon == &"bow", "buy bow")
+	gs.cycle_weapon()
+	check(gs.equipped_weapon == &"fists", "Q cycles weapons")
+	check(not player.weapon_sprite.visible, "fists = empty hand")
+
 	print("Night")
 	tm.advance_phase()
 	await wait_frames(2)
@@ -141,14 +164,28 @@ func _run() -> void:
 
 	print("Combat")
 	player.global_position = neighbor.global_position + Vector2(-30, 0)
-	player.facing = 1.0
-	player.attack_area.scale.x = 1.0
+	player.aim = Vector2.RIGHT
 	await physics_frame
 	await physics_frame
+	gs.equip_weapon(&"fists")
 	var n_hp: int = neighbor.health.current_health
-	player._attack_cooldown = 0.0
-	player.attack()
-	check(neighbor.health.current_health == n_hp - gs.get_player_damage(), "player attack hurts neighbor")
+	await swing(player)
+	check(neighbor.health.current_health == n_hp - gs.get_player_damage(), "fists hurt neighbor")
+	gs.equip_weapon(&"sword")
+	player.global_position = neighbor.global_position + Vector2(-50, 0)
+	n_hp = neighbor.health.current_health
+	await swing(player)
+	check(neighbor.health.current_health == n_hp - gs.get_weapon_damage(WeaponCatalog.get_by_id(&"sword")), "sword hurts neighbor, longer reach")
+	gs.equip_weapon(&"bow")
+	player.global_position = neighbor.global_position + Vector2(-220, 0)
+	n_hp = neighbor.health.current_health
+	await swing(player)
+	for i in 90:
+		await physics_frame
+		if neighbor.health.current_health < n_hp:
+			break
+	check(neighbor.health.current_health == n_hp - gs.get_weapon_damage(WeaponCatalog.get_by_id(&"bow")), "arrow flies and hurts neighbor")
+	gs.equip_weapon(&"fists")
 	gs.add_coins(100)
 	gs.buy_upgrade(&"house_thorns")
 	n_hp = neighbor.health.current_health
@@ -175,6 +212,54 @@ func _run() -> void:
 	check(sm.load_game(), "load_game succeeds")
 	check(gs.coins == saved_coins and gs.day_number == 2, "coins and day restored")
 	check(gs.get_upgrade_level(&"house_walls") == 1, "upgrades restored")
+	check(gs.owns_weapon(&"sword") and gs.owns_weapon(&"bow"), "weapons restored")
+
+	print("Interiors")
+	var ysort = current_scene.get_node("Overworld/YSort")
+	var shop_room = ysort.get_node("ShopInterior")
+	check(tm.is_day(), "(it is day)")
+	ysort.get_node("Shop").interact(player)
+	await wait_sec(0.8)
+	check(player.current_interior == shop_room and shop_room.get_bounds().has_point(player.global_position), "enter the shop")
+	check(player.camera.limit_left == int(shop_room.global_position.x), "camera locked to the room")
+	shop_room.get_node("Shopkeeper").interact(player)
+	var menu = current_scene.get_node("ShopMenu")
+	check(menu.visible, "shopkeeper opens the shop menu")
+	menu.close()
+	shop_room.get_node("ExitDoor").interact(player)
+	await wait_sec(0.8)
+	check(player.current_interior == null and player.global_position.distance_to(current_scene.get_node("Overworld/Markers/ShopOutside").global_position) < 1.0, "exit the shop")
+
+	ysort.get_node("BlueHouseDoor").interact(player)
+	await wait_sec(0.8)
+	check(player.current_interior == null, "neighbor's door locked by day")
+
+	var red_room = ysort.get_node("RedHouseInterior")
+	ysort.get_node("RedHouseDoor").interact(player)
+	await wait_sec(0.8)
+	check(player.current_interior == red_room, "enter your house")
+	player.health.take_damage(40)
+	red_room.get_node("Bed").interact(player)
+	check(player.health.current_health == player.health.max_health, "nap heals to full")
+	player.health.take_damage(10)
+	red_room.get_node("Bed").interact(player)
+	check(player.health.current_health < player.health.max_health, "only one nap per day")
+	red_room.get_node("ExitDoor").interact(player)
+	await wait_sec(0.8)
+
+	tm.advance_phase()
+	var blue_room = ysort.get_node("BlueHouseInterior")
+	ysort.get_node("BlueHouseDoor").interact(player)
+	await wait_sec(0.8)
+	check(player.current_interior == blue_room, "sneak into neighbor's house at night")
+	var coins_before_loot: int = gs.coins
+	blue_room.get_node("Chest").interact(player)
+	check(gs.coins == coins_before_loot + gs.get_chest_loot(), "loot his chest")
+	blue_room.get_node("Chest").interact(player)
+	check(gs.coins == coins_before_loot + gs.get_chest_loot(), "chest only once per night")
+	blue_room.get_node("ExitDoor").interact(player)
+	await wait_sec(0.8)
+	check(player.current_interior == null, "back outside")
 
 	print("Old (v1) save migrates")
 	var f := FileAccess.open(GameConfig.SAVE_PATH, FileAccess.WRITE)
@@ -186,6 +271,7 @@ func _run() -> void:
 	plot = get_first_node_in_group("red_plot")
 	check(gs.coins == 7 and gs.day_number == 4, "v1 values restored")
 	check(plot.spots[5].stage == 3, "v1 whole-plot crop becomes per-spot crops")
+	check(gs.owned_weapons == [&"fists"], "v1 save gets starting weapon")
 
 	print("Game over")
 	change_scene_to_file("res://scenes/main/main.tscn")

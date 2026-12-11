@@ -8,6 +8,8 @@ const MESSAGE_SECONDS := 3.0
 @onready var coins_label: Label = %CoinsLabel
 @onready var flowers_label: Label = %FlowersLabel
 @onready var day_label: Label = %DayLabel
+@onready var weapon_icon: TextureRect = %WeaponIcon
+@onready var weapon_label: Label = %WeaponLabel
 @onready var phase_bar: ProgressBar = %PhaseBar
 @onready var player_hp_label: Label = %PlayerHpLabel
 @onready var house_hp_label: Label = %HouseHpLabel
@@ -32,6 +34,10 @@ func _ready() -> void:
 	Events.interact_prompt_changed.connect(func(t: String) -> void: prompt_label.text = t)
 	Events.show_message.connect(show_message)
 	Events.game_over.connect(_on_game_over)
+	Events.weapon_equipped.connect(_on_weapon_equipped)
+	Events.weapon_purchased.connect(_on_weapon_equipped)
+	Events.upgrade_purchased.connect(func(_id: StringName, _l: int) -> void: _on_weapon_equipped(&""))
+	Events.area_changed.connect(_on_area_changed)
 
 	%ResumeButton.pressed.connect(_toggle_pause)
 	%SaveQuitButton.pressed.connect(_on_save_quit)
@@ -66,6 +72,7 @@ func _pull_initial_state() -> void:
 	coins_label.text = "Coins: %d" % GameState.coins
 	flowers_label.text = "Flowers: %d" % GameState.flowers
 	_update_day_label()
+	_on_weapon_equipped(GameState.equipped_weapon)
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player:
 		_on_player_health_changed(player.health.current_health, player.health.max_health)
@@ -75,6 +82,18 @@ func _pull_initial_state() -> void:
 		show_message("Day %d - plant flowers and sell them at the shop!" % GameState.day_number)
 	else:
 		show_message("Night %d - defend your house!" % GameState.day_number)
+
+
+func _on_weapon_equipped(_id: StringName) -> void:
+	var weapon := GameState.get_equipped_weapon()
+	weapon_icon.texture = weapon.icon
+	var hint := "  [Q]" if GameState.owned_weapons.size() > 1 else ""
+	weapon_label.text = "%s (%d)%s" % [weapon.display_name, GameState.get_weapon_damage(weapon), hint]
+
+
+func _on_area_changed(interior: Node) -> void:
+	if interior:
+		show_message(interior.display_name)
 
 
 func _update_day_label() -> void:

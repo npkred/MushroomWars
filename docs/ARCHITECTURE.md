@@ -3,7 +3,7 @@
 How the code is put together. If you add a system, signal or folder, update this file.
 
 ## Principles
-1. **Data and logic are separated.** Numbers: `data/game_config.gd`. Upgrades: `data/upgrades/*.tres`.
+1. **Data and logic are separated.** Numbers: `data/game_config.gd`. Upgrades: `data/upgrades/*.tres`. Weapons: `data/weapons/*.tres`.
 2. **Scenes don't reach into each other.** They talk through the `Events` signal
    bus or through groups (`get_first_node_in_group("player")`).
 3. **One place per concern.** Upgrade -> stat math only in `GameState`.
@@ -14,7 +14,7 @@ How the code is put together. If you add a system, signal or folder, update this
 | Name | File | Job |
 |------|------|-----|
 | `Events` | `scripts/autoload/events.gd` | Signal bus |
-| `GameState` | `scripts/autoload/game_state.gd` | Coins, flowers, day, upgrade levels, derived stats |
+| `GameState` | `scripts/autoload/game_state.gd` | Coins, flowers, day, upgrade levels, weapons, derived stats |
 | `TimeManager` | `scripts/autoload/time_manager.gd` | Day/night phase + timer |
 | `SaveManager` | `scripts/autoload/save_manager.gd` | JSON save/load, autosave at dawn, migrations |
 | `DisplaySettings` | `scripts/autoload/display_settings.gd` | Fullscreen by default, F11 toggles |
@@ -25,6 +25,12 @@ How the code is put together. If you add a system, signal or folder, update this
 | `GameConfig` | `data/game_config.gd` | Constants + `Team` enum |
 | `UpgradeData` | `data/upgrades/upgrade_data.gd` | Resource: one upgrade |
 | `UpgradeCatalog` | `data/upgrades/upgrade_catalog.gd` | List of all upgrades (lazy-loaded) |
+| `WeaponData` | `data/weapons/weapon_data.gd` | Resource: one weapon (`Kind` MELEE / RANGED) |
+| `WeaponCatalog` | `data/weapons/weapon_catalog.gd` | List of all weapons (lazy-loaded), `STARTING_WEAPON` |
+| `Combat` | `scripts/utils/combat.gd` | `ATTACK_MASK`, `try_hit()`: the one place that decides if a hit counts |
+| `Arrow` | `scenes/combat/arrow/arrow.gd` | Flying arrow (Area2D), stops at the first enemy or building |
+| `Door` | `scenes/world/door/door.gd` | Interactable that sends the player in/out (`Access` ALWAYS / DAY_ONLY / NIGHT_ONLY) |
+| `Interior` | `scenes/interiors/interior.gd` | A room: size, walk rect, `EntrySpawn`, exit marker |
 | `HealthComponent` | `scripts/components/health_component.gd` | HP node |
 | `Fx` | `scripts/utils/fx.gd` | Tween helpers (hit flash, pop) |
 | `Player` | `scenes/characters/player/player.gd` | Red mushroom |
@@ -46,14 +52,24 @@ root
     │   │   │   └── Spots/Spot0..7   CropSpot (wet patch z-10, plant z-9, overlay z-8)
     │   │   └── BlueFarmPlot  (team BLUE, mirrored, save_id blue_farm_plot)
     │   └── YSort             y_sort_enabled: things you walk AROUND
-    │       ├── Shop, RedHouse, BlueHouse, TownSign   (solid footprints)
+    │       ├── Shop (Door), RedHouse, BlueHouse, TownSign   (solid footprints)
+    │       ├── RedHouseDoor, BlueHouseDoor                 (Door areas at the house doors)
     │       ├── Player
-    │       │   └── Camera2D  zoom GameConfig.CAMERA_ZOOM, limited to the 1920x1080 world
-    │       └── Neighbor
+    │       │   ├── WeaponPivot/WeaponSprite, AttackFx
+    │       │   └── Camera2D  zoom GameConfig.CAMERA_ZOOM, limits = current area
+    │       ├── Neighbor
+    │       ├── ShopInterior       (Interior at x 2400) counter, Shopkeeper, ExitDoor
+    │       ├── RedHouseInterior   (x 3800) Bed, table, ExitDoor
+    │       └── BlueHouseInterior  (x 5200) Chest, bed, table, ExitDoor
+    │   └── Markers           ShopOutside, RedHouseOutside, BlueHouseOutside (where exits drop you)
     ├── NightTint             CanvasModulate (world only, UI unaffected)
+    ├── DoorFade              CanvasLayer 20, black ColorRect for door transitions
     ├── HUD                   CanvasLayer 1 (process_mode ALWAYS: pause/game over)
     └── ShopMenu              CanvasLayer 5 (process_mode ALWAYS, pauses the tree)
 ```
+Interiors are rooms in the same world, far right of the map (decision 0007): the
+overworld keeps simulating while you are inside. Arrows are added next to the player in YSort.
+
 Flow: `title_screen.tscn` (main scene in project settings) -> New Game / Continue -> `main.tscn`.
 
 ## Signals on the bus (`Events`)
@@ -72,7 +88,11 @@ Flow: `title_screen.tscn` (main scene in project settings) -> New Game / Continu
 | `neighbor_knocked_out` | Neighbor | (free for sounds/effects) |
 | `show_message(text)` | anyone | HUD toast |
 | `interact_prompt_changed(text)` | Player | HUD prompt |
-| `open_shop_requested` | Shop | ShopMenu |
+| `open_shop_requested` | Shopkeeper (inside the shop) | ShopMenu |
+| `weapon_purchased(id)` | GameState | HUD, ShopMenu |
+| `weapon_equipped(id)` | GameState | Player (sprite), HUD, ShopMenu |
+| `travel_requested(destination, interior)` | Door | Main (fade + `player.enter_area`) |
+| `area_changed(interior)` | Player | Main (indoor tint), HUD (room name). `interior` null = outside |
 | `game_over(reason)` | Main | HUD |
 | `game_saved` / `game_loaded` | SaveManager | (free) |
 
@@ -80,9 +100,9 @@ Flow: `title_screen.tscn` (main scene in project settings) -> New Game / Continu
 | Group | Members | Why |
 |-------|---------|-----|
 | `player` | Player | Find the player from anywhere |
-| `enemy` | Neighbor | Player attacks hit these |
+| `enemy` | Neighbor | Player attacks + arrows hit these (`Combat.try_hit`) |
 | `red_house` / `blue_house` | House (by team) | AI targets, attack rules |
-| `interactable` | Shop, CropSpot, TownSign | Player's E key. Needs `interact(player)` + `get_interact_prompt()`; optional `set_highlighted(on)` |
+| `interactable` | Door (Shop, house doors, exits), CropSpot, TownSign, Shopkeeper, Bed, Chest | Player's E key. Needs `interact(player)` + `get_interact_prompt()`; optional `set_highlighted(on)` |
 | `saveable` | House x2, FarmPlot x2 | SaveManager. Needs `save_id`, `save_data()`, `load_data()` |
 | `red_plot` / `blue_plot` | FarmPlot (by team) | Neighbor finds his farm; tests |
 
@@ -91,16 +111,16 @@ Flow: `title_screen.tscn` (main scene in project settings) -> New Game / Continu
 |---|------|-------|-------|
 | 1 | world | (nothing yet) | For future walls/fences |
 | 2 | player | Player | Mask: world + buildings |
-| 3 | enemy | Neighbor | Mask: world + buildings. Player AttackArea masks this |
-| 4 | buildings | House footprints, Shop/Footprint, TownSign/Post | Solid. Player AttackArea masks this (raids) |
-| 5 | interactables | Shop, CropSpots, TownSign | Player InteractArea masks this |
+| 3 | enemy | Neighbor | Mask: world + buildings. Melee query + arrows mask this |
+| 4 | buildings | House footprints, Shop/Footprint, TownSign/Post, furniture bodies | Solid. Melee + arrows mask this (raids; arrows stop here) |
+| 5 | interactables | Doors, CropSpots, TownSign, Shopkeeper, Bed, Chest | Player InteractArea masks this |
 
 Building collision is only the **footprint** (base) of each building, so you
 bump into walls but can walk behind a cap. The neighbor steers upward for
 0.6 s when blocked (`Neighbor.DETOUR_SEC`): a cheap way around, no pathfinding.
 
 ## Input actions
-`move_left/right/up/down` (WASD + arrows), `interact` (E), `attack` (Space, J),
+`move_left/right/up/down` (WASD + arrows), `interact` (E), `attack` (Space, J), `switch_weapon` (Q),
 `pause` (Esc), `quick_save` (F5), `toggle_fullscreen` (F11), `debug_skip_phase` (F9, debug builds only).
 
 ## Coordinate conventions
@@ -109,4 +129,5 @@ bump into walls but can walk behind a cap. The neighbor steers upward for
 - The Camera2D on the Player zooms in 2x, so about 960x540 world pixels are visible at once.
 - Every world sprite has its origin at the **bottom-centre** (`centered = false`,
   `offset = (-w/2, -h)`), so `position` = where it touches the ground and y-sort just works.
-- Characters walk inside `GameConfig.WALK_AREA`.
+- Characters walk inside `GameConfig.WALK_AREA`; indoors, inside the room's `walk_rect` (`player.get_walk_rect()`).
+- Attacks are queued by input and performed in `_physics_process` (safe for physics queries).

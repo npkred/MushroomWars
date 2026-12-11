@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/weapons/weapon_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/fists_icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"fists"
+display_name = "Fists"
+description = "Bonk! Short reach, quick."
+kind = 0
+damage = 10
+cooldown = 0.4
+reach = 48.0
+projectile_speed = 0.0
+cost = 0
+icon = ExtResource("3_icon")
