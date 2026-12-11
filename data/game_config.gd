@@ -40,8 +40,7 @@ const WATER_LASTS_SEC := 20.0
 # --- Player (red mushroom) ------------------------------------------------------
 const PLAYER_MAX_HP := 100
 const PLAYER_SPEED := 240.0
-const PLAYER_ATTACK_DAMAGE := 10
-const PLAYER_ATTACK_COOLDOWN := 0.4
+## Weapon damage / speed / reach live in data/weapons/*.tres.
 const PLAYER_RESPAWN_SEC := 4.0
 
 # --- Houses ---------------------------------------------------------------------
@@ -67,16 +66,27 @@ const NEIGHBOR_FARM_THINK_SEC := 1.5
 ## Time (s) he spends planting / watering / harvesting one spot.
 const NEIGHBOR_FARM_ACTION_SEC := 1.0
 
+# --- Interiors --------------------------------------------------------------------
+## Seconds to fade to black (and back) when going through a door.
+const DOOR_FADE_SEC := 0.25
+## Light inside rooms (instead of the night tint).
+const INTERIOR_TINT := Color(1.0, 0.96, 0.88)
+## Coins in the neighbor's chest, looted once per night.
+const CHEST_LOOT_BASE := 10
+const CHEST_LOOT_PER_NIGHT := 5
+
 # --- Camera / display -------------------------------------------------------------
 ## 2.0 = everything drawn twice as big; the camera follows the player.
 const CAMERA_ZOOM := 2.0
 const CAMERA_SMOOTHING_SPEED := 6.0
 
 # --- World ----------------------------------------------------------------------
-## Rectangle characters can walk in (pixels, 1920x1080 world).
+const WORLD_SIZE := Vector2(1920, 1080)
+## Rectangle characters can walk in outdoors (pixels, 1920x1080 world).
+## Rooms have their own walk_rect (Interior).
 const WALK_AREA := Rect2(30, 560, 1860, 330)
 
 # --- Saving ---------------------------------------------------------------------
 const SAVE_PATH := "user://savegame.json"
 ## Bump when the save format changes; handle the old one in SaveManager._migrate().
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3

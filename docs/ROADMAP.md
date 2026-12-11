@@ -22,7 +22,14 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [x] Save format v2 with migration from v1
 - [x] OpenToonz art pipeline guide
 
-## v0.3: feel and feedback
+## v0.3.0: weapons and interiors (DONE)
+- [x] Sword (melee) and bow (arrows), bought in a new Weapons shop tab, Q to switch
+- [x] Shop interior with a shopkeeper and counter
+- [x] Player house interior (bed heals), neighbor house interior at night (loot chest)
+- [x] Doors with fade, camera locked to rooms
+- [x] Save format v3
+
+## v0.4: feel and feedback
 - [ ] Sound effects and music (Audio autoload)
 - [ ] Walk/attack animations
 - [ ] Damage numbers, screen shake on big hits
@@ -30,7 +37,10 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [ ] Night sky art, lantern light around the player (PointLight2D)
 - [ ] Coin/flower icons in the HUD
 
-## v0.4: more to do
+## v0.5: more to do
+- [ ] Neighbor gets weapons too (sword by night 3, bow by night 5?)
+- [ ] Neighbor follows you indoors / ambushes you in his house
+- [ ] Decorate your house (buy furniture), storage chest for flowers
 - [ ] More farm plots (upgrade), and maybe different flower types
 - [ ] Neighbor tramples your flowers at night (`GameConfig` toggle)
 - [ ] Watering can with limited water + a well to refill it
@@ -50,4 +60,6 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - The neighbor has no real pathfinding: he walks straight and detours upward
   when blocked. Fine around single buildings, but could jam in tight spaces.
 - Sprites are sketch resolution, so they're a bit soft at 2x zoom.
-- Leaving mid-night and loading puts everyone back at spawn.
+- Leaving mid-night and loading puts everyone back at spawn (outside, even if you saved indoors).
+- Weapon, furniture and interior art is generated placeholder art (`tools/make_placeholder_art.py`).
+- No arrow ammo yet: the bow is balanced by its long cooldown and lower damage.

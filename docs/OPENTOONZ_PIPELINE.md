@@ -50,6 +50,10 @@ One column = one game asset. Suggested names (also the export folder names):
 | `farm_plot_soil` | 1 | Empty soil only |
 | `farm_plot_stage_1..5` | 1 each | **Same position every frame** (that's why the sketch frames lined up perfectly) |
 | `water_drop`, `spore_puff`, `coin`, `flower_icon` | 1-6 | Effects and UI icons |
+| `sword`, `bow`, `arrow` | 1 each (+ `bow_drawn`) | Separate scene, draw **pointing right**, handle/grip at the left. 2x size: sword ~120x40, bow ~60x120 |
+| `shop_interior`, `house_interior_red`, `house_interior_blue` | 1 each | Separate 1920x1080 scene per room (= 960x540 in game at 2x). Walls to ~y 460, floor below, door gap at the bottom centre. No furniture in it |
+| `bed_red`, `bed_blue`, `table`, `counter`, `chest_closed`, `chest_open`, `plant_pot` | 1 each | Furniture, drawn at 2x inside the room scene so sizes match |
+| `shopkeeper_idle` | 2-4 | Same size as the mushrooms |
 
 Rules that make import painless:
 - **Don't move the camera** between frames or assets. Position = position in the world.

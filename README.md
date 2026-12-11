@@ -15,6 +15,10 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | ![day](docs/screenshots/02_day_farming.png) | ![neighbor farm](docs/screenshots/02b_neighbor_farm.png) |
 | **Night: the neighbor attacks** | **Shop** |
 | ![night](docs/screenshots/03_night_neighbor_attacks.png) | ![shop](docs/screenshots/04_shop.png) |
+| **Bow and arrows** | **Inside the shop** |
+| ![bow](docs/screenshots/06_bow_arrow.png) | ![shop interior](docs/screenshots/07_shop_interior.png) |
+| **Your house** | **Neighbor's house (night only)** |
+| ![your house](docs/screenshots/08_red_house_interior.png) | ![neighbor house](docs/screenshots/09_blue_house_interior_night.png) |
 
 ---
 
@@ -29,8 +33,9 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | Key | Action |
 |-----|--------|
 | WASD / Arrow keys | Move |
-| E | Interact: plant one seed, water, harvest, open shop, read sign, steal (night) |
-| Space / J | Attack (night only) |
+| E | Interact: plant one seed, water, harvest, enter/leave buildings, talk to the shopkeeper, nap, loot, read sign, steal (night) |
+| Space / J | Attack with your weapon (night only) |
+| Q | Switch weapon (fists / sword / bow) |
 | F5 (in game) | Quick save |
 | F11 | Toggle fullscreen (the game starts fullscreen) |
 | Esc | Pause / close shop |
@@ -44,6 +49,8 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | See how the code fits together | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
 | Change a number (HP, prices, day length) | [`data/game_config.gd`](data/game_config.gd) + [`docs/BALANCING.md`](docs/BALANCING.md) |
 | Add/edit an upgrade | [`data/upgrades/`](data/upgrades/) + [`docs/HOW_TO.md`](docs/HOW_TO.md) |
+| Add/edit a weapon | [`data/weapons/`](data/weapons/) + [`docs/HOW_TO.md`](docs/HOW_TO.md) |
+| Add a room / door | [`scenes/interiors/`](scenes/interiors/) + [`docs/HOW_TO.md`](docs/HOW_TO.md) |
 | Replace or add art | [`docs/ART_AND_ASSETS.md`](docs/ART_AND_ASSETS.md) |
 | Draw new art in OpenToonz | [`docs/OPENTOONZ_PIPELINE.md`](docs/OPENTOONZ_PIPELINE.md) |
 | Know how saving works | [`docs/SAVE_SYSTEM.md`](docs/SAVE_SYSTEM.md) |
@@ -59,13 +66,15 @@ MushroomWars/
 ├── project.godot          Godot project settings (autoloads, input map, window)
 ├── art_source/            Raw art: OpenToonz scenes + PNG exports (Godot ignores this folder)
 ├── assets/                Final art, audio, fonts used by the game
-│   ├── sprites/{characters,buildings,farm,environment,ui}/
+│   ├── sprites/{characters,buildings,farm,environment,ui,weapons,furniture,interiors}/
 │   ├── audio/{music,sfx}/
 │   └── fonts/
-├── data/                  Game data: tuning numbers + upgrade definitions
+├── data/                  Game data: tuning numbers, upgrade + weapon definitions
 ├── scenes/                Every scene, with its script right next to it
 │   ├── main/              Play session root (world + HUD + menus)
-│   ├── world/             The overworld map
+│   ├── world/             The overworld map, door/ (enter/leave buildings)
+│   ├── interiors/         Rooms (shop, both houses) + props/ (shopkeeper, bed, chest)
+│   ├── combat/            arrow/
 │   ├── characters/        player/ (red) and neighbor/ (blue)
 │   ├── buildings/         house/, shop/, town_sign/
 │   ├── farm/              farm_plot/ (soil + spots), crop_spot/ (one plant)
@@ -73,11 +82,11 @@ MushroomWars/
 ├── scripts/               Code shared by many scenes
 │   ├── autoload/          Global singletons (Events, GameState, TimeManager, SaveManager, DisplaySettings)
 │   ├── components/        Reusable nodes (HealthComponent)
-│   └── utils/             Helpers (Fx tweens)
+│   └── utils/             Helpers (Fx tweens, Combat hit rules)
 ├── tests/                 Headless smoke test
 ├── docs/                  All design + technical notes (Godot ignores this folder)
 ├── reference/             Original sketch video + frames (Godot ignores this folder)
-└── tools/                 Helper scripts, e.g. sprite extraction (Godot ignores this folder)
+└── tools/                 Helper scripts: sprite extraction, placeholder art, checks (Godot ignores this folder)
 ```
 
 ## Run the checks

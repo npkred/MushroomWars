@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_data")
 id = &"player_strength"
-display_name = "Spore Punch"
-description = "Hit harder. +5 attack damage per level."
+display_name = "Mushroom Muscles"
+description = "+5 damage with every weapon (fists, sword and bow), per level."
 category = 2
 max_level = 5
 base_cost = 15

@@ -17,7 +17,7 @@ grow_horizontal = 2
 
 [node name="HBox" type="HBoxContainer" parent="TopBar"]
 layout_mode = 2
-theme_override_constants/separation = 36
+theme_override_constants/separation = 26
 
 [node name="CoinsLabel" type="Label" parent="TopBar/HBox"]
 unique_name_in_owner = true
@@ -41,6 +41,18 @@ layout_mode = 2
 size_flags_vertical = 4
 max_value = 1.0
 show_percentage = false
+
+[node name="WeaponIcon" type="TextureRect" parent="TopBar/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 36)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WeaponLabel" type="Label" parent="TopBar/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Fists (10)"
 
 [node name="Spacer" type="Control" parent="TopBar/HBox"]
 layout_mode = 2
@@ -96,7 +108,7 @@ offset_right = 1400.0
 offset_bottom = -8.0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 20
-text = "WASD move   E plant / water / harvest / shop   Space attack   F5 save   F11 fullscreen   Esc pause"
+text = "WASD move   E interact / doors   Space attack   Q switch weapon   F5 save   F11 fullscreen   Esc pause"
 
 [node name="PausePanel" type="PanelContainer" parent="."]
 unique_name_in_owner = true

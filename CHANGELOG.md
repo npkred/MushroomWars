@@ -3,6 +3,21 @@
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/),
 versions follow `application/config/version` in `project.godot`.
 
+## [0.3.0] - 2026-12-11
+### Added
+- Weapons: **Fists** (start), **Sword** (30 coins, 20 dmg, wider reach) and **Bow** (45 coins, 12 dmg, arrows fly 560 px and stop at buildings). Data-driven (`data/weapons/*.tres`, `WeaponCatalog`).
+- New "Weapons" tab in the shop (buy / equip), **Q** cycles owned weapons, HUD shows the equipped weapon and its damage.
+- The weapon is drawn in the mushroom's hand, aims where you last walked, sword swing + bow recoil.
+- **Interiors**: walk into the shop (shopkeeper behind the counter opens the shop menu), your house (bed: nap heals to full once per day/night) and, at night only, sneak into the neighbor's house (chest with coins once per night).
+- `Door` + `Interior` scenes, fade-to-black travel, camera locked to the room, warmer light indoors.
+- `tools/make_placeholder_art.py`: generates the placeholder weapon, furniture and interior art.
+- Smoke test: weapons, arrows, doors, bed, chest. Screenshot tour: weapons + 3 interiors.
+### Changed
+- The shop is entered by its door instead of opening the menu outside (open by day only).
+- Mushroom Muscles upgrade: +5 damage to every weapon.
+- Melee hits use a direct physics query (no more AttackArea node); attacks run in the physics step.
+- Save format v3 (owned + equipped weapons); older saves migrate automatically.
+
 ## [0.2.0] - 2026-12-11
 ### Added
 - Watering: plants only grow while watered (one watering = 20 s of growth). Thirsty plants show a water drop; wet soil is darker.

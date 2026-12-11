@@ -33,6 +33,8 @@ showing the overworld and the flower-growing animation).
 - v0.1.0: playable core loop (farm -> sell -> upgrade -> night fight -> autosave at dawn).
 - v0.2.0: per-spot planting + watering, neighbor's own farm (steal at night), solid
   buildings, 2x follow camera, fullscreen. Save format v2.
+- v0.3.0: weapons (fists/sword/bow, data in `data/weapons/`), interiors (shop, both houses)
+  with doors. Save format v3.
 - New art comes from the user's OpenToonz work: follow `docs/OPENTOONZ_PIPELINE.md`
   (raw exports in `art_source/exports/`, game-ready in `assets/`).
 - Next up: see `docs/ROADMAP.md`.
@@ -53,5 +55,12 @@ showing the overworld and the flower-growing animation).
   phase change. That way, loading a save doesn't repeat the dawn repairs.
 - Commit the `*.gd.uid` and `*.import` files Godot creates (they keep references stable);
   never commit `.godot/`.
+- Interiors are rooms in the SAME world at x 2400/3800/5200 (decision 0007), not separate
+  scenes. Doors emit `Events.travel_requested`; Main fades and calls `player.enter_area()`,
+  which sets camera limits + walk rect. Exits drop you at `Overworld/Markers/*`.
+- Attacks are queued by input and performed in `_physics_process`; hit rules live only in
+  `Combat.try_hit()` (night only, `enemy`/`blue_house` groups).
+- Weapon/furniture/interior art is placeholder from `tools/make_placeholder_art.py`
+  (2x, shown at scale 0.5). Rerunning it overwrites those PNGs.
 - Scripts run with `-s` (tests) compile before autoloads exist: no `Player`/`House`/etc.
   type hints in `tests/`. Don't `preload()` `UpgradeData` `.tres` in consts (decision 0003).

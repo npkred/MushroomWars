@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/overworld_background.png" id="1_bg"]
 [ext_resource type="PackedScene" path="res://scenes/farm/farm_plot/farm_plot.tscn" id="2_plot"]
@@ -9,6 +9,10 @@
 [ext_resource type="PackedScene" path="res://scenes/buildings/town_sign/town_sign.tscn" id="7_sign"]
 [ext_resource type="PackedScene" path="res://scenes/characters/player/player.tscn" id="8_player"]
 [ext_resource type="PackedScene" path="res://scenes/characters/neighbor/neighbor.tscn" id="9_neighbor"]
+[ext_resource type="PackedScene" path="res://scenes/world/door/door.tscn" id="10_door"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/shop_interior.tscn" id="11_shop_in"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/red_house_interior.tscn" id="12_red_in"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/blue_house_interior.tscn" id="13_blue_in"]
 
 [node name="Overworld" type="Node2D"]
 
@@ -35,6 +39,11 @@ y_sort_enabled = true
 
 [node name="Shop" parent="YSort" instance=ExtResource("3_shop")]
 position = Vector2(116, 827)
+prompt = "[E] Enter shop"
+interior = NodePath("../ShopInterior")
+access = 1
+locked_prompt = "Shop closed at night"
+locked_message = "The shop is closed at night. Go defend your house!"
 
 [node name="RedHouse" parent="YSort" instance=ExtResource("4_house")]
 position = Vector2(462, 842)
@@ -46,6 +55,19 @@ team = 1
 save_id = "blue_house"
 texture = ExtResource("6_blue")
 
+[node name="RedHouseDoor" parent="YSort" instance=ExtResource("10_door")]
+position = Vector2(462, 848)
+prompt = "[E] Go inside"
+interior = NodePath("../RedHouseInterior")
+
+[node name="BlueHouseDoor" parent="YSort" instance=ExtResource("10_door")]
+position = Vector2(962, 866)
+prompt = "[E] Sneak inside"
+interior = NodePath("../BlueHouseInterior")
+access = 2
+locked_prompt = "Locked (he's home)"
+locked_message = "Locked. Come back at night, when he's out causing trouble!"
+
 [node name="TownSign" parent="YSort" instance=ExtResource("7_sign")]
 position = Vector2(1811, 868)
 
@@ -54,3 +76,26 @@ position = Vector2(264, 696)
 
 [node name="Neighbor" parent="YSort" instance=ExtResource("9_neighbor")]
 position = Vector2(1155, 736)
+
+[node name="ShopInterior" parent="YSort" instance=ExtResource("11_shop_in")]
+position = Vector2(2400, 0)
+exit_marker = NodePath("../../Markers/ShopOutside")
+
+[node name="RedHouseInterior" parent="YSort" instance=ExtResource("12_red_in")]
+position = Vector2(3800, 0)
+exit_marker = NodePath("../../Markers/RedHouseOutside")
+
+[node name="BlueHouseInterior" parent="YSort" instance=ExtResource("13_blue_in")]
+position = Vector2(5200, 0)
+exit_marker = NodePath("../../Markers/BlueHouseOutside")
+
+[node name="Markers" type="Node2D" parent="."]
+
+[node name="ShopOutside" type="Marker2D" parent="Markers"]
+position = Vector2(116, 868)
+
+[node name="RedHouseOutside" type="Marker2D" parent="Markers"]
+position = Vector2(462, 884)
+
+[node name="BlueHouseOutside" type="Marker2D" parent="Markers"]
+position = Vector2(962, 889)

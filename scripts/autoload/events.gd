@@ -12,6 +12,8 @@ extends Node
 signal coins_changed(new_amount: int)
 signal flowers_changed(new_amount: int)
 signal upgrade_purchased(upgrade_id: StringName, new_level: int)
+signal weapon_purchased(weapon_id: StringName)
+signal weapon_equipped(weapon_id: StringName)
 
 # --- Day / night cycle ---------------------------------------------------------
 signal day_started(day_number: int)
@@ -25,6 +27,12 @@ signal player_respawned
 signal house_health_changed(team: int, current: int, maximum: int)
 signal house_destroyed(team: int)
 signal neighbor_knocked_out
+
+# --- Doors / interiors --------------------------------------------------------
+## Ask Main to move the player (with a fade). interior = null means the overworld.
+signal travel_requested(destination: Vector2, interior: Node)
+## The player arrived somewhere. interior = null means the overworld.
+signal area_changed(interior: Node)
 
 # --- UI ----------------------------------------------------------------------
 signal show_message(text: String)

@@ -1,5 +1,6 @@
 extends SceneTree
-## Takes screenshots of key moments (title, day, night fight, shop) so you can
+## Takes screenshots of key moments (title, day, night fight, shop, weapons,
+## interiors) so you can
 ## check the look without playing. Needs a real display (not --headless).
 ##
 ## Run:  godot --path . -s res://tests/screenshot_tour.gd -- <output_folder>
@@ -78,5 +79,43 @@ func _run() -> void:
 	await shot("04_shop")
 
 	paused = false
+	current_scene.get_node("ShopMenu").close()
+	paused = false
+	await wait(0.2)
+
+	# Weapons: sword in hand, then an arrow in flight.
+	gs.add_coins(200)
+	gs.buy_weapon(&"sword")
+	gs.buy_weapon(&"bow")
+	gs.equip_weapon(&"sword")
+	player.global_position = Vector2(700, 900)
+	player.aim = Vector2.RIGHT
+	await wait(0.6)
+	player._attack_cooldown = 0.0
+	player.attack()
+	await wait(0.08)
+	await shot("05_sword")
+	gs.equip_weapon(&"bow")
+	await wait(0.3)
+	player._attack_cooldown = 0.0
+	player.attack()
+	await wait(0.15)
+	await shot("06_bow_arrow")
+
+	# Interiors (travel instantly via enter_area, skipping the fade).
+	var shop_room = root.find_child("ShopInterior", true, false)
+	player.enter_area(shop_room, shop_room.get_entry_position() + Vector2(0, -60))
+	await wait(0.8)
+	await shot("07_shop_interior")
+	var red_room = root.find_child("RedHouseInterior", true, false)
+	player.enter_area(red_room, red_room.get_entry_position() + Vector2(-60, -90))
+	await wait(0.8)
+	await shot("08_red_house_interior")
+	tm.advance_phase()
+	var blue_room = root.find_child("BlueHouseInterior", true, false)
+	player.enter_area(blue_room, blue_room.get_entry_position() + Vector2(-260, -40))
+	await wait(0.8)
+	await shot("09_blue_house_interior_night")
+
 	sm.delete_save()
 	quit(0)

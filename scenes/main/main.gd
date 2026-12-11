@@ -1,14 +1,20 @@
 extends Node2D
-## Root of a play session. Owns the world, the night tint, HUD and menus.
+## Root of a play session. Owns the world, the night tint, HUD and menus,
+## and moves the player through doors (fade out, teleport, fade in).
 ## Started from the title screen (New Game or Continue).
 
 @onready var night_tint: CanvasModulate = $NightTint
+@onready var door_fade: ColorRect = $DoorFade/Black
+
+var _travelling: bool = false
 
 
 func _ready() -> void:
 	# Children are ready now, so saved node data (houses, farm) can be applied.
 	SaveManager.apply_pending_node_data()
 	Events.house_destroyed.connect(_on_house_destroyed)
+	Events.travel_requested.connect(_on_travel_requested)
+	door_fade.color.a = 0.0
 	TimeManager.begin()
 	GameState.emit_all()
 	night_tint.color = _compute_tint()
@@ -29,11 +35,33 @@ func _exit_tree() -> void:
 
 
 ## Day is bright, night is blue, with a fade during the last TWILIGHT_SEC.
+## Rooms are always lit (INTERIOR_TINT).
 func _compute_tint() -> Color:
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player and player.current_interior:
+		return GameConfig.INTERIOR_TINT
 	var fade := clampf(1.0 - TimeManager.time_left / GameConfig.TWILIGHT_SEC, 0.0, 1.0)
 	if TimeManager.is_day():
 		return GameConfig.DAY_TINT.lerp(GameConfig.NIGHT_TINT, fade)
 	return GameConfig.NIGHT_TINT.lerp(GameConfig.DAY_TINT, fade)
+
+
+func _on_travel_requested(destination: Vector2, interior: Node) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if _travelling or player == null:
+		return
+	_travelling = true
+	player.frozen = true
+	var tween := create_tween()
+	tween.tween_property(door_fade, "color:a", 1.0, GameConfig.DOOR_FADE_SEC)
+	await tween.finished
+	player.enter_area(interior as Interior, destination)
+	night_tint.color = _compute_tint()
+	tween = create_tween()
+	tween.tween_property(door_fade, "color:a", 0.0, GameConfig.DOOR_FADE_SEC)
+	await tween.finished
+	player.frozen = false
+	_travelling = false
 
 
 func _on_house_destroyed(team: int) -> void:
