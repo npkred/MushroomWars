@@ -29,7 +29,15 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [x] Doors with fade, camera locked to rooms
 - [x] Save format v3
 
-## v0.4: feel and feedback
+## v0.4.0: homestead, village and helpers (DONE)
+- [x] More farm plots (More Farmland upgrade, FOR SALE signs)
+- [x] Watering feel: meters, info tag, pour animation, top-ups, hold E, Big Watering Can
+- [x] Daytime activity: chop trees for wood
+- [x] Village: build lots, build menu, 4 buildings
+- [x] Mushroom helpers (farmhand, woodcutter, guard) and the neighbor's minions
+- [x] Save format v4
+
+## v0.5: feel and feedback
 - [ ] Sound effects and music (Audio autoload)
 - [ ] Walk/attack animations
 - [ ] Damage numbers, screen shake on big hits
@@ -37,11 +45,14 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [ ] Night sky art, lantern light around the player (PointLight2D)
 - [ ] Coin/flower icons in the HUD
 
-## v0.5: more to do
+## v0.6: more to do
+- [ ] Upgrade huts (faster helpers, 2 helpers per hut), sprinkler building
+- [ ] Fishing pond or foraging as a second daytime activity
+- [ ] Minions steal your flowers / trample fields; you raid his camp
 - [ ] Neighbor gets weapons too (sword by night 3, bow by night 5?)
 - [ ] Neighbor follows you indoors / ambushes you in his house
 - [ ] Decorate your house (buy furniture), storage chest for flowers
-- [ ] More farm plots (upgrade), and maybe different flower types
+- [ ] Different flower types
 - [ ] Neighbor tramples your flowers at night (`GameConfig` toggle)
 - [ ] Watering can with limited water + a well to refill it
 - [ ] Higher-res art (2x) so the zoomed camera looks crisp
@@ -62,4 +73,7 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - Sprites are sketch resolution, so they're a bit soft at 2x zoom.
 - Leaving mid-night and loading puts everyone back at spawn (outside, even if you saved indoors).
 - Weapon, furniture and interior art is generated placeholder art (`tools/make_placeholder_art.py`).
+- Helpers use the same cheap steering as the neighbor, so they can get stuck
+  for a moment between huts.
+- Tree, hut, stall, tool and helper art is generated placeholder art.
 - No arrow ammo yet: the bow is balanced by its long cooldown and lower damage.

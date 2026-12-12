@@ -1,0 +1,103 @@
+class_name BuildSite
+extends Area2D
+## An empty lot in your village. E opens the build menu (Events.open_build_menu_requested);
+## once something is built (GameState.build) it shows the building, becomes
+## solid and, if the building has a job, spawns its mushroom helper next to it.
+##
+## The Market Stall is special: E sells your flowers right here, and at dusk it
+## sells whatever you still carry.
+##
+## site_id = node name, and it is the key in GameState.village (save file):
+## never rename BuildSite nodes in overworld.tscn once players have saves.
+
+const HELPER_SCENE := preload("res://scenes/characters/helper/helper.tscn")
+const EMPTY_TEXTURE := preload("res://assets/sprites/village/build_site.png")
+
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var body: StaticBody2D = $Body
+@onready var body_shape: CollisionShape2D = $Body/CollisionShape2D
+
+var site_id: String = ""
+var helper: Helper = null
+
+
+func _ready() -> void:
+	site_id = String(name)
+	add_to_group("interactable")
+	add_to_group("build_site")
+	Events.building_built.connect(_on_building_built)
+	Events.night_started.connect(_on_night_started)
+	_refresh(false)
+	# Deferred: the YSort parent must be ready before adding siblings to it.
+	_spawn_helper.call_deferred(false)
+
+
+func get_building() -> BuildingData:
+	return GameState.get_building_at(site_id)
+
+
+func get_interact_prompt() -> String:
+	var data := get_building()
+	if data == null:
+		return "[E] Build here"
+	if data.id == &"market_stall":
+		if GameState.flowers > 0:
+			return "[E] Sell %d flowers at the stall (+%d)" % [GameState.flowers, GameState.flowers * GameState.get_flower_price()]
+		return "Market stall (sells your leftover flowers at dusk)"
+	if helper:
+		return "%s  -  %s the %s lives here" % [data.display_name, helper.display_name, helper.get_job_name()]
+	return data.display_name
+
+
+func interact(_player: Node) -> void:
+	var data := get_building()
+	if data == null:
+		Events.open_build_menu_requested.emit(site_id)
+	elif data.id == &"market_stall" and GameState.flowers > 0:
+		var earned := GameState.sell_all_flowers()
+		Events.show_message.emit("Sold flowers for %d coins!" % earned)
+
+
+func set_highlighted(on: bool) -> void:
+	sprite.self_modulate = Color(1.15, 1.15, 0.95) if on else Color.WHITE
+
+
+func _refresh(animate: bool) -> void:
+	var data := get_building()
+	var tex: Texture2D = data.texture if data else EMPTY_TEXTURE
+	sprite.texture = tex
+	var size := tex.get_size()
+	# Buildings stand on the anchor; the empty lot is centred a bit above it.
+	sprite.offset = Vector2(-size.x / 2.0, -size.y) if data else Vector2(-size.x / 2.0, -120.0)
+	body.collision_layer = 8 if data else 0
+	if data:
+		(body_shape.shape as RectangleShape2D).size = data.footprint
+		if animate:
+			Fx.pop(sprite, 0.25)
+
+
+func _spawn_helper(announce: bool) -> void:
+	var data := get_building()
+	if data == null or data.job == GameConfig.HelperJob.NONE or helper != null:
+		return
+	helper = HELPER_SCENE.instantiate() as Helper
+	var index := get_tree().get_nodes_in_group("build_site").find(self)
+	helper.setup(GameConfig.Team.RED, data.job, global_position + Vector2(0, 26), index)
+	get_parent().add_child(helper)
+	Events.helper_hired.emit(GameConfig.Team.RED, data.job)
+	if announce:
+		Events.show_message.emit("%s the %s moved into the village!" % [helper.display_name, helper.get_job_name()])
+
+
+func _on_building_built(built_site: String, _building_id: StringName) -> void:
+	if built_site == site_id:
+		_refresh(true)
+		_spawn_helper(true)
+
+
+func _on_night_started(_day: int) -> void:
+	var data := get_building()
+	if data and data.id == &"market_stall" and GameState.flowers > 0:
+		var count := GameState.flowers
+		var earned := GameState.sell_all_flowers()
+		Events.show_message.emit("Your market stall sold %d leftover flowers for %d coins." % [count, earned])

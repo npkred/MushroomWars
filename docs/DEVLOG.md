@@ -3,6 +3,21 @@
 Short dated notes: what you did, what you learned, what's next. Newest on top.
 This is the memory of the project; write in it every session, even a single line.
 
+## 2026-12-12: v0.4.0, homestead, village and helpers
+- World extended WEST instead of making new scenes: mirroring the sketch
+  background makes a seamless seam at x = 0 (decision 0009).
+- Watering feel: the problem was "what am I watering and how long does it
+  last". Fixes: water meters near the field, info tag on the target, a short
+  pour you can see, top-ups, and E prefers spots that need something, so
+  holding E sweeps the whole field.
+- Helpers are one class (`Helper`) with a job; the neighbor's minions are the
+  same class on the BLUE team. He hires at dawn to match you (decision 0010).
+- Lesson: a sub_resource shape in a .tscn is SHARED by every instance; resizing
+  one hut's footprint resized all. Fixed with `resource_local_to_scene = true`.
+- Lesson: farm/chop actions make the player busy for a moment, so tests that
+  attack right after must wait for `is_busy()` to end.
+- Next: sounds, animations, helper upgrades (ROADMAP v0.5).
+
 ## 2026-12-11: v0.3.0, weapons + interiors
 - Weapons are `WeaponData` resources (melee / ranged) like upgrades; damage =
   weapon + Mushroom Muscles bonus, computed in GameState. Arrows are Area2Ds.

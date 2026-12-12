@@ -7,6 +7,10 @@ extends Node2D
 ## Spot art: one atlas per flower colour, made by
 ## tools/extract_sprites_from_sketch.py from the original sketch frames.
 ## When every spot is at the same stage the plot looks exactly like the sketch.
+##
+## Extra fields (v0.4): unlock_level > 0 means the field is for sale until the
+## "More Farmland" upgrade reaches that level. Locked fields show a faint
+## outline and a FOR SALE sign (field_sign.gd) where you can buy them.
 
 ## Spot centres in plot-sprite pixels (198x95 image).
 ## KEEP IN SYNC with SPOT_CENTERS in tools/extract_sprites_from_sketch.py
@@ -26,9 +30,12 @@ const CROP_SPOT_SCENE_PATH := "res://scenes/farm/crop_spot/crop_spot.tscn"
 @export var mirrored: bool = false
 ## Unique key in the save file.
 @export var save_id: String = "farm_plot_1"
+## 0 = yours from the start. N = unlocked by More Farmland level N.
+@export var unlock_level: int = 0
 
 @onready var soil: Sprite2D = $Soil
 @onready var spots_root: Node2D = $Spots
+@onready var for_sale_sign: Area2D = $ForSaleSign
 
 var spots: Array[CropSpot] = []
 
@@ -47,11 +54,64 @@ func _ready() -> void:
 		spot.position = pos
 		spot.name = "Spot%d" % i
 		spots_root.add_child(spot)
-		spot.setup(team, i, ATLASES[team], top_left, mirrored)
+		spot.setup(self, team, i, ATLASES[team], top_left, mirrored)
 		spots.append(spot)
+	for_sale_sign.plot = self
+	Events.upgrade_purchased.connect(_on_upgrade_purchased)
+	_apply_lock(false)
 
 
-## First spot that needs planting, watering or harvesting (neighbor AI).
+func _process(_delta: float) -> void:
+	if team != GameConfig.Team.RED or not is_unlocked():
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	var near := player != null and player.global_position.distance_to(get_center()) < GameConfig.SPOT_DETAILS_RANGE
+	if near != spots[0].show_details:
+		for spot in spots:
+			spot.show_details = near
+
+
+func is_unlocked() -> bool:
+	return unlock_level == 0 or GameState.get_field_count() > unlock_level
+
+
+## Middle of the soil, in world coordinates.
+func get_center() -> Vector2:
+	return global_position + Vector2(0, -PLOT_SIZE.y / 2.0)
+
+
+## Shows or hides the field depending on whether it is bought.
+func _apply_lock(animate: bool) -> void:
+	var unlocked := is_unlocked()
+	soil.modulate.a = 1.0 if unlocked else 0.3
+	spots_root.visible = unlocked
+	for_sale_sign.visible = not unlocked
+	for_sale_sign.collision_layer = 0 if unlocked else 16
+	for spot in spots:
+		spot.collision_layer = 16 if unlocked else 0
+		spot.set_process(unlocked)
+	if unlocked and animate:
+		Fx.pop(soil, 0.2)
+
+
+func _on_upgrade_purchased(id: StringName, _level: int) -> void:
+	if id == &"farm_more_fields" and unlock_level > 0:
+		var was_locked := not spots_root.visible
+		_apply_lock(was_locked)
+		if was_locked and is_unlocked():
+			Events.show_message.emit("New field! 8 more spots to plant.")
+
+
+## The Big Watering Can splashes water on thirsty neighbours of `center`.
+func splash_water(center: CropSpot, radius: float) -> void:
+	if radius <= 0.0:
+		return
+	for spot in spots:
+		if spot != center and spot.can_water() and spot.position.distance_to(center.position) <= radius:
+			spot.water_plant()
+
+
+## First spot that needs planting, watering or harvesting (neighbor AI and helpers).
 func get_next_job() -> CropSpot:
 	for spot in spots:
 		if spot.needs_work():

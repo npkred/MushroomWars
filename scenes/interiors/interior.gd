@@ -38,5 +38,5 @@ func get_exit_position() -> Vector2:
 	var marker := get_node_or_null(exit_marker) as Node2D
 	if marker == null:
 		push_error("Interior %s has no exit_marker" % name)
-		return Vector2(GameConfig.WORLD_SIZE / 2.0)
+		return GameConfig.WORLD_RECT.get_center()
 	return marker.global_position

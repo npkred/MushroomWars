@@ -9,6 +9,11 @@ extends Area2D
 ##
 ## Owned by a team: RED spots are yours. BLUE spots belong to the neighbor (his
 ## AI farms them); you can only steal his blooming flowers at night.
+##
+## Feedback (v0.4): when you stand near the plot every growing plant shows a
+## water meter; the plant you are aiming at shows a tag with its stage and
+## growth; watering plays a short pour (drops fall, the meter fills up).
+## You can top up a plant before it runs dry (below WATER_TOPUP_BELOW).
 
 enum Stage { EMPTY, SEEDED, SPROUT, GROWING, BUDDING, BLOOMING }
 
@@ -17,6 +22,11 @@ const FRAME_SIZE := Vector2(198, 95)
 const WET_COLOR := Color(0.22, 0.13, 0.07, 0.5)
 const DROP_COLOR := Color(0.3, 0.6, 1.0)
 const HIGHLIGHT_COLOR := Color(1.0, 0.95, 0.4, 0.9)
+const METER_BG := Color(0, 0, 0, 0.55)
+const GROW_COLOR := Color(0.45, 0.9, 0.35)
+const THIRSTY_COLOR := Color(1.0, 0.35, 0.3)
+## Watering is allowed once the water meter is below this fraction.
+const WATER_TOPUP_BELOW := 0.6
 
 @onready var plant_pivot: Node2D = $PlantPivot
 @onready var plant_sprite: Sprite2D = $PlantPivot/PlantSprite
@@ -30,19 +40,38 @@ var progress: float = 0.0
 ## Growth seconds of water left. 0 = thirsty.
 var water: float = 0.0
 
+## The FarmPlot this spot belongs to (set in setup()).
+var plot: Node = null
+## Show the water meter (FarmPlot turns it on when the player is near).
+var show_details: bool = false
+## The helper currently walking here to work this spot (so two don't pick it).
+var claimed_by: Node = null
+
 var _highlighted: bool = false
 var _time: float = 0.0
 var _splash: float = 0.0
+## 1 -> 0 while water is being poured (drops falling, meter filling).
+var _pour: float = 0.0
+var _water_before_pour: float = 0.0
+## Draws the info tag above everything (characters included), unlike Overlay.
+var _tag: Node2D
 
 
 func _ready() -> void:
 	add_to_group("interactable")
 	overlay.draw.connect(_draw_overlay)
+	_tag = Node2D.new()
+	_tag.name = "InfoTag"
+	_tag.z_as_relative = false
+	_tag.z_index = 60
+	add_child(_tag)
+	_tag.draw.connect(_draw_info_tag)
 
 
 ## Called by FarmPlot right after creating the spot.
 ## plot_top_left = the plot sprite's top-left corner, in plot coordinates.
-func setup(p_team: int, p_index: int, atlas: Texture2D, plot_top_left: Vector2, mirrored: bool) -> void:
+func setup(p_plot: Node, p_team: int, p_index: int, atlas: Texture2D, plot_top_left: Vector2, mirrored: bool) -> void:
+	plot = p_plot
 	team = p_team
 	index = p_index
 	plant_sprite.texture = atlas
@@ -54,7 +83,11 @@ func setup(p_team: int, p_index: int, atlas: Texture2D, plot_top_left: Vector2, 
 
 func _process(delta: float) -> void:
 	_time += delta
-	if _splash > 0.0:
+	if _pour > 0.0:
+		_pour = maxf(0.0, _pour - delta / GameConfig.WATERING_SEC)
+		if _pour == 0.0:
+			_splash = 1.0
+	elif _splash > 0.0:
 		_splash = maxf(0.0, _splash - delta * 2.5)
 	if is_growing() and water > 0.0 and (TimeManager.is_day() or GameConfig.GROWS_AT_NIGHT):
 		water = maxf(0.0, water - delta)
@@ -65,8 +98,10 @@ func _process(delta: float) -> void:
 			_refresh_visual(true)
 		if water == 0.0:
 			queue_redraw()
-	if is_thirsty() or _highlighted or _splash > 0.0:
+	if is_thirsty() or _highlighted or _splash > 0.0 or _pour > 0.0 or (show_details and is_growing()):
 		overlay.queue_redraw()
+	if _highlighted:
+		_tag.queue_redraw()
 
 
 # --- State queries --------------------------------------------------------------
@@ -79,9 +114,34 @@ func is_thirsty() -> bool:
 	return is_growing() and water <= 0.0
 
 
-## True if the owner has something to do here (used by the neighbor AI).
+## Water can be added (empty enough to be worth it).
+func can_water() -> bool:
+	return is_growing() and water < GameConfig.WATER_LASTS_SEC * WATER_TOPUP_BELOW
+
+
+## True if the owner has something to do here (neighbor AI and helpers).
 func needs_work() -> bool:
 	return stage == Stage.EMPTY or stage == Stage.BLOOMING or is_thirsty()
+
+
+## Something useful to do for the player right now (E would plant, water or
+## harvest). Used to pick which spot E targets and for hold-E repeating.
+func has_player_action() -> bool:
+	if team != GameConfig.Team.RED:
+		return stage == Stage.BLOOMING and TimeManager.is_night()
+	if stage == Stage.EMPTY:
+		return GameState.coins >= GameConfig.SEED_COST
+	return stage == Stage.BLOOMING or can_water()
+
+
+## Lower = E prefers this one. Thirsty and ready plants come first.
+func get_interact_priority() -> int:
+	return 0 if has_player_action() else 1
+
+
+## Holding E keeps going while there is something to do.
+func can_repeat_interact() -> bool:
+	return has_player_action()
 
 
 func get_stage_name() -> String:
@@ -98,8 +158,9 @@ func plant() -> void:
 
 
 func water_plant() -> void:
+	_water_before_pour = water
 	water = GameConfig.WATER_LASTS_SEC
-	_splash = 1.0
+	_pour = 1.0
 	queue_redraw()
 
 
@@ -112,6 +173,23 @@ func harvest() -> int:
 	water = 0.0
 	_refresh_visual(true)
 	return GameState.roll_harvest_amount() if team == GameConfig.Team.RED else GameConfig.FLOWERS_PER_SPOT
+
+
+## A farmhand helper works this spot like the player would (pays for seeds).
+## Returns false if there was nothing it could do.
+func work_as_helper() -> bool:
+	if stage == Stage.EMPTY:
+		if not GameState.try_spend(GameConfig.SEED_COST):
+			return false
+		plant()
+		water_plant()
+	elif stage == Stage.BLOOMING:
+		GameState.add_flowers(harvest())
+	elif can_water():
+		water_plant()
+	else:
+		return false
+	return true
 
 
 ## The neighbor AI's one-button farming.
@@ -138,34 +216,47 @@ func get_interact_prompt() -> String:
 		Stage.BLOOMING:
 			return "[E] Harvest flowers"
 	if is_thirsty():
-		return "[E] Water plant (%s)" % get_stage_name()
+		return "[E] Water plant (%s) - hold E to water them all" % get_stage_name()
 	var pct := int(progress / GameConfig.GROWTH_STAGE_SEC * 100.0)
 	var note := "  (sleeping until morning)" if TimeManager.is_night() and not GameConfig.GROWS_AT_NIGHT else ""
-	return "%s %d%%  -  watered%s" % [get_stage_name(), pct, note]
+	if can_water():
+		return "[E] Top up water (%ds left)  -  %s %d%%%s" % [ceili(water), get_stage_name(), pct, note]
+	return "%s %d%%  -  water for %ds more%s" % [get_stage_name(), pct, ceili(water), note]
 
 
-func interact(_player: Node) -> void:
+func interact(player: Node) -> void:
 	if team != GameConfig.Team.RED:
-		_interact_with_neighbor_spot()
+		_interact_with_neighbor_spot(player)
 		return
 	if stage == Stage.EMPTY:
 		if GameState.try_spend(GameConfig.SEED_COST):
 			plant()
+			_play_player_action(player, &"plant", GameConfig.PLANT_SEC)
 		else:
 			Events.show_message.emit("Not enough coins for seeds!")
 	elif stage == Stage.BLOOMING:
 		var amount := harvest()
 		GameState.add_flowers(amount)
 		Events.show_message.emit("+%d flowers" % amount)
-	elif is_thirsty():
+		_play_player_action(player, &"harvest", GameConfig.HARVEST_SEC)
+	elif can_water():
 		water_plant()
+		if plot and plot.has_method("splash_water"):
+			plot.splash_water(self, GameState.get_watering_radius())
+		_play_player_action(player, &"water", GameConfig.WATERING_SEC)
 
 
-func _interact_with_neighbor_spot() -> void:
+func _play_player_action(player: Node, kind: StringName, seconds: float) -> void:
+	if player and player.has_method("play_action"):
+		player.play_action(kind, global_position, seconds)
+
+
+func _interact_with_neighbor_spot(player: Node) -> void:
 	if stage == Stage.BLOOMING and TimeManager.is_night():
 		var amount := harvest()
 		GameState.add_flowers(amount)
 		Events.show_message.emit("Stole %d blue flowers! They sell just as well." % amount)
+		_play_player_action(player, &"harvest", GameConfig.HARVEST_SEC)
 	elif stage == Stage.BLOOMING:
 		Events.show_message.emit("Not in daylight! He'd see you. Come back at night.")
 
@@ -173,6 +264,7 @@ func _interact_with_neighbor_spot() -> void:
 func set_highlighted(on: bool) -> void:
 	_highlighted = on
 	overlay.queue_redraw()
+	_tag.queue_redraw()
 
 
 # --- Drawing --------------------------------------------------------------------
@@ -195,8 +287,13 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, 24.0, WET_COLOR)
 
 
-## Highlight ring, thirsty drop and splash (drawn above the plants).
+## Highlight ring, thirsty drop, pour, splash, water meter and info tag
+## (drawn above the plants).
 func _draw_overlay() -> void:
+	if _pour > 0.0:
+		_draw_pour()
+	if show_details and is_growing():
+		_draw_water_meter()
 	if _highlighted:
 		overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
 		overlay.draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 32, HIGHLIGHT_COLOR, 3.0)
@@ -223,3 +320,48 @@ func load_data(data: Dictionary) -> void:
 	progress = float(data.get("progress", 0.0))
 	water = float(data.get("water", 0.0))
 	_refresh_visual(false)
+
+
+## Drops falling from the watering can onto the plant.
+func _draw_pour() -> void:
+	var t := 1.0 - _pour
+	for i in 6:
+		var phase := fmod(t * 3.0 + i / 6.0, 1.0)
+		var p := Vector2(sin(i * 2.3) * 7.0, lerpf(-46.0, -4.0, phase))
+		overlay.draw_circle(p, 2.2, Color(DROP_COLOR, 0.9))
+
+
+func _water_fraction() -> float:
+	var shown := water
+	if _pour > 0.0:
+		shown = lerpf(_water_before_pour, water, 1.0 - _pour)
+	return clampf(shown / GameConfig.WATER_LASTS_SEC, 0.0, 1.0)
+
+
+## Small bar under the plant: how much water is left.
+func _draw_water_meter() -> void:
+	var rect := Rect2(-13, 7, 26, 5)
+	overlay.draw_rect(rect.grow(1.0), METER_BG)
+	overlay.draw_rect(Rect2(rect.position, Vector2(rect.size.x * _water_fraction(), rect.size.y)), DROP_COLOR)
+	if is_thirsty() and fmod(_time, 0.8) < 0.5:
+		overlay.draw_rect(rect.grow(1.5), THIRSTY_COLOR, false, 1.5)
+
+
+## Tag above the plant you are aiming at: stage, growth bar, water bar.
+func _draw_info_tag() -> void:
+	if not _highlighted or team != GameConfig.Team.RED or stage == Stage.EMPTY:
+		return
+	var font := ThemeDB.fallback_font
+	var box := Rect2(-44, -92, 88, 34) if is_growing() else Rect2(-44, -83, 88, 25)
+	_tag.draw_rect(box, Color(0, 0, 0, 0.7))
+	var title := get_stage_name()
+	if is_growing():
+		title += "  %d/4" % int(stage)
+	_tag.draw_string(font, box.position + Vector2(4, 11), title, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 8, 10, Color.WHITE)
+	var bar_w := box.size.x - 8
+	var growth := 1.0 if stage == Stage.BLOOMING else progress / GameConfig.GROWTH_STAGE_SEC
+	_tag.draw_rect(Rect2(box.position + Vector2(4, 15), Vector2(bar_w, 5)), METER_BG)
+	_tag.draw_rect(Rect2(box.position + Vector2(4, 15), Vector2(bar_w * growth, 5)), GROW_COLOR)
+	if is_growing():
+		_tag.draw_rect(Rect2(box.position + Vector2(4, 24), Vector2(bar_w, 5)), METER_BG)
+		_tag.draw_rect(Rect2(box.position + Vector2(4, 24), Vector2(bar_w * _water_fraction(), 5)), DROP_COLOR)

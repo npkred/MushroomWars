@@ -3,6 +3,25 @@
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/),
 versions follow `application/config/version` in `project.godot`.
 
+## [0.4.0] - 2026-12-12
+### Added
+- **Homestead**: the world now continues west of the shop (x -1440..0, mirrored sketch background) with room for fields, trees and a village.
+- **More fields**: 4 extra fields, bought in order with the new **More Farmland** upgrade (shop Farm tab, or E on a field's FOR SALE sign).
+- **Better watering**: water meter under every growing plant when you're near; an info tag (stage, growth, water) over the plant you're aiming at; a pour animation with the watering can; top up water before it runs out; **hold E** to plant/water/harvest everything in reach (E now prefers plants that need something).
+- **Big Watering Can** upgrade: watering also splashes thirsty plants nearby.
+- **Trees and wood**: chop trees with E (4 chops = 4 wood), they grow back the next morning. Wood shows in the HUD.
+- **Village**: 6 build lots. Build menu with Woodcutter Hut, Farmhand Hut, Guard Hut (each brings a **mushroom helper**) and a Market Stall (sell flowers there; it sells leftovers at dusk).
+- **Helpers**: farmhands farm your fields (paying for seeds), woodcutters chop trees, guards defend your house at night. Workers sleep in their huts at night.
+- **The neighbor hires too**: at dawn he hires one blue minion per helper you have (and one every 3 days anyway, max 3). Minions farm his plot by day and raid your house at night; you and your guards can knock them out (+3 coins).
+- HUD: wood and "Helpers you vs him". `Fx.float_text()` for "+4 wood" pop-ups.
+- Smoke test: fields, watering feel, hold-E, splash, trees, village, every helper job, minions, village save/load. Screenshot tour: watering, village, build menu, night minions.
+### Changed
+- The neighbor turns on a guard that hits him.
+- Interactables can be preferred with `get_interact_priority()` and repeated with `can_repeat_interact()`.
+- `GameConfig.WORLD_SIZE` became `WORLD_RECT`; `WALK_AREA` covers the new land (and a bit more grass at the top).
+- HUD labels shortened to fit the new counters.
+- Save format v4 (wood, village); older saves migrate.
+
 ## [0.3.0] - 2026-12-11
 ### Added
 - Weapons: **Fists** (start), **Sword** (30 coins, 20 dmg, wider reach) and **Bow** (45 coins, 12 dmg, arrows fly 560 px and stop at buildings). Data-driven (`data/weapons/*.tres`, `WeaponCatalog`).

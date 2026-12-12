@@ -5,7 +5,7 @@ extends Node
 ## folder Godot manages; see docs/SAVE_SYSTEM.md for where it is on each OS.
 ##
 ## What is saved:
-##   * GameState  (coins, flowers, day, upgrades)
+##   * GameState  (coins, flowers, wood, day, upgrades, weapons, village)
 ##   * TimeManager (phase + time left)
 ##   * every node in the "saveable" group. Such a node needs:
 ##       - a unique `save_id: String` property
@@ -106,7 +106,14 @@ func _migrate(data: Dictionary) -> Dictionary:
 		gs["equipped_weapon"] = gs.get("equipped_weapon", "fists")
 		data["game_state"] = gs
 		data["version"] = 3
-	# Next format change: add "if version < 4:" here.
+	if version < 4:
+		# v4 added wood and the village. Extra fields/trees load as new.
+		var gs4: Dictionary = data.get("game_state", {})
+		gs4["wood"] = gs4.get("wood", 0)
+		gs4["village"] = gs4.get("village", {})
+		data["game_state"] = gs4
+		data["version"] = 4
+	# Next format change: add "if version < 5:" here.
 	if version > GameConfig.SAVE_VERSION:
 		push_warning("Save is from a newer version of the game (%d)." % version)
 	return data

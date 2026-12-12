@@ -54,6 +54,10 @@ One column = one game asset. Suggested names (also the export folder names):
 | `shop_interior`, `house_interior_red`, `house_interior_blue` | 1 each | Separate 1920x1080 scene per room (= 960x540 in game at 2x). Walls to ~y 460, floor below, door gap at the bottom centre. No furniture in it |
 | `bed_red`, `bed_blue`, `table`, `counter`, `chest_closed`, `chest_open`, `plant_pot` | 1 each | Furniture, drawn at 2x inside the room scene so sizes match |
 | `shopkeeper_idle` | 2-4 | Same size as the mushrooms |
+| `tree`, `stump`, `tree_fall` | 1, 1, 4-6 | 2x size (~240x320); trunk base at the bottom centre |
+| `hut_farmhand`, `hut_woodcutter`, `hut_guard`, `hut_blue`, `market_stall`, `build_site`, `field_sign` | 1 each | 2x size, ~300x300 for huts |
+| `helper_red_*`, `helper_blue_*` (idle, walk, work) | like the mushrooms | Slightly smaller mushrooms (game shows them at 75%) |
+| `watering_can`, `axe`, `spear`, `club` | 1 each | Pointing **right**, handle at the left, 2x size |
 
 Rules that make import painless:
 - **Don't move the camera** between frames or assets. Position = position in the world.

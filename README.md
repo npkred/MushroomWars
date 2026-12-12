@@ -6,7 +6,9 @@ You are a **red mushroom**. Next door lives an **evil blue mushroom**.
 During the **day** you grow flowers and sell them at the shop for coins, then
 spend those coins on upgrades for your **house**, your **farm** and yourself.
 At **night** the neighbor comes to wreck your house. Defend it, and raid
-his house for bonus coins.
+his house for bonus coins. Chop wood, buy more fields and build a village of
+**mushroom helpers** that farm, chop and guard for you, while the neighbor
+hires minions of his own.
 
 Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 
@@ -19,6 +21,10 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | ![bow](docs/screenshots/06_bow_arrow.png) | ![shop interior](docs/screenshots/07_shop_interior.png) |
 | **Your house** | **Neighbor's house (night only)** |
 | ![your house](docs/screenshots/08_red_house_interior.png) | ![neighbor house](docs/screenshots/09_blue_house_interior_night.png) |
+| **Watering: meters, info tag, hold E** | **Your village and helpers** |
+| ![watering](docs/screenshots/10_watering.png) | ![village](docs/screenshots/11_village.png) |
+| **Build menu** | **Night: his minions raid you** |
+| ![build menu](docs/screenshots/12_build_menu.png) | ![minions](docs/screenshots/13_night_minions.png) |
 
 ---
 
@@ -33,7 +39,7 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | Key | Action |
 |-----|--------|
 | WASD / Arrow keys | Move |
-| E | Interact: plant one seed, water, harvest, enter/leave buildings, talk to the shopkeeper, nap, loot, read sign, steal (night) |
+| E | Interact: plant, water, harvest, chop trees, build, buy fields, enter/leave buildings, talk to the shopkeeper, nap, loot, read sign, steal (night). **Hold E** to keep going |
 | Space / J | Attack with your weapon (night only) |
 | Q | Switch weapon (fists / sword / bow) |
 | F5 (in game) | Quick save |
@@ -50,6 +56,7 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | Change a number (HP, prices, day length) | [`data/game_config.gd`](data/game_config.gd) + [`docs/BALANCING.md`](docs/BALANCING.md) |
 | Add/edit an upgrade | [`data/upgrades/`](data/upgrades/) + [`docs/HOW_TO.md`](docs/HOW_TO.md) |
 | Add/edit a weapon | [`data/weapons/`](data/weapons/) + [`docs/HOW_TO.md`](docs/HOW_TO.md) |
+| Add a village building / helper | [`data/buildings/`](data/buildings/) + [`docs/HOW_TO.md`](docs/HOW_TO.md) |
 | Add a room / door | [`scenes/interiors/`](scenes/interiors/) + [`docs/HOW_TO.md`](docs/HOW_TO.md) |
 | Replace or add art | [`docs/ART_AND_ASSETS.md`](docs/ART_AND_ASSETS.md) |
 | Draw new art in OpenToonz | [`docs/OPENTOONZ_PIPELINE.md`](docs/OPENTOONZ_PIPELINE.md) |
@@ -66,19 +73,20 @@ MushroomWars/
 ├── project.godot          Godot project settings (autoloads, input map, window)
 ├── art_source/            Raw art: OpenToonz scenes + PNG exports (Godot ignores this folder)
 ├── assets/                Final art, audio, fonts used by the game
-│   ├── sprites/{characters,buildings,farm,environment,ui,weapons,furniture,interiors}/
+│   ├── sprites/{characters,buildings,farm,environment,ui,weapons,furniture,interiors,village,tools}/
 │   ├── audio/{music,sfx}/
 │   └── fonts/
-├── data/                  Game data: tuning numbers, upgrade + weapon definitions
+├── data/                  Game data: tuning numbers, upgrade, weapon + building definitions
 ├── scenes/                Every scene, with its script right next to it
 │   ├── main/              Play session root (world + HUD + menus)
 │   ├── world/             The overworld map, door/ (enter/leave buildings)
 │   ├── interiors/         Rooms (shop, both houses) + props/ (shopkeeper, bed, chest)
 │   ├── combat/            arrow/
-│   ├── characters/        player/ (red) and neighbor/ (blue)
+│   ├── village/           build_site/ (lots + huts), blue_camp/ (the neighbor's minions)
+│   ├── characters/        player/ (red), neighbor/ (blue), helper/ (both teams' helpers)
 │   ├── buildings/         house/, shop/, town_sign/
 │   ├── farm/              farm_plot/ (soil + spots), crop_spot/ (one plant)
-│   └── ui/                hud/, shop_menu/, title_screen/, game_theme.tres
+│   └── ui/                hud/, shop_menu/, build_menu/, title_screen/, game_theme.tres
 ├── scripts/               Code shared by many scenes
 │   ├── autoload/          Global singletons (Events, GameState, TimeManager, SaveManager, DisplaySettings)
 │   ├── components/        Reusable nodes (HealthComponent)

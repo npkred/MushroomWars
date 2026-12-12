@@ -53,7 +53,7 @@ shape = SubResource("CircleShape2D_interact")
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(0, -40)
 zoom = Vector2(2, 2)
-limit_left = 0
+limit_left = -1440
 limit_top = 0
 limit_right = 1920
 limit_bottom = 1080

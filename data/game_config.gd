@@ -8,6 +8,9 @@ extends RefCounted
 ## docs/BALANCING.md.
 
 enum Team { RED, BLUE }
+## What a mushroom helper does (BuildingData.job, Helper.job). MINION = the
+## neighbor's helper: farms his plot by day, raids your house at night.
+enum HelperJob { NONE, FARMER, WOODCUTTER, GUARD, MINION }
 
 # --- Day / night ----------------------------------------------------------------
 const DAY_LENGTH_SEC := 120.0
@@ -75,18 +78,64 @@ const INTERIOR_TINT := Color(1.0, 0.96, 0.88)
 const CHEST_LOOT_BASE := 10
 const CHEST_LOOT_PER_NIGHT := 5
 
+# --- Farming feel ----------------------------------------------------------------
+## Seconds the player is busy doing a farm/chop action (shows the tool animation).
+const WATERING_SEC := 0.45
+const PLANT_SEC := 0.2
+const HARVEST_SEC := 0.25
+const CHOP_SEC := 0.3
+## Holding E repeats the action on the next spot/tree after this many seconds.
+const INTERACT_REPEAT_SEC := 0.12
+## Water meters show on the spots of plots the player is this close to.
+const SPOT_DETAILS_RANGE := 260.0
+
+# --- Trees / wood -----------------------------------------------------------------
+const CHOPS_PER_TREE := 4
+const WOOD_PER_TREE := 4
+## Felled trees grow back at dawn after this many days.
+const TREE_REGROW_DAYS := 1
+
+# --- Helpers (your mushroom villagers and the neighbor's minions) ----------------
+const HELPER_SPEED := 150.0
+## Seconds a farmhand / the neighbor's minion spends on one farm spot.
+const HELPER_WORK_SEC := 1.2
+## Seconds between a woodcutter's chops.
+const HELPER_CHOP_SEC := 1.0
+## Seconds before a knocked-out helper comes back home.
+const HELPER_RESPAWN_SEC := 20.0
+const HELPER_WORKER_HP := 40
+const GUARD_HP := 70
+const GUARD_DAMAGE := 8
+const GUARD_ATTACK_COOLDOWN := 1.0
+## Guards attack enemies this close to their post (next to your house).
+const GUARD_AGGRO_RANGE := 260.0
+const HELPER_ATTACK_RANGE := 45.0
+## The neighbor's minions.
+const MINION_BASE_HP := 40
+const MINION_HP_PER_NIGHT := 8
+const MINION_BASE_DAMAGE := 3
+const MINION_DAMAGE_PER_NIGHT := 1
+const MINION_ATTACK_COOLDOWN := 1.1
+const MINION_AGGRO_RANGE := 160.0
+const MINION_KO_REWARD_COINS := 3
+## He hires one helper for each one you have (decided at dawn), and at least
+## one every NEIGHBOR_HIRE_EVERY_DAYS days anyway, up to NEIGHBOR_MAX_HELPERS.
+const NEIGHBOR_HIRE_EVERY_DAYS := 3
+const NEIGHBOR_MAX_HELPERS := 3
+
 # --- Camera / display -------------------------------------------------------------
 ## 2.0 = everything drawn twice as big; the camera follows the player.
 const CAMERA_ZOOM := 2.0
 const CAMERA_SMOOTHING_SPEED := 6.0
 
 # --- World ----------------------------------------------------------------------
-const WORLD_SIZE := Vector2(1920, 1080)
-## Rectangle characters can walk in outdoors (pixels, 1920x1080 world).
-## Rooms have their own walk_rect (Interior).
-const WALK_AREA := Rect2(30, 560, 1860, 330)
+## The outdoor world. The original sketch is x 0..1920; v0.4 added the
+## "homestead" west of the shop (x -1440..0: extra fields, trees, village).
+const WORLD_RECT := Rect2(-1440, 0, 3360, 1080)
+## Rectangle characters can walk in outdoors. Rooms have their own walk_rect (Interior).
+const WALK_AREA := Rect2(-1410, 500, 3300, 390)
 
 # --- Saving ---------------------------------------------------------------------
 const SAVE_PATH := "user://savegame.json"
 ## Bump when the save format changes; handle the old one in SaveManager._migrate().
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4

@@ -10,6 +10,9 @@ extends CharacterBody2D
 ## Has the game Camera2D as a child (zoom from GameConfig.CAMERA_ZOOM).
 ## Collides with buildings (physics layer 4) but walks over farm plots.
 ## Stats (speed, damage) come from GameState so upgrades apply instantly.
+## Farm/chop actions call play_action(): a short busy moment with a tool in
+## hand (watering can, axe). Holding E repeats actions on the next spot/tree
+## (interactables opt in with can_repeat_interact()).
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var health: HealthComponent = $HealthComponent
@@ -21,6 +24,10 @@ extends CharacterBody2D
 @onready var camera: Camera2D = $Camera2D
 
 const ARROW_SCENE := preload("res://scenes/combat/arrow/arrow.tscn")
+const TOOL_TEXTURES := {
+	&"water": preload("res://assets/sprites/tools/watering_can.png"),
+	&"chop": preload("res://assets/sprites/tools/axe.png"),
+}
 
 var spawn_position: Vector2
 ## Direction attacks go (last movement direction, normalized).
@@ -34,6 +41,10 @@ var _attack_queued: bool = false
 var _swing_tween: Tween
 var _knocked_out: bool = false
 var _current_interactable: Node = null
+## Seconds left of the current farm/chop action (can't move meanwhile).
+var _busy: float = 0.0
+var _repeat_wait: float = 0.0
+var _tool_tween: Tween
 var _last_prompt: String = ""
 
 
@@ -57,6 +68,13 @@ func _physics_process(delta: float) -> void:
 	if _knocked_out or GameState.is_game_over or frozen:
 		velocity = Vector2.ZERO
 		return
+	if _busy > 0.0:
+		_busy -= delta
+		velocity = Vector2.ZERO
+		if _busy <= 0.0:
+			_show_weapon()
+		_update_interact_prompt()
+		return
 
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = input * GameState.get_player_speed()
@@ -75,6 +93,23 @@ func _physics_process(delta: float) -> void:
 		_perform_attack()
 
 	_update_interact_prompt()
+	_repeat_held_interact(delta)
+
+
+## Holding E keeps planting / watering / harvesting / chopping.
+func _repeat_held_interact(delta: float) -> void:
+	_repeat_wait -= delta
+	if _repeat_wait > 0.0 or not Input.is_action_pressed("interact"):
+		return
+	if is_instance_valid(_current_interactable) and _current_interactable.has_method("can_repeat_interact") \
+			and _current_interactable.can_repeat_interact():
+		_do_interact()
+
+
+func _do_interact() -> void:
+	_repeat_wait = GameConfig.INTERACT_REPEAT_SEC
+	_current_interactable.interact(self)
+	_update_interact_prompt()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -84,9 +119,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		attack()
 	elif event.is_action_pressed("switch_weapon"):
 		GameState.cycle_weapon()
-	elif event.is_action_pressed("interact") and is_instance_valid(_current_interactable):
-		_current_interactable.interact(self)
-		_update_interact_prompt()
+	elif event.is_action_pressed("interact") and is_instance_valid(_current_interactable) and _busy <= 0.0:
+		_do_interact()
 
 
 ## Queues an attack with the equipped weapon. It happens on the next physics
@@ -142,7 +176,7 @@ func enter_area(interior: Interior, destination: Vector2) -> void:
 	current_interior = interior
 	global_position = destination
 	velocity = Vector2.ZERO
-	var bounds := interior.get_bounds() if interior else Rect2(Vector2.ZERO, GameConfig.WORLD_SIZE)
+	var bounds := interior.get_bounds() if interior else GameConfig.WORLD_RECT
 	camera.limit_left = int(bounds.position.x)
 	camera.limit_top = int(bounds.position.y)
 	camera.limit_right = int(bounds.end.x)
@@ -168,18 +202,21 @@ func is_knocked_out() -> bool:
 
 # --- Interaction -----------------------------------------------------------------
 
-## Picks the closest "interactable" in reach, highlights it (if it can be
-## highlighted) and shows its prompt. Prompt text is re-read every frame so
+## Picks the best "interactable" in reach: lowest get_interact_priority()
+## first (e.g. a thirsty plant beats a watered one), then the closest.
+## Highlights it (if it can be highlighted) and shows its prompt. Prompt text is re-read every frame so
 ## live values (growth %) stay current; the signal only fires on changes.
 func _update_interact_prompt() -> void:
 	var best: Node = null
-	var best_dist := INF
+	var best_score := INF
 	for area in interact_area.get_overlapping_areas():
 		if area.is_in_group("interactable") and area.has_method("interact"):
-			var d := global_position.distance_squared_to(area.global_position)
-			if d < best_dist:
+			var score := global_position.distance_squared_to(area.global_position)
+			if area.has_method("get_interact_priority"):
+				score += area.get_interact_priority() * 1.0e6
+			if score < best_score:
 				best = area
-				best_dist = d
+				best_score = score
 	if best != _current_interactable:
 		if is_instance_valid(_current_interactable) and _current_interactable.has_method("set_highlighted"):
 			_current_interactable.set_highlighted(false)
@@ -215,10 +252,50 @@ func _on_died() -> void:
 	Events.player_respawned.emit()
 
 
+# --- Farm / chop actions ------------------------------------------------------
+
+## A short action at `at` (water, plant, harvest, chop): face it, show the
+## tool and stand still for `seconds`. Called by the thing you interact with.
+func play_action(kind: StringName, at: Vector2, seconds: float) -> void:
+	_busy = seconds
+	var dir := at - global_position
+	if absf(dir.x) > 2.0:
+		sprite.flip_h = dir.x < 0
+	Fx.pop(sprite, 0.1)
+	var tex: Texture2D = TOOL_TEXTURES.get(kind)
+	if tex == null:
+		return
+	var left := sprite.flip_h
+	var side := -1.0 if left else 1.0
+	var base := PI if left else 0.0
+	weapon_sprite.texture = tex
+	weapon_sprite.visible = true
+	weapon_sprite.offset = Vector2(-6, -tex.get_size().y / 2.0)
+	weapon_pivot.scale.y = -1.0 if left else 1.0
+	if _tool_tween:
+		_tool_tween.kill()
+	_tool_tween = create_tween()
+	if kind == &"water":
+		# Tip the can over the plant, hold it while it pours, tip it back.
+		weapon_pivot.rotation = base
+		_tool_tween.tween_property(weapon_pivot, "rotation", base + 0.75 * side, seconds * 0.25)
+		_tool_tween.tween_interval(seconds * 0.5)
+		_tool_tween.tween_property(weapon_pivot, "rotation", base, seconds * 0.25)
+	else:
+		weapon_pivot.rotation = base - 1.3 * side
+		_tool_tween.tween_property(weapon_pivot, "rotation", base + 0.5 * side, seconds * 0.5)
+
+
+func is_busy() -> bool:
+	return _busy > 0.0
+
+
 # --- Weapon visuals --------------------------------------------------------------
 
 ## Puts the equipped weapon's sprite in your hand (none for fists).
 func _show_weapon() -> void:
+	if _tool_tween:
+		_tool_tween.kill()
 	var weapon := GameState.get_equipped_weapon()
 	weapon_sprite.texture = weapon.held_texture
 	weapon_sprite.visible = weapon.held_texture != null
@@ -231,7 +308,7 @@ func _show_weapon() -> void:
 
 
 func _aim_weapon() -> void:
-	if _swing_tween and _swing_tween.is_running():
+	if (_swing_tween and _swing_tween.is_running()) or _busy > 0.0:
 		return
 	weapon_pivot.rotation = aim.angle()
 	# Don't draw the weapon upside down when aiming left.

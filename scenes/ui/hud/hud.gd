@@ -7,6 +7,8 @@ const MESSAGE_SECONDS := 3.0
 
 @onready var coins_label: Label = %CoinsLabel
 @onready var flowers_label: Label = %FlowersLabel
+@onready var wood_label: Label = %WoodLabel
+@onready var helpers_label: Label = %HelpersLabel
 @onready var day_label: Label = %DayLabel
 @onready var weapon_icon: TextureRect = %WeaponIcon
 @onready var weapon_label: Label = %WeaponLabel
@@ -24,8 +26,10 @@ var _message_tween: Tween
 
 
 func _ready() -> void:
-	Events.coins_changed.connect(func(v: int) -> void: coins_label.text = "Coins: %d" % v)
-	Events.flowers_changed.connect(func(v: int) -> void: flowers_label.text = "Flowers: %d" % v)
+	Events.coins_changed.connect(func(v: int) -> void: coins_label.text = "Coins %d" % v)
+	Events.flowers_changed.connect(func(v: int) -> void: flowers_label.text = "Flowers %d" % v)
+	Events.wood_changed.connect(func(v: int) -> void: wood_label.text = "Wood %d" % v)
+	Events.helper_hired.connect(func(_t: int, _j: int) -> void: _update_helpers_label.call_deferred())
 	Events.phase_time_changed.connect(_on_phase_time_changed)
 	Events.day_started.connect(_on_day_started)
 	Events.night_started.connect(_on_night_started)
@@ -69,8 +73,10 @@ func show_message(text: String) -> void:
 
 ## Nodes in the world were ready before the HUD, so read their values once.
 func _pull_initial_state() -> void:
-	coins_label.text = "Coins: %d" % GameState.coins
-	flowers_label.text = "Flowers: %d" % GameState.flowers
+	coins_label.text = "Coins %d" % GameState.coins
+	flowers_label.text = "Flowers %d" % GameState.flowers
+	wood_label.text = "Wood %d" % GameState.wood
+	_update_helpers_label()
 	_update_day_label()
 	_on_weapon_equipped(GameState.equipped_weapon)
 	var player := get_tree().get_first_node_in_group("player") as Player
@@ -96,6 +102,13 @@ func _on_area_changed(interior: Node) -> void:
 		show_message(interior.display_name)
 
 
+## "Helpers 2 vs 1": yours against the neighbor's minions (hidden until either has one).
+func _update_helpers_label() -> void:
+	var mine := get_tree().get_nodes_in_group("red_helper").size()
+	var his := get_tree().get_nodes_in_group("minion").size()
+	helpers_label.text = "Helpers %d vs %d" % [mine, his] if mine + his > 0 else ""
+
+
 func _update_day_label() -> void:
 	var phase_name := "Day" if TimeManager.is_day() else "Night"
 	day_label.text = "%s %d" % [phase_name, GameState.day_number]
@@ -116,14 +129,14 @@ func _on_night_started(day: int) -> void:
 
 
 func _on_player_health_changed(current: int, maximum: int) -> void:
-	player_hp_label.text = "You: %d/%d" % [current, maximum]
+	player_hp_label.text = "You %d/%d" % [current, maximum]
 
 
 func _on_house_health_changed(team: int, current: int, maximum: int) -> void:
 	if team == GameConfig.Team.RED:
-		house_hp_label.text = "Your house: %d/%d" % [current, maximum]
+		house_hp_label.text = "House %d/%d" % [current, maximum]
 	else:
-		enemy_house_hp_label.text = "Blue house: %d/%d" % [current, maximum]
+		enemy_house_hp_label.text = "Blue house %d/%d" % [current, maximum]
 
 
 func _toggle_pause() -> void:

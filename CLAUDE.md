@@ -22,7 +22,7 @@ showing the overworld and the flower-growing animation).
    `GameConfig.SAVE_VERSION` bumped + a migration in `SaveManager._migrate()`.
 5. Scripts sit next to their scene (`scenes/<feature>/<thing>/<thing>.gd`).
    Shared code goes in `scripts/`.
-6. World is 1920x1080, origin top-left. Every world sprite is anchored at its
+6. World is `GameConfig.WORLD_RECT` (x -1440..1920, y 0..1080); the sketch part is x 0..1920. Every world sprite is anchored at its
    **bottom-centre** (feet/stem), so y-sorting works. Positions came from
    `reference/sprite_positions.json`.
 7. After any change: run the smoke test (`godot --headless --path . -s res://tests/smoke_test.gd`),
@@ -35,6 +35,9 @@ showing the overworld and the flower-growing animation).
   buildings, 2x follow camera, fullscreen. Save format v2.
 - v0.3.0: weapons (fists/sword/bow, data in `data/weapons/`), interiors (shop, both houses)
   with doors. Save format v3.
+- v0.4.0: world extended west (homestead), 4 buyable fields, watering feedback + hold E,
+  trees/wood, village build lots, helpers (farmhand/woodcutter/guard) and the neighbor's
+  minions. Save format v4.
 - New art comes from the user's OpenToonz work: follow `docs/OPENTOONZ_PIPELINE.md`
   (raw exports in `art_source/exports/`, game-ready in `assets/`).
 - Next up: see `docs/ROADMAP.md`.
@@ -62,5 +65,12 @@ showing the overworld and the flower-growing animation).
   `Combat.try_hit()` (night only, `enemy`/`blue_house` groups).
 - Weapon/furniture/interior art is placeholder from `tools/make_placeholder_art.py`
   (2x, shown at scale 0.5). Rerunning it overwrites those PNGs.
+- `Tree*` and `VillageSite*` node names are save keys (tree_<name>, GameState.village):
+  never rename them. Extra fields use `unlock_level` + `save_id` farm_plot_2..5.
+- Shapes defined as sub_resources in a .tscn are shared by all instances; set
+  `resource_local_to_scene = true` if a script changes them (BuildSite footprint).
+- Farm/chop actions make the player busy (`is_busy()`); attacks wait for it to end.
+- Helpers are spawned at runtime (BuildSite / BlueCamp), not saved; they come back from
+  `GameState.village` and `GameState.get_neighbor_helper_count()`.
 - Scripts run with `-s` (tests) compile before autoloads exist: no `Player`/`House`/etc.
   type hints in `tests/`. Don't `preload()` `UpgradeData` `.tres` in consts (decision 0003).

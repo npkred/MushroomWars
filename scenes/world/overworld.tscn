@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/overworld_background.png" id="1_bg"]
 [ext_resource type="PackedScene" path="res://scenes/farm/farm_plot/farm_plot.tscn" id="2_plot"]
@@ -13,12 +13,22 @@
 [ext_resource type="PackedScene" path="res://scenes/interiors/shop_interior.tscn" id="11_shop_in"]
 [ext_resource type="PackedScene" path="res://scenes/interiors/red_house_interior.tscn" id="12_red_in"]
 [ext_resource type="PackedScene" path="res://scenes/interiors/blue_house_interior.tscn" id="13_blue_in"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/overworld_background_west.png" id="14_bg_west"]
+[ext_resource type="PackedScene" path="res://scenes/world/tree/wood_tree.tscn" id="15_tree"]
+[ext_resource type="PackedScene" path="res://scenes/village/build_site/build_site.tscn" id="16_site"]
+[ext_resource type="PackedScene" path="res://scenes/village/blue_camp/blue_camp.tscn" id="17_camp"]
 
 [node name="Overworld" type="Node2D"]
 
 [node name="Background" type="Sprite2D" parent="."]
 z_index = -100
 texture = ExtResource("1_bg")
+centered = false
+
+[node name="BackgroundWest" type="Sprite2D" parent="."]
+z_index = -100
+position = Vector2(-1440, 0)
+texture = ExtResource("14_bg_west")
 centered = false
 
 [node name="Ground" type="Node2D" parent="."]
@@ -33,6 +43,26 @@ position = Vector2(1165, 856)
 team = 1
 mirrored = true
 save_id = "blue_farm_plot"
+
+[node name="Field2" parent="Ground" instance=ExtResource("2_plot")]
+position = Vector2(-190, 825)
+save_id = "farm_plot_2"
+unlock_level = 1
+
+[node name="Field3" parent="Ground" instance=ExtResource("2_plot")]
+position = Vector2(-190, 695)
+save_id = "farm_plot_3"
+unlock_level = 2
+
+[node name="Field4" parent="Ground" instance=ExtResource("2_plot")]
+position = Vector2(-440, 825)
+save_id = "farm_plot_4"
+unlock_level = 3
+
+[node name="Field5" parent="Ground" instance=ExtResource("2_plot")]
+position = Vector2(-440, 695)
+save_id = "farm_plot_5"
+unlock_level = 4
 
 [node name="YSort" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -76,6 +106,50 @@ position = Vector2(264, 696)
 
 [node name="Neighbor" parent="YSort" instance=ExtResource("9_neighbor")]
 position = Vector2(1155, 736)
+
+[node name="Tree1" parent="YSort" instance=ExtResource("15_tree")]
+position = Vector2(-1350, 590)
+
+[node name="Tree2" parent="YSort" instance=ExtResource("15_tree")]
+position = Vector2(-1365, 760)
+
+[node name="Tree3" parent="YSort" instance=ExtResource("15_tree")]
+position = Vector2(-590, 565)
+
+[node name="Tree4" parent="YSort" instance=ExtResource("15_tree")]
+position = Vector2(-340, 575)
+
+[node name="Tree5" parent="YSort" instance=ExtResource("15_tree")]
+position = Vector2(-95, 565)
+
+[node name="Tree6" parent="YSort" instance=ExtResource("15_tree")]
+position = Vector2(690, 600)
+
+[node name="Tree7" parent="YSort" instance=ExtResource("15_tree")]
+position = Vector2(1250, 575)
+
+[node name="Tree8" parent="YSort" instance=ExtResource("15_tree")]
+position = Vector2(1760, 620)
+
+[node name="VillageSite1" parent="YSort" instance=ExtResource("16_site")]
+position = Vector2(-720, 650)
+
+[node name="VillageSite2" parent="YSort" instance=ExtResource("16_site")]
+position = Vector2(-960, 650)
+
+[node name="VillageSite3" parent="YSort" instance=ExtResource("16_site")]
+position = Vector2(-1200, 650)
+
+[node name="VillageSite4" parent="YSort" instance=ExtResource("16_site")]
+position = Vector2(-720, 835)
+
+[node name="VillageSite5" parent="YSort" instance=ExtResource("16_site")]
+position = Vector2(-960, 835)
+
+[node name="VillageSite6" parent="YSort" instance=ExtResource("16_site")]
+position = Vector2(-1200, 835)
+
+[node name="BlueCamp" parent="YSort" instance=ExtResource("17_camp")]
 
 [node name="ShopInterior" parent="YSort" instance=ExtResource("11_shop_in")]
 position = Vector2(2400, 0)

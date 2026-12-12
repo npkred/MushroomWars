@@ -1,0 +1,62 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/village/blue_camp/blue_camp.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/hut_blue.png" id="2_hut"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hut"]
+size = Vector2(70, 24)
+
+[node name="BlueCamp" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_script")
+
+[node name="Hut1" type="Node2D" parent="."]
+position = Vector2(1400, 705)
+
+[node name="Sprite2D" type="Sprite2D" parent="Hut1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_hut")
+centered = false
+offset = Vector2(-150, -300)
+
+[node name="Body" type="StaticBody2D" parent="Hut1"]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hut1/Body"]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_hut")
+
+[node name="Hut2" type="Node2D" parent="."]
+position = Vector2(1590, 725)
+
+[node name="Sprite2D" type="Sprite2D" parent="Hut2"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_hut")
+centered = false
+offset = Vector2(-150, -300)
+
+[node name="Body" type="StaticBody2D" parent="Hut2"]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hut2/Body"]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_hut")
+
+[node name="Hut3" type="Node2D" parent="."]
+position = Vector2(1480, 880)
+
+[node name="Sprite2D" type="Sprite2D" parent="Hut3"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_hut")
+centered = false
+offset = Vector2(-150, -300)
+
+[node name="Body" type="StaticBody2D" parent="Hut3"]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hut3/Body"]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_hut")

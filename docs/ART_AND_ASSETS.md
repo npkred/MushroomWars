@@ -51,6 +51,19 @@ Replace with OpenToonz art by keeping the file names (and the 2x size, or fix th
 
 Room backgrounds: wall down to y 460 (2x), floor below, exit gap at the bottom centre.
 
+### Placeholder art (v0.4), same tool
+| File | Size (px, 2x) | Used by |
+|------|---------------|---------|
+| `sprites/environment/overworld_background_west.png` | 1440x1080 (1x) | BackgroundWest: the sketch background mirrored, so the seam at x 0 matches |
+| `sprites/environment/tree.png`, `stump.png` | 240x320, 120x80 | WoodTree (trunk base = anchor) |
+| `sprites/farm/field_sign.png` | 150x170 | FOR SALE sign on locked fields |
+| `sprites/village/build_site.png` | 300x150 | Empty build lot |
+| `sprites/village/hut_farmhand.png`, `hut_woodcutter.png`, `hut_guard.png`, `hut_blue.png` | 300x300 | Huts (little mushroom houses with a badge) |
+| `sprites/village/market_stall.png` | 320x280 | Market stall |
+| `sprites/tools/watering_can.png`, `axe.png`, `spear.png`, `club.png` | 90x64, 100x48, 140x24, 90x36 | Player actions + helper tools, pointing right |
+| `sprites/characters/helper_red.png`, `helper_blue.png` | 56x64 (1x) | Helpers (recoloured mushrooms, shown at scale 0.75) |
+| `sprites/ui/wood_icon.png` | 64x64 | Wood icon (for the HUD later) |
+
 ## Replacing a sprite
 - **Same size:** just overwrite the PNG. Done.
 - **New size:** overwrite the PNG, then in the scene set the Sprite2D `offset` to
@@ -65,5 +78,6 @@ Room backgrounds: wall down to y 460 (2x), floor below, exit gap at the bottom c
 - Night sky (stars, moon) instead of the colour tint
 - Real art for weapons, furniture, the 3 rooms and the shopkeeper (now placeholders)
 - Arrow hit / sword slash effects
+- Real trees, huts, market stall, helper mushrooms (walk + work animations), tools
 - UI icons for coins, flowers, each upgrade (`UpgradeData.icon` is ready for them)
 - A font (drop a `.ttf` in `assets/fonts/` and set it in `scenes/ui/game_theme.tres`)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/upgrade_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"farm_more_fields"
+display_name = "More Farmland"
+description = "Buy another field west of the shop: 8 more spots. You can also buy it at its FOR SALE sign."
+category = 1
+max_level = 4
+base_cost = 40
+cost_multiplier = 1.5
+value_per_level = 1.0

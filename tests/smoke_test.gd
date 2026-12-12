@@ -35,6 +35,8 @@ func wait_sec(sec: float) -> void:
 
 ## Attack with the equipped weapon (attacks happen on the next physics frame).
 func swing(player) -> void:
+	while player.is_busy():  # a farm/chop action finishes first
+		await physics_frame
 	player._attack_cooldown = 0.0
 	player.attack()
 	await physics_frame
@@ -43,7 +45,7 @@ func swing(player) -> void:
 
 func _run() -> void:
 	# Fail instead of hanging forever if something stalls.
-	create_timer(60.0).timeout.connect(func() -> void:
+	create_timer(120.0).timeout.connect(func() -> void:
 		print("TIMEOUT"); quit(1))
 	var gs: Node = root.get_node("GameState")
 	var tm: Node = root.get_node("TimeManager")
@@ -261,6 +263,165 @@ func _run() -> void:
 	await wait_sec(0.8)
 	check(player.current_interior == null, "back outside")
 
+	print("Homestead: more fields")
+	tm.advance_phase()
+	await wait_frames(3)
+	check(tm.is_day() and gs.day_number == 3, "(day 3)")
+	var ground = current_scene.get_node("Overworld/Ground")
+	var field2 = ground.get_node("Field2")
+	var field3 = ground.get_node("Field3")
+	check(not field2.is_unlocked() and field2.for_sale_sign.visible, "extra field starts for sale")
+	check(field2.spots[0].collision_layer == 0, "locked field can't be planted")
+	gs.add_coins(500)
+	field3.for_sale_sign.interact(player)
+	check(not field3.is_unlocked(), "fields are bought in order")
+	field2.for_sale_sign.interact(player)
+	check(field2.is_unlocked() and gs.get_field_count() == 2, "buy a field at its FOR SALE sign")
+	check(field2.spots[0].collision_layer == 16 and not field2.for_sale_sign.visible, "bought field can be planted")
+
+	print("Watering feel")
+	player.global_position = field2.global_position + Vector2(0, 10)
+	await wait_frames(3)
+	check(field2.spots[0].show_details, "water meters show near your field")
+	Engine.time_scale = 3.0
+	Input.action_press("interact")
+	for i in 600:  # until nothing in reach needs planting or watering
+		await physics_frame
+		var target = player._current_interactable
+		if i > 10 and not player.is_busy() and (target == null or not target.has_player_action()):
+			break
+	Input.action_release("interact")
+	Engine.time_scale = 1.0
+	var planted_count := 0
+	var all_watered := true
+	for s2 in field2.spots:
+		if s2.stage > 0:
+			planted_count += 1
+			all_watered = all_watered and s2.water > 0.0
+	check(planted_count >= 3, "holding E plants spot after spot (%d)" % planted_count)
+	check(all_watered, "holding E also waters them")
+	await wait_sec(0.6)
+	for s2 in field2.spots:
+		s2.stage = 2
+		s2.water = 0.0
+	field2.spots[2].interact(player)
+	check(field2.spots[1].water == 0.0, "(no splash without the Big Watering Can)")
+	gs.buy_upgrade(&"farm_watering_can")
+	for s2 in field2.spots:
+		s2.water = 0.0
+	field2.spots[2].interact(player)
+	var splashed := 0
+	for s2 in field2.spots:
+		if s2.water > 0.0:
+			splashed += 1
+	check(splashed >= 3, "Big Watering Can splashes nearby plants (%d)" % splashed)
+	field2.spots[3].water = GameConfig.WATER_LASTS_SEC * 0.5
+	check(field2.spots[3].can_water() and field2.spots[3].get_interact_prompt().begins_with("[E] Top up"), "top up water before it runs dry")
+
+	print("Trees and wood")
+	var tree = ysort.get_node("Tree4")
+	var wood_before: int = gs.wood
+	for i in GameConfig.CHOPS_PER_TREE:
+		tree.interact(player)
+	check(not tree.is_standing() and gs.wood == wood_before + GameConfig.WOOD_PER_TREE, "chop a tree for wood")
+	tree.interact(player)
+	check(gs.wood == wood_before + GameConfig.WOOD_PER_TREE, "a stump gives nothing")
+
+	print("Village + helpers")
+	var site1 = ysort.get_node("VillageSite1")
+	site1.interact(player)
+	var bmenu = current_scene.get_node("BuildMenu")
+	check(bmenu.visible and paused, "an empty lot opens the build menu")
+	bmenu.close()
+	gs.wood = 0
+	check(gs.get_build_problem(&"farmhand_hut") == "Not enough wood", "huts need wood")
+	check(not gs.build("VillageSite1", &"farmhand_hut"), "can't build without wood")
+	gs.add_wood(100)
+	gs.add_coins(300)
+	check(BuildingCatalog.all().size() == BuildingCatalog.PATHS.size(), "all buildings load")
+	check(gs.build("VillageSite1", &"farmhand_hut"), "build a farmhand hut")
+	await wait_frames(2)
+	check(site1.helper != null and site1.helper.job == GameConfig.HelperJob.FARMER, "a farmhand moves in")
+	check(site1.body.collision_layer == 8, "the hut is solid")
+	check(not gs.build("VillageSite1", &"guard_hut"), "one building per lot")
+	check(gs.build("VillageSite2", &"woodcutter_hut") and gs.build("VillageSite3", &"guard_hut") \
+		and gs.build("VillageSite4", &"market_stall"), "build woodcutter, guard and market stall")
+	check(not gs.build("VillageSite5", &"market_stall"), "only one market stall")
+	check(gs.get_helper_count() == 3, "three helpers")
+	var camp = ysort.get_node("BlueCamp")
+	check(camp.minions.size() == 0, "the neighbor hires at dawn, not right away")
+
+	player.global_position = Vector2(1500, 600)  # out of the way
+	for s2 in field2.spots:
+		s2.stage = 2
+		s2.water = 0.0
+	var wood_start: int = gs.wood
+	var watered_by_helper := false
+	Engine.time_scale = 4.0
+	for i in 900:
+		await physics_frame
+		for s2 in field2.spots:
+			if s2.water > 0.0:
+				watered_by_helper = true
+		if watered_by_helper and gs.wood > wood_start:
+			break
+	Engine.time_scale = 1.0
+	check(watered_by_helper, "the farmhand waters your plants")
+	check(gs.wood > wood_start, "the woodcutter brings wood")
+
+	var stall = ysort.get_node("VillageSite4")
+	gs.flowers = 0
+	gs.add_flowers(5)
+	var coins_stall: int = gs.coins
+	stall.interact(player)
+	check(gs.flowers == 0 and gs.coins == coins_stall + 5 * gs.get_flower_price(), "sell flowers at the market stall")
+	gs.add_flowers(4)
+	coins_stall = gs.coins
+	tm.advance_phase()
+	await wait_frames(2)
+	check(tm.is_night() and gs.flowers == 0 and gs.coins == coins_stall + 4 * gs.get_flower_price(), "the stall sells leftover flowers at dusk")
+
+	tm.advance_phase()
+	await wait_frames(3)
+	check(tm.is_day() and gs.day_number == 4, "(day 4)")
+	check(camp.minions.size() == 3, "the neighbor hires a minion for each of your helpers")
+	check(tree.is_standing(), "trees grow back at dawn")
+
+	tm.advance_phase()
+	await wait_frames(2)
+	var minion = camp.minions[0]
+	var m_hp: int = minion.health.current_health
+	minion.take_damage(5, player)
+	check(minion.health.current_health == m_hp - 5, "his minions can be hurt")
+	var guard = ysort.get_node("VillageSite3").helper
+	var house_hp: int = red_house.health.current_health
+	var guard_fought := false
+	Engine.time_scale = 4.0
+	for i in 900:
+		await physics_frame
+		for m in camp.minions:
+			if m.health.current_health < m.health.max_health and m != minion:
+				guard_fought = true
+		if guard_fought and red_house.health.current_health < house_hp:
+			break
+	Engine.time_scale = 1.0
+	check(guard_fought, "your guard fights his minions")
+	check(red_house.health.current_health < house_hp, "minions raid your house")
+	check(site1.helper.is_asleep(), "the farmhand sleeps in his hut at night")
+
+	print("Village save/load")
+	check(sm.save_game(), "save with a village")
+	var village_wood: int = gs.wood
+	gs.reset()
+	check(sm.load_game(), "load the village save")
+	change_scene_to_file("res://scenes/main/main.tscn")
+	await wait_frames(6)
+	ysort = current_scene.get_node("Overworld/YSort")
+	check(gs.wood == village_wood and gs.get_helper_count() == 3, "wood and village restored")
+	check(ysort.get_node("VillageSite1").helper != null, "helpers move back in after loading")
+	check(current_scene.get_node("Overworld/Ground/Field2").is_unlocked(), "bought fields stay bought")
+	check(ysort.get_node("BlueCamp").minions.size() == 3, "his minions come back too")
+
 	print("Old (v1) save migrates")
 	var f := FileAccess.open(GameConfig.SAVE_PATH, FileAccess.WRITE)
 	f.store_string(JSON.stringify({"version": 1, "game_state": {"coins": 7, "day_number": 4}, "time": {"phase": 0, "time_left": 50.0}, "nodes": {"farm_plot_1": {"stage": 3, "progress": 2.0}}}))
@@ -272,6 +433,7 @@ func _run() -> void:
 	check(gs.coins == 7 and gs.day_number == 4, "v1 values restored")
 	check(plot.spots[5].stage == 3, "v1 whole-plot crop becomes per-spot crops")
 	check(gs.owned_weapons == [&"fists"], "v1 save gets starting weapon")
+	check(gs.wood == 0 and gs.village.is_empty(), "v1 save gets an empty village")
 
 	print("Game over")
 	change_scene_to_file("res://scenes/main/main.tscn")

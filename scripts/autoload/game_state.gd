@@ -8,14 +8,18 @@ extends Node
 ##
 ## Saved/loaded by SaveManager through to_save_dict() / from_save_dict().
 ## Weapons: owned_weapons + equipped_weapon (definitions in data/weapons/).
+## Village: wood + which building stands on which build site (data/buildings/).
 
 var coins: int = 0
 var flowers: int = 0
+var wood: int = 0
 var day_number: int = 1
 ## upgrade id (StringName) -> current level (int)
 var upgrade_levels: Dictionary = {}
 var owned_weapons: Array[StringName] = [WeaponCatalog.STARTING_WEAPON]
 var equipped_weapon: StringName = WeaponCatalog.STARTING_WEAPON
+## Build site id (String) -> building id (StringName) standing there.
+var village: Dictionary = {}
 var is_game_over: bool = false
 
 
@@ -27,6 +31,8 @@ func _ready() -> void:
 func reset() -> void:
 	coins = GameConfig.START_COINS
 	flowers = 0
+	wood = 0
+	village = {}
 	day_number = 1
 	upgrade_levels = {}
 	owned_weapons = [WeaponCatalog.STARTING_WEAPON]
@@ -39,6 +45,7 @@ func reset() -> void:
 func emit_all() -> void:
 	Events.coins_changed.emit(coins)
 	Events.flowers_changed.emit(flowers)
+	Events.wood_changed.emit(wood)
 	Events.weapon_equipped.emit(equipped_weapon)
 
 
@@ -70,6 +77,60 @@ func sell_all_flowers() -> int:
 	Events.flowers_changed.emit(flowers)
 	add_coins(earned)
 	return earned
+
+
+# --- Wood & village ------------------------------------------------------------
+
+func add_wood(amount: int) -> void:
+	wood += amount
+	Events.wood_changed.emit(wood)
+
+
+func get_building_at(site_id: String) -> BuildingData:
+	return BuildingCatalog.get_by_id(village[site_id]) if village.has(site_id) else null
+
+
+func count_buildings(building_id: StringName) -> int:
+	return village.values().count(building_id)
+
+
+## Why a building can't be built right now ("" = it can).
+func get_build_problem(building_id: StringName) -> String:
+	var data := BuildingCatalog.get_by_id(building_id)
+	if data == null:
+		return "Unknown building"
+	if data.max_count > 0 and count_buildings(building_id) >= data.max_count:
+		return "You already have one"
+	if coins < data.coin_cost:
+		return "Not enough coins"
+	if wood < data.wood_cost:
+		return "Not enough wood"
+	return ""
+
+
+## Pays and records the building. BuildSite and the helpers react to
+## Events.building_built.
+func build(site_id: String, building_id: StringName) -> bool:
+	if village.has(site_id) or get_build_problem(building_id) != "":
+		return false
+	var data := BuildingCatalog.get_by_id(building_id)
+	coins -= data.coin_cost
+	wood -= data.wood_cost
+	Events.coins_changed.emit(coins)
+	Events.wood_changed.emit(wood)
+	village[site_id] = building_id
+	Events.building_built.emit(site_id, building_id)
+	return true
+
+
+## How many of your buildings came with a helper.
+func get_helper_count() -> int:
+	var count := 0
+	for building_id in village.values():
+		var data := BuildingCatalog.get_by_id(building_id)
+		if data and data.job != GameConfig.HelperJob.NONE:
+			count += 1
+	return count
 
 
 # --- Upgrades -------------------------------------------------------------------
@@ -180,6 +241,14 @@ func roll_harvest_amount() -> int:
 		amount += 1
 	return amount
 
+## Your fields: the first one + one per More Farmland level.
+func get_field_count() -> int:
+	return 1 + get_upgrade_level(&"farm_more_fields")
+
+## Watering also waters thirsty spots this close (pixels). 0 = just the one.
+func get_watering_radius() -> float:
+	return get_upgrade_value(&"farm_watering_can")
+
 func get_flower_price() -> int:
 	return GameConfig.FLOWER_SELL_PRICE + int(get_upgrade_value(&"farm_flower_quality"))
 
@@ -189,6 +258,18 @@ func get_neighbor_max_hp() -> int:
 
 func get_neighbor_damage() -> int:
 	return GameConfig.NEIGHBOR_BASE_DAMAGE + GameConfig.NEIGHBOR_DAMAGE_PER_NIGHT * (day_number - 1)
+
+## The neighbor keeps up with your village: one helper for each of yours, and
+## at least one every NEIGHBOR_HIRE_EVERY_DAYS days, up to NEIGHBOR_MAX_HELPERS.
+func get_neighbor_helper_count() -> int:
+	var by_time := (day_number - 1) / GameConfig.NEIGHBOR_HIRE_EVERY_DAYS
+	return mini(GameConfig.NEIGHBOR_MAX_HELPERS, maxi(get_helper_count(), by_time))
+
+func get_minion_max_hp() -> int:
+	return GameConfig.MINION_BASE_HP + GameConfig.MINION_HP_PER_NIGHT * (day_number - 1)
+
+func get_minion_damage() -> int:
+	return GameConfig.MINION_BASE_DAMAGE + GameConfig.MINION_DAMAGE_PER_NIGHT * (day_number - 1)
 
 func get_blue_house_max_hp() -> int:
 	return GameConfig.BLUE_HOUSE_BASE_HP + GameConfig.BLUE_HOUSE_HP_PER_DAY * (day_number - 1)
@@ -203,6 +284,8 @@ func to_save_dict() -> Dictionary:
 	return {
 		"coins": coins,
 		"flowers": flowers,
+		"wood": wood,
+		"village": village.duplicate(),
 		"day_number": day_number,
 		"upgrade_levels": levels,
 		"owned_weapons": owned_weapons.map(func(w: StringName) -> String: return String(w)),
@@ -213,6 +296,12 @@ func to_save_dict() -> Dictionary:
 func from_save_dict(data: Dictionary) -> void:
 	coins = int(data.get("coins", GameConfig.START_COINS))
 	flowers = int(data.get("flowers", 0))
+	wood = int(data.get("wood", 0))
+	village = {}
+	var saved_village: Dictionary = data.get("village", {})
+	for site_id in saved_village:
+		if BuildingCatalog.get_by_id(StringName(saved_village[site_id])):
+			village[String(site_id)] = StringName(saved_village[site_id])
 	day_number = int(data.get("day_number", 1))
 	upgrade_levels = {}
 	var levels: Dictionary = data.get("upgrade_levels", {})

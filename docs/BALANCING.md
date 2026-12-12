@@ -3,7 +3,7 @@
 All numbers: `data/game_config.gd` (general) and `data/upgrades/*.tres` (upgrades).
 Write down **why** you change a number here, so you don't undo a fix later.
 
-## Current values (v0.3.0) and reasons
+## Current values (v0.4.0) and reasons
 | Setting | Value | Why |
 |---------|-------|-----|
 | Day / night length | 120 s / 75 s | Day long enough for 1 harvest + shopping; night short and intense |
@@ -19,6 +19,15 @@ Write down **why** you change a number here, so you don't undo a fix later.
 | Bow | 45 coins, 12 dmg, 0.7 s, 560 px at 750 px/s | ~17 DPS but hits from safety, can hit his house from the road. Lower DPS keeps the sword relevant |
 | Mushroom Muscles | +5 dmg per level, to every weapon | Flat bonus helps fast weapons most |
 | Neighbor's chest | 10 coins + 5 per night after the first, once per night | A smaller, sneakier alternative to the 25-coin raid |
+| More Farmland | 40 / 60 / 90 / 135 coins, 4 fields | A field pays back in ~1 harvest; the 4th costs a few days of farming |
+| Big Watering Can | 20 / 40 coins, splash radius 38 / 76 px | Lv1 = the 2-3 nearest plants, Lv2 = most of a field |
+| Top up water | below 60% | Lets you water ahead without spamming E on full plants |
+| Trees | 4 chops -> 4 wood, regrow next dawn, 8 trees | ~32 wood/day if you chop them all |
+| Woodcutter / Farmhand / Guard / Stall | 20c+6w / 35c+12w / 45c+16w / 30c+10w | Woodcutter first is cheapest so wood snowballs; guard is the night investment |
+| Helper speed / work | 150 px/s, 1.2 s per spot, 1 s per chop | Slower than you: helps, doesn't replace you |
+| Guard | 70 HP, 8 dmg / 1 s, 260 px around your house | Holds one minion, not the neighbor + 3 minions |
+| Minion | 40 HP +8/night, 3 dmg +1/night, +3 coins when KO'd | Weaker than the neighbor, but there can be 3 |
+| Neighbor hires | one per helper you have, at least one per 3 days, max 3, decided at dawn | Arms race: helpers make your days easier but your nights harder |
 | Nap (bed) | full heal, once per day + once per night | Reason to go home between fights, costs walking time |
 
 ## Quick math
@@ -32,3 +41,4 @@ Write down **why** you change a number here, so you don't undo a fix later.
 | 2026-12-11 | Initial values | First playable |
 | 2026-12-11 | v0.2: per-spot planting + watering; seed 2->1, harvest 6/plot -> 2/spot; Bigger Harvest +2 flat -> +25% chance (max 4) | +2 flat per spot would be +16 per plot per level, far too strong |
 | 2026-12-11 | v0.3: weapons (sword 20, bow 12 ranged), chest loot, bed heals; Muscles now applies to every weapon | Give coins more to buy; ranged must not out-DPS melee |
+| 2026-12-12 | v0.4: fields, wood, village, helpers, minions (values above) | First pass; watch the night difficulty with 3 minions |

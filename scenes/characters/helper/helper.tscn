@@ -1,0 +1,46 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/characters/helper/helper.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/helper_red.png" id="2_tex"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="3_health"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
+radius = 9.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
+bg_color = Color(0.95, 0.65, 0.25, 1)
+
+[node name="Helper" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 9
+motion_mode = 1
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2_tex")
+centered = false
+offset = Vector2(-28, -64)
+
+[node name="ToolPivot" type="Node2D" parent="."]
+position = Vector2(4, -22)
+
+[node name="ToolSprite" type="Sprite2D" parent="ToolPivot"]
+scale = Vector2(0.4, 0.4)
+centered = false
+offset = Vector2(-6, -20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("CircleShape2D_feet")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+
+[node name="HealthBar" type="ProgressBar" parent="."]
+offset_left = -18.0
+offset_top = -62.0
+offset_right = 18.0
+offset_bottom = -56.0
+theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
+show_percentage = false

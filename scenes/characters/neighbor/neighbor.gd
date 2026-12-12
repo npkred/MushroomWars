@@ -5,7 +5,8 @@ extends CharacterBody2D
 ##  DAY   -> farms his own plot: plants, waters and harvests one spot at a
 ##           a time (FARM state), otherwise wanders near home.
 ##  NIGHT -> marches to your house and hits it. Chases you if you come close
-##           or if you attack HIS house. Retreats at dawn.
+##           or if you attack HIS house. Retreats at dawn. If one of your
+##           guard helpers hits him he turns on that guard instead.
 ## Gets stronger every night (see GameState.get_neighbor_*()).
 ## Buildings are solid: when he bumps into one he detours "behind" it (up).
 
@@ -26,6 +27,8 @@ var _detour_time: float = 0.0
 var _farm_think: float = 0.0
 var _farm_work: float = 0.0
 var _farm_target: CropSpot = null
+## Who CHASE_PLAYER chases: you, or a guard that hit him.
+var _chase_target: Node2D = null
 
 
 func _ready() -> void:
@@ -69,12 +72,12 @@ func _physics_process(delta: float) -> void:
 					state = State.HOME
 		State.MARCH:
 			if _player_in_aggro(player):
-				state = State.CHASE_PLAYER
+				_start_chase(player)
 			elif _move_toward(red_house.get_attack_point(), GameConfig.NEIGHBOR_SPEED):
 				state = State.ATTACK_HOUSE
 		State.ATTACK_HOUSE:
 			if _player_in_aggro(player):
-				state = State.CHASE_PLAYER
+				_start_chase(player)
 			elif red_house.is_destroyed():
 				state = State.RETREAT
 			elif _attack_cooldown <= 0.0:
@@ -82,14 +85,16 @@ func _physics_process(delta: float) -> void:
 				Fx.pop(sprite, 0.2)
 				red_house.take_damage(GameState.get_neighbor_damage(), self)
 		State.CHASE_PLAYER:
-			if player == null or player.is_knocked_out() \
-					or global_position.distance_to(player.global_position) > GameConfig.NEIGHBOR_AGGRO_RANGE * 1.6:
+			var target = _chase_target if is_instance_valid(_chase_target) else player
+			if target == null or target.is_knocked_out() or not target.visible \
+					or global_position.distance_to(target.global_position) > GameConfig.NEIGHBOR_AGGRO_RANGE * 1.6:
+				_chase_target = null
 				state = State.MARCH
-			elif _move_toward(player.global_position, GameConfig.NEIGHBOR_SPEED, GameConfig.NEIGHBOR_ATTACK_RANGE):
+			elif _move_toward(target.global_position, GameConfig.NEIGHBOR_SPEED, GameConfig.NEIGHBOR_ATTACK_RANGE):
 				if _attack_cooldown <= 0.0:
 					_attack_cooldown = GameConfig.NEIGHBOR_ATTACK_COOLDOWN
 					Fx.pop(sprite, 0.2)
-					player.take_damage(GameState.get_neighbor_damage(), self)
+					target.take_damage(GameState.get_neighbor_damage(), self)
 		State.RETREAT:
 			if _move_toward(home_position, GameConfig.NEIGHBOR_SPEED):
 				state = State.HOME
@@ -137,11 +142,18 @@ func _look_for_farm_job() -> void:
 		state = State.FARM
 
 
-func take_damage(amount: int, _attacker: Node = null) -> void:
+func take_damage(amount: int, attacker: Node = null) -> void:
 	if state == State.KNOCKED_OUT:
 		return
+	if attacker and attacker.is_in_group("red_helper") and state in [State.MARCH, State.ATTACK_HOUSE]:
+		_start_chase(attacker as Node2D)
 	health.take_damage(amount)
 	Fx.hit_flash(sprite)
+
+
+func _start_chase(target: Node2D) -> void:
+	_chase_target = target
+	state = State.CHASE_PLAYER
 
 
 func _player_in_aggro(player: Player) -> bool:
@@ -184,7 +196,7 @@ func _on_day_started(_day: int) -> void:
 
 func _on_own_house_attacked(_attacker: Node) -> void:
 	if state in [State.MARCH, State.ATTACK_HOUSE, State.HOME, State.FARM]:
-		state = State.CHASE_PLAYER
+		_start_chase(_get_player())
 
 
 func _get_player() -> Player:

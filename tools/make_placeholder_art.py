@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw stand-in art for weapons, interiors and furniture.
+"""Draw stand-in art for weapons, interiors, furniture, trees, village and tools.
 
     python3 tools/make_placeholder_art.py
 
@@ -266,8 +266,195 @@ def shopkeeper():
     save(Image.fromarray(src.astype(np.uint8), "RGBA"), "characters/shopkeeper.png")
 
 
+# --- v0.4: homestead, trees, village, tools, helpers -----------------------------
+
+LEAF_DARK = (44, 150, 62, 255)
+BARK = (122, 84, 50, 255)
+STEM = (237, 226, 200, 255)
+STEEL_DARK = (150, 160, 172, 255)
+CAN = (120, 170, 210, 255)
+ORANGE_CAP = (232, 122, 40, 255)
+HELPER_BLUE = (70, 130, 255, 255)
+GREEN_CAP = (90, 170, 70, 255)
+BROWN_CAP = (150, 95, 55, 255)
+GREY_CAP = (140, 140, 150, 255)
+
+
+def background_west():
+    """The homestead west of the shop: the sketch background, mirrored, so the
+    seam at x = 0 matches exactly (road and horizon line up)."""
+    src = Image.open(os.path.join(OUT, "environment/overworld_background.png")).convert("RGBA")
+    west = src.crop((0, 0, 1440, src.height)).transpose(Image.FLIP_LEFT_RIGHT)
+    save(west, "environment/overworld_background_west.png")
+
+
+def tree():
+    img, d = canvas(240, 320)
+    shape(d, [(100, 316), (104, 190), (136, 190), (140, 316)], BARK)  # trunk
+    for (cx, cy, r) in ((120, 110, 92), (60, 150, 52), (180, 150, 52), (120, 60, 62)):
+        shape(d, ellipse_pts(cx, cy, r, r * 0.9), LEAF_DARK)
+    for (cx, cy, r) in ((100, 100, 22), (150, 70, 16), (165, 140, 18), (75, 150, 14)):
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=LEAF)
+    save(img, "environment/tree.png")
+
+
+def stump():
+    img, d = canvas(120, 80)
+    shape(d, [(26, 76), (30, 30), (90, 30), (94, 76)], BARK)
+    shape(d, ellipse_pts(60, 30, 31, 12), (214, 176, 120, 255), width=5)
+    d.arc((44, 22, 76, 38), 0, 360, fill=BARK, width=3)
+    save(img, "environment/stump.png")
+
+
+def text(d, xy, msg, size, fill=BLACK):
+    from PIL import ImageFont
+    font = ImageFont.load_default(size=size)
+    d.text(xy, msg, font=font, fill=fill, anchor="mm")
+
+
+def field_sign():
+    img, d = canvas(150, 170)
+    shape(d, rect_pts(68, 70, 82, 166), WOOD_DARK)  # post
+    shape(d, rect_pts(8, 10, 142, 92), CLOTH)
+    text(d, (75, 36), "FOR", 28)
+    text(d, (75, 68), "SALE", 28, RED_CAP)
+    save(img, "farm/field_sign.png")
+
+
+def build_site():
+    img, d = canvas(300, 150)
+    shape(d, ellipse_pts(150, 95, 140, 48), SOIL)
+    stakes = [(30, 95), (150, 52), (270, 95), (150, 138)]
+    for i, (x, y) in enumerate(stakes):
+        nx, ny = stakes[(i + 1) % 4]
+        d.line([(x, y - 22), (nx, ny - 22)], fill=CLOTH, width=4)
+    for x, y in stakes:
+        shape(d, rect_pts(x - 6, y - 34, x + 6, y), WOOD_DARK, width=5)
+    # little hammer
+    shape(d, rect_pts(140, 82, 150, 118), WOOD, width=4)
+    shape(d, rect_pts(126, 72, 166, 88), STEEL_DARK, width=4)
+    save(img, "village/build_site.png")
+
+
+def hut(name, cap, badge):
+    img, d = canvas(300, 300)
+    shape(d, rect_pts(92, 150, 208, 294), STEM)  # stem
+    shape(d, [(126, 294), (126, 222), (150, 204), (174, 222), (174, 294)], DOOR)  # door
+    d.ellipse((160, 252, 168, 260), fill=BLACK)
+    cap_pts = ellipse_pts(150, 168, 146, 128, 40, np.pi, 2 * np.pi) + [(296, 168), (4, 168)]
+    shape(d, cap_pts, cap)
+    for (cx, cy, r) in ((70, 120, 16), (232, 118, 14), (110, 72, 12), (196, 70, 12)):
+        shape(d, ellipse_pts(cx, cy, r, r * 0.8, 16), SPOTS, width=4)
+    if badge:
+        shape(d, ellipse_pts(150, 112, 32, 32, 24), CLOTH, width=5)
+        badge(d, 150, 112)
+    save(img, f"village/{name}.png")
+
+
+def badge_flower(d, x, y):
+    d.line([(x, y + 4), (x, y + 24)], fill=LEAF, width=5)
+    for a in np.linspace(0, 2 * np.pi, 6, endpoint=False):
+        px, py = x + 10 * np.cos(a), y - 4 + 10 * np.sin(a)
+        d.ellipse((px - 7, py - 7, px + 7, py + 7), fill=RED_CAP, outline=BLACK, width=2)
+    d.ellipse((x - 5, y - 9, x + 5, y + 1), fill=GOLD)
+
+
+def badge_axe(d, x, y):
+    d.line([(x - 14, y + 18), (x + 10, y - 16)], fill=BLACK, width=9)
+    d.line([(x - 14, y + 18), (x + 10, y - 16)], fill=WOOD, width=5)
+    shape(d, [(x + 2, y - 22), (x + 22, y - 14), (x + 14, y + 2), (x + 4, y - 8)], STEEL, width=4)
+
+
+def badge_shield(d, x, y):
+    shape(d, [(x - 18, y - 20), (x + 18, y - 20), (x + 18, y), (x, y + 22), (x - 18, y)], RED_CAP, width=4)
+    d.line([(x, y - 16), (x, y + 14)], fill=GOLD, width=5)
+    d.line([(x - 13, y - 6), (x + 13, y - 6)], fill=GOLD, width=5)
+
+
+def market_stall():
+    img, d = canvas(320, 280)
+    shape(d, rect_pts(30, 70, 44, 270), WOOD_DARK)  # posts
+    shape(d, rect_pts(276, 70, 290, 270), WOOD_DARK)
+    shape(d, rect_pts(16, 170, 304, 272), WOOD)  # counter
+    for x in range(44, 260, 68):
+        shape(d, rect_pts(x, 196, x + 48, 252), WOOD_DARK, width=5)
+    # awning: red/white stripes
+    stripes = 6
+    for i in range(stripes):
+        x0 = 6 + i * 308 / stripes
+        x1 = 6 + (i + 1) * 308 / stripes
+        shape(d, [(x0, 20), (x1, 20), (x1, 80), (x0 + (x1 - x0) / 2, 96), (x0, 80)], RED_CAP if i % 2 == 0 else CLOTH, width=5)
+    # flower pots on the counter
+    for x in (70, 160, 250):
+        shape(d, [(x - 18, 168), (x + 18, 168), (x + 13, 140), (x - 13, 140)], POT, width=4)
+        for fx in (-8, 0, 8):
+            d.line([(x + fx, 140), (x + fx * 1.5, 120)], fill=LEAF, width=4)
+            d.ellipse((x + fx * 1.5 - 6, 108, x + fx * 1.5 + 6, 120), fill=RED_CAP, outline=BLACK, width=2)
+    save(img, "village/market_stall.png")
+
+
+# Tools are drawn pointing RIGHT with the handle on the left, like weapons.
+def watering_can():
+    img, d = canvas(90, 64)
+    shape(d, [(52, 34), (84, 10), (88, 16), (60, 44)], CAN, width=5)  # spout
+    shape(d, rect_pts(10, 22, 58, 60), CAN)  # body
+    d.arc((2, 8, 40, 48), 90, 270, fill=BLACK, width=6)  # handle
+    shape(d, ellipse_pts(86, 12, 6, 6, 12), STEEL_DARK, width=3)
+    save(img, "tools/watering_can.png")
+
+
+def axe():
+    img, d = canvas(100, 48)
+    shape(d, rect_pts(4, 20, 84, 28), WOOD)
+    shape(d, [(64, 4), (92, 8), (96, 24), (92, 40), (64, 44), (72, 24)], STEEL)
+    save(img, "tools/axe.png")
+
+
+def spear():
+    img, d = canvas(140, 24)
+    shape(d, rect_pts(4, 9, 108, 15), WOOD)
+    shape(d, [(104, 3), (136, 12), (104, 21)], STEEL, width=5)
+    save(img, "tools/spear.png")
+
+
+def club():
+    img, d = canvas(90, 36)
+    shape(d, [(4, 14), (40, 10), (86, 4), (88, 32), (40, 26), (4, 22)], BARK)
+    save(img, "tools/club.png")
+
+
+def recolour(src_rel, dst_rel, test, colour):
+    src = np.array(Image.open(os.path.join(OUT, src_rel)).convert("RGBA")).astype(int)
+    r, g, b = src[..., 0], src[..., 1], src[..., 2]
+    mask = test(r, g, b)
+    shade = (r + g + b)[mask] / max(1, (r + g + b)[mask].max())
+    for c in range(3):
+        src[mask, c] = (colour[c] * (0.55 + 0.45 * shade)).clip(0, 255).astype(int)
+    save(Image.fromarray(src.astype(np.uint8), "RGBA"), dst_rel)
+
+
+def helpers():
+    recolour("characters/red_mushroom.png", "characters/helper_red.png",
+             lambda r, g, b: (r > g + 50) & (r > b + 50), ORANGE_CAP)
+    recolour("characters/blue_mushroom.png", "characters/helper_blue.png",
+             lambda r, g, b: (b > r + 60) & (b > g + 60), HELPER_BLUE)
+
+
+def wood_icon():
+    img, d = canvas(64, 64)
+    for y in (24, 44):
+        shape(d, rect_pts(8, y - 9, 50, y + 9), BARK, width=5)
+        shape(d, ellipse_pts(52, y, 8, 9, 16), (214, 176, 120, 255), width=4)
+    save(img, "ui/wood_icon.png")
+
+
 if __name__ == "__main__":
     sword(); bow(); arrow(); fist_icon()
     house_interior("red"); house_interior("blue"); shop_interior()
     bed("red"); bed("blue"); table(); chest(False); chest(True); counter(); plant_pot()
     shopkeeper()
+    # v0.4 (appended so the fixed random seed keeps the older files identical)
+    background_west(); tree(); stump(); field_sign(); build_site()
+    hut("hut_farmhand", GREEN_CAP, badge_flower); hut("hut_woodcutter", BROWN_CAP, badge_axe)
+    hut("hut_guard", GREY_CAP, badge_shield); hut("hut_blue", BLUE_CAP, None)
+    market_stall(); watering_can(); axe(); spear(); club(); helpers(); wood_icon()

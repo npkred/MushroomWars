@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/build_menu/build_menu.gd" id="1_script"]
+
+[node name="BuildMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 5
+script = ExtResource("1_script")

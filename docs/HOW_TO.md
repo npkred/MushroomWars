@@ -46,8 +46,31 @@ Edit `data/game_config.gd`. Write the reason in `docs/BALANCING.md`.
 4. Add a `Door` (`scenes/world/door/door.tscn`) outside at the building's door, with
    `interior` pointing at the room. `access` limits it to day or night.
 
+## Add a village building
+1. Copy a `.tres` in `data/buildings/` (e.g. `guard_hut.tres`) and change `id` (unique,
+   never rename: it is in save files), name, description, `coin_cost`, `wood_cost`,
+   `job` (0 none, 1 farmer, 2 woodcutter, 3 guard), `max_count`, `texture` (2x art,
+   bottom-centre) and `footprint`.
+2. Add its path to `PATHS` in `data/buildings/building_catalog.gd`. It appears in the build menu.
+3. A brand-new behaviour needs a new `GameConfig.HelperJob` value and a branch in
+   `Helper._physics_process()`; a building without a helper reacts in `BuildSite`
+   (see the market stall). Update `docs/GAME_DESIGN.md` + `BALANCING.md`.
+
+## Add a tree, a build lot or a field
+- Tree: instance `scenes/world/tree/wood_tree.tscn` under `Overworld/YSort` with a new
+  name (`Tree9`...). The name is its save key: never rename it later.
+- Build lot: instance `scenes/village/build_site/build_site.tscn` under `YSort`
+  (`VillageSite7`...). Same rule: the name is the save key.
+- Field: instance `farm_plot.tscn` under `Overworld/Ground`, set a new `save_id` and
+  `unlock_level`, and raise `max_level` of `data/upgrades/farm_more_fields.tres`.
+
+## Make something work with "hold E"
+Give the interactable `can_repeat_interact() -> bool` (true while there is more to do)
+and optionally `get_interact_priority() -> int` (0 = pick me first). For an action
+animation call `player.play_action(kind, position, seconds)` from `interact()`.
+
 ## Change the zoom
-`GameConfig.CAMERA_ZOOM` (2.0 = twice as big). The camera is limited to the 1920x1080 world.
+`GameConfig.CAMERA_ZOOM` (2.0 = twice as big). The camera is limited to `GameConfig.WORLD_RECT`.
 
 ## Add more planting spots
 Add a centre to `SPOT_CENTERS` in **both** `scenes/farm/farm_plot/farm_plot.gd` and

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/building_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/hut_woodcutter.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"woodcutter_hut"
+display_name = "Woodcutter Hut"
+description = "A woodcutter moves in and chops trees for you all day."
+coin_cost = 20
+wood_cost = 6
+job = 2
+max_count = 0
+texture = ExtResource("2_tex")
+footprint = Vector2(70, 24)

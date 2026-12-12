@@ -1,0 +1,392 @@
+class_name Helper
+extends CharacterBody2D
+## A mushroom villager. One class for both teams; what it does is its `job`.
+##
+## Yours (RED, living in a village hut, see BuildSite):
+##   FARMER      day: plants (paying SEED_COST), waters and harvests your fields
+##   WOODCUTTER  day: chops the nearest standing tree, wood goes to you
+##   GUARD       night: stands by your house and fights anything blue nearby
+## FARMER and WOODCUTTER walk home at night and sleep in their hut.
+##
+## The neighbor's (BLUE, job MINION, spawned by BlueCamp):
+##   day: farms his plot like he does; night: raids your house, and hits you
+##   or your helpers when you come close. Players and guards can knock them out.
+##
+## Movement is the same cheap steering as the Neighbor: walk straight, detour
+## upward for a moment when a building blocks the way.
+
+const NAMES: Array[String] = ["Morel", "Button", "Truffle", "Chanterelle", "Puffball",
+	"Shiitake", "Enoki", "Porcini", "Oyster", "Inky", "Toadstool", "Russula"]
+const TEXTURES := {
+	GameConfig.Team.RED: preload("res://assets/sprites/characters/helper_red.png"),
+	GameConfig.Team.BLUE: preload("res://assets/sprites/characters/helper_blue.png"),
+}
+const TOOLS := {
+	GameConfig.HelperJob.FARMER: preload("res://assets/sprites/tools/watering_can.png"),
+	GameConfig.HelperJob.WOODCUTTER: preload("res://assets/sprites/tools/axe.png"),
+	GameConfig.HelperJob.GUARD: preload("res://assets/sprites/tools/spear.png"),
+	GameConfig.HelperJob.MINION: preload("res://assets/sprites/tools/club.png"),
+}
+const JOB_NAMES := {
+	GameConfig.HelperJob.FARMER: "farmhand",
+	GameConfig.HelperJob.WOODCUTTER: "woodcutter",
+	GameConfig.HelperJob.GUARD: "guard",
+	GameConfig.HelperJob.MINION: "minion",
+}
+## Seconds to keep steering upward after getting blocked by a building.
+const DETOUR_SEC := 0.6
+## How often (s) an idle worker looks for a job.
+const THINK_SEC := 0.8
+
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var tool_pivot: Node2D = $ToolPivot
+@onready var tool_sprite: Sprite2D = $ToolPivot/ToolSprite
+@onready var health: HealthComponent = $HealthComponent
+@onready var health_bar: ProgressBar = $HealthBar
+@onready var feet: CollisionShape2D = $CollisionShape2D
+
+var team: int = GameConfig.Team.RED
+var job: int = GameConfig.HelperJob.FARMER
+var display_name: String = ""
+var home_position: Vector2
+## Where a guard stands / a minion hits the house, relative to that house.
+var post_offset: Vector2 = Vector2.ZERO
+
+var _target: Node2D = null
+var _work: float = 0.0
+var _cooldown: float = 0.0
+var _detour: float = 0.0
+var _think: float = 0.0
+var _wander: float = 0.0
+var _knocked_out: bool = false
+var _asleep: bool = false
+
+
+## Call before add_child().
+func setup(p_team: int, p_job: int, home: Vector2, index: int) -> void:
+	team = p_team
+	job = p_job
+	home_position = home
+	position = home
+	display_name = NAMES[(index * 5 + p_job * 3 + p_team * 7) % NAMES.size()]
+	post_offset = Vector2(-70 + 70 * (index % 3), 30 + 12 * (index / 3))
+
+
+func _ready() -> void:
+	_wander = randf() * 10.0
+	sprite.texture = TEXTURES[team]
+	tool_sprite.texture = TOOLS.get(job)
+	if team == GameConfig.Team.RED:
+		add_to_group("red_helper")
+		collision_layer = 2
+	else:
+		add_to_group("enemy")
+		add_to_group("minion")
+		collision_layer = 4
+	health.died.connect(_on_died)
+	health.health_changed.connect(func(c: int, m: int) -> void:
+		health_bar.max_value = m
+		health_bar.value = c)
+	Events.night_started.connect(_on_night_started)
+	_reset_hp()
+
+
+func get_job_name() -> String:
+	return JOB_NAMES.get(job, "helper")
+
+
+func is_knocked_out() -> bool:
+	return _knocked_out
+
+
+func is_asleep() -> bool:
+	return _asleep
+
+
+func _physics_process(delta: float) -> void:
+	if _knocked_out or GameState.is_game_over:
+		return
+	_cooldown = maxf(0.0, _cooldown - delta)
+	match job:
+		GameConfig.HelperJob.FARMER:
+			if _worker_sleeps_at_night():
+				_farm(delta)
+		GameConfig.HelperJob.WOODCUTTER:
+			if _worker_sleeps_at_night():
+				_chop_trees(delta)
+		GameConfig.HelperJob.GUARD:
+			_guard()
+		GameConfig.HelperJob.MINION:
+			if TimeManager.is_night():
+				_raid()
+			else:
+				_farm(delta)
+
+
+# --- Workers ------------------------------------------------------------------
+
+## Returns true when it is work time. At night: walk home, then sleep inside.
+func _worker_sleeps_at_night() -> bool:
+	if TimeManager.is_day():
+		if _asleep:
+			_set_asleep(false)
+		return true
+	_release_target()
+	if not _asleep and _move_to(home_position, GameConfig.HELPER_SPEED):
+		_set_asleep(true)
+	return false
+
+
+func _set_asleep(on: bool) -> void:
+	_asleep = on
+	visible = not on
+	feet.set_deferred("disabled", on)
+
+
+func _farm(delta: float) -> void:
+	var spot := _target as CropSpot
+	if spot == null or not is_instance_valid(spot) or not _spot_needs_me(spot):
+		_release_target()
+		_think -= delta
+		if _think <= 0.0:
+			_think = THINK_SEC
+			_claim(_find_spot())
+		if _target == null:
+			_idle_near_home()
+		return
+	if _move_to(spot.global_position + Vector2(0, 6), GameConfig.HELPER_SPEED * 0.8, 6.0):
+		_work += delta
+		_face(spot.global_position)
+		if _work >= GameConfig.HELPER_WORK_SEC:
+			_work = 0.0
+			if team == GameConfig.Team.RED:
+				spot.work_as_helper()
+			else:
+				spot.do_work()
+			Fx.pop(sprite, 0.15)
+			_release_target()
+
+
+func _spot_needs_me(spot: CropSpot) -> bool:
+	if spot.claimed_by != null and spot.claimed_by != self:
+		return false
+	if team != GameConfig.Team.RED:
+		return spot.needs_work()
+	if spot.stage == CropSpot.Stage.EMPTY:
+		return GameState.coins >= GameConfig.SEED_COST
+	return spot.stage == CropSpot.Stage.BLOOMING or spot.can_water()
+
+
+func _find_spot() -> CropSpot:
+	var group := "red_plot" if team == GameConfig.Team.RED else "blue_plot"
+	var best: CropSpot = null
+	var best_dist := INF
+	for plot in get_tree().get_nodes_in_group(group):
+		if not plot.is_unlocked():
+			continue
+		for spot: CropSpot in plot.spots:
+			if spot.claimed_by == null and _spot_needs_me(spot):
+				var d := global_position.distance_squared_to(spot.global_position)
+				if d < best_dist:
+					best = spot
+					best_dist = d
+	return best
+
+
+func _chop_trees(delta: float) -> void:
+	var tree := _target as WoodTree
+	if tree == null or not is_instance_valid(tree) or not tree.is_standing():
+		_release_target()
+		_think -= delta
+		if _think <= 0.0:
+			_think = THINK_SEC
+			_claim(_find_tree())
+		if _target == null:
+			_idle_near_home()
+		return
+	if _move_to(tree.get_chop_point(), GameConfig.HELPER_SPEED, 10.0):
+		_face(tree.global_position)
+		_work += delta
+		if _work >= GameConfig.HELPER_CHOP_SEC:
+			_work = 0.0
+			_swing_tool()
+			var wood := tree.chop()
+			if wood > 0:
+				Fx.float_text(get_parent(), global_position, "+%d wood" % wood, Color(1.0, 0.85, 0.5))
+				_release_target()
+
+
+func _find_tree() -> WoodTree:
+	var best: WoodTree = null
+	var best_dist := INF
+	for tree: WoodTree in get_tree().get_nodes_in_group("tree"):
+		if tree.is_standing() and tree.claimed_by == null:
+			var d := global_position.distance_squared_to(tree.global_position)
+			if d < best_dist:
+				best = tree
+				best_dist = d
+	return best
+
+
+func _claim(target: Node2D) -> void:
+	_target = target
+	_work = 0.0
+	if target:
+		target.claimed_by = self
+
+
+func _release_target() -> void:
+	if is_instance_valid(_target) and "claimed_by" in _target and _target.claimed_by == self:
+		_target.claimed_by = null
+	_target = null
+	_work = 0.0
+
+
+func _idle_near_home() -> void:
+	_wander += get_physics_process_delta_time()
+	_move_to(home_position + Vector2(sin(_wander * 0.6) * 30.0, 18.0), GameConfig.HELPER_SPEED * 0.3)
+
+
+# --- Fighters -----------------------------------------------------------------
+
+func _guard() -> void:
+	if TimeManager.is_day():
+		_idle_near_home()
+		return
+	var house := get_tree().get_first_node_in_group("red_house") as Node2D
+	if house == null:
+		return
+	var post := house.global_position + post_offset
+	var enemy := _nearest_in_group("enemy", post, GameConfig.GUARD_AGGRO_RANGE)
+	if enemy:
+		_fight(enemy, GameConfig.GUARD_DAMAGE, GameConfig.GUARD_ATTACK_COOLDOWN)
+	else:
+		_move_to(post, GameConfig.HELPER_SPEED)
+
+
+func _raid() -> void:
+	var house = get_tree().get_first_node_in_group("red_house")
+	if house == null or house.is_destroyed():
+		_move_to(home_position, GameConfig.HELPER_SPEED)
+		return
+	var victim := _pick_raid_victim()
+	if victim:
+		_fight(victim, GameState.get_minion_damage(), GameConfig.MINION_ATTACK_COOLDOWN)
+	elif _move_to(house.get_attack_point() + Vector2(post_offset.x, 0), GameConfig.HELPER_SPEED):
+		if _cooldown <= 0.0:
+			_cooldown = GameConfig.MINION_ATTACK_COOLDOWN
+			_swing_tool()
+			house.take_damage(GameState.get_minion_damage(), self)
+
+
+## The player or one of your helpers, if close enough to bother with.
+func _pick_raid_victim() -> Node2D:
+	var player = get_tree().get_first_node_in_group("player")
+	if player and not player.is_knocked_out() and player.current_interior == null \
+			and global_position.distance_to(player.global_position) <= GameConfig.MINION_AGGRO_RANGE:
+		return player
+	return _nearest_in_group("red_helper", global_position, GameConfig.MINION_AGGRO_RANGE)
+
+
+## Closest visible, standing member of `group` within `radius` of `center`.
+func _nearest_in_group(group: String, center: Vector2, radius: float) -> Node2D:
+	var best: Node2D = null
+	var best_dist := radius
+	for node: Node2D in get_tree().get_nodes_in_group(group):
+		if node == self or not node.visible:
+			continue
+		if node.has_method("is_knocked_out") and node.call("is_knocked_out"):
+			continue
+		var d := center.distance_to(node.global_position)
+		if d <= best_dist:
+			best = node
+			best_dist = d
+	return best
+
+
+func _fight(enemy: Node2D, damage: int, cooldown: float) -> void:
+	if _move_to(enemy.global_position, GameConfig.HELPER_SPEED, GameConfig.HELPER_ATTACK_RANGE):
+		_face(enemy.global_position)
+		if _cooldown <= 0.0:
+			_cooldown = cooldown
+			_swing_tool()
+			enemy.take_damage(damage, self)
+
+
+func take_damage(amount: int, _attacker: Node = null) -> void:
+	if _knocked_out or _asleep:
+		return
+	health.take_damage(amount)
+	Fx.hit_flash(sprite)
+
+
+func _reset_hp() -> void:
+	match job:
+		GameConfig.HelperJob.GUARD:
+			health.setup(GameConfig.GUARD_HP)
+		GameConfig.HelperJob.MINION:
+			health.setup(GameState.get_minion_max_hp())
+		_:
+			health.setup(GameConfig.HELPER_WORKER_HP)
+
+
+func _on_night_started(_day: int) -> void:
+	if not _knocked_out:
+		_reset_hp()
+
+
+func _on_died() -> void:
+	_knocked_out = true
+	_release_target()
+	visible = false
+	feet.set_deferred("disabled", true)
+	if team == GameConfig.Team.BLUE:
+		GameState.add_coins(GameConfig.MINION_KO_REWARD_COINS)
+		Events.show_message.emit("Knocked out a blue minion! +%d coins" % GameConfig.MINION_KO_REWARD_COINS)
+	else:
+		Events.show_message.emit("%s the %s got knocked out!" % [display_name, get_job_name()])
+	await get_tree().create_timer(GameConfig.HELPER_RESPAWN_SEC).timeout
+	global_position = home_position
+	_reset_hp()
+	_knocked_out = false
+	visible = true
+	feet.set_deferred("disabled", false)
+
+
+# --- Movement & looks ---------------------------------------------------------
+
+## Moves toward target. Returns true once within stop_distance.
+func _move_to(target: Vector2, speed: float, stop_distance: float = 8.0) -> bool:
+	var to_target := target - global_position
+	if to_target.length() <= stop_distance:
+		velocity = Vector2.ZERO
+		return true
+	var dir := to_target.normalized()
+	if _detour > 0.0:
+		_detour -= get_physics_process_delta_time()
+		dir = (dir + Vector2(0, -1.5)).normalized()
+	velocity = dir * speed
+	_face(target)
+	var before := global_position
+	move_and_slide()
+	if get_slide_collision_count() > 0 \
+			and global_position.distance_to(before) < speed * get_physics_process_delta_time() * 0.5:
+		_detour = DETOUR_SEC
+	global_position = global_position.clamp(GameConfig.WALK_AREA.position, GameConfig.WALK_AREA.end)
+	return false
+
+
+func _face(point: Vector2) -> void:
+	var dx := point.x - global_position.x
+	if absf(dx) > 2.0:
+		var left := dx < 0
+		sprite.flip_h = left
+		tool_pivot.scale.x = -1.0 if left else 1.0
+
+
+func _swing_tool() -> void:
+	Fx.pop(sprite, 0.15)
+	var tween := create_tween()
+	tween.tween_property(tool_pivot, "rotation", -0.9, 0.06)
+	tween.tween_property(tool_pivot, "rotation", 0.5, 0.1)
+	tween.tween_property(tool_pivot, "rotation", 0.0, 0.1)

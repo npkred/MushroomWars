@@ -15,6 +15,8 @@ const PATHS: Array[String] = [
 	"res://data/upgrades/farm_fertilizer.tres",
 	"res://data/upgrades/farm_bigger_harvest.tres",
 	"res://data/upgrades/farm_flower_quality.tres",
+	"res://data/upgrades/farm_more_fields.tres",
+	"res://data/upgrades/farm_watering_can.tres",
 	# Player
 	"res://data/upgrades/player_strength.tres",
 	"res://data/upgrades/player_boots.tres",

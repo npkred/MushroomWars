@@ -14,6 +14,14 @@ signal flowers_changed(new_amount: int)
 signal upgrade_purchased(upgrade_id: StringName, new_level: int)
 signal weapon_purchased(weapon_id: StringName)
 signal weapon_equipped(weapon_id: StringName)
+signal wood_changed(new_amount: int)
+
+# --- Village / helpers -------------------------------------------------------
+## A build site was clicked: open the build menu for it.
+signal open_build_menu_requested(site_id: String)
+signal building_built(site_id: String, building_id: StringName)
+## A helper moved in (team = GameConfig.Team, job = GameConfig.HelperJob).
+signal helper_hired(team: int, job: int)
 
 # --- Day / night cycle ---------------------------------------------------------
 signal day_started(day_number: int)

@@ -37,6 +37,9 @@ One screen, side-on view, 1920x1080. Left to right:
 | Neighbor's farm plot (mirrored) | right of his house | He farms it by day; you can steal his blooms at night |
 | Blue mushroom (neighbor) | by his farm | The enemy AI |
 | TOWN sign | far right | Future area (not built yet) |
+| **Homestead** (west of the shop) | far left, new in v0.4 | 4 fields for sale, trees, your village (6 lots) |
+| Neighbor's camp | right of his farm | His minion huts appear as he hires |
+| Trees | all over | Chop for wood; they grow back the next morning |
 | Road | along the bottom | Decoration for now |
 
 ## Characters
@@ -70,6 +73,37 @@ The world keeps going outside (the night timer runs, the neighbor keeps attackin
 | Shop | day | Shopkeeper behind the counter: E opens the shop menu |
 | Your house | always | Bed: nap to heal to full, once per day and once per night |
 | Neighbor's house | night | His chest: coins once per night (10 + 5 per night after the first) |
+
+## Fields, watering and wood (v0.4)
+- **More fields:** the 4 fields west of the shop are FOR SALE. Buy them in order
+  at their sign (E) or with More Farmland in the shop (40 / 60 / 90 / 135 coins).
+- **Watering you can see:** near your field every growing plant shows a blue
+  water meter (red outline = thirsty). The plant E will use has a yellow ring and
+  a tag: stage, growth bar, water bar. Watering takes a short moment: the can
+  tips, drops fall, the meter fills. You can top up below 60%.
+- **Hold E:** E picks a plant that needs something first, so holding E plants,
+  waters and harvests everything in reach.
+- **Big Watering Can** (shop): watering splashes the thirsty plants around it.
+- **Wood:** chop a tree with E (4 chops, hold E) for 4 wood. Stumps grow back at dawn.
+
+## Village and helpers (v0.4)
+Six build lots west of your fields. E on a lot opens the build menu:
+
+| Building | Cost | What you get |
+|----------|------|--------------|
+| Woodcutter Hut | 20 coins + 6 wood | A woodcutter who chops trees all day (wood goes to you) |
+| Farmhand Hut | 35 coins + 12 wood | A farmhand who plants (with your coins), waters and harvests your fields |
+| Guard Hut | 45 coins + 16 wood | A guard who defends your house at night |
+| Market Stall (max 1) | 30 coins + 10 wood | Sell flowers in the village; sells your leftovers at dusk |
+
+Workers go home at dusk and sleep in their hut. Helpers that get knocked out
+come back after 20 s.
+
+**The neighbor hires too.** Every dawn he hires blue minions: one for each
+helper you have, and at least one every 3 days anyway (max 3). A blue hut
+appears in his camp for each. By day they farm his plot; at night they raid your
+house and attack you or your helpers if you come close. Knock one out: +3 coins.
+So helpers make your days easier and your nights harder: build guards too.
 
 ## Farming
 Each plot has **8 spots** (2 per furrow), planted **one seed at a time**: walk up,
@@ -106,6 +140,8 @@ by day; at night you can **steal** his blooming flowers (2 each).
 | Farm | Fertilizer | +25% growth speed | 5 |
 | Farm | Bigger Harvest | +25% chance of 1 extra flower per spot | 4 |
 | Farm | Prettier Flowers | +1 coin per flower | 4 |
+| Farm | More Farmland | +1 field (8 spots) | 4 |
+| Farm | Big Watering Can | Watering splashes plants within 38 px per level | 2 |
 | Mushroom | Mushroom Muscles | +5 damage with every weapon | 5 |
 | Mushroom | Mushroom Boots | +30 move speed | 3 |
 
@@ -127,7 +163,7 @@ Silly, not scary.
 ## Open questions
 - Should the neighbor also trample your flowers at night (revenge for stealing)?
 - Arrow ammo (bought in the shop)? Should the neighbor get weapons too?
-- Should watering need a watering can that you refill at a well?
-- More farm plots as an upgrade (needs room on screen, or a scrolling map)?
+- Should watering need water from a well (refill the can)?
+- Should minions also trample or steal from your fields?
 - What is in TOWN? More shops, quests, a second neighbor?
 - Should there be a real "win"?

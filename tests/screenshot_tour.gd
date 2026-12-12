@@ -117,5 +117,47 @@ func _run() -> void:
 	await wait(0.8)
 	await shot("09_blue_house_interior_night")
 
+	# v0.4: homestead (fields, watering, trees, village, helpers).
+	player.enter_area(null, Vector2(-300, 760))
+	tm.advance_phase()  # day
+	gs.add_coins(600)
+	gs.add_wood(80)
+	gs.buy_upgrade(&"farm_more_fields")
+	gs.buy_upgrade(&"farm_more_fields")
+	var ground = current_scene.get_node("Overworld/Ground")
+	var ysort = current_scene.get_node("Overworld/YSort")
+	var field2 = ground.get_node("Field2")
+	for i in field2.spots.size():
+		field2.spots[i].stage = [1, 2, 3, 4, 5, 2, 3, 1][i]
+		field2.spots[i].water = [0.0, 14.0, 6.0, 20.0, 0.0, 3.0, 0.0, 18.0][i]
+		field2.spots[i]._refresh_visual(false)
+	player.global_position = field2.global_position + Vector2(24, 10)
+	await wait(1.0)
+	var thirsty = field2.spots[6]  # next to the player, so E picks it
+	thirsty.interact(player)
+	await wait(0.18)
+	await shot("10_watering")
+
+	gs.build("VillageSite1", &"farmhand_hut")
+	gs.build("VillageSite2", &"woodcutter_hut")
+	gs.build("VillageSite4", &"guard_hut")
+	gs.build("VillageSite5", &"market_stall")
+	ysort.get_node("Tree3").felled_on_day = gs.day_number
+	ysort.get_node("Tree3")._refresh()
+	player.global_position = Vector2(-900, 760)
+	await wait(4.0)
+	await shot("11_village")
+	ysort.get_node("VillageSite3").interact(player)
+	await wait(0.4)
+	await shot("12_build_menu")
+	current_scene.get_node("BuildMenu").close()
+
+	tm.advance_phase()  # night: he hires at the next dawn, so skip a full day
+	tm.advance_phase()
+	tm.advance_phase()
+	player.global_position = Vector2(560, 760)
+	await wait(7.0)
+	await shot("13_night_minions")
+
 	sm.delete_save()
 	quit(0)

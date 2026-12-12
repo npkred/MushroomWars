@@ -1,0 +1,35 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/village/build_site/build_site.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/build_site.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_site"]
+radius = 70.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_footprint"]
+resource_local_to_scene = true
+size = Vector2(70, 24)
+
+[node name="BuildSite" type="Area2D"]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_tex")
+centered = false
+offset = Vector2(-150, -120)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -10)
+shape = SubResource("CircleShape2D_site")
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_footprint")
