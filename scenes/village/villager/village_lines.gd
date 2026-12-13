@@ -4,9 +4,9 @@ extends RefCounted
 ## and cheers. Pure data; the villages pick lines with their own RNG.
 
 const RED_NAMES: Array[String] = ["Shroomie", "Capsworth", "Gilly", "Sporeen", "Mossimo", "Fungella",
-	"Stemuel", "Toady", "Puffy", "Morella", "Champi", "Truffina", "Agaric", "Lil' Cap", "Myco",
+	"Stemuel", "Porcini", "Puffy", "Morella", "Champi", "Truffina", "Agaric", "Lil' Cap", "Myco",
 	"Brownie", "Cremini", "Hyphae", "Velvet", "Nameko", "Spotty", "Bolete"]
-const BLUE_NAMES: Array[String] = ["Bluebert", "Indigus", "Smurfo", "Cobalto", "Azura", "Navyn",
+const BLUE_NAMES: Array[String] = ["Bluebert", "Indigus", "Ceruleo", "Cobalto", "Azura", "Navyn",
 	"Teal-y", "Sapphro"]
 
 ## Two villagers talking: [first line, answer].

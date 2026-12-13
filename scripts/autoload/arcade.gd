@@ -54,14 +54,14 @@ const RECORD_KEYS: Array[String] = ["high_score", "best_level", "best_day"]
 const CALLOUT_PRIORITY := {&"hit": 0, &"crit": 1, &"ko": 2, &"troll": 2, &"epic": 3}
 
 const CRIT_TEXTS: Array[String] = ["CRIT!", "SPLAT!", "BONK!", "WHAM!", "KAPOW!", "CRUNCH!", "BOOM!"]
-const DODGE_TEXTS: Array[String] = ["NOPE!", "MISSED ME!", "TOO SLOW!", "NICE TRY", "LOL NO"]
+const DODGE_TEXTS: Array[String] = ["NOPE!", "MISSED ME!", "TOO SLOW!", "NICE TRY", "WHOOSH!"]
 const MINION_KO_TEXTS: Array = [["SPLAT!", &"ko"], ["SQUISHED!", &"ko"], ["POP!", &"ko"], ["BYE BYE!", &"troll"], ["YOINK!", &"troll"]]
-const NEIGHBOR_KO_TEXTS: Array = [["OWNED!", &"ko"], ["GET REKT!", &"ko"], ["K.O.!", &"ko"], ["U MAD?", &"troll"], ["PROBLEM?", &"troll"], ["SIT DOWN!", &"ko"]]
-const MULTI_KO_TEXTS: Array[String] = ["", "", "DOUBLE KO!", "TRIPLE KO!", "MEGA KO!", "MUSHROOM MASSACRE!"]
-const RAID_TEXTS: Array[String] = ["RAIDED!", "TROLOLO!", "HOUSE PARTY!", "NO HOUSE 4 U", "FLATTENED!"]
-const FAIL_TEXTS: Array[String] = ["EPIC FAIL", "FAIL", "RAGE QUIT?", "BRB", "WASTED"]
+const NEIGHBOR_KO_TEXTS: Array = [["BONKED!", &"ko"], ["SQUASHED!", &"ko"], ["K.O.!", &"ko"], ["GET OFF MY LAWN!", &"troll"], ["STAY DOWN!", &"troll"], ["SIT DOWN!", &"ko"]]
+const MULTI_KO_TEXTS: Array[String] = ["", "", "DOUBLE KO!", "TRIPLE KO!", "MEGA KO!", "SPORE STORM!"]
+const RAID_TEXTS: Array[String] = ["RAIDED!", "HOME WRECKED!", "HOUSE PARTY!", "KNOCK KNOCK!", "FLATTENED!"]
+const FAIL_TEXTS: Array[String] = ["OOF!", "WHOOPS!", "FACEPLANT!", "OUCH!", "TRY AGAIN!"]
 const GOLDEN_TEXTS: Array[String] = ["BLING!", "JACKPOT!", "$$$", "SHINY!"]
-const MULT_MILESTONE_TEXTS: Array[String] = ["ON FIRE!", "UNSTOPPABLE!", "GODLIKE!"]
+const MULT_MILESTONE_TEXTS: Array[String] = ["ON FIRE!", "UNSTOPPABLE!", "SPORE-TACULAR!"]
 
 var score: int = 0
 var multiplier: float = 1.0
@@ -578,7 +578,7 @@ func _on_boss_defeated() -> void:
 		return
 	_gain(GameConfig.SCORE_BOSS_DEFEATED, GameConfig.XP_BOSS_DEFEATED, 0.0, _player_pos(), &"boss")
 	reset_callout_limit()
-	shout("EPIC WIN!", &"epic")
+	shout("BIG WIN!", &"epic")
 
 
 func _on_powerup_collected(_id: StringName) -> void:
