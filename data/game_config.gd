@@ -190,7 +190,7 @@ const BLOOD_MOON_REWARD_MULT := 2
 # --- Saving ---------------------------------------------------------------------
 const SAVE_PATH := "user://savegame.json"
 ## Bump when the save format changes; handle the old one in SaveManager._migrate().
-const SAVE_VERSION := 8
+const SAVE_VERSION := 9  # v0.9 [RUN]: the "run" section (grudge, strikes, nights to win, won/endless)
 
 
 # =============================================================================
@@ -1036,6 +1036,90 @@ const _V09_ID_SECTION := true
 
 # --- v0.9 [RUN] run goal, legacy unlocks, grudge levels: add below ---
 const _V09_RUN_SECTION := true
+## THE RUN (GameState "run" vars, Main/Run). A run lasts RUN_NIGHTS nights; the last one is
+## the FINAL NIGHT (a blood-moon finale: MEGA BLUE + one more raid wave). See its dawn with
+## your Town Hall standing = "HE MOVED OUT!" (victory). Or win early: flatten his house on
+## RUN_STRIKES_TO_WIN different nights ("three strikes"). Lose = the Town Hall falls.
+## Why 12: a day + night is 2 min of game clock, so 12 nights = 24 min, + ~20-25% in the
+## shop/build/town menus and perk cards (they pause the clock) = a 28-32 min NORMAL run.
+## Blood moons on nights 5 and 10 are the mid-run exams, night 12 the finale.
+const RUN_NIGHTS := 12
+const RUN_STRIKES_TO_WIN := 3
+## The final night: this many extra raid waves on top of the night's normal count.
+const RUN_FINAL_EXTRA_WAVES := 1
+## A v8 save that is already past (or close to) RUN_NIGHTS gets at least this many nights left.
+const RUN_MIGRATION_MIN_NIGHTS_LEFT := 2
+## Real seconds between the winning moment and the victory screen (see the house fall / the sunrise).
+const RUN_VICTORY_DELAY_SEC := 2.4
+## The badge's "FINAL NIGHT" warning grows big for this long at dusk.
+const RUN_FINAL_WARNING_SEC := 3.0
+
+## GRUDGE LEVELS (a challenge ladder, like ascensions): picked on the new-run panel, saved with
+## the run. Level N switches on modifiers 1..N (cumulative). Winning at N unlocks N+1
+## (Legacy.grudge_unlocked). Grudge 0 = the plain game. Numbers below, applied in GameState.
+const GRUDGE_MAX := 10
+const GRUDGE_LEVELS: Array[Dictionary] = [
+	{"id": &"thick_skulls", "name": "Thick Skulls", "desc": "Enemies have +15% HP."},
+	{"id": &"armed", "name": "Armed and Dangerous", "desc": "The neighbor carries his blaster from night 1."},
+	{"id": &"cheap_flowers", "name": "Flower Glut", "desc": "Flowers sell for 1 coin less."},
+	{"id": &"extra_wave", "name": "Reinforcements", "desc": "One more raid wave every night."},
+	{"id": &"hard_hitters", "name": "Hard Hitters", "desc": "Enemies deal +15% damage."},
+	{"id": &"stingy", "name": "Stingy Neighbor", "desc": "Knockouts pay 25% fewer coins."},
+	{"id": &"mobs", "name": "Angry Mobs", "desc": "Raid waves are 20% bigger."},
+	{"id": &"mega_mega", "name": "MEGA MEGA BLUE", "desc": "MEGA BLUE has +35% HP and hits 20% harder."},
+	{"id": &"thin_walls", "name": "Thin Walls", "desc": "Your Town Hall has 20% less HP."},
+	{"id": &"blood_feud", "name": "Blood Feud", "desc": "A blood moon every 3rd night."},
+]
+const GRUDGE_ENEMY_HP_MULT := 1.15
+const GRUDGE_NEIGHBOR_GUN_NIGHT := 1
+const GRUDGE_FLOWER_PRICE_CUT := 1
+const GRUDGE_EXTRA_WAVES := 1
+const GRUDGE_ENEMY_DAMAGE_MULT := 1.15
+const GRUDGE_KO_COINS_MULT := 0.75
+const GRUDGE_WAVE_SIZE_MULT := 1.2
+const GRUDGE_BOSS_HP_MULT := 1.35
+const GRUDGE_BOSS_DAMAGE_MULT := 1.2
+const GRUDGE_TOWN_HALL_HP_MULT := 0.8
+const GRUDGE_BLOOD_MOON_EVERY := 3
+
+## LEGACY (meta progression, the Legacy autoload, user://legacy.json): every finished run
+## pays legacy points, spent on permanent unlocks on the title screen's LEGACY screen.
+## Points = (nights survived x PER_NIGHT + your KOs / KOS_PER_POINT + strikes x PER_STRIKE
+## + MEGA BLUEs beaten x PER_BOSS + a win: WIN + WIN_PER_GRUDGE x grudge level)
+## x the difficulty's reward multiplier (EASY 0.8 .. BRUTAL 1.5), rounded.
+## A loss on night 6 pays ~15, a grudge-0 win ~60, a grudge-5 win ~120.
+const LEGACY_PATH := "user://legacy.json"
+const LEGACY_POINTS_PER_NIGHT := 2
+const LEGACY_KOS_PER_POINT := 10
+const LEGACY_POINTS_PER_STRIKE := 3
+const LEGACY_POINTS_PER_BOSS := 5
+const LEGACY_WIN_POINTS := 20
+const LEGACY_WIN_POINTS_PER_GRUDGE := 10
+## The unlocks (ids are keys in legacy.json: never rename). kind: &"start" (applied by
+## GameState.reset() for a new run), &"stat" (Arcade state mods, GameState.get_run_mods()),
+## &"rule" (read by a GameState getter), &"cosmetic" (looks only; can be switched off).
+## `value` is the number the effect uses. Icons: res paths (drawn on the LEGACY cards).
+const LEGACY_UNLOCKS: Array[Dictionary] = [
+	{"id": &"nest_egg", "name": "Nest Egg", "desc": "Start every run with +40 coins.", "cost": 10, "kind": &"start", "value": 40, "icon": "res://assets/sprites/ui/hd/coin.png"},
+	{"id": &"woodpile", "name": "Woodpile", "desc": "Start every run with +20 wood.", "cost": 10, "kind": &"start", "value": 20, "icon": "res://assets/sprites/ui/hd/wood.png"},
+	{"id": &"scavenger", "name": "Scavenger", "desc": "Supply crates hold +30% coins.", "cost": 12, "kind": &"stat", "value": 1.3, "icon": "res://assets/sprites/ui/medals/silver_crate.png"},
+	{"id": &"quick_feet", "name": "Quick Feet", "desc": "Walk 8% faster.", "cost": 15, "kind": &"stat", "value": 1.08, "icon": "res://assets/sprites/ui/hd/up_boots.png"},
+	{"id": &"thick_cap", "name": "Thick Cap", "desc": "+20 max HP.", "cost": 15, "kind": &"stat", "value": 20, "icon": "res://assets/sprites/ui/icons/heart.png"},
+	{"id": &"fertile_soil", "name": "Fertile Soil", "desc": "Your plants grow 15% faster.", "cost": 18, "kind": &"stat", "value": 1.15, "icon": "res://assets/sprites/ui/hd/up_fertilizer.png"},
+	{"id": &"sidearm", "name": "Sidearm", "desc": "Start every run with a pistol.", "cost": 20, "kind": &"start", "value": &"pistol", "icon": "res://assets/sprites/ui/hd/tab_guns.png"},
+	{"id": &"sturdy_hall", "name": "Sturdy Town Hall", "desc": "Your Town Hall has +60 HP.", "cost": 22, "kind": &"rule", "value": 60, "icon": "res://assets/sprites/ui/hd/up_walls.png"},
+	{"id": &"town_charter", "name": "Town Charter", "desc": "The first Town Hall upgrade costs half.", "cost": 25, "kind": &"rule", "value": 0.5, "icon": "res://assets/sprites/ui/hd/town.png"},
+	{"id": &"free_home", "name": "Housewarming", "desc": "Start with a free Mushroom Home (+2 villagers).", "cost": 30, "kind": &"start", "value": &"mushroom_home", "icon": "res://assets/sprites/ui/hd/villager.png"},
+	{"id": &"lucky_start", "name": "Lucky Start", "desc": "Pick a free perk card at the start of every run.", "cost": 35, "kind": &"start", "value": 1, "icon": "res://assets/sprites/ui/medals/silver_cards.png"},
+	{"id": &"head_start", "name": "Head Start", "desc": "Start with your Town Hall at level 2.", "cost": 60, "kind": &"start", "value": 2, "icon": "res://assets/sprites/ui/medals/silver_castle.png"},
+	{"id": &"cap_gold", "name": "Golden Cap", "desc": "Cosmetic: paint your cap gold.", "cost": 20, "kind": &"cosmetic", "value": Color(1.0, 0.76, 0.18), "icon": "res://assets/sprites/ui/medals/gold_crown.png"},
+	{"id": &"cap_purple", "name": "Royal Purple Cap", "desc": "Cosmetic: paint your cap purple.", "cost": 20, "kind": &"cosmetic", "value": Color(0.62, 0.32, 0.95), "icon": "res://assets/sprites/ui/medals/silver_star.png"},
+	{"id": &"fireworks", "name": "Dawn Fireworks", "desc": "Cosmetic: fireworks over your Town Hall at every dawn you survive.", "cost": 12, "kind": &"cosmetic", "value": 5, "icon": "res://assets/sprites/ui/medals/gold_star.png"},
+]
+## The free Mushroom Home goes on this lot (a VillageSite* name = save key).
+const LEGACY_FREE_HOME_SITE := "VillageSite4"
+## Cosmetics that can't be on together (one cap colour at a time).
+const LEGACY_EXCLUSIVE_COSMETICS: Array[StringName] = [&"cap_gold", &"cap_purple"]
 
 # --- v0.9 [VS] local co-op / versus: add below ---
 const _V09_VS_SECTION := true

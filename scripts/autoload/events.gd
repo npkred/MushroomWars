@@ -190,6 +190,18 @@ signal input_device_changed(player: int, is_pad: bool)
 # --- v0.9 [ID] signals: add below ---
 
 # --- v0.9 [RUN] signals: add below ---
+## The run changed (new run, loaded run, a strike, won, endless): badges re-read GameState.
+signal run_changed
+## His house fell on a new night: `strikes` so far (GameState.run_strikes), on `night`.
+signal run_strike(strikes: int, night: int)
+## The feud is won. how: &"final_night" (dawn after the Final Night, Town Hall standing)
+## or &"strikes" (his house flattened on RUN_STRIKES_TO_WIN nights). The tree is paused;
+## MetaOverlay shows the victory results (KEEP PLAYING = endless, or title).
+signal run_won(how: StringName)
+## The player chose KEEP PLAYING after a win (GameState.run_endless is true now).
+signal run_endless_started
+## Legacy points or unlocks changed (Legacy autoload): title/legacy screens refresh.
+signal legacy_changed(points: int)
 
 # --- v0.9 [VS] signals: add below ---
 ## Player 2 (the co-op buddy) was knocked out / is back. Player 1 keeps

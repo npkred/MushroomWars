@@ -7,6 +7,8 @@ extends CanvasLayer
 ##     Events.game_over it builds the results itself (fallback) from
 ##     Arcade / GameState / Progress. Real results arriving later replace them.
 ## Also counts this run's knockouts and medals (for the fallback + results).
+## v0.9 RUN: the VICTORY results (Events.run_won from Main/Run: the tree is paused) and
+## the run + legacy keys on every results dict (_add_run_info()).
 
 const RESULTS_WAIT_SEC := 0.45
 const TOAST_HOLD_SEC := 3.6
@@ -41,6 +43,7 @@ func _ready() -> void:
 	Events.enemy_knocked_out.connect(func(_e: Node, _p: Vector2, _k: StringName) -> void: run_kos += 1)
 	Events.game_over.connect(_on_game_over)
 	Events.game_results_ready.connect(_on_game_results_ready)
+	Events.run_won.connect(_on_run_won)
 
 
 # --- Toasts ---------------------------------------------------------------------------
@@ -103,13 +106,32 @@ func _show_results() -> void:
 		return
 	results_shown = true
 	_waiting_for_results = false
+	_ensure_results_screen()
+	results_screen.show_results(_merged_results(), _game_over_reason, run_medals.duplicate())
+
+
+func _ensure_results_screen() -> void:
 	if results_screen == null:
 		results_screen = ResultsScreen.new()
 		results_screen.name = "ResultsScreen"
 		add_child(results_screen)
 		# Toasts stay on top of the results.
 		move_child(_toast_root, -1)
-	results_screen.show_results(_merged_results(), _game_over_reason, run_medals.duplicate())
+
+
+## v0.9 RUN: the feud is won (the tree is paused). KEEP PLAYING hides the screen again;
+## a later game over (endless) shows the normal results on the same screen.
+func _on_run_won(how: StringName) -> void:
+	_ensure_results_screen()
+	var data := build_fallback_results()
+	data.erase("fallback")
+	var arcade := Arcade.get_results()
+	for key in arcade:
+		data[key] = arcade[key]
+	data["victory"] = true
+	data["won_by"] = String(how)
+	_add_run_info(data)
+	results_screen.show_results(data, "", run_medals.duplicate())
 
 
 ## The Arcade's results over the locally built ones (so any missing key still has a value).
@@ -119,7 +141,23 @@ func _merged_results() -> Dictionary:
 		out.erase("fallback")
 		for key in _received_results:
 			out[key] = _received_results[key]
+	_add_run_info(out)
 	return out
+
+
+## v0.9 RUN: the run's keys (strikes, grudge, nights to win, endless) and what it paid
+## in legacy points (Legacy.last_award, set by Main/Run before the results show).
+static func _add_run_info(out: Dictionary) -> void:
+	out["strikes"] = GameState.run_strikes
+	out["grudge"] = GameState.run_grudge
+	out["run_nights"] = GameState.run_nights
+	out["endless"] = GameState.run_won
+	out["session_mode"] = String(GameState.session_mode)
+	var award: Dictionary = Legacy.last_award
+	out["legacy_points"] = int(award.get("points", 0))
+	out["legacy_total"] = int(award.get("total", Legacy.points))
+	out["legacy_breakdown"] = award.get("breakdown", [])
+	out["grudge_unlocked"] = int(award.get("grudge_unlocked", -1))
 
 
 ## Results from what the autoloads know (used when the Arcade sends none).

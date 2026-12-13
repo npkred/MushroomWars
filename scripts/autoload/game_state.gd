@@ -46,6 +46,7 @@ func reset() -> void:
 	upgrade_levels = {}
 	owned_weapons = [WeaponCatalog.STARTING_WEAPON]
 	equipped_weapon = WeaponCatalog.STARTING_WEAPON
+	_reset_run()  # v0.9 [RUN]: grudge level, legacy start bonuses, strikes
 	reset_villager_jobs()
 	is_game_over = false
 	emit_all()
@@ -202,7 +203,7 @@ func get_village_upgrade_cost() -> Vector2i:
 	if is_village_maxed():
 		return Vector2i.ZERO
 	var i := village_level - 1
-	return Vector2i(GameConfig.VILLAGE_LEVEL_COINS[i], GameConfig.VILLAGE_LEVEL_WOOD[i])
+	return get_run_village_cost(Vector2i(GameConfig.VILLAGE_LEVEL_COINS[i], GameConfig.VILLAGE_LEVEL_WOOD[i]))  # v0.9 [RUN]
 
 
 ## Why the Town Hall can't be upgraded right now ("" = it can).
@@ -373,8 +374,9 @@ func get_golden_coins() -> int:
 	return GameConfig.GOLDEN_FLOWER_COINS
 
 ## Blood moon: every BLOOD_MOON_EVERY-th night (night = the day number it follows).
+## v0.9 [RUN]: the run's Final Night is one too; Blood Feud (grudge) makes them more often.
 func is_blood_moon_night(night: int) -> bool:
-	return night > 0 and night % GameConfig.BLOOD_MOON_EVERY == 0
+	return night > 0 and (night % get_blood_moon_every() == 0 or is_final_night(night))
 
 ## True while a blood moon is in the sky right now.
 func is_blood_moon() -> bool:
@@ -404,19 +406,22 @@ func get_goal_sweep_bonus() -> int:
 	return GameConfig.GOAL_SWEEP_BONUS + GameConfig.GOAL_SWEEP_BONUS_PER_DAY * (day_number - 1)
 
 ## v0.8: blood moon x difficulty (GameState.difficulty).
+## v0.9 [RUN]: x the grudge level's multipliers.
 func _enemy_hp_multiplier() -> float:
-	return (GameConfig.BLOOD_MOON_ENEMY_HP_MULT if is_blood_moon() else 1.0) * get_difficulty_hp_mult()
+	return (GameConfig.BLOOD_MOON_ENEMY_HP_MULT if is_blood_moon() else 1.0) * get_difficulty_hp_mult() \
+		* get_grudge_enemy_hp_mult()
 
 func _enemy_damage_multiplier() -> float:
-	return (GameConfig.BLOOD_MOON_ENEMY_DAMAGE_MULT if is_blood_moon() else 1.0) * get_difficulty_damage_mult()
+	return (GameConfig.BLOOD_MOON_ENEMY_DAMAGE_MULT if is_blood_moon() else 1.0) * get_difficulty_damage_mult() \
+		* get_grudge_enemy_damage_mult()
 
 func get_player_speed() -> float:
 	return Arcade.modify(GameConfig.PLAYER_SPEED + get_upgrade_value(&"player_boots"), &"move_speed")
 
 ## Your house = the Town Hall: it grows with the village level.
 func get_red_house_max_hp() -> int:
-	return GameConfig.HOUSE_BASE_HP + int(get_upgrade_value(&"house_walls")) \
-		+ GameConfig.TOWN_HALL_HP_PER_LEVEL * (village_level - 1)
+	return get_run_town_hall_hp(GameConfig.HOUSE_BASE_HP + int(get_upgrade_value(&"house_walls")) \
+		+ GameConfig.TOWN_HALL_HP_PER_LEVEL * (village_level - 1))  # v0.9 [RUN]: legacy + grudge
 
 func get_thorns_damage() -> int:
 	return int(get_upgrade_value(&"house_thorns"))
@@ -442,7 +447,8 @@ func get_watering_radius() -> float:
 	return get_upgrade_value(&"farm_watering_can")
 
 func get_flower_price() -> int:
-	return GameConfig.FLOWER_SELL_PRICE + int(get_upgrade_value(&"farm_flower_quality"))
+	return maxi(1, GameConfig.FLOWER_SELL_PRICE + int(get_upgrade_value(&"farm_flower_quality")) \
+		- get_grudge_flower_price_cut())  # v0.9 [RUN]: Flower Glut (grudge)
 
 ## The neighbor gets tougher every night so upgrades stay important.
 ## (Blood moon nights multiply enemy HP and damage.)
@@ -469,12 +475,12 @@ func get_minion_damage() -> int:
 ## (v0.8: x the difficulty multipliers too.)
 func get_boss_max_hp() -> int:
 	return roundi((GameConfig.BOSS_BASE_HP + GameConfig.BOSS_HP_PER_NIGHT * (day_number - 1)) \
-		* GameConfig.BLOOD_MOON_ENEMY_HP_MULT * get_difficulty_hp_mult())
+		* GameConfig.BLOOD_MOON_ENEMY_HP_MULT * get_difficulty_hp_mult() * get_grudge_boss_hp_mult())  # v0.9 [RUN]
 
 ## Damage of one boss move (`base` from GameConfig.BOSS_*_DAMAGE) tonight.
 func get_boss_move_damage(base: int) -> int:
 	return roundi((base + GameConfig.BOSS_DAMAGE_PER_NIGHT * (day_number - 1)) \
-		* GameConfig.BLOOD_MOON_ENEMY_DAMAGE_MULT * get_difficulty_damage_mult())
+		* GameConfig.BLOOD_MOON_ENEMY_DAMAGE_MULT * get_difficulty_damage_mult() * get_grudge_boss_damage_mult())  # v0.9 [RUN]
 
 func get_boss_reward() -> int:
 	return _ko_reward(GameConfig.BOSS_REWARD_COINS)
@@ -525,7 +531,8 @@ func get_move_speed_with(weapon: WeaponData) -> float:
 
 ## Raid waves on night `night` (the night after day `night`).
 func get_wave_count(night: int) -> int:
-	return mini(GameConfig.WAVES_MAX, GameConfig.WAVES_BASE + maxi(0, night - 1) / GameConfig.WAVES_EVERY_NIGHTS)
+	return mini(GameConfig.WAVES_MAX, GameConfig.WAVES_BASE + maxi(0, night - 1) / GameConfig.WAVES_EVERY_NIGHTS) \
+		+ get_run_extra_waves(night)  # v0.9 [RUN]: Reinforcements (grudge) + the Final Night
 
 ## Raiders in wave `wave` (1-based) of `night`; blue_level = the neighbor's village level.
 func get_wave_size(night: int, wave: int, blue_level: int = 1) -> int:
@@ -534,6 +541,7 @@ func get_wave_size(night: int, wave: int, blue_level: int = 1) -> int:
 		+ GameConfig.WAVE_RAIDERS_PER_BLUE_LEVEL * maxi(0, blue_level - 1)
 	if is_blood_moon_night(night):
 		size *= GameConfig.WAVE_BLOOD_MOON_SIZE_MULT
+	size *= get_run_wave_size_mult()  # v0.9 [RUN]: Angry Mobs (grudge)
 	return clampi(floori(size + 0.001), 1, GameConfig.WAVE_RAIDERS_MAX)
 
 ## Coins for beating one wave / every wave of `night` (blood moon x2).
@@ -785,12 +793,12 @@ func get_difficulty_reward_mult(level: int = -1) -> float:
 
 ## KO / boss coins: base x blood moon x difficulty.
 func _ko_reward(base: int) -> int:
-	return maxi(1, roundi(base * get_reward_multiplier() * get_difficulty_reward_mult()))
+	return maxi(1, roundi(base * get_reward_multiplier() * get_difficulty_reward_mult() * get_grudge_ko_mult()))  # v0.9 [RUN]
 
 
 ## The neighbor's duel numbers tonight (GameConfig "[DUEL]").
 func get_neighbor_gun_from_night() -> int:
-	return GameConfig.DUEL_GUN_FROM_NIGHT[_difficulty_index()]
+	return get_grudge_neighbor_gun_night(GameConfig.DUEL_GUN_FROM_NIGHT[_difficulty_index()])  # v0.9 [RUN]
 
 
 func get_neighbor_windup_sec() -> float:
@@ -950,6 +958,284 @@ func is_two_player() -> bool:
 # --- v0.9 [ID] derived stats: add below ---
 
 # --- v0.9 [RUN] run goal, legacy, grudge (vars and derived stats): add below ---
+## THE RUN in progress, saved as the save's "run" section (SaveManager, format v9). A run
+## lasts run_nights nights; the last one is the Final Night (a blood moon). Main/Run
+## (scenes/run/run_director.gd) plays the rules: strikes, victory, endless.
+## reset() starts a fresh run from the setup the new-run panel gave prepare_run().
+## Grudge 0 + no legacy unlocks = every number below is neutral (the plain game).
+## Hooks in older getters (marked "v0.9 [RUN]"): reset(), is_blood_moon_night(),
+## _enemy_hp/damage_multiplier(), _ko_reward(), get_boss_max_hp/move_damage(),
+## get_neighbor_gun_from_night(), get_flower_price(), get_wave_count/size(),
+## get_red_house_max_hp(), get_village_upgrade_cost().
+const RUN_MODS_ID := &"legacy"
+var run_grudge: int = 0
+var run_nights: int = GameConfig.RUN_NIGHTS
+var run_strikes: int = 0
+## The nights his house fell on (one strike per night).
+var run_strike_nights: Array[int] = []
+var run_won: bool = false
+## &"final_night" or &"strikes" once won.
+var run_won_by: StringName = &""
+## KEEP PLAYING after the win: the nights go on, nothing more to win.
+var run_endless: bool = false
+## Legacy unlock ids active in this run (a snapshot taken when the run began).
+var run_legacy: Array[StringName] = []
+## MEGA BLUEs beaten this run (legacy points).
+var run_bosses: int = 0
+## Legacy points already paid for this run (a win pays at once; endless pays the rest later).
+var run_legacy_paid: int = 0
+## True from reset() until Main/Run handed out the start-of-run things (not saved).
+var run_fresh: bool = false
+## The NEXT new run's setup (new-run panel -> prepare_run()); reset() uses it once and clears it.
+var next_run_grudge: int = 0
+var next_run_legacy: Array[StringName] = []
+
+
+## The new-run panel: grudge level + active legacy unlocks for the next reset().
+func prepare_run(grudge: int, legacy: Array) -> void:
+	next_run_grudge = clampi(grudge, 0, GameConfig.GRUDGE_MAX)
+	next_run_legacy = []
+	for id in legacy:
+		if not get_legacy_unlock(StringName(id)).is_empty() and not next_run_legacy.has(StringName(id)):
+			next_run_legacy.append(StringName(id))
+
+
+## reset() -> a fresh run (before the villager jobs are fitted, so a free home gets workers).
+func _reset_run() -> void:
+	run_grudge = next_run_grudge
+	run_legacy = next_run_legacy.duplicate()
+	next_run_grudge = 0
+	next_run_legacy = []
+	run_nights = GameConfig.RUN_NIGHTS
+	run_strikes = 0
+	run_strike_nights = []
+	run_won = false
+	run_won_by = &""
+	run_endless = false
+	run_bosses = 0
+	run_legacy_paid = 0
+	run_fresh = true
+	_apply_legacy_start()
+	Events.run_changed.emit()
+
+
+## "start" unlocks: what a new run begins with.
+func _apply_legacy_start() -> void:
+	coins += int(legacy_value(&"nest_egg", 0))
+	wood += int(legacy_value(&"woodpile", 0))
+	if has_legacy(&"sidearm"):
+		var gun := StringName(legacy_value(&"sidearm", &""))
+		if WeaponCatalog.get_by_id(gun) and not owned_weapons.has(gun):
+			owned_weapons.append(gun)
+			equipped_weapon = gun
+	if has_legacy(&"head_start"):
+		village_level = get_run_start_village_level()
+	if has_legacy(&"free_home"):
+		var home := StringName(legacy_value(&"free_home", &""))
+		if BuildingCatalog.get_by_id(home):
+			village[GameConfig.LEGACY_FREE_HOME_SITE] = home
+
+
+## Main/Run calls this when a world starts (Arcade.reset() clears state mods): the
+## "stat" unlocks as Arcade state mods, and the start-of-run perk pick for a fresh run.
+func apply_run_start() -> void:
+	Arcade.set_state_mods(RUN_MODS_ID, get_run_mods())
+	if run_fresh:
+		run_fresh = false
+		Arcade.pending_perks += get_run_start_perk_picks()
+
+
+## Arcade stat mods {stat: [add, mult]} from this run's "stat" unlocks ({} = none).
+func get_run_mods() -> Dictionary:
+	var mods := {}
+	if has_legacy(&"thick_cap"):
+		mods[&"max_hp"] = [float(legacy_value(&"thick_cap", 0)), 1.0]
+	if has_legacy(&"quick_feet"):
+		mods[&"move_speed"] = [0.0, float(legacy_value(&"quick_feet", 1.0))]
+	if has_legacy(&"fertile_soil"):
+		mods[&"growth"] = [0.0, float(legacy_value(&"fertile_soil", 1.0))]
+	if has_legacy(&"scavenger"):
+		mods[&"crate_coins"] = [0.0, float(legacy_value(&"scavenger", 1.0))]
+	return mods
+
+
+func get_run_start_perk_picks() -> int:
+	return int(legacy_value(&"lucky_start", 0))
+
+
+## Town Hall level a new run starts at (Head Start: 2).
+func get_run_start_village_level() -> int:
+	return clampi(int(legacy_value(&"head_start", 1)), 1, GameConfig.VILLAGE_MAX_LEVEL)
+
+
+static func get_legacy_unlock(id: StringName) -> Dictionary:
+	for unlock in GameConfig.LEGACY_UNLOCKS:
+		if unlock.id == id:
+			return unlock
+	return {}
+
+
+func has_legacy(id: StringName) -> bool:
+	return run_legacy.has(id)
+
+
+## The unlock's `value` when it is active in this run, else `default`.
+func legacy_value(id: StringName, default: Variant) -> Variant:
+	return get_legacy_unlock(id).get("value", default) if has_legacy(id) else default
+
+
+## Grudge level of modifier `id` (1-based index in GRUDGE_LEVELS, 0 = unknown).
+static func get_grudge_level_of(id: StringName) -> int:
+	for i in GameConfig.GRUDGE_LEVELS.size():
+		if GameConfig.GRUDGE_LEVELS[i].id == id:
+			return i + 1
+	return 0
+
+
+## Is grudge modifier `id` on in this run? (cumulative: level N has 1..N)
+func grudge_has(id: StringName) -> bool:
+	var level := get_grudge_level_of(id)
+	return level > 0 and run_grudge >= level
+
+
+func get_grudge_enemy_hp_mult() -> float:
+	return GameConfig.GRUDGE_ENEMY_HP_MULT if grudge_has(&"thick_skulls") else 1.0
+
+
+func get_grudge_enemy_damage_mult() -> float:
+	return GameConfig.GRUDGE_ENEMY_DAMAGE_MULT if grudge_has(&"hard_hitters") else 1.0
+
+
+func get_grudge_ko_mult() -> float:
+	return GameConfig.GRUDGE_KO_COINS_MULT if grudge_has(&"stingy") else 1.0
+
+
+## MEGA BLUE: the enemy multipliers + his own (MEGA MEGA BLUE).
+func get_grudge_boss_hp_mult() -> float:
+	return get_grudge_enemy_hp_mult() * (GameConfig.GRUDGE_BOSS_HP_MULT if grudge_has(&"mega_mega") else 1.0)
+
+
+func get_grudge_boss_damage_mult() -> float:
+	return get_grudge_enemy_damage_mult() * (GameConfig.GRUDGE_BOSS_DAMAGE_MULT if grudge_has(&"mega_mega") else 1.0)
+
+
+## A blood moon every this many nights (Blood Feud: 3).
+func get_blood_moon_every() -> int:
+	return GameConfig.GRUDGE_BLOOD_MOON_EVERY if grudge_has(&"blood_feud") else GameConfig.BLOOD_MOON_EVERY
+
+
+## Waves on top of the normal count on `night` (Reinforcements + the Final Night).
+func get_run_extra_waves(night: int) -> int:
+	return (GameConfig.GRUDGE_EXTRA_WAVES if grudge_has(&"extra_wave") else 0) \
+		+ (GameConfig.RUN_FINAL_EXTRA_WAVES if is_final_night(night) else 0)
+
+
+func get_run_wave_size_mult() -> float:
+	return GameConfig.GRUDGE_WAVE_SIZE_MULT if grudge_has(&"mobs") else 1.0
+
+
+func get_grudge_flower_price_cut() -> int:
+	return GameConfig.GRUDGE_FLOWER_PRICE_CUT if grudge_has(&"cheap_flowers") else 0
+
+
+## The night the neighbor's gun comes out, after Armed and Dangerous.
+func get_grudge_neighbor_gun_night(base: int) -> int:
+	return mini(base, GameConfig.GRUDGE_NEIGHBOR_GUN_NIGHT) if grudge_has(&"armed") else base
+
+
+## Town Hall max HP after Sturdy Town Hall (legacy) and Thin Walls (grudge).
+func get_run_town_hall_hp(base: int) -> int:
+	var hp := base + int(legacy_value(&"sturdy_hall", 0))
+	if grudge_has(&"thin_walls"):
+		hp = roundi(hp * GameConfig.GRUDGE_TOWN_HALL_HP_MULT)
+	return maxi(1, hp)
+
+
+## The next Town Hall level's cost after Town Charter (the run's first upgrade costs less).
+func get_run_village_cost(cost: Vector2i) -> Vector2i:
+	if has_legacy(&"town_charter") and village_level == get_run_start_village_level():
+		var f := float(legacy_value(&"town_charter", 1.0))
+		return Vector2i(roundi(cost.x * f), roundi(cost.y * f))
+	return cost
+
+
+## The Final Night: the last night of a run that isn't won yet (a blood-moon finale).
+func is_final_night(night: int) -> bool:
+	return not run_won and night == run_nights
+
+
+## True while the Final Night is on.
+func is_final_night_now() -> bool:
+	return TimeManager.is_night() and is_final_night(day_number)
+
+
+## His house fell on `night`: a strike (one per night, none once the run is won).
+## Returns true when it counted.
+func add_run_strike(night: int) -> bool:
+	if run_won or run_strike_nights.has(night):
+		return false
+	run_strike_nights.append(night)
+	run_strikes = run_strike_nights.size()
+	Events.run_strike.emit(run_strikes, night)
+	Events.run_changed.emit()
+	return true
+
+
+func has_enough_strikes() -> bool:
+	return run_strikes >= GameConfig.RUN_STRIKES_TO_WIN
+
+
+## The feud is won (Main/Run decides when; MetaOverlay shows it).
+func set_run_won(how: StringName) -> void:
+	if run_won:
+		return
+	run_won = true
+	run_won_by = how
+	Events.run_changed.emit()
+
+
+## KEEP PLAYING after the win.
+func start_endless() -> void:
+	run_endless = true
+	Events.run_changed.emit()
+	Events.run_endless_started.emit()
+
+
+func run_to_save_dict() -> Dictionary:
+	return {
+		"grudge": run_grudge,
+		"nights": run_nights,
+		"strikes": run_strikes,
+		"strike_nights": run_strike_nights.duplicate(),
+		"won": run_won,
+		"won_by": String(run_won_by),
+		"endless": run_endless,
+		"legacy": run_legacy.map(func(id: StringName) -> String: return String(id)),
+		"bosses": run_bosses,
+		"legacy_paid": run_legacy_paid,
+	}
+
+
+func run_from_save_dict(data: Dictionary) -> void:
+	run_grudge = clampi(int(data.get("grudge", 0)), 0, GameConfig.GRUDGE_MAX)
+	run_nights = maxi(1, int(data.get("nights", GameConfig.RUN_NIGHTS)))
+	run_strike_nights = []
+	for n in data.get("strike_nights", []):
+		if not run_strike_nights.has(int(n)):
+			run_strike_nights.append(int(n))
+	run_strikes = run_strike_nights.size()
+	run_won = bool(data.get("won", false))
+	run_won_by = StringName(str(data.get("won_by", ""))) if run_won else &""
+	# A run saved at its victory dawn (before KEEP PLAYING) goes on as endless.
+	run_endless = run_won
+	run_legacy = []
+	for id in data.get("legacy", []):
+		if not get_legacy_unlock(StringName(id)).is_empty():
+			run_legacy.append(StringName(id))
+	run_bosses = maxi(0, int(data.get("bosses", 0)))
+	run_legacy_paid = maxi(0, int(data.get("legacy_paid", 0)))
+	run_fresh = false
+	Events.run_changed.emit()
 
 # --- v0.9 [VS] local co-op / versus (vars and derived stats): add below ---
 
