@@ -21,13 +21,14 @@
 ## What's in it
 ```json
 {
-  "version": 7,
+  "version": 8,
   "saved_at": "2026-12-13T05:30:00",
   "game_state": { "coins": 40, "flowers": 0, "wood": 12, "day_number": 3,
                   "village": { "VillageSite1": "farmhand_hut", "VillageSite4": "market_stall",
                                "DefenseSite1": "spore_turret" },
                   "village_level": 2,
                   "building_levels": { "VillageSite1": 2 },
+                  "villager_jobs": { "farm": 2, "wood": 1, "population": 4 },
                   "upgrade_levels": { "house_walls": 2 },
                   "owned_weapons": ["fists", "sword", "pistol"], "equipped_weapon": "pistol" },
   "time": { "phase": 0, "time_left": 70.0 },
@@ -67,6 +68,10 @@ Not saved (v0.7), rebuilt from `game_state` on load instead:
 - Supply crates and the loot goblin: a crate dropped before the save is gone; on a mid-day load
   the day's events that are already past are marked done, so nothing fires twice.
 - Medals' new lifetime counters (gun KOs, waves, goblins, crates...) live in `user://medals.json`.
+Not saved (v0.8): which villager has which job (`RedVillage` hands the saved numbers out by bed
+slot again), and what a worker was doing (a claimed spot or tree is free again after a load).
+`villager_jobs.population` is the population the numbers were fitted to: when the village has
+grown since, the newcomers get a job (`GameState.fit_villager_jobs()`).
 
 ## Global files (v0.6, not in the save)
 Some things belong to the player, not to one run. They live in their own files next to
@@ -88,6 +93,7 @@ different worktrees clobber each other's save: run the checks alone.
 | Version | Change | Migration |
 |---------|--------|-----------|
 | 1 | v0.1.0 format | - |
+| 8 | `villager_jobs` in `game_state`: how many villagers farm / chop wood by day, and the population that was fitted to | None to convert: a save without `villager_jobs` gives every villager a job (even split, farm first) in `GameState.from_save_dict()` |
 | 7 | `village_level` (Town Hall level, 1-5) and `building_levels` (site id -> level) in `game_state`; node `fun` (Target Range record: `range_best`, `range_day`, `range_rounds_today`; missing keys = defaults, so it needed no bump itself) | Adds `village_level: 1` and `building_levels: {}` (old villages start at Town Hall Lv 1 with every building at Lv 1) |
 | 6 | `arcade` (score, XP, level, perks, KOs, pending perk picks, high score at run start, best multiplier) | Adds an empty `arcade` (old runs start at level 1, score 0) |
 | 5 | `progress` (daily goals, records); `golden` per crop spot | Adds an empty `progress` (goals are rolled fresh); missing `golden` = false |

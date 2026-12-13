@@ -103,8 +103,8 @@ state mods (e.g. Berserker below 40% HP).
 |-------|------|------|
 | `WaveDirector` | `scenes/waves/wave_director.gd` | `Main/Waves`: plans tonight's waves (`make_plan()`, seeded by night + wave), runs them (`wave_started` / `wave_cleared` / `all_waves_cleared`, pays the bonuses), caps raiders alive, sends them home at dawn. `enabled_override` (-1 auto = off while `Arcade.paused`), `timing_scale` for tests |
 | `Raider` | `scenes/characters/raider/raider.gd` | One raider scene, `setup(kind, wave)` before `add_child`: grunt / gunner / bomber / shield. `vanish()` (never `queue_free()` one directly), `flee()`, `Raider.fire_blue_bullet()` (also the neighbor's gun), `Raider.blast_red_side()`. FX in `raider/fx/` (aim laser, shot glow, fuse spark, bomb blast, dropped bomb) |
-| `RedVillage` | `scenes/village/red_village/red_village.gd` | `Overworld/YSort/RedVillage`: spawns one `Villager` per bed, names/looks, chat scheduler, cheers, tax at dawn (`collect_tax()`), Armory militia (`_assign_militia()`), emits `population_changed(RED, ...)` |
-| `Villager` | `scenes/village/villager/villager.gd` | A villager (either team): wander, idle, chat (`say()`), cheer, home, sleep, militia, KO. Collision layer 0 by day (never a target) |
+| `RedVillage` | `scenes/village/red_village/red_village.gd` | `Overworld/YSort/RedVillage`: spawns one `Villager` per bed, names/looks, chat scheduler, cheers, tax at dawn (`collect_tax()`), Armory militia (`_assign_militia()`), emits `population_changed(RED, ...)`. v0.8: `GameState.fit_villager_jobs()` + `_assign_jobs()` (first slots farm, next chop), `get_workers(job)`, `jobs_enabled()` / `jobs_enabled_override` |
+| `Villager` | `scenes/village/villager/villager.gd` | A villager (either team): wander, idle, chat (`say()`), cheer, home, sleep, militia, KO. Collision layer 0 by day (never a target). v0.8: red villagers have a day `job` (`&"farm"` / `&"wood"` / `&""` free, `set_job()`), state `WORK`: plant / water / harvest your spots (`CropSpot.work_as_helper()`) or chop trees, preferring work near the player; tool in the `GunSprite` slot |
 | `VillageGun` | `scenes/village/villager/village_gun.gd` | Gun of an armed villager or guard (`GameConfig.VILLAGER_GUNS`): `fire()` = `Bullet.spawn(.., RED)` + `gun_fired` |
 | `VillageLines` | `scenes/village/villager/village_lines.gd` | Villager names and all their lines |
 | `LevelPips` | `scenes/village/build_site/level_pips.gd` | Level stars at a building's feet |
@@ -125,7 +125,7 @@ state mods (e.g. Berserker below 40% HP).
 | `scenes/fun/loot_goblin/loot_goblin.gd` | The loot goblin (any-time target, KO kind `&"goblin"`) |
 | `scenes/fun/target_range/target_range.gd`, `range_target.gd`, `range_bull.gd` | The Target Range building scene (`setup(site)`, `set_level()`), its pop-up targets and bullseye centres |
 | `scenes/fun/common/interact_proxy.gd` | An Area2D that forwards E to its owner (crate, range); uses `interact_priority` (Area2D already has `priority`) |
-| `scenes/ui/town_menu/town_menu.gd` | `Main/TownMenu` (layer 5): Town Hall level + upgrade, unlock list, villagers, buildings. Opens on `open_town_menu_requested` and T |
+| `scenes/ui/town_menu/town_menu.gd` | `Main/TownMenu` (layer 5): Town Hall level + upgrade, unlock list, villagers, DAY JOBS (v0.8: - / + farmers and woodcutters, free count), buildings. Opens on `open_town_menu_requested` and T |
 | `scenes/buildings/town_hall/town_hall_board.gd` | `Overworld/YSort/TownHallBoard`: E opens the town menu |
 | `scenes/village/blue_camp/blue_camp.gd` | `BlueCamp` (rewritten): blue village level, huts Hut1..7, `Lv2Banner` ... `Lv5Totem` decor, minions, blue villagers, `blue_village_level_changed`, `population_changed(BLUE, ...)` |
 | `scenes/combat/gun/gun_overlay.gd`, `gun_cursor.gd` | The player's reload bar + aim-assist marker; the crosshair mouse cursor (off when headless) |
@@ -274,6 +274,7 @@ sky and a Sprite2D with `terrain.gdshader` showing world x 0..1920 at 1:1.
 | `building_health_changed(site_id, current, maximum)` | BuildSite | HUD ("under attack!"), BuildMenu, DefenseBase (barricade thorns, art), Audio |
 | `building_wrecked(site_id)` / `building_repaired(site_id)` | BuildSite (wrecked at 0 HP / repaired at dawn) | HUD (alert), RedVillage, DefenseBase, Audio |
 | `population_changed(team, count, capacity)` | RedVillage (RED), BlueCamp (BLUE) | HUD (population chip), TownMenu |
+| `villager_jobs_changed(farmers, woodcutters)` (v0.8) | GameState (`set_villager_job_count()`, `fit_villager_jobs()`, `emit_all()`) | RedVillage (hands out the jobs), TownMenu (DAY JOBS rows) |
 | `blue_village_level_changed(level)` | BlueCamp (on load and when it grows) | WaveDirector (wave size), TownMenu, Audio |
 | `open_town_menu_requested` | TownHallBoard | TownMenu |
 | `wave_started(wave, total, enemy_count)` / `wave_cleared(wave, total)` / `all_waves_cleared(night, bonus)` | WaveDirector | HUD WaveBadge, RedVillage (cheer), Progress, Medals, Audio (siege music, horn, fanfare) |
@@ -403,12 +404,14 @@ in other worktrees.
   get autoloads with `t.root.get_node("Name")`.
   v0.7 sections: `01_v07_core` (groundwork contracts), `12_guns`, `22_village`,
   `24_defenses`, `62_ui`, `72_waves`, `75_fun`, `82_audio_v07`.
+  v0.8 sections: `23_villager_jobs`.
 - `SMOKE_ONLY=<part of a file name>` (env var) runs only the matching sections, e.g.
   `SMOKE_ONLY=72_waves`. The whole suite has a 420 s timeout.
 - `t.new_game()` gives a pinned run: no random crits / golden flowers, `Progress` and
   `Arcade` paused (no score, no perk cards, no random power-up drops). Because `Arcade.paused`
   is on, raid waves and the day's fun events are OFF unless a test turns them on
   (`Main/Waves.enabled_override = 1`, `Main/Fun` overrides such as `drop_count_override`).
+  Villagers don't take day jobs either (`RedVillage.jobs_enabled_override = 1` turns them on).
 - Game time runs at headless speed: wait with `t.wait_sec()` for anything physics-driven
   (bullets move per physics frame), not `t.wait_frames()`. Menus pause the tree: inside a
   menu wait with `wait_frames()` / `wait_sec()` (SceneTree timers), not node timers.
