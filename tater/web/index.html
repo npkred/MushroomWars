@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tater the skinny pig</title>
-<meta name="description" content="Tater, a hairless guinea pig who lives in an illustrated pen, thinks for itself, keeps a diary and paints pictures. Everyone who visits sees the same Tater.">
+<meta name="description" content="Tater, a hairless guinea pig who lives in an illustrated pen, thinks for herself, researches what she wonders about, keeps a diary, paints pictures and writes a weekly letter. Everyone who visits sees the same Tater.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap">
 <style>
@@ -35,6 +35,19 @@ main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px}
 .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:7px;background:var(--pink);transition:width .8s}
 .need.low .bar i{background:#d9482b}
+#heart .bar i{background:var(--lav)}
+h3.sub{font:600 16px Fredoka,sans-serif;margin:14px 0 2px;color:var(--soft)}
+.found{border-bottom:2px dashed var(--line);padding:12px 0}.found:last-child{border:0}
+.found h3{margin:0;font:600 18px Fredoka,sans-serif}
+.found p{margin:6px 0}
+.found a{color:var(--lav)}
+.letter{white-space:pre-line;background:light-dark(#fffdf6,#1d1830);border-radius:12px;padding:14px 16px;margin-top:8px}
+details summary{cursor:pointer;font-weight:700;margin-top:10px}
+.friend{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:2px dashed var(--line)}
+.friend:last-child{border:0}
+.friend a{color:var(--ink);font-weight:700}
+.hearts{color:var(--pink);letter-spacing:2px;white-space:nowrap}
+a{color:var(--lav)}
 .need span:last-child{text-align:right;color:var(--soft)}
 .btn,button{font:600 16px Fredoka,sans-serif;border:0;border-radius:12px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--pink);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
 button.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
@@ -44,7 +57,7 @@ button:disabled{opacity:.55;cursor:wait}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 #status{font-size:14px;color:var(--soft);margin:10px 0 0;min-height:1.5em}
 .lower{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;margin-top:6px;padding-bottom:40px}
-#diary{max-height:640px;overflow:auto;padding-right:4px}
+#diary,#found{max-height:640px;overflow:auto;padding-right:4px}
 .entry{border-bottom:2px dashed var(--line);padding:10px 0}
 .entry:last-child{border:0}
 .entry h3{margin:0;font:600 15px Fredoka,sans-serif;color:var(--soft)}
@@ -69,7 +82,7 @@ ul{margin:0;padding-left:20px}
 <header>
   <div>
     <h1>Tater the skinny pig</h1>
-    <p>A hairless guinea pig with a mind of their own. Tater thinks, explores, paints and remembers.</p>
+    <p>A hairless guinea pig with a mind of her own. Tater thinks, explores, paints, looks things up and remembers her friends.</p>
   </div>
   <div id="clock">Day 1, 08:00<small>sleepy but curious</small></div>
 </header>
@@ -169,18 +182,22 @@ ul{margin:0;padding-left:20px}
     <div class="card">
       <h2>How Tater feels</h2>
       <div id="needs"></div>
+      <h3 class="sub">Heart</h3>
+      <div id="heart"></div>
     </div>
     <div class="card">
       <h2>Talk to Tater</h2>
-      <p>Tater lives on their own: a new moment every 30 minutes, day and night. Everyone who visits sees the same Tater.</p>
+      <p>Tater lives on her own: a new moment every 30 minutes, day and night. Everyone who visits sees the same Tater.</p>
       <div class="row"><a class="btn" id="note" href="#" hidden>Leave Tater a note</a></div>
-      <p class="muted" id="note-help">Notes are GitHub issues. Tater reads a few each moment and answers there.</p>
+      <p class="muted" id="note-help">Notes are GitHub issues. Tater reads a few each moment, answers there, and remembers you: the more you write, the closer you become.</p>
       <p id="status"></p>
     </div>
     <div class="card">
       <h2>What Tater believes</h2>
       <ul id="about"></ul>
       <p><b>Goal:</b> <span id="goal"></span></p>
+      <p><b>Wondering about:</b></p>
+      <ul id="wonders"></ul>
       <p class="muted" id="stash"></p>
     </div>
   </div>
@@ -197,6 +214,25 @@ ul{margin:0;padding-left:20px}
     <div class="row" style="margin-top:10px">
       <button class="alt" id="prev" aria-label="Previous painting">Previous</button>
       <button class="alt" id="next" aria-label="Next painting">Next</button>
+    </div>
+  </div>
+</section>
+
+<section class="lower">
+  <div class="card">
+    <h2>Things Tater found out</h2>
+    <p class="muted">Tater looks things up on the human's tablet: questions from her own wonder list, and things visitors mention.</p>
+    <div id="found"><p class="muted">Nothing yet. Her wonder list is getting long.</p></div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Tater's letters</h2>
+      <p class="muted" id="letters-help">Every Monday Tater writes a letter about her week.</p>
+      <div id="letters"><p class="muted">Her first letter comes on Monday.</p></div>
+    </div>
+    <div class="card">
+      <h2>Tater's friends</h2>
+      <div id="friends"><p class="muted">No visitors have written yet. Be the first!</p></div>
     </div>
   </div>
 </section>
@@ -241,12 +277,16 @@ function render(data){
 
   // thought bubble
   $('bubble').innerHTML = last
-    ? `<b>Tater thinks:</b> ${esc(last.thought)}` + (last.said ? `<span class="say">"${esc(last.said)}"</span>` : '')
+    ? `<b>Tater thinks:</b> ${esc(last.thought)}` + (last.said ? `<span class="say">"${esc(last.said)}"</span>` : '') +
+      (last.learned ? `<span class="say">Found out: ${esc(last.learned)}</span>` : '')
     : 'Tater is curled up in the fleece cave, about to wake up for the very first time.';
 
   // needs
-  const rows = [['Full', 100 - n.hunger], ['Water', 100 - n.thirst], ['Energy', n.energy], ['Fun', 100 - n.boredom], ['Warmth', n.warmth]];
-  $('needs').innerHTML = rows.map(([k, v]) => `<div class="need${v < 25 ? ' low' : ''}"><span>${k}</span><div class="bar"><i style="width:${v}%"></i></div><span>${v}</span></div>`).join('');
+  const bar = ([k, v]) => `<div class="need${v < 25 ? ' low' : ''}"><span>${k}</span><div class="bar"><i style="width:${v}%"></i></div><span>${v}</span></div>`;
+  $('needs').innerHTML = [['Full', 100 - n.hunger], ['Water', 100 - n.thirst], ['Energy', n.energy], ['Warmth', n.warmth], ['Fun', 100 - n.boredom]].map(bar).join('');
+  const f = w.feelings || {wonder: 50, joy: 50, calm: 50};
+  $('heart').innerHTML = [['Wonder', f.wonder], ['Joy', f.joy], ['Calm', f.calm]].map(bar).join('');
+  $('wonders').innerHTML = (w.wonder_list || []).slice(0, 5).map(q => `<li>${esc(q)}</li>`).join('') || '<li>Nothing right now.</li>';
 
   // beliefs
   $('about').innerHTML = (w.about_me || []).map(a => `<li>${esc(a)}</li>`).join('');
@@ -260,14 +300,37 @@ function render(data){
       ? `<div class="entry"><h3>${esc(m.time)}, a quiet moment</h3><p><b>Tater reflects:</b></p><ul>${(m.about_me || []).map(a => `<li>${esc(a)}</li>`).join('')}</ul><p><b>New goal:</b> ${esc(m.goal)}</p></div>`
       : `<div class="entry"><h3>${esc(m.time)} at the ${esc(nice(m.place))}${m.mood ? ` (${esc(m.mood)})` : ''}</h3>` +
         (m.event ? `<p class="ev">${esc(m.event)}</p>` : '') +
-        (m.heard || []).map(x => `<p class="heard">A visitor's note: "${esc(x)}"</p>`).join('') +
+        (m.heard || []).map(x => `<p class="heard">A note from ${esc(x)}</p>`).join('') +
         `<p>${esc(m.thought)}</p><p class="muted">${esc(m.result)}</p>` +
         (m.said ? `<p><b>Tater says:</b> "${esc(m.said)}"</p>` : '') +
+        (m.learned ? `<p><b>Found out:</b> ${esc(m.learned)}</p>` : '') +
         (m.art ? `<img alt="${esc(m.art)}" src="${esc(artUrl(m.art))}" loading="lazy">` : '') + `</div>`).join('')
       : '<p class="muted">Nothing written yet.</p>';
     if (arts.length) $('gallery').innerHTML = [...arts].reverse().map(a =>
       `<figure><img alt="${esc(a.title)}" src="${esc(artUrl(a.file))}" loading="lazy"><figcaption><b>${esc(a.title)}</b>${esc(a.when)}<br>${esc(a.description)}</figcaption></figure>`).join('');
   }
+
+  // things Tater found out
+  const found = data.discoveries || [];
+  if (found.length) $('found').innerHTML = found.map(d => `<div class="found"><h3>${esc(d.question)}</h3>` +
+    `<p class="muted">${esc(d.time)} · ${d.because ? `because of ${esc(d.because)}'s note` : 'her own idea'}</p><p>${esc(d.learned)}</p>` +
+    ((d.sources || []).filter(x => /^https:\/\//.test(x.url)).map(x => `<a href="${esc(x.url)}" rel="noopener">${esc(x.title)}</a>`).join(' · ')) +
+    (d.new_wonder ? `<p class="muted">Now she wonders: ${esc(d.new_wonder)}</p>` : '') + `</div>`).join('');
+
+  // letters
+  const letters = data.letters || [];
+  if (letters.length) $('letters').innerHTML = `<p class="muted">Week ${esc(letters[0].week)}</p><div class="letter">${esc(letters[0].text)}</div>` +
+    letters.slice(1).map(l => `<details><summary>Week ${esc(l.week)}</summary><div class="letter">${esc(l.text)}</div></details>`).join('');
+  if (/^https:\/\/github\.com\//.test(data.letters_url || '')) $('letters-help').innerHTML =
+    `Every Monday Tater writes a letter about her week. <a href="${esc(data.letters_url)}" rel="noopener">Get them by email</a> (press Subscribe on that page).`;
+
+  // friends
+  const friends = data.friends || [];
+  if (friends.length) $('friends').innerHTML = friends.map(fr => {
+    const name = /^[A-Za-z0-9-]+$/.test(fr.name) ? `<a href="https://github.com/${fr.name}" rel="noopener">${esc(fr.name)}</a>` : esc(fr.name);
+    const hearts = fr.notes <= 1 ? 1 : fr.notes <= 3 ? 2 : fr.notes <= 7 ? 3 : 4;
+    return `<div class="friend"><span>${name}<br><small class="muted">${esc(fr.level)}, ${fr.notes} note${fr.notes === 1 ? '' : 's'}</small></span><span class="hearts" aria-label="${hearts} of 4 hearts">${'♥'.repeat(hearts)}${'♡'.repeat(4 - hearts)}</span></div>`;
+  }).join('');
 
   if (data.note_url){ $('note').href = data.note_url; $('note').hidden = false; }
   else $('note-help').textContent = 'Notes open once Tater lives on GitHub.';

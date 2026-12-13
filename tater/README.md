@@ -1,9 +1,11 @@
 # Tater the skinny pig
 
-A little AI creature that lives in its own world. Tater is a skinny pig (a hairless
-guinea pig) in a cozy pen. Tater gets hungry, thirsty, tired, bored and *cold*, and
-explores, collects treasures, paints veggie-juice art, keeps a diary and slowly forms
-beliefs about who Tater is. This is a standalone program, unrelated to the game in the
+A little AI creature that lives in her own world. Tater is a skinny pig (a hairless
+guinea pig) in a cozy pen. She gets hungry, thirsty, tired, bored and *cold*, and she has
+feelings too (wonder, joy, calm). She explores, collects treasures, paints veggie-juice art,
+keeps a diary, slowly forms beliefs about who she is, and is endlessly curious: she keeps a
+wonder list and researches it on the web by herself (up to 6 times a Tater-day). She
+remembers every visitor who writes to her, and every Monday she writes a letter about her week. This is a standalone program, unrelated to the game in the
 parent folder.
 
 ## Tater's website (one shared Tater for everyone)
@@ -15,6 +17,11 @@ paintings) with GitHub Pages. Everyone who visits sees the same Tater.
 
 Visitors talk to Tater with **Leave Tater a note**, which opens a GitHub issue titled
 "Note for Tater". Tater reads up to 3 notes a moment, answers in a comment and closes them.
+She remembers each visitor by GitHub name and grows closer with every note (new visitor,
+acquaintance, good friend, best friend). If a note makes her curious, she may look it up.
+
+Every Monday her letter goes on the website and into a comment on the issue
+"Tater's weekly letters" (created the first time). Subscribing to that issue = letters by email.
 
 Turning it on (once):
 
@@ -79,7 +86,10 @@ python tater.py run --offline --ticks 20 --every 0
 | `save/diary.md` | Every thought, action and word, plus reflections |
 | `save/gallery.html` | All of Tater's paintings |
 | `save/art/*.svg` | The paintings themselves |
-| `save/world.json` | The world, Tater's body, goal, mood and beliefs about themself |
+| `save/world.json` | The world, Tater's body and heart, goal, mood, wonder list and beliefs about herself |
+| `save/discoveries.jsonl` | Everything Tater looked up, what she learned and her sources |
+| `save/friends.json` | The visitors Tater knows |
+| `save/letters.jsonl` | Her weekly letters |
 | `save/memory.jsonl` | Long-term memory (one line per moment) |
 
 Delete `save/` to start a brand new Tater.
@@ -101,7 +111,9 @@ see the world -> remember -> think -> choose ONE action -> world applies it -> r
 
 ## Cost
 
-Each moment is one Claude request (plus a reflection every 8). It uses `claude-opus-5-5`
+Each moment is one Claude request (plus a reflection every 8). A research moment adds a
+request with up to 3 web searches (web search is billed per search on top of tokens), at most
+6 a day; the weekly letter is one more request. It uses `claude-opus-5-5`
 at low effort; a painting moment costs more because Tater writes the SVG. On the website's
 schedule (48 moments a day) expect very roughly one to a few dollars a day: check your
 usage in the Claude Console after the first day. Fewer moments or a smaller model

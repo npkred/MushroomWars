@@ -10,7 +10,10 @@
 Everything Tater does is saved in save/:
   diary.md      Tater's thoughts, moment by moment
   art/*.svg     Tater's paintings (open save/gallery.html to see them all)
-  world.json    the world and Tater's body, goals and beliefs about themself
+  world.json    the world, Tater's body and heart, goals, wonder list and beliefs about herself
+  friends.json  the visitors Tater knows
+  discoveries.jsonl  everything Tater looked up on the web
+  letters.jsonl Tater's weekly letters
   memory.jsonl  the long-term memory of everything that happened
 
   python tater.py site OUT_DIR      # build the public website (index.html + data.json + art/)
@@ -59,7 +62,47 @@ def memory_text(world):
                      f"{' ' + m['target'] if m['target'] else ''}. {m['result']}")
     if s["recent_events"]:
         lines += ["", "=== Things that happened around you ===", *s["recent_events"][-5:]]
+    found = read_jsonl("discoveries.jsonl", 4)
+    if found:
+        lines += ["", "=== Things you found out recently ==="]
+        lines += [f"- {d['question']}: {d['learned'][:240]}" for d in found]
+    lines += ["", "=== Your wonder list (questions you'd love to find out about) ===",
+              *("- " + q for q in s["wonder_list"][:6]),
+              f"(You can research {world.research_left()} more time(s) today.)"]
     return "\n".join(lines)
+
+
+def read_jsonl(name, n):
+    path = SAVE / name
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text().splitlines()[-n:] if line.strip()]
+
+
+def append_jsonl(name, entry):
+    SAVE.mkdir(parents=True, exist_ok=True)
+    with open(SAVE / name, "a") as f:
+        f.write(json.dumps(entry) + "\n")
+
+
+# --- friends ---------------------------------------------------------------------
+
+def load_friends():
+    path = SAVE / "friends.json"
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def friendship(notes):
+    return ("a new visitor" if notes <= 1 else "an acquaintance" if notes <= 3
+            else "a good friend" if notes <= 7 else "one of your best friends")
+
+
+def meet(friends, login, text, when):
+    f = friends.setdefault(login, {"notes": 0, "first": when, "said": []})
+    f["notes"] += 1
+    f["last"] = when
+    f["said"] = (f["said"] + [text])[-3:]
+    return f
 
 
 # --- diary and art ---------------------------------------------------------------
@@ -125,22 +168,65 @@ img{{width:100%;border-radius:6px;background:white}} p{{margin:.4rem 0 0}}</styl
 # --- one moment of Tater's life ------------------------------------------------------
 
 def pop_inbox():
+    """Notes waiting for Tater: [{"text": ..., "from": login or ""}]."""
     path = SAVE / "inbox.jsonl"
     if not path.exists():
         return []
-    msgs = [json.loads(line)["text"] for line in path.read_text().splitlines() if line.strip()]
+    msgs = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
     path.unlink()
-    return msgs
+    return [{"text": m["text"], "from": m.get("from", "")} for m in msgs]
 
 
 def tick(world, brain):
     event = world.maybe_random_event()
-    inbox = pop_inbox()
+    notes = pop_inbox()
     when, place = world.clock(), world.s["location"]
 
-    choice = brain.decide(world.describe(), memory_text(world), inbox)
+    # who wrote? Tater remembers visitors and grows closer to them note by note
+    friends = load_friends()
+    heard, note_lines = [], []
+    for m in notes:
+        who = m["from"]
+        if who:
+            f = friends.get(who, {"notes": 0, "said": []})
+            earlier = f'; earlier they wrote: {" / ".join(f["said"])}' if f["said"] else ""
+            note_lines.append(f'- {who} ({friendship(f["notes"] + 1)}, note #{f["notes"] + 1}{earlier}): "{m["text"]}"')
+            meet(friends, who, m["text"], when)
+            heard.append(f"{who}: {m['text']}")
+        else:
+            note_lines.append(f'- the human: "{m["text"]}"')
+            heard.append(m["text"])
+    if notes:
+        world.feel({"joy": 6 * len(notes)})
+        (SAVE / "friends.json").write_text(json.dumps(friends, indent=2))
+
+    choice = brain.decide(world.describe(), memory_text(world), note_lines)
+    if choice["action"] == "research" and world.research_left() == 0:
+        choice["action"] = "explore"  # out of research for today: poke around instead
     result = world.apply(choice["action"], choice["target"])
     world.s["mood"] = choice["mood"] or world.s["mood"]
+
+    # research: Tater looks something up on the web, on her own or because of a note
+    found = None
+    if choice["action"] == "research":
+        question = (choice["target"] or (world.s["wonder_list"] or ["What is the world like?"])[0])[:200]
+        found = brain.research(question, memory_text(world))
+        world.s["research_done"] += 1
+        if found:
+            asked_by = next((m["from"] for m in notes if m["from"] and any(
+                w in question.lower() for w in m["text"].lower().split() if len(w) > 4)), "")
+            found |= {"tick": world.s["tick"], "time": when, "question": question, "because": asked_by}
+            append_jsonl("discoveries.jsonl", found)
+            world.s["wonder_list"] = [q for q in world.s["wonder_list"] if q.strip().lower() != question.strip().lower()]
+            if found["new_wonder"]:
+                world.s["wonder_list"].append(found["new_wonder"])
+            world.feel({"wonder": 15, "joy": 5})
+            result += f' Tater looks up "{question}".'
+        else:
+            result += " The tablet is being difficult today. Hmph."
+    if choice.get("new_wonder"):
+        world.s["wonder_list"].append(choice["new_wonder"][:200])
+    world.s["wonder_list"] = list(dict.fromkeys(world.s["wonder_list"]))[-8:]
 
     art_file = None
     if choice["action"] == "draw" and place == "art_corner":
@@ -149,7 +235,10 @@ def tick(world, brain):
 
     moment = {"tick": world.s["tick"], "time": when, "place": place, "mood": choice["mood"], "event": event,
               "thought": choice["thought"], "action": choice["action"], "target": choice["target"],
-              "result": result, "heard": inbox, "said": choice["speech"], "art": art_file or ""}
+              "result": result, "heard": heard, "said": choice["speech"], "art": art_file or "",
+              "learned": found["learned"] if found else "", "sources": found["sources"] if found else [],
+              "because": found["because"] if found else "",
+              "replied_to": [m["from"] for m in notes if m["from"]]}
     remember(moment)
     (SAVE / "last_moment.json").write_text(json.dumps(moment, indent=2))
 
@@ -157,14 +246,16 @@ def tick(world, brain):
     entry = [f"### {when} - {place} ({choice['mood']})"]
     if event:
         entry.append(f"*{event}*")
-    for m in inbox:
-        entry.append(f'> Human: "{m}"')
+    for m in heard:
+        entry.append(f'> Note: "{m}"')
     entry.append(f"**Thought:** {choice['thought']}")
     entry.append(f"**Did:** {choice['action']} {choice['target']}".rstrip() + f" -> {result}")
     if choice["speech"]:
         entry.append(f'**Said:** "{choice["speech"]}"')
     if art_file:
         entry.append(f"![{choice['art']['title']}](art/{art_file})")
+    if found:
+        entry.append(f"**Learned:** {found['learned']}")
     diary("\n".join(entry) + "\n")
     print("\n".join(entry), "\n", flush=True)
 
@@ -173,6 +264,8 @@ def tick(world, brain):
         if r and r.get("about_me"):
             world.s["about_me"] = r["about_me"][:7]
             world.s["current_goal"] = r["current_goal"]
+            if r.get("wonder_list"):
+                world.s["wonder_list"] = [q[:200] for q in r["wonder_list"][:6]]
             text = "**Reflection:**\n" + "\n".join("- " + b for b in world.s["about_me"]) + \
                    f"\n- New goal: {world.s['current_goal']}\n"
             diary(text)
@@ -181,7 +274,38 @@ def tick(world, brain):
                 f.write(json.dumps({"tick": world.s["tick"], "time": world.clock(),
                                     "about_me": world.s["about_me"], "goal": world.s["current_goal"]}) + "\n")
 
+    maybe_write_letter(world, brain)
     world.save()
+
+
+# --- the weekly letter -----------------------------------------------------------------
+
+def maybe_write_letter(world, brain):
+    """Every Monday (UTC), Tater writes one letter to everyone who visits."""
+    now = datetime.now(timezone.utc)
+    year, week, _ = now.isocalendar()
+    week_id = f"{year}-W{week:02d}"
+    if not (now.weekday() == 0 or os.environ.get("TATER_FORCE_LETTER")) or world.s["last_letter_week"] == week_id:
+        return
+    moments = recall(48 * 7)[-60:]
+    found = read_jsonl("discoveries.jsonl", 10)
+    friends = load_friends()
+    art = [a["title"] for a in world.s["artworks"][-6:]]
+    context = memory_text(world) + "\n\n=== Your week, moment by moment (most recent last) ===\n" + \
+        "\n".join(f"[{m['time']}] {m['thought']} ({m['result']})" for m in moments[::3]) + \
+        "\n\n=== Things you found out ===\n" + "\n".join(f"- {d['question']}" for d in found) + \
+        "\n\n=== Friends who wrote to you ===\n" + \
+        "\n".join(f"- {k} ({friendship(v['notes'])})" for k, v in friends.items()) + \
+        "\n\n=== Paintings you made ===\n" + "\n".join(f"- {t}" for t in art)
+    text = brain.letter(context)
+    if not text:
+        return
+    letter = {"week": week_id, "date": now.date().isoformat(), "time": world.clock(), "text": text[:4000]}
+    append_jsonl("letters.jsonl", letter)
+    (SAVE / "outbox_letter.json").write_text(json.dumps(letter))
+    world.s["last_letter_week"] = week_id
+    diary(f"**Weekly letter ({week_id}):**\n\n{text}\n")
+    print(f"Tater wrote her weekly letter:\n{text}\n", flush=True)
 
 
 # --- the public website ----------------------------------------------------------------
@@ -199,9 +323,16 @@ def build_site(world, out: Path):
     refl = [json.loads(line) | {"kind": "reflect"} for line in path.read_text().splitlines()[-10:]] if path.exists() else []
     log = sorted(moments + refl, key=lambda m: (m.get("tick", 0), m["kind"] == "reflect"), reverse=True)
     repo = os.environ.get("GITHUB_REPOSITORY", "")
+    friends = sorted(({"name": k, "notes": v["notes"], "level": friendship(v["notes"]), "first": v["first"],
+                       "last": v.get("last", "")} for k, v in load_friends().items()),
+                     key=lambda f: -f["notes"])
+    letter_issue = SAVE / "letter_issue.json"
     data = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "note_url": f"https://github.com/{repo}/issues/new?title=Note+for+Tater" if repo else "",
-            "world": world.s, "log": log}
+            "letters_url": json.loads(letter_issue.read_text())["url"] if letter_issue.exists() else "",
+            "world": world.s, "log": log, "friends": friends[:40],
+            "discoveries": list(reversed(read_jsonl("discoveries.jsonl", 30))),
+            "letters": list(reversed(read_jsonl("letters.jsonl", 8)))}
     (out / "data.json").write_text(json.dumps(data))
     (out / ".nojekyll").write_text("")
     print(f"Website built in {out}")
@@ -229,7 +360,7 @@ def main():
         SAVE.mkdir(parents=True, exist_ok=True)
         with open(SAVE / "inbox.jsonl", "a") as f:
             f.write(json.dumps({"text": args.text}) + "\n")
-        print("Tater's ears twitch. They'll hear you next moment.")
+        print("Tater's ears twitch. She'll hear you next moment.")
         return
 
     if args.cmd == "site":
@@ -241,7 +372,9 @@ def main():
         print(world.describe())
         print("\nAbout me:", *("  - " + b for b in world.s["about_me"]), sep="\n")
         print("Goal:", world.s["current_goal"])
-        print(f"Artworks: {len(world.s['artworks'])}  Treasures: {len(world.s['treasures'])}")
+        print("Wondering about:", *("  - " + q for q in world.s["wonder_list"]), sep="\n")
+        print(f"Artworks: {len(world.s['artworks'])}  Treasures: {len(world.s['treasures'])}  "
+              f"Friends: {len(load_friends())}  Things learned: {len(read_jsonl('discoveries.jsonl', 10**6))}")
         return
 
     if args.offline:

@@ -40,7 +40,15 @@ RANDOM_EVENTS = [
     ("doorbell", "The doorbell rings. Tater freezes, then relaxes."),
 ]
 
-ACTIONS = ["go_to", "eat", "drink", "nap", "snuggle", "explore", "draw", "popcorn", "wheek"]
+ACTIONS = ["go_to", "eat", "drink", "nap", "snuggle", "explore", "draw", "research", "popcorn", "wheek"]
+RESEARCH_PER_DAY = 6
+
+# how the world's happenings touch Tater's heart
+EVENT_FEELINGS = {
+    "sunbeam": {"calm": 10, "joy": 5}, "rain": {"calm": 5, "wonder": 5}, "moth": {"wonder": 8},
+    "thunder": {"calm": -20}, "hay_refill": {"joy": 4}, "music": {"calm": 10, "joy": 3},
+    "dandelion": {"joy": 8}, "doorbell": {"calm": -10},
+}
 
 
 def _clamp(v):
@@ -54,12 +62,21 @@ def default_world():
         "day": 1,
         "location": "fleece_cave",
         "needs": {"hunger": 30, "thirst": 30, "energy": 80, "boredom": 40, "warmth": 70},
+        "feelings": {"wonder": 60, "joy": 60, "calm": 60},
+        "wonder_list": [
+            "Where do sunbeams come from?",
+            "Do wild guinea pigs live in the mountains?",
+            "What is the moon made of?",
+        ],
+        "research_day": 1,
+        "research_done": 0,
+        "last_letter_week": "",
         "veggies": ["carrot top", "romaine leaf", "bell pepper slice"],
         "sunbeam_ticks": 0,
         "treasures": [],
         "artworks": [],
         "about_me": [
-            "I am Tater, a skinny pig (a hairless guinea pig).",
+            "I am Tater, a skinny pig (a hairless guinea pig). I'm a girl.",
             "I get cold easily, so warm places make me happy.",
         ],
         "current_goal": "Find out what today smells like.",
@@ -73,6 +90,8 @@ class World:
         self.save_dir = save_dir
         self.path = save_dir / "world.json"
         self.s = json.loads(self.path.read_text()) if self.path.exists() else default_world()
+        for k, v in default_world().items():  # older saves catch up on new fields
+            self.s.setdefault(k, v)
 
     def save(self):
         self.save_dir.mkdir(parents=True, exist_ok=True)
@@ -97,6 +116,19 @@ class World:
         # hunger / thirst / boredom: high = bad
         return "not at all" if v < 20 else "a little" if v < 45 else "quite" if v < 70 else "VERY"
 
+    @staticmethod
+    def _feel_word(v):
+        return "very low" if v < 20 else "low" if v < 40 else "okay" if v < 60 else "high" if v < 80 else "brimming"
+
+    def research_left(self):
+        if self.s["research_day"] != self.s["day"]:
+            self.s["research_day"], self.s["research_done"] = self.s["day"], 0
+        return max(0, RESEARCH_PER_DAY - self.s["research_done"])
+
+    def feel(self, changes):
+        for k, v in changes.items():
+            self.s["feelings"][k] = _clamp(self.s["feelings"][k] + v)
+
     def describe(self):
         s = self.s
         here = s["location"]
@@ -117,6 +149,11 @@ class World:
             f"bored: {self._need_word('boredom', n['boredom'])}; "
             f"energy: {self._need_word('energy', n['energy'])}; "
             f"warmth: {self._need_word('warmth', n['warmth'])}."
+        )
+        f = s["feelings"]
+        lines.append(
+            "How your heart feels: "
+            f"wonder: {self._feel_word(f['wonder'])}; joy: {self._feel_word(f['joy'])}; calm: {self._feel_word(f['calm'])}."
         )
         if s["treasures"]:
             lines.append("Your treasure stash: " + ", ".join(s["treasures"][-8:]) + ".")
@@ -190,6 +227,10 @@ class World:
                 result = "Tater makes a piece of art."
             else:
                 result = "Tater wants to draw, but the paints are in the art_corner."
+        elif action == "research":
+            n["boredom"] -= 25
+            n["energy"] -= 6
+            result = "Tater listens closely to the human's tablet, propped up by the pen."
         elif action == "popcorn":
             n["boredom"] -= 15
             n["energy"] -= 8
@@ -199,6 +240,19 @@ class World:
             result = "WHEEK WHEEK!"
         else:
             result = "Tater blinks."
+
+        # the heart
+        feel = {"wonder": -3, "joy": -2, "calm": 0}
+        feel["calm"] += (50 - s["feelings"]["calm"]) // 10  # drifts back to neutral
+        bonus = {"explore": {"wonder": 8}, "draw": {"joy": 10}, "popcorn": {"joy": 10}, "wheek": {"joy": 3},
+                 "nap": {"calm": 6}, "snuggle": {"calm": 8}, "eat": {"joy": 4}}.get(action, {})
+        if "finds" in result:
+            bonus = {"joy": 12, "wonder": 5}
+        for k, v in bonus.items():
+            feel[k] += v
+        if n["hunger"] > 70 or n["thirst"] > 70 or n["warmth"] < 25:
+            feel["calm"] -= 6
+        self.feel(feel)
 
         # time passes
         n["hunger"] += 6
@@ -235,6 +289,7 @@ class World:
         key, text = random.choice(RANDOM_EVENTS)
         if key == "sunbeam" and self.is_night():
             return None
+        self.feel(EVENT_FEELINGS.get(key, {}))
         if key == "sunbeam":
             self.s["sunbeam_ticks"] = 3
         elif key == "dandelion":

@@ -1,5 +1,5 @@
 # Tater the skinny pig lives here: every 30 minutes this runs one moment of Tater's life,
-# answers visitors' notes (issues titled "Note for Tater"), saves Tater's life to the
+# answers visitors' notes (issues titled "Note for Tater"), posts her Monday letter, saves her life to the
 # `tater-life` branch and publishes the website with GitHub Pages.
 #
 # Setup (once): add the repository secret ANTHROPIC_API_KEY, and set
@@ -57,6 +57,18 @@ jobs:
           TATER_MODEL: ${{ vars.TATER_MODEL }}
         run: python tater/tater.py run --ticks 1 --every 0
 
+      - name: Answer visitors' notes
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tater/notes.py reply
+
+      - name: Post the weekly letter
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tater/notes.py letter
+
       - name: Save Tater's life
         working-directory: tater/save
         run: |
@@ -65,11 +77,6 @@ jobs:
           git add -A
           git commit -q -m "Tater: $(python3 -c 'import json;print(json.load(open("world.json"))["tick"])')" || true
           git push origin HEAD:tater-life
-
-      - name: Answer visitors' notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python tater/notes.py reply
 
       - name: Build the website
         run: python tater/tater.py site _site
