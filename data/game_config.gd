@@ -213,6 +213,151 @@ const XP_GROWTH := 1.35
 
 # --- v0.6 [B1 ARCADE] score, multiplier, XP sources, perks: add below ---
 const _B1_ARCADE_SECTION := true
+## SCORE (x the multiplier) and XP for everything the Arcade hears about.
+## Farming counts when YOU do it (helpers' work scores a little, no XP).
+const SCORE_PLANT := 10
+const SCORE_WATER := 5
+const SCORE_HARVEST_PER_FLOWER := 15
+const SCORE_STEAL_PER_FLOWER := 30
+const SCORE_SELL_PER_COIN := 5
+const SCORE_WOOD_PER_PIECE := 10
+const SCORE_GOLDEN := 250
+const SCORE_DODGE := 60
+## Your hits: points per damage dealt (crits count CRIT_SCORE_MULT times).
+const SCORE_PER_DAMAGE := 5
+const SCORE_CRIT_MULT := 2
+## Knock-outs by kind (enemy_knocked_out kind). Not your KO (guards...) = SCORE_ASSIST_FRACTION.
+const SCORE_KO := {&"neighbor": 1000, &"minion": 400, &"boss": 10000}
+const SCORE_ASSIST_FRACTION := 0.25
+## A KO counts as yours if you (or one of your perks) hit it this recently.
+const KO_CREDIT_SEC := 4.0
+## Extra points for each extra KO within MULTI_KO_SEC of the last one.
+const SCORE_MULTI_KO := 500
+const MULTI_KO_SEC := 3.0
+const SCORE_RAID := 2500
+const SCORE_GOAL := 500
+const SCORE_SWEEP := 2000
+const SCORE_PER_STAR := 750
+const SCORE_PERFECT_NIGHT := 1500
+const SCORE_BOSS_DEFEATED := 5000
+const SCORE_POWERUP := 200
+## Every COMBO_MILESTONE_EVERY combo hits pay this x (combo / COMBO_MILESTONE_EVERY).
+const COMBO_MILESTONE_EVERY := 5
+const SCORE_COMBO_MILESTONE := 100
+## Helpers' farm work (no XP, no multiplier).
+const SCORE_HELPER_FRACTION := 0.5
+
+const XP_PLANT := 4
+const XP_WATER := 3
+const XP_HARVEST_PER_FLOWER := 3
+const XP_STEAL_PER_FLOWER := 4
+## 1 XP per this many coins earned selling flowers.
+const XP_SELL_COINS_PER_XP := 3
+const XP_WOOD_PER_PIECE := 2
+const XP_GOLDEN := 25
+const XP_DODGE := 6
+const XP_HIT := 2
+const XP_CRIT_BONUS := 2
+const XP_KO := {&"neighbor": 40, &"minion": 20, &"boss": 300}
+const XP_RAID := 80
+const XP_GOAL := 30
+const XP_SWEEP := 75
+const XP_PER_STAR := 12
+const XP_BOSS_DEFEATED := 150
+const XP_POWERUP := 8
+
+## MULTIPLIER: x1 .. MULT_MAX. Grows with what you do, drains after
+## MULT_IDLE_SEC without scoring, halves its bonus when you get hurt
+## (MULT_HURT_KEEP of the bonus stays), back to x1 when you are knocked out.
+const MULT_MAX := 8.0
+const MULT_IDLE_SEC := 4.0
+## Drain per second once idle (a bit faster the higher it is).
+const MULT_DECAY_PER_SEC := 0.3
+const MULT_DECAY_HIGH_BONUS := 0.12
+const MULT_HURT_KEEP := 0.5
+const MULT_PER_HIT := 0.1
+const MULT_PER_CRIT := 0.25
+const MULT_PER_KO := {&"neighbor": 1.0, &"minion": 0.5, &"boss": 3.0}
+const MULT_PER_MULTI_KO := 0.5
+const MULT_PER_COMBO_MILESTONE := 0.4
+const MULT_PER_RAID := 1.5
+const MULT_PER_FARM := 0.05
+const MULT_PER_SELL := 0.3
+const MULT_PER_DODGE := 0.3
+const MULT_PER_GOAL := 0.5
+const MULT_PER_GOLDEN := 0.5
+## Fighting this long at night without getting hurt: bonus + "UNTOUCHABLE!".
+const UNTOUCHABLE_SEC := 15.0
+const MULT_PER_UNTOUCHABLE := 0.5
+const SCORE_UNTOUCHABLE := 300
+## Multiplier milestones that shout a callout when you climb past them.
+const MULT_MILESTONES := [3.0, 5.0, 8.0]
+
+## LEVEL-UP PERK CARDS: how many cards, and how likely each rarity is
+## (weight + weight_per_level x (level - 2): rarer cards get likelier later).
+const PERK_CHOICES := 3
+const PERK_RARITY_WEIGHT := {&"common": 100.0, &"rare": 42.0, &"epic": 14.0, &"legendary": 3.0}
+const PERK_RARITY_WEIGHT_PER_LEVEL := {&"common": 0.0, &"rare": 2.0, &"epic": 1.5, &"legendary": 0.6}
+## All perks maxed: a level-up pays this instead.
+const SCORE_PERKS_MAXED := 3000
+
+## CALLOUTS: at most one per CALLOUT_GAP_SEC unless the new one is more
+## important; crits / dodges shout at most every CALLOUT_SMALL_COOLDOWN_SEC.
+const CALLOUT_GAP_SEC := 0.9
+const CALLOUT_SMALL_COOLDOWN_SEC := 3.0
+const CALLOUT_COMBO_EVERY := 10
+
+## SPECIAL PERKS (data/perks/perk_catalog.gd, effects in data/perks/perk_effects.gd).
+## Kaboom Spores: a KO blasts nearby enemies.
+const SPORE_BLAST_RADIUS := 130.0
+const SPORE_BLAST_RADIUS_PER_STACK := 25.0
+## Blast damage = this x your weapon damage x stacks.
+const SPORE_BLAST_DAMAGE_FRACTION := 0.8
+const SPORE_BLAST_KNOCKBACK := 700.0
+## Spore Lord: chance per hit of a mini blast (half radius, half damage).
+const SPORE_LORD_CHANCE := 0.15
+## Zap Cap: hits jump to the nearest other enemy within range.
+const CHAIN_RANGE := 190.0
+const CHAIN_DAMAGE_FRACTION := 0.4
+## Vampire Cap: heal this fraction of the damage you deal (at least 1 HP).
+const LIFESTEAL_FRACTION := 0.08
+## Cha-Ching Crits: coins per crit per stack.
+const CRIT_COINS := 2
+## Green Thumb: extra flowers per harvest per stack.
+const EXTRA_FLOWERS_PER_HARVEST := 1
+## Sprinkler Hat: waters one thirsty plant near you every tick.
+const AURA_RADIUS := 110.0
+const AURA_RADIUS_PER_STACK := 40.0
+const AURA_TICK_SEC := 0.6
+## Spiky Cap: enemies that hit you within this range take a share of your weapon damage.
+const THORNS_RANGE := 110.0
+const THORNS_DAMAGE_FRACTION := 0.6
+## Snack Break: HP back per KO per stack.
+const SNACK_HEAL := 8
+## Piggy Bank: coins at dawn = this fraction of your coins (capped per stack).
+const PIGGY_INTEREST := 0.1
+const PIGGY_MAX_PER_STACK := 25
+## Haggler: extra fraction of selling coins per stack.
+const HAGGLER_BONUS := 0.15
+## Rolling Thunder: rolling through enemies hits them (fraction of weapon damage).
+const ROLL_HIT_RANGE := 46.0
+const ROLL_HIT_DAMAGE_FRACTION := 0.7
+## Adrenaline: a dodge gives this buff for ADRENALINE_SEC.
+const ADRENALINE_SEC := 3.0
+## Berserker: below this HP fraction you hit harder and faster.
+const BERSERK_HP_FRACTION := 0.4
+## Rage Quit: getting knocked out blasts enemies this close.
+const RAGE_QUIT_RADIUS := 260.0
+## Hype Man: the multiplier waits / drains this much longer / slower per stack.
+const HYPE_IDLE_BONUS_SEC := 2.0
+const HYPE_DECAY_MULT := 0.65
+## Plot Armor: part of the multiplier bonus kept when you get hurt.
+const PLOT_ARMOR_HURT_KEEP := 0.75
+## Clout: the multiplier never drops below 1 + this per stack.
+const CLOUT_FLOOR_PER_STACK := 0.5
+
+## HIGH SCORE: global records file (title screen reads it). Keys: high_score, best_level, best_day.
+const ARCADE_RECORDS_PATH := "user://arcade_records.json"
 
 # --- v0.6 [B2 META] medals, menus, results: add below ---
 const _B2_META_SECTION := true
