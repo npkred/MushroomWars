@@ -198,3 +198,6 @@ signal input_device_changed(player: int, is_pad: bool)
 # --- v0.9 [PAD] signals: add below ---
 
 # --- v0.9 [SHIP] signals: add below ---
+## A demo build reached its end (the dawn after GameConfig.DEMO_LAST_NIGHT): the
+## "thanks for playing" screen is up. nights = nights survived.
+signal demo_ended(nights: int)

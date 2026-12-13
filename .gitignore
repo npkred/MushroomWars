@@ -23,3 +23,12 @@ Thumbs.db
 
 # Claude Code agent worktrees (local only)
 .claude/worktrees/
+
+# v0.9 SHIP: trailer footage and cuts (tools/make_trailer.sh) and the temporary
+# 1080p override.cfg the trailer recording writes.
+/marketing/trailer/raw/
+/marketing/trailer/frames/
+/marketing/trailer/*.mp4
+/marketing/trailer/*.gif
+*.avi
+/override.cfg

@@ -1048,3 +1048,20 @@ const _V09_PAD_SECTION := true
 
 # --- v0.9 [SHIP] demo, playtest log, release: add below ---
 const _V09_SHIP_SECTION := true
+## Demo builds (custom feature "demo", see export_presets.cfg): the dawn after this night
+## shows "Thanks for playing the demo" (Main/Demo). The full game ignores it.
+const DEMO_LAST_NIGHT := 3
+## Seconds of the new morning before that screen (the dawn autosave goes first).
+const DEMO_END_DELAY_SEC := 2.5
+## Playtest log (Playtest autoload): on in debug builds and builds with the custom
+## feature "playtest". One JSON file per session + F8 feedback notes in this folder.
+const PLAYTEST_DIR := "user://playtest"
+const PLAYTEST_LOG_VERSION := 1
+## The open log is rewritten this often (and at every dawn/dusk, game over, exit).
+const PLAYTEST_AUTOSAVE_SEC := 30.0
+## Timeline lines kept per log (oldest dropped first).
+const PLAYTEST_MAX_TIMELINE := 600
+## "Cause of death": the nearest enemy within this distance when you are knocked out,
+## or a blue blast that went off this recently.
+const PLAYTEST_CAUSE_RADIUS := 360.0
+const PLAYTEST_BLAST_MEMORY_SEC := 0.6
