@@ -28,7 +28,7 @@ static func try_hit(body: Node, damage: int, attacker: Node, crit: bool = false,
 		var origin := from if from != Vector2.INF else (attacker as Node2D).global_position
 		var push := (body_2d.global_position - origin).normalized()
 		if body.has_method("apply_knockback"):
-			body.apply_knockback(push * (GameConfig.CRIT_KNOCKBACK if crit else GameConfig.KNOCKBACK))
+			body.apply_knockback(push * GameState.get_knockback(crit))
 		var fx_parent := body_2d.get_parent()
 		var height := Vector2(0, -60) if body.is_in_group("blue_house") else Vector2(0, -26)
 		Fx.burst(fx_parent, body_2d.global_position + height, &"crit" if crit else &"hit")

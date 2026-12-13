@@ -65,12 +65,13 @@ var _step_timer: float = 0.0
 func _ready() -> void:
 	add_to_group("player")
 	spawn_position = global_position
-	health.setup(GameConfig.PLAYER_MAX_HP)
+	health.setup(GameState.get_player_max_hp())
 	health.health_changed.connect(_on_health_changed)
 	health.died.connect(_on_died)
 	attack_fx.visible = false
 	Events.weapon_equipped.connect(func(_id: StringName) -> void: _show_weapon())
 	Events.day_started.connect(_on_day_started)
+	Events.stats_changed.connect(_on_stats_changed)
 	_show_weapon()
 	camera.zoom = Vector2.ONE * GameConfig.CAMERA_ZOOM
 	camera.position_smoothing_speed = GameConfig.CAMERA_SMOOTHING_SPEED
@@ -187,7 +188,7 @@ func _start_roll() -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	_roll_dir = input.normalized() if input.length() > 0.1 else aim
 	_roll_time = GameConfig.DODGE_SEC
-	_roll_cooldown = GameConfig.DODGE_COOLDOWN
+	_roll_cooldown = GameState.get_dodge_cooldown()
 	_iframes = GameConfig.DODGE_IFRAMES_SEC
 	_knockback = Vector2.ZERO
 	if absf(_roll_dir.x) > 0.1:
@@ -232,7 +233,7 @@ func _perform_attack() -> void:
 	if _attack_cooldown > 0.0:
 		return
 	var weapon := GameState.get_equipped_weapon()
-	_attack_cooldown = weapon.cooldown
+	_attack_cooldown = GameState.get_attack_cooldown(weapon)
 	var crit := randf() < GameState.get_crit_chance()
 	var damage := GameState.get_weapon_damage(weapon)
 	if crit:
@@ -353,6 +354,15 @@ func _update_interact_prompt() -> void:
 
 
 # --- Knock-out / respawn --------------------------------------------------------
+
+## Perks/buffs changed: grow (or shrink) max HP, keeping the HP you've lost.
+func _on_stats_changed() -> void:
+	var new_max := GameState.get_player_max_hp()
+	if new_max == health.max_health:
+		return
+	var lost := health.max_health - health.current_health
+	health.setup(new_max, maxi(1, new_max - lost) if health.current_health > 0 else 0)
+
 
 ## A good night's sleep: back to full health at dawn.
 func _on_day_started(_day: int) -> void:

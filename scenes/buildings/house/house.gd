@@ -120,6 +120,7 @@ func _on_died() -> void:
 	if team == GameConfig.Team.BLUE:
 		var reward := GameState.get_raid_reward()
 		GameState.add_coins(reward)
+		Events.coin_burst.emit(global_position + Vector2(0, -80), reward)
 		Fx.burst(get_parent(), global_position + Vector2(0, -80), &"coins", Color.WHITE, 2.5)
 		Events.show_message.emit("You flattened the neighbor's house! +%d coins" % reward)
 

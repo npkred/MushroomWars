@@ -217,8 +217,27 @@ func get_equipped_weapon() -> WeaponData:
 # --- Derived stats (the ONE place upgrades turn into numbers) -------------------
 
 ## Damage of a weapon including the Mushroom Muscles upgrade.
+## (v0.6: every stat below also goes through Arcade.modify() = perks + buffs.)
 func get_weapon_damage(weapon: WeaponData) -> int:
-	return weapon.damage + int(get_upgrade_value(&"player_strength"))
+	return roundi(Arcade.modify(weapon.damage + get_upgrade_value(&"player_strength"), &"damage"))
+
+## Seconds between attacks with `weapon` (attack-speed perks/buffs shrink it).
+func get_attack_cooldown(weapon: WeaponData) -> float:
+	return maxf(GameConfig.MIN_ATTACK_COOLDOWN, Arcade.modify(weapon.cooldown, &"attack_cooldown"))
+
+func get_player_max_hp() -> int:
+	return roundi(Arcade.modify(GameConfig.PLAYER_MAX_HP, &"max_hp"))
+
+func get_dodge_cooldown() -> float:
+	return Arcade.modify(GameConfig.DODGE_COOLDOWN, &"dodge_cooldown")
+
+## How hard your hits push enemies.
+func get_knockback(crit: bool) -> float:
+	return Arcade.modify(GameConfig.CRIT_KNOCKBACK if crit else GameConfig.KNOCKBACK, &"knockback")
+
+## Pickups (power-ups, loot) within this many px fly to you.
+func get_magnet_radius() -> float:
+	return Arcade.modify(GameConfig.MAGNET_RADIUS, &"magnet_radius")
 
 ## Damage of the weapon in your hand right now.
 func get_player_damage() -> int:
@@ -229,14 +248,14 @@ func get_chest_loot() -> int:
 
 ## Chance per swing / arrow of a critical hit, and what a crit does to damage.
 func get_crit_chance() -> float:
-	return crit_chance_override if crit_chance_override >= 0.0 else GameConfig.CRIT_CHANCE
+	return crit_chance_override if crit_chance_override >= 0.0 else Arcade.modify(GameConfig.CRIT_CHANCE, &"crit_chance")
 
 func get_crit_damage(base_damage: int) -> int:
-	return roundi(base_damage * GameConfig.CRIT_MULTIPLIER)
+	return roundi(base_damage * Arcade.modify(GameConfig.CRIT_MULTIPLIER, &"crit_damage"))
 
 ## Chance that one of your plants blooms golden, and its bonus coins.
 func get_golden_chance() -> float:
-	return golden_chance_override if golden_chance_override >= 0.0 else GameConfig.GOLDEN_FLOWER_CHANCE
+	return golden_chance_override if golden_chance_override >= 0.0 else Arcade.modify(GameConfig.GOLDEN_FLOWER_CHANCE, &"golden_chance")
 
 func get_golden_coins() -> int:
 	return GameConfig.GOLDEN_FLOWER_COINS
@@ -278,7 +297,7 @@ func _enemy_damage_multiplier() -> float:
 	return GameConfig.BLOOD_MOON_ENEMY_DAMAGE_MULT if is_blood_moon() else 1.0
 
 func get_player_speed() -> float:
-	return GameConfig.PLAYER_SPEED + get_upgrade_value(&"player_boots")
+	return Arcade.modify(GameConfig.PLAYER_SPEED + get_upgrade_value(&"player_boots"), &"move_speed")
 
 func get_red_house_max_hp() -> int:
 	return GameConfig.HOUSE_BASE_HP + int(get_upgrade_value(&"house_walls"))
@@ -287,7 +306,7 @@ func get_thorns_damage() -> int:
 	return int(get_upgrade_value(&"house_thorns"))
 
 func get_growth_multiplier() -> float:
-	return 1.0 + get_upgrade_value(&"farm_fertilizer")
+	return Arcade.modify(1.0 + get_upgrade_value(&"farm_fertilizer"), &"growth")
 
 ## Flowers from harvesting ONE of your spots. Bigger Harvest gives a chance
 ## (25% per level) of one extra flower; 100% = always one extra.

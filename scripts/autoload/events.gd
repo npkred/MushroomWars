@@ -71,3 +71,37 @@ signal game_over(reason: String)
 # --- Saving ------------------------------------------------------------------
 signal game_saved
 signal game_loaded
+
+# --- v0.6 contracts (swarm build; see docs/swarm/BRIEF.md) ----------------------
+## Arcade (score / XP / perks). Emitted by the Arcade autoload unless noted.
+signal score_changed(score: int, multiplier: float)
+## A score pop for floating text: `points` earned at `world_position` because of `reason`.
+signal score_popped(points: int, world_position: Vector2, reason: StringName)
+signal xp_changed(xp: int, xp_to_next: int, level: int)
+signal level_up(level: int)
+## Arcade asks the UI to show perk cards. `choices` = Array of perk ids (StringName).
+signal perk_choice_requested(choices: Array)
+## The player picked a perk (UI -> Arcade.choose_perk() emits this after applying it).
+signal perk_chosen(perk_id: StringName)
+## Stat modifiers changed (perk picked, buff started/ended): re-read derived stats.
+signal stats_changed
+## Big comic callout text ("SPLAT!", "OWNED!"). style: &"hit", &"crit", &"ko", &"epic", &"troll".
+signal callout(text: String, style: StringName)
+## A timed buff started or ended (seconds_left 0 = ended). Emitted by Arcade.add_buff().
+signal buff_changed(buff_id: StringName, seconds_left: float)
+## Game over summary {score, high_score, new_high_score, level, day, kos, ...} (Arcade).
+signal game_results_ready(results: Dictionary)
+
+## Medals autoload.
+signal medal_unlocked(medal_id: StringName)
+
+## World events (emitted by gameplay; consumed by Mayhem, Arcade, Medals, Audio).
+## An enemy was knocked out. kind: &"neighbor", &"minion", &"boss". by_player = your hit did it.
+signal enemy_knocked_out(enemy: Node, world_position: Vector2, kind: StringName)
+## Coins were paid out at a spot in the world (KO, raid, chest, golden flower):
+## purely visual (GameState already added them) -> coins fly to the HUD.
+signal coin_burst(world_position: Vector2, amount: int)
+signal powerup_collected(powerup_id: StringName)
+signal boss_spawned(boss: Node)
+signal boss_health_changed(current: int, maximum: int)
+signal boss_defeated

@@ -194,4 +194,44 @@ const BLOOD_MOON_REWARD_MULT := 2
 # --- Saving ---------------------------------------------------------------------
 const SAVE_PATH := "user://savegame.json"
 ## Bump when the save format changes; handle the old one in SaveManager._migrate().
-const SAVE_VERSION := 5
+const SAVE_VERSION := 6
+
+
+# =============================================================================
+# v0.6 (swarm build). Each stream adds its numbers ONLY below its own marker
+# line (keeps parallel merges clean). See docs/swarm/BRIEF.md.
+# =============================================================================
+
+## Core (shared): stat modifiers, XP curve, pickups.
+## Attacks can't get faster than this, whatever perks you stack.
+const MIN_ATTACK_COOLDOWN := 0.12
+## Pickups within this many px fly to the player (perks can grow it).
+const MAGNET_RADIUS := 90.0
+## XP needed for level 2; each level needs XP_GROWTH times more.
+const XP_BASE := 100
+const XP_GROWTH := 1.35
+
+# --- v0.6 [B1 ARCADE] score, multiplier, XP sources, perks: add below ---
+const _B1_ARCADE_SECTION := true
+
+# --- v0.6 [B2 META] medals, menus, results: add below ---
+const _B2_META_SECTION := true
+
+# --- v0.6 [B3 MAYHEM] KO launch, loot, power-ups, boss: add below ---
+const _B3_MAYHEM_SECTION := true
+
+# --- v0.6 [A1 CHARACTERS] add below ---
+const _A1_CHARACTERS_SECTION := true
+
+# --- v0.6 [A2 BUILDINGS] add below ---
+const _A2_BUILDINGS_SECTION := true
+
+# --- v0.6 [A3 FARM+INTERIORS] add below ---
+const _A3_FARM_SECTION := true
+
+# --- v0.6 [A4 WORLD] terrain, sky, light: add below ---
+const _A4_WORLD_SECTION := true
+
+# --- v0.6 [B4 AUDIO] add below ---
+const _B4_AUDIO_SECTION := true
+

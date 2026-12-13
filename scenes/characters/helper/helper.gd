@@ -404,6 +404,8 @@ func _on_died() -> void:
 	if team == GameConfig.Team.BLUE:
 		var reward := GameState.get_minion_ko_reward()
 		GameState.add_coins(reward)
+		Events.enemy_knocked_out.emit(self, global_position, &"minion")
+		Events.coin_burst.emit(global_position + Vector2(0, -20), reward)
 		Fx.burst(get_parent(), global_position + Vector2(0, -20), &"coins", Color.WHITE, 0.6)
 		Audio.play(&"ko", -3.0, 1.3)
 		Events.progress_made.emit(&"minion_ko", 1)

@@ -256,6 +256,8 @@ func _on_died() -> void:
 	var reward := GameState.get_neighbor_ko_reward()
 	GameState.add_coins(reward)
 	Events.neighbor_knocked_out.emit()
+	Events.enemy_knocked_out.emit(self, global_position, &"neighbor")
+	Events.coin_burst.emit(global_position + Vector2(0, -26), reward)
 	Events.progress_made.emit(&"neighbor_ko", 1)
 	Events.show_message.emit("Neighbor knocked out! +%d coins" % reward)
 	await get_tree().create_timer(GameConfig.NEIGHBOR_RESPAWN_SEC).timeout

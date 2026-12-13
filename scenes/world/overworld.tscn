@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/overworld_ground.png" id="1_bg"]
 [ext_resource type="PackedScene" path="res://scenes/farm/farm_plot/farm_plot.tscn" id="2_plot"]
@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scenes/world/atmosphere/atmosphere.gd" id="20_atmo"]
 [ext_resource type="Script" path="res://scenes/world/decor/grass_field.gd" id="21_grass"]
 [ext_resource type="PackedScene" path="res://scenes/world/lamp_post/lamp_post.tscn" id="22_lamp"]
+[ext_resource type="Script" path="res://scenes/world/decor/prop_scatter.gd" id="23_props"]
 
 [node name="Overworld" type="Node2D"]
 
@@ -78,6 +79,10 @@ unlock_level = 4
 
 [node name="YSort" type="Node2D" parent="."]
 y_sort_enabled = true
+
+[node name="Props" type="Node2D" parent="YSort"]
+y_sort_enabled = true
+script = ExtResource("23_props")
 
 [node name="Shop" parent="YSort" instance=ExtResource("3_shop")]
 position = Vector2(116, 827)

@@ -145,6 +145,7 @@ func _on_new_game() -> void:
 		return
 	GameState.reset()
 	Progress.reset()
+	Arcade.reset()
 	TimeManager.reset()
 	SaveManager.clear_pending()
 	_leave()

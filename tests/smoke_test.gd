@@ -43,6 +43,45 @@ func swing(player) -> void:
 	await physics_frame
 
 
+## Fresh run in main.tscn with the test-friendly settings (no random crits or
+## golden flowers, Progress/Arcade paused, no hit-stop). Sections start with this.
+func new_game() -> void:
+	var gs: Node = root.get_node("GameState")
+	gs.reset()
+	root.get_node("TimeManager").reset()
+	root.get_node("SaveManager").clear_pending()
+	root.get_node("Progress").reset()
+	root.get_node("Arcade").reset()
+	root.get_node("Arcade").clear_buffs()
+	gs.crit_chance_override = 0.0
+	gs.golden_chance_override = 0.0
+	root.get_node("Progress").paused = true
+	root.get_node("Arcade").paused = true
+	paused = false
+	Engine.time_scale = 1.0
+	change_scene_to_file("res://scenes/main/main.tscn")
+	await wait_frames(5)
+
+
+## v0.6: every tests/sections/*.gd file (sorted by name) is a test section with
+## `func run(t) -> void` (t = this runner: t.check(), t.new_game(), t.wait_frames(),
+## t.wait_sec(), t.swing(), t.root ...). Same rules as this file: no class names
+## that use autoloads; get autoloads with t.root.get_node("Name").
+func run_sections() -> void:
+	var dir := DirAccess.open("res://tests/sections")
+	if dir == null:
+		return
+	var files: Array[String] = []
+	for f in dir.get_files():
+		if f.ends_with(".gd"):
+			files.append(f)
+	files.sort()
+	for f in files:
+		print("Section ", f.get_basename())
+		var section: Object = load("res://tests/sections/" + f).new()
+		await section.run(self)
+
+
 func _run() -> void:
 	# Fail instead of hanging forever if something stalls.
 	create_timer(120.0).timeout.connect(func() -> void:
@@ -58,6 +97,8 @@ func _run() -> void:
 	gs.golden_chance_override = 0.0
 	progress.paused = true
 	Fx.hit_stop_enabled = false
+	root.get_node("Arcade").paused = true
+	root.get_node("Medals").persist = false
 
 	print("Title screen")
 	change_scene_to_file("res://scenes/ui/title_screen/title_screen.tscn")
@@ -565,6 +606,8 @@ func _run() -> void:
 	check(plot.spots[3].golden, "golden flower restored")
 	check(red_house.health.current_health == hp_at_save, "loading does not repair the house again")
 	progress.paused = true
+
+	await run_sections()
 
 	print("Game over")
 	change_scene_to_file("res://scenes/main/main.tscn")

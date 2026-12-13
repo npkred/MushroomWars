@@ -8,6 +8,7 @@ extends Node
 ##   * GameState  (coins, flowers, wood, day, upgrades, weapons, village)
 ##   * TimeManager (phase + time left)
 ##   * Progress  (daily goals, records)
+##   * Arcade    (score, XP, level, perks). Medals live in their own file.
 ##   * every node in the "saveable" group. Such a node needs:
 ##       - a unique `save_id: String` property
 ##       - save_data() -> Dictionary
@@ -42,6 +43,7 @@ func save_game() -> bool:
 		"game_state": GameState.to_save_dict(),
 		"time": TimeManager.to_save_dict(),
 		"progress": Progress.to_save_dict(),
+		"arcade": Arcade.to_save_dict(),
 		"nodes": nodes,
 	}
 	var file := FileAccess.open(GameConfig.SAVE_PATH, FileAccess.WRITE)
@@ -67,6 +69,7 @@ func load_game() -> bool:
 	GameState.from_save_dict(data.get("game_state", {}))
 	TimeManager.from_save_dict(data.get("time", {}))
 	Progress.from_save_dict(data.get("progress", {}))
+	Arcade.from_save_dict(data.get("arcade", {}))
 	_pending_node_data = data.get("nodes", {})
 	Events.game_loaded.emit()
 	return true
@@ -139,7 +142,11 @@ func _migrate(data: Dictionary) -> Dictionary:
 		# Missing goals are rolled fresh; spots without "golden" load as normal.
 		data["progress"] = data.get("progress", {})
 		data["version"] = 5
-	# Next format change: add "if version < 6:" here.
+	if version < 6:
+		# v6 added the Arcade layer (score, XP, level, perks). Old runs start at level 1.
+		data["arcade"] = data.get("arcade", {})
+		data["version"] = 6
+	# Next format change: add "if version < 7:" here.
 	if version > GameConfig.SAVE_VERSION:
 		push_warning("Save is from a newer version of the game (%d)." % version)
 	return data

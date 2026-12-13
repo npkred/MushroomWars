@@ -207,6 +207,7 @@ func harvest() -> int:
 		_set_golden(false)
 		var coins := GameState.get_golden_coins()
 		GameState.add_coins(coins)
+		Events.coin_burst.emit(global_position + Vector2(0, -20), coins)
 		Fx.burst(parent, global_position + Vector2(0, -20), &"golden")
 		Fx.burst(parent, global_position + Vector2(0, -20), &"coins")
 		Fx.float_text(parent, global_position + Vector2(0, -20), "GOLDEN! +%d coins" % coins, Color(1, 0.85, 0.3))

@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/world/overworld.tscn" id="2_world"]
@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/shop_menu/shop_menu.tscn" id="4_shop"]
 [ext_resource type="PackedScene" path="res://scenes/ui/build_menu/build_menu.tscn" id="5_build"]
 [ext_resource type="Script" path="res://scenes/main/screen_fx.gd" id="6_screenfx"]
+[ext_resource type="PackedScene" path="res://scenes/ui/arcade/arcade_overlay.tscn" id="7_arcade"]
+[ext_resource type="PackedScene" path="res://scenes/ui/meta/meta_overlay.tscn" id="8_meta"]
+[ext_resource type="PackedScene" path="res://scenes/mayhem/mayhem_director.tscn" id="9_mayhem"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_script")
@@ -19,6 +22,12 @@ layer = 2
 script = ExtResource("6_screenfx")
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="Mayhem" parent="." instance=ExtResource("9_mayhem")]
+
+[node name="ArcadeOverlay" parent="." instance=ExtResource("7_arcade")]
+
+[node name="MetaOverlay" parent="." instance=ExtResource("8_meta")]
 
 [node name="ShopMenu" parent="." instance=ExtResource("4_shop")]
 

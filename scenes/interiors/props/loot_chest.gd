@@ -25,6 +25,7 @@ func interact(_player: Node) -> void:
 		return
 	var amount := GameState.get_chest_loot()
 	GameState.add_coins(amount)
+	Events.coin_burst.emit(global_position + Vector2(0, -16), amount)
 	_set_looted(true)
 	Events.show_message.emit("You swiped %d coins from his chest!" % amount)
 
