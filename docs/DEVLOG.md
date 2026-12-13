@@ -3,6 +3,39 @@
 Short dated notes: what you did, what you learned, what's next. Newest on top.
 This is the memory of the project; write in it every session, even a single line.
 
+## 2026-12-13: v0.6.0, the swarm build
+- Goal: "hyper realistic graphics, trollface-style faces, fun and addictive like
+  an old Miniclip game". Built by 8 parallel stream agents (A1-A4 art, B1-B4
+  arcade/meta/mayhem/audio), each in its own worktree.
+- Contract-first: one groundwork commit (new `Events` signals, `Arcade.modify()`,
+  `Medals` stub, save v6, empty scene slots, per-stream `GameConfig` sections,
+  `tests/sections/`) + `docs/swarm/BRIEF.md` (art rules, file ownership). Streams
+  wrote notes in `docs/swarm/` instead of the docs. One real merge conflict
+  (`shop_interior.tscn`). Then integration: title on the in-game sky + terrain,
+  props off road/soil, Mayhem cues -> sounds, boss numbers into GameState (decision 0013).
+- Art: offline numpy renderers for a "pre-rendered 3D" look, 2x art at 0.5, one
+  shared sun; ground = tileable textures + splat-mask shader (decision 0014).
+- Lesson: pending `get_tree().create_timer()` waits and static texture caches show
+  up as "ObjectDB instances leaked" at exit. Use `Fx.node_timer()`; drop caches on exit.
+- Lesson: parallel test runs share `user://` and clobber each other. Run checks alone.
+- Next: volume sliders, delete unused v0.5 art, balance pass on perks and the boss.
+
+## 2026-12-13: v0.5.0 "make it beautiful, fun and addictive"
+- Look: sky/ground/grass shaders, lights at night, particles, new HUD, fonts, theme,
+  title screen. Feel: dodge roll, wind-ups, crits, knockback, shake, hit-stop,
+  damage numbers, sounds + music (all synthesized, no downloads besides OFL fonts).
+- Hooks: daily goals, golden flowers, combos, night stars, blood moon (decisions 0011, 0012).
+- Lesson: `TimeManager.begin()` re-emits day/night_started on load; the old note in
+  CLAUDE.md said the opposite. Added `TimeManager.resuming` and guarded every
+  dawn-only effect (autosave, house repair, heal, goals, banners, stinger).
+- Lesson: headless runs + the dummy audio driver leak a playback at exit, so
+  `Audio` switches itself off when the display server is "headless".
+- Lesson: random crits/golden flowers break exact-number tests; tests set
+  `GameState.crit_chance_override` / `golden_chance_override`, `Progress.paused`
+  and `Fx.hit_stop_enabled = false`.
+- Lesson: a typed `Array[Dictionary]` property can't be assigned a plain array
+  literal from an untyped test script; use `clear()` + `append()`.
+
 ## 2026-12-12: v0.4.0, homestead, village and helpers
 - World extended WEST instead of making new scenes: mirroring the sketch
   background makes a seamless seam at x = 0 (decision 0009).
@@ -54,20 +87,3 @@ This is the memory of the project; write in it every session, even a single line
 - Lesson: a `-s` test script compiles before autoloads exist, so it can't name
   classes that use autoloads. Tests use untyped vars.
 - Next: sounds and animations (ROADMAP v0.2).
-
-## 2026-12-13: v0.5.0 "make it beautiful, fun and addictive"
-- Look: sky/ground/grass shaders, lights at night, particles, new HUD, fonts, theme,
-  title screen. Feel: dodge roll, wind-ups, crits, knockback, shake, hit-stop,
-  damage numbers, sounds + music (all synthesized, no downloads besides OFL fonts).
-- Hooks: daily goals, golden flowers, combos, night stars, blood moon (decisions 0011, 0012).
-- Lesson: `TimeManager.begin()` re-emits day/night_started on load; the old note in
-  CLAUDE.md said the opposite. Added `TimeManager.resuming` and guarded every
-  dawn-only effect (autosave, house repair, heal, goals, banners, stinger).
-- Lesson: headless runs + the dummy audio driver leak a playback at exit, so
-  `Audio` switches itself off when the display server is "headless".
-- Lesson: random crits/golden flowers break exact-number tests; tests set
-  `GameState.crit_chance_override` / `golden_chance_override`, `Progress.paused`
-  and `Fx.hit_stop_enabled = false`.
-- Lesson: a typed `Array[Dictionary]` property can't be assigned a plain array
-  literal from an untyped test script; use `clear()` + `append()`.
-

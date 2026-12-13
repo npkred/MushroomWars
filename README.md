@@ -12,7 +12,15 @@ his house for bonus coins. Chop wood, buy more fields and build a village of
 **mushroom helpers** that farm, chop and guard for you, while the neighbor
 hires minions of his own. Every morning brings new **goals**, every night ends
 with a **star report**, some flowers bloom **golden**, and every 5th night
-is a **blood moon**.
+is a **blood moon**, when the neighbor hulks out into the boss **MEGA BLUE**.
+
+Since v0.6 it plays like an old Flash/Miniclip game: everything scores points
+times a **multiplier** you have to keep hot, **XP** fills levels, every level-up
+lets you pick **1 of 3 perk cards** (37 perks), enemies fly off spinning when you
+knock them out, coins fly into your counter, enemies drop **power-ups** at night,
+**40 medals** pop up as you play, and a **results screen** with your high score
+waits at game over. Every sprite is **pre-rendered 3D** art, and every mushroom
+has a smug rage-comic "troll" face (original drawings, not the Trollface image).
 
 Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 
@@ -34,6 +42,9 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | **Crits and combos** | **Night report** |
 | ![combo](docs/screenshots/16_crits_combo.png) | ![report](docs/screenshots/17_night_report.png) |
 
+*These screenshots are from v0.5. The v0.6 look (pre-rendered art, terrain, arcade UI,
+boss) can be captured with the scripts in `tests/shots/` (see the header of each file).*
+
 ---
 
 ## Quick start
@@ -54,7 +65,9 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | Q | Switch weapon (fists / sword / bow) |
 | F5 (in game) | Quick save |
 | F11 | Toggle fullscreen (the game starts fullscreen) |
-| Esc | Pause / close shop |
+| Esc | Pause menu (medals, how to play, save & quit) / close shop, medals, how to play |
+| 1 2 3 (4) / mouse | **Level up!** pick a perk card. Arrows / A-D + Enter / Space / E also work once you highlight a card with the keyboard |
+| Any key / click | Skip the score tally on the results screen |
 | F9 | *Debug builds only:* skip to next day/night phase |
 
 ## Where is everything?
@@ -68,7 +81,10 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | Add/edit a weapon | [`data/weapons/`](data/weapons/) + [`docs/HOW_TO.md`](docs/HOW_TO.md) |
 | Add a village building / helper | [`data/buildings/`](data/buildings/) + [`docs/HOW_TO.md`](docs/HOW_TO.md) |
 | Add a room / door | [`scenes/interiors/`](scenes/interiors/) + [`docs/HOW_TO.md`](docs/HOW_TO.md) |
-| Replace or add art | [`docs/ART_AND_ASSETS.md`](docs/ART_AND_ASSETS.md) |
+| Add/edit a perk | [`data/perks/perk_catalog.gd`](data/perks/perk_catalog.gd) (+ `perk_effects.gd` for special ones) |
+| Add/edit a medal | [`data/medals/medal_catalog.gd`](data/medals/medal_catalog.gd), then `python3 tools/make_medal_art.py` |
+| Change score, XP, perk, power-up or boss numbers | [`data/game_config.gd`](data/game_config.gd) (v0.6 sections) + [`docs/BALANCING.md`](docs/BALANCING.md) |
+| Replace or add art | [`docs/ART_AND_ASSETS.md`](docs/ART_AND_ASSETS.md) (rendered by the Python tools in [`tools/`](tools/)) |
 | Draw new art in OpenToonz | [`docs/OPENTOONZ_PIPELINE.md`](docs/OPENTOONZ_PIPELINE.md) |
 | Know how saving works | [`docs/SAVE_SYSTEM.md`](docs/SAVE_SYSTEM.md) |
 | Build a playable .exe | [`docs/BUILD_AND_EXPORT.md`](docs/BUILD_AND_EXPORT.md) |
@@ -83,28 +99,31 @@ MushroomWars/
 ├── project.godot          Godot project settings (autoloads, input map, window)
 ├── art_source/            Raw art: OpenToonz scenes + PNG exports (Godot ignores this folder)
 ├── assets/                Final art, audio, fonts used by the game
-│   ├── sprites/{characters,buildings,farm,environment,ui,weapons,furniture,interiors,village,tools}/
+│   ├── sprites/{characters,buildings,farm,environment,weapons,furniture,interiors,village,tools}/hd/   v0.6 rendered art (2x)
+│   ├── sprites/{terrain,mayhem,ui/medals,ui/icons,fx}/
+│   ├── shaders/           terrain, overworld sky, grass, sway, vignette
 │   ├── audio/{music,sfx}/
 │   └── fonts/
-├── data/                  Game data: tuning numbers, upgrade, weapon + building definitions
+├── data/                  Game data: tuning numbers, upgrades, weapons, buildings, goals, perks, medals
 ├── scenes/                Every scene, with its script right next to it
-│   ├── main/              Play session root (world + HUD + menus)
-│   ├── world/             The overworld map, door/ (enter/leave buildings)
+│   ├── main/              Play session root (world + HUD + overlays + menus), ScreenFx
+│   ├── world/             The overworld map, atmosphere/ (terrain, sky, mood), decor/ (grass, props), door/, tree/, lamp_post/
 │   ├── interiors/         Rooms (shop, both houses) + props/ (shopkeeper, bed, chest)
 │   ├── combat/            arrow/
 │   ├── village/           build_site/ (lots + huts), blue_camp/ (the neighbor's minions)
 │   ├── characters/        player/ (red), neighbor/ (blue), helper/ (both teams' helpers)
-│   ├── buildings/         house/, shop/, town_sign/
+│   ├── buildings/         house/, shop/, town_sign/, common/ (HD art helpers, shadows, night glow)
 │   ├── farm/              farm_plot/ (soil + spots), crop_spot/ (one plant)
-│   └── ui/                hud/, shop_menu/, build_menu/, title_screen/, game_theme.tres
+│   ├── mayhem/            KO launches, coin flights, power-ups, MEGA BLUE boss
+│   └── ui/                hud/, arcade/ (score, XP, perk cards), meta/ (medals, results, menus), shop_menu/, build_menu/, title_screen/
 ├── scripts/               Code shared by many scenes
-│   ├── autoload/          Global singletons (Events, GameState, TimeManager, SaveManager, DisplaySettings)
-│   ├── components/        Reusable nodes (HealthComponent)
-│   └── utils/             Helpers (Fx tweens, Combat hit rules)
-├── tests/                 Headless smoke test
-├── docs/                  All design + technical notes (Godot ignores this folder)
+│   ├── autoload/          Global singletons (Events, GameState, TimeManager, SaveManager, DisplaySettings, Progress, Arcade, Medals, Audio)
+│   ├── components/        Reusable nodes (HealthComponent, CharacterLook, BodyAnimator, ShakeCamera, NightLight)
+│   └── utils/             Helpers (Fx juice, Combat hit rules)
+├── tests/                 Smoke test, sections/ (one test file per system), shots/ (screenshot scripts)
+├── docs/                  All design + technical notes (Godot ignores this folder); docs/swarm/ = v0.6 build notes
 ├── reference/             Original sketch video + frames (Godot ignores this folder)
-└── tools/                 Helper scripts: sprite extraction, placeholder art, checks (Godot ignores this folder)
+└── tools/                 Art renderers, sound generator, sprite extraction, checks (Godot ignores this folder)
 ```
 
 ## Run the checks
@@ -114,7 +133,13 @@ GODOT=/path/to/godot tools/run_checks.sh
 ```
 
 Boots the game looking for script errors, then runs the headless smoke test
-(`tests/smoke_test.gd`). Ends with `All checks passed`.
+(`tests/smoke_test.gd`, which also runs every `tests/sections/*.gd`). Ends with
+`All checks passed`. Run it alone: every run of the project shares the same
+`user://` folder (save, medals, high score).
+
+Regenerate the art or sounds with the tools in `tools/` (`render_*.py`,
+`make_medal_art.py`, `make_sounds.py`; Python 3 with numpy, scipy and Pillow), see
+[`docs/ART_AND_ASSETS.md`](docs/ART_AND_ASSETS.md).
 
 ## Keeping track (so nothing gets forgotten)
 

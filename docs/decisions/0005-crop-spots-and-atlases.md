@@ -1,5 +1,5 @@
 # 0005. Farm plots are 8 CropSpots drawn from per-spot atlases
-Date: 2026-12-11    Status: accepted
+Date: 2026-12-11    Status: accepted; the atlas art is replaced by 0014 (per-stage HD plant sprites)
 ## Context
 Planting should happen one seed at a time, but the only plant art is 5
 whole-plot frames from the sketch.

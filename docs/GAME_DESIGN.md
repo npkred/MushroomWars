@@ -37,12 +37,55 @@ house from him, and sneak over to smash his.
 - **Blood moon**: every 5th night the sky turns red, enemies are tougher
   and hit harder, and every fight reward is doubled.
 
-## Combat feel (v0.5)
+## Arcade layer (v0.6): why you play "one more run"
+The feel of an old Flash/Miniclip game: something pops, dings or levels up every few seconds.
+- **Score x multiplier**: everything you do scores (hits, KOs, raids, farming, selling,
+  goals, stars, golden flowers, dodges). The multiplier (x1..x8) grows with what you
+  do, drains after 4 s of nothing, halves its bonus when you get hurt and resets when
+  you are knocked out. x3 / x5 / x8 shout ON FIRE! / UNSTOPPABLE! / GODLIKE!.
+- **XP and level-ups**: XP fills levels. Each level-up stops the game for a
+  **LEVEL UP!** screen: pick 1 of 3 perk cards (mouse or 1-3). 37 perks in 4 rarities;
+  stat perks (+damage, +HP, faster attacks...) and special ones (knock-outs explode,
+  hits chain sparks, lifesteal, a sprinkler hat that waters for you, interest at dawn).
+  Rarer cards get likelier the higher your level.
+- **Callouts**: big comic text for crits, KOs, raids and fails ("SPLAT!", "OWNED!",
+  "U MAD?", "PROBLEM?", "EPIC FAIL"), plus floating score pops.
+- **Medals**: 40 medals (bronze, silver, gold, platinum; 8 secret) for lifetime feats:
+  1,000 flowers, 100 KOs, a flawless night, beating MEGA BLUE, poking the title logo...
+  They are global (all runs count) with a "MEDAL GET!" toast and a medals screen.
+- **High score**: global records (high score, best level, best day) on the title screen,
+  "NEW HIGH SCORE!" when you pass it mid-run.
+- **Results screen** at game over: score tally, high score, medals from this run, the
+  2 medals you are closest to ("SO CLOSE!"), then PLAY AGAIN / NEW GAME / TITLE.
+
+## Combat feel (v0.5, v0.6)
 - **Dodge roll** (Shift/K) with invincibility frames. Enemies **wind up**
   (lean back + glow) before they hit, so you can roll through or step away.
 - **Crits** (15%, double damage, big knockback), knockback on every hit, damage
   numbers, screen shake, a few frames of hit-stop, particles and sounds.
+- **KO launches** (v0.6): knocked-out enemies fly off spinning along the hit,
+  bounce and poof; slow-mo + a white flash when the neighbor goes down.
+  Coins fly from the world into your coin counter.
+- **Power-ups** (v0.6, night only): enemies may drop one (neighbor 45%, minion 20%);
+  it flies to you when you are close. **Rage Shroom**: +50% damage, faster attacks
+  for 8 s. **Spore Bomb**: a blast that flings everything around you. **Speedy
+  Spores**: faster running and rolling for 10 s. **Heal Cap**: 40% HP back.
 - You wake up at full health every morning.
+
+## MEGA BLUE (v0.6): the blood-moon boss
+On a blood-moon night the neighbor hulks out into MEGA BLUE: 2.2x bigger, a boss
+health bar at the top of the screen, and four telegraphed moves:
+- **Swipe** up close.
+- **Ground slam**: a glowing ring fills, he leaps and slams, a shockwave ring rolls
+  outward. Dodge-roll through it or outrun it.
+- **Charge**: a lane lights up, then he dashes down it. If he rams a building he is
+  dazed for a moment: free hits.
+- **Summon**: at 70% and 40% HP he calls 2 minions (they vanish at dawn).
+- **Enrage** below 30%: red, faster, shorter tells, double shockwaves.
+
+He goes for you when you are close, else he pounds your house. Beating him pays
+60 coins (x2 under the blood moon), drops 3 power-ups and a huge score. At dawn he
+shrinks back into the normal neighbor.
 
 ## The world (from the sketch video)
 One screen, side-on view, 1920x1080. Left to right:
@@ -59,7 +102,7 @@ One screen, side-on view, 1920x1080. Left to right:
 | **Homestead** (west of the shop) | far left, new in v0.4 | 4 fields for sale, trees, your village (6 lots) |
 | Neighbor's camp | right of his farm | His minion huts appear as he hires |
 | Trees | all over | Chop for wood; they grow back the next morning |
-| Road | along the bottom | Decoration for now |
+| Road | along the bottom | A dirt road with a cobbled street through the village. Decoration (no speed bonus) |
 
 ## Characters
 **Red mushroom (player).** 100 HP. Moves in 8 directions. Fights with the equipped weapon (fists, sword or bow), aimed the way it last walked.
@@ -69,7 +112,7 @@ When knocked out: disappears for 4 s, respawns at the start spot, full HP.
 `HOME` / `FARM` (day: tends his plot spot by spot) -> `MARCH` (night) -> `ATTACK_HOUSE`, switching to
 `CHASE_PLAYER` when you get within 200 px or hit his house, then
 `RETREAT` at dawn. When knocked out he is gone for 12 s.
-He gets more HP and damage every night.
+He gets more HP and damage every night. On blood-moon nights he becomes MEGA BLUE (see above).
 
 ## Weapons
 Bought in the shop's **Weapons** tab, switched with **Q** (or Equip in the shop).
@@ -128,7 +171,7 @@ So helpers make your days easier and your nights harder: build guards too.
 Each plot has **8 spots** (2 per furrow), planted **one seed at a time**: walk up,
 the nearest spot gets a yellow ring, press E.
 
-5 growth stages, taken straight from the sketch animation:
+5 growth stages (from the sketch animation; pre-rendered since v0.6, 3 looks per stage):
 empty -> seeded -> sprout -> growing -> budding -> **blooming**.
 Each stage takes 10 s of growth (faster with Fertilizer).
 
@@ -146,7 +189,7 @@ by day; at night you can **steal** his blooming flowers (2 each).
 - Each harvested spot: 2 flowers (Bigger Harvest: chance of +1)
 - Flowers sell for 3 coins each (more with Prettier Flowers)
 - Stealing a blooming neighbor spot at night: 2 flowers
-- Knock out the neighbor: +5 coins
+- Knock out the neighbor: +5 coins (MEGA BLUE: +60)
 - Flatten his house: +25 coins
 - Loot his chest at night: 10 coins (+5 per night)
 - Weapons: sword 30, bow 45 coins
@@ -167,17 +210,24 @@ by day; at night you can **steal** his blooming flowers (2 each).
 Exact numbers: `data/upgrades/*.tres`. Cost curve: `base_cost * multiplier ^ level`.
 
 ## Win / lose
-- **Lose:** your house reaches 0 HP. You can reload the last dawn autosave.
-- **Win:** none yet. Ideas are in `ROADMAP.md`: survive N nights, or the
-  neighbor moves out after his house is flattened X times.
+- **Lose:** your house reaches 0 HP. The results screen shows your score and medals;
+  PLAY AGAIN reloads the last dawn autosave, NEW GAME starts fresh.
+- **Win:** none yet. The long-term goals are the high score, best level / day and the
+  40 medals. Ideas are in `ROADMAP.md`: survive N nights, or the neighbor moves out
+  after his house is flattened X times.
 
 ## Camera
 The camera follows you, zoomed in 2x, and the game runs fullscreen (F11 toggles).
 Buildings are solid: you walk around them or behind them.
 
 ## Tone and art
-Hand-drawn, thick black outlines, flat saturated colours (see `reference/`).
-Silly, not scary.
+v0.1-v0.5: hand-drawn, thick black outlines, flat saturated colours (see `reference/`).
+Since v0.6: **pre-rendered 3D** sprites (like late-90s pre-rendered games): lit, textured,
+detailed, with a thin dark outline, all lit by one sun from the upper left (decision 0014).
+The mushrooms have exaggerated, smug **rage-comic "troll" faces** (smug, rage, pain, KO):
+original drawings in that spirit, never the actual Trollface image. The joke is the
+contrast: a realistic body with a meme-comic face.
+Silly, not scary. Loud and bouncy like an old Miniclip game.
 
 ## Open questions
 - Should the neighbor also trample your flowers at night (revenge for stealing)?
@@ -186,3 +236,6 @@ Silly, not scary.
 - Should minions also trample or steal from your fields?
 - What is in TOWN? More shops, quests, a second neighbor?
 - Should there be a real "win"?
+- Should anything carry over between runs besides medals and records (unlockable
+  starting perks, cosmetics)?
+- More bosses (a different one each blood moon)?

@@ -1,14 +1,143 @@
 # Art and assets
 
-All current art was cut from the concept video `reference/mushroomgamesketchup.mp4`
-by `tools/extract_sprites_from_sketch.py` (which also documents how).
+Since v0.6 almost all game art is **pre-rendered** by Python tools in `tools/`
+(numpy, scipy, PIL): lit, textured "3D" sprites with a thin dark outline, and
+rage-comic "troll" faces on the mushrooms (decision 0014). The older art (cut from
+the sketch video, or placeholders) is listed further down; most of it is unused now.
 **Making new art in OpenToonz:** see [`OPENTOONZ_PIPELINE.md`](OPENTOONZ_PIPELINE.md).
 Raw art goes in `art_source/`, game-ready art in `assets/`.
 
-> The camera zooms 2x, so these sketch-size sprites show slightly soft.
-> Redrawing at 2x resolution (OpenToonz guide, option B) makes them crisp.
+## v0.6: the pre-rendered pipeline
+### Rules for every rendered sprite
+- **2x:** drawn at twice the world size and shown at `scale = 0.5` (the camera zooms 2x,
+  so it is pixel-perfect at 1080p). New art goes in `hd/` folders (or a new folder);
+  old PNGs were never overwritten.
+- **Anchor:** bottom-centre = feet / base = the node origin (`centered = false`,
+  `offset = (-w/2, -h)`). Exceptions are listed per tool below.
+- **One sun:** key light from the upper left, a bit in front (direction toward the light
+  (-0.45, -0.75, 0.5)), warm white (1.0, 0.96, 0.88); cool sky fill (0.55, 0.65, 0.85) at
+  about 35%; a subtle rim light from the back right. Every tool uses the same rig.
+- **Palette:** red cap #D8201F with cream spots, blue #2A5BE0, warm cream/tan stems,
+  near-black outlines #120A06 (2-3 px at 2x).
+- **Deterministic:** fixed seeds, byte-identical output on a rerun. Change the tool and
+  rerun it; don't hand-edit the PNGs (the next run overwrites them). Each tool only
+  writes its own output folder.
+- After a run: `godot --headless --path . --import` (twice when there are new files),
+  and commit the PNGs with their `.import` files.
+- **Faces:** original drawings in the rage-comic spirit (huge crescent grin, squinted
+  eyes, arched brows, crease lines), painted in face space and wrapped onto the head.
+  Not traced from, and not a copy of, the Trollface image.
 
-## Inventory
+### Tools
+| Tool | Writes | Run | Time |
+|------|--------|-----|------|
+| `tools/render_characters.py` | `sprites/characters/hd/` | `python3 tools/render_characters.py [--only player ...] [--preview DIR] [--frames idle_a walk_0] [--jobs N]` | ~1 min |
+| `tools/render_buildings.py` | `sprites/buildings/hd/`, `sprites/environment/hd/` (+ `props/`), `sprites/village/hd/`; with `--layout` the `LAYOUT` const in `scenes/world/decor/prop_scatter.gd` | `python3 tools/render_buildings.py [house shop tree_a ...] [--preview] [--layout]` | ~1 min |
+| `tools/render_props.py` | `sprites/{farm,weapons,tools,furniture,interiors}/hd/` | `python3 tools/render_props.py [soil plants items furniture rooms]` (rooms also prints overlay positions for the interior scenes) | ~2 min |
+| `tools/render_terrain.py` | `sprites/terrain/` | `python3 tools/render_terrain.py [mask grass dirt cobble soil clouds]` | ~1 min |
+| `tools/render_mayhem.py` | `sprites/mayhem/` (power-ups, `rays.png`) | `python3 tools/render_mayhem.py` | < 1 s |
+| `tools/make_medal_art.py` | `sprites/ui/medals/<tier>_<icon>.png` (192 px, one per tier/icon pair in `MedalCatalog`) | `python3 tools/make_medal_art.py [--sheet out.png]` | ~6 s |
+| `tools/make_sounds.py` | `audio/sfx/*.wav`, `audio/music/{day,night,boss,menu}.wav`; rewrites the `TRIM` table in `scripts/autoload/audio.gd` | `python3 tools/make_sounds.py [names...] [--report] [--sheet DIR]` | ~9 s |
+
+### Characters (`render_characters.py`)
+Ray-marched SDF mushrooms: soft shadows, AO, glowing cap edges, bumpy cap with raised
+spots, fibrous stem, rubbery limbs, ink outline. Recipes in the `CHARACTERS` dict,
+expressions in `paint_face(style, expr)`.
+
+| File | Size | Frames | Anchor in a frame |
+|------|------|--------|-------------------|
+| `player.png`, `neighbor.png`, `helper_red.png`, `helper_blue.png`, `shopkeeper.png` | 1760x144 | 11 of 160x144, one row | (80, 140) |
+| `boss_mega_blue.png` | 3520x320 | 10 of 352x320 (no roll) | (176, 314) = `SHEET_FEET` in `boss_brain.gd` |
+| `portrait_player.png`, `portrait_neighbor.png`, `portrait_player_strike.png`, `portrait_neighbor_windup.png` | 480x432 | single image for menus (the title uses the two idle ones; the strike/windup ones are spare) | (240, 420) |
+
+Frames: 0 idle_a, 1 idle_b (eyebrow waggle), 2-5 walk, 6 windup, 7 strike (boss: slam),
+8 hurt, 9 KO, 10 roll. Faces: `smug` (idle/walk), `smug_b`, `rage` (windup/strike),
+`pain` (hurt), `ko` (X / spiral eyes, tongue out), `roll`. Shown at scale 0.5 (helpers
+0.375), offset (-80, -140). `CharacterLook` sets texture, offset and scale; don't set
+`hframes` on a character sprite. The boss sheet already has the 2.2x size: don't scale it.
+
+### Buildings, trees and decor (`render_buildings.py`)
+- Houses: `house_{red,blue}.png` + `_dmg1` (cracked) + `_dmg2` (wrecked) + `_ruin`;
+  `shop.png`. `house.gd` loads `hd/<same file name>` itself; `overworld.tscn` still
+  points at the old texture.
+- Environment: `town_sign`, `lamp_post`, `tree_{a,b,c}`, `stump`, `field_sign` (FOR SALE),
+  `props/*.png` (34 props: rocks, boulders, pebbles, bushes, ferns, tall grass, wild and
+  glowing mushrooms, logs, fences, flower patches, barrel, crates, sack, hay bale,
+  bucket, flower pot, woodpile).
+- Village: `hut_{farmhand,woodcutter,guard,blue}`, `market_stall`, `build_site`.
+  `BuildSite` shows the `hd/` variant of `BuildingData.texture`.
+- Layers per sprite: `<name>.png` (bottom-centre anchor), `<name>_shadow.png` (ground
+  shadow, anchor = PNG centre, `GroundShadow`), `<name>_glow.png` (additive night glow,
+  same canvas as the sprite, `NightGlow`). Props, stump and build lot have the shadow
+  baked in and are anchored at their centre.
+- `--layout` regenerates the 655 decor props from positions in `overworld.tscn` /
+  `blue_camp.tscn` and the road in `overworld_ground*.png`. Rerun it when plots, doors,
+  trees, lamps, lots or the road move.
+
+### Farm, items, furniture, rooms (`render_props.py`)
+A small deferred renderer (G-buffer of analytic primitives, then lighting, SSAO,
+contact shadows, spec, leaf/petal translucency), 2-4x supersampled.
+- Farm (`farm/hd/`): `soil.png` + `soil_mirrored.png` (444x238; the blue plot gets its own
+  mirrored render so the light still comes from the left), `hill_dry.png`,
+  `wet_<i>.png` / `wet_mirrored_<i>.png` per spot, `plant_<red|blue>_<stage 1..5>_<variant 0..2>.png`
+  (80x100, anchor (40, 90)), `plant_gold_5_<v>.png`. The wet patches line up with the spot
+  index, so `SPOT_CENTERS` is in `farm_plot.gd`, `tools/extract_sprites_from_sketch.py`
+  AND `tools/render_props.py`.
+- Weapons (`weapons/hd/`): `sword.png` 120x40, `bow.png` 60x120, `arrow.png` 100x24
+  (same sizes and pivots as the placeholders), icons 128x128.
+- Tools (`tools/hd/`): `watering_can`, `axe`, `spear`, `club`, pointing right, grip at the left.
+- Furniture (`furniture/hd/`): beds, tables, chest open/closed, `counter.png` 620x270
+  (offset (-310, -270)), `plant_pot.png` 140x200, `barrel.png`, `seed_sack.png`.
+- Rooms (`interiors/hd/`): `house_red`, `house_blue`, `shop` backgrounds (1920x1080, scale 0.5)
+  with the wall props baked in, plus night window, sunbeam, fire strips and glow.
+
+### Terrain (`render_terrain.py`)
+- `terrain_mask.png` (1680x380, 2 world px per texel, covers x -1440..1920, y 320..1080):
+  **R** road, **G** across-the-road coordinate, **B** packed soil, **A** ground (0 = above the
+  meadow crest). Built from the sketch's `overworld_ground*.png` plus node positions
+  parsed from `overworld.tscn` (soil aprons under plots, lots and doors, footpaths).
+  Rerun `python3 tools/render_terrain.py mask` when those move. `MASK_ORIGIN` /
+  `MASK_SCALE` exist in the tool and in `terrain.gd`: keep them in sync.
+- `grass.png`, `dirt.png`, `cobble.png`, `soil.png`: 1024x1024 tileable (alpha = height,
+  512 world px per tile). `cloud_noise.png` 512x512 tileable (sky, cloud shadows, gusts).
+  These need `mipmaps/generate=true` in their `.import` (already set) or the far meadow shimmers.
+- `assets/shaders/terrain.gdshader` blends them by the mask in one pass, in world space,
+  with anti-tiling. The sky is `overworld_sky.gdshader` (fully procedural).
+
+### Medals, power-ups, sounds
+- Medal badges (`ui/medals/`, 40 files): pre-lit metal (bronze plain rim, silver milled,
+  gold scalloped, platinum star plate), enamel centre, embossed icon. Rerun after adding a
+  medal with a new tier/icon pair.
+- Power-ups (`mayhem/`): `powerup_{rage,heal,speedy,spore_bomb}.png` (2x, with faces) and `rays.png`.
+- Sounds: 71 sfx files (69 sounds; `hit` has 3 takes) and 4 music loops of 28-35 s with a
+  RIFF `smpl` loop chunk, all 22 kHz mono 16-bit, synthesized (formant singer, drums,
+  brass, FM bells, a circular step sequencer so loops are seamless). Each sound has a
+  loudness target; the tool measures every file and fails on clipping, NaNs, clicks or
+  loop seams. Replace any file with a real recording of the same name.
+
+## Old art (v0.1-v0.5)
+### Still used
+| File | By |
+|------|----|
+| `sprites/environment/overworld_ground.png`, `_west.png` | Source of the road for `render_terrain.py mask` and `render_buildings.py --layout`; tests |
+| `sprites/buildings/house_red.png`, `house_blue.png` | Set in `overworld.tscn` (`house.gd` swaps in `hd/`); how-to-play page |
+| `sprites/village/hut_{farmhand,woodcutter,guard}.png`, `market_stall.png` | `BuildingData.texture` (the lot shows the `hd/` variant) |
+| `sprites/characters/red_mushroom.png`, `blue_mushroom.png` | How-to-play page; KO ragdoll fallback |
+| `sprites/characters/helper_red.png`, `helper_blue.png` | HUD helper icon; `Helper._ready()` still assigns them (CharacterLook takes over next tick) |
+| `sprites/ui/icons/*.png`, `ui/wood_icon.png`, `sprites/fx/*.png` | HUD, particles, lights (`make_placeholder_art.py`) |
+| `assets/shaders/grass.gdshader`, `sway.gdshader`, `vignette.gdshader` | Grass tufts, trees, ScreenFx (grass + vignette reworked in v0.6) |
+
+### Unused since v0.6 (kept on disk; safe to delete later)
+`environment/overworld_background.png` (only the extraction tool reads it) and `_west.png`,
+`farm/crops_{red,blue}_atlas.png`, `farm/farm_plot_empty.png`, `farm/field_sign.png`,
+`characters/shopkeeper.png`, `buildings/shop.png`, `environment/town_sign.png`,
+`tree.png`, `stump.png`, `lamp_post.png`, `village/build_site.png`, `village/hut_blue.png`, the non-`hd`
+`weapons/`, `tools/`, `furniture/` and `interiors/` PNGs, and the v0.5 shaders
+`sky.gdshader` and `ground.gdshader`.
+
+The tables below are the history of that older art.
+
+### Sketch art (v0.1)
 | File | Size (px) | Used by | Anchor in world |
 |------|-----------|---------|-----------------|
 | `sprites/environment/overworld_background.png` | 1920x1080 | Overworld/Background | top-left (0,0) |
@@ -24,8 +153,8 @@ Raw art goes in `art_source/`, game-ready art in `assets/`.
 
 The atlases are cut from the 5 sketch frames (kept whole in `reference/farm_plot_stages/`):
 each spot keeps only the plants nearest to it, so 8 spots at the same stage
-look exactly like the original frame. Spot centres: `SPOT_CENTERS` in both
-`farm_plot.gd` and the tool.
+look exactly like the original frame. Spot centres: `SPOT_CENTERS` in
+`farm_plot.gd`, this tool and `tools/render_props.py`.
 
 Anchor = the sprite's **bottom-centre** (see ARCHITECTURE.md). Exact boxes: `reference/sprite_positions.json`.
 
@@ -88,18 +217,16 @@ synthesized by `tools/make_sounds.py` (Python + numpy + scipy, ~6 s, fixed seed)
 Replace any of them with real recordings using the same file name.
 
 ## Replacing a sprite
-- **Same size:** just overwrite the PNG. Done.
-- **New size:** overwrite the PNG, then in the scene set the Sprite2D `offset` to
-  `(-width/2, -height)`. The house does this automatically.
-- Keep transparent backgrounds (PNG with alpha), thick black outlines, flat colours.
+- **Rendered art:** change the tool (recipe, colours, light) and rerun it; a hand-edited
+  PNG is overwritten by the next run.
+- **Hand-made art** (e.g. OpenToonz): keep the file name, the 2x size and the anchor
+  (bottom-centre, or the frame layout above for characters). Then it just works.
+- **New size:** in the scene set the Sprite2D `offset` to `(-width/2, -height)` at
+  `scale = 0.5`. Houses (`BuildingArt.place()`) and characters (`CharacterLook`) do this themselves.
+- Keep transparent backgrounds (PNG with alpha) and a thin near-black outline.
 
 ## Wanted next (art to-do)
-- Walk cycles for both mushrooms (2-4 frames) -> switch `Sprite2D` to `AnimatedSprite2D`
-- Attack pose / "spore puff" effect (currently a yellow star polygon)
-- Damaged and destroyed versions of each house
 - Upgraded house looks (walls, thorny fence)
-- Real art for weapons, furniture, the 3 rooms and the shopkeeper (now placeholders)
-- Arrow hit / sword slash effects
-- Real trees, huts, market stall, helper mushrooms (walk + work animations), tools
-- UI icons for coins, flowers, each upgrade (`UpgradeData.icon` is ready for them)
-- A font (drop a `.ttf` in `assets/fonts/` and set it in `scenes/ui/game_theme.tres`)
+- Arrow hit / sword slash effects (still particles + a polygon flash)
+- UI icons for each upgrade (`UpgradeData.icon` is ready for them)
+- Delete the unused old art listed above

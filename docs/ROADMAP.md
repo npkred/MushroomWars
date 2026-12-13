@@ -47,13 +47,27 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [x] Title screen with sunset sky and bouncing logo
 - [x] Save format v5
 
-## v0.5.x: polish leftovers
-- [ ] Damaged house sprites (cracks as HP drops)
-- [ ] Real walk/attack frames from OpenToonz (replace the code waddle)
-- [ ] Settings menu: music/SFX volume sliders
-- [ ] Achievements screen from `Progress.records`
+## v0.6.0: "hyper-detailed, troll-faced, Miniclip-addictive" (DONE, swarm build)
+- [x] Pre-rendered 3D art (2x) for every character, building, tree, prop, plant, item and room
+- [x] Rage-comic troll faces with expressions; walk / attack / hurt / KO / roll frames (instead of OpenToonz)
+- [x] Damaged house looks (cracked, wrecked, ruin) that follow HP
+- [x] Realistic terrain (grass, road, cobbles, soil), new sky, denser grass, colour grading per time of day
+- [x] Score, multiplier, XP, level-up perk cards, callouts, global high score
+- [x] Medals (40) with toasts and a medals screen (instead of an achievements screen from `Progress.records`)
+- [x] New title screen, how to play, pause menu, results screen
+- [x] KO launches, coin flights, power-ups, MEGA BLUE boss on blood moons
+- [x] New sounds, day/night/boss/menu music, mixer + volume API
+- [x] Save format v6
 
-## v0.6: more to do
+## v0.6.x: polish leftovers
+- [ ] Settings menu: music/SFX volume sliders (the `Audio.set_volume()` API is ready)
+- [ ] Delete the old art that v0.6 replaced (list in `docs/ART_AND_ASSETS.md`) and the dead `Helper.TEXTURES`
+- [ ] Remove the minion `ko` sound call in `helper.gd` (Audio already plays it from `enemy_knocked_out`)
+- [ ] New README screenshots of the v0.6 look
+- [ ] Balance pass: perk stacking, boss difficulty on night 5, score from farming vs fighting
+- [ ] Perk cards with a gamepad
+
+## v0.7: more to do
 - [ ] Upgrade huts (faster helpers, 2 helpers per hut), sprinkler building
 - [ ] Fishing pond or foraging as a second daytime activity
 - [ ] Minions steal your flowers / trample fields; you raid his camp
@@ -63,10 +77,11 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [ ] Different flower types
 - [ ] Neighbor tramples your flowers at night (`GameConfig` toggle)
 - [ ] Watering can with limited water + a well to refill it
-- [ ] Higher-res art (2x) so the zoomed camera looks crisp
 - [ ] Defensive items: fences, traps, a guard snail?
 - [ ] Neighbor learns: buys his own upgrades with "his" coins
 - [ ] A win condition (survive N nights / neighbor moves out)
+- [ ] More bosses, or a new boss move every blood moon
+- [ ] More perks and medals (the catalogs are one line per entry)
 
 ## Later
 - [ ] TOWN area behind the sign: more shops, quests
@@ -78,14 +93,16 @@ Tick things off and move them to `CHANGELOG.md` when done.
 ## Known issues
 - The neighbor has no real pathfinding: he walks straight and detours upward
   when blocked. Fine around single buildings, but could jam in tight spaces.
-- Sprites are sketch resolution, so they're a bit soft at 2x zoom.
+  MEGA BLUE walks with the same steering (`Neighbor._move_toward()`).
 - Leaving mid-night and loading puts everyone back at spawn (outside, even if you saved indoors).
-- Weapon, furniture and interior art is generated placeholder art (`tools/make_placeholder_art.py`).
+  Loading a blood-moon night brings MEGA BLUE back at full HP.
 - Helpers use the same cheap steering as the neighbor, so they can get stuck
   for a moment between huts.
-- Tree, hut, stall, tool and helper art is generated placeholder art.
 - No arrow ammo yet: the bow is balanced by its long cooldown and lower damage.
-- Sounds and music are synthesized placeholders; swap in real recordings any time
-  (same file names in `assets/audio/`).
-- Up to 16 lights can touch one thing (Compatibility renderer); adding many more
-  lamp posts close together would make some of them not light the ground.
+- Sounds and music are synthesized; swap in real recordings any time
+  (same file names in `assets/audio/`, then rerun `tools/make_sounds.py --report`).
+- Up to 16 lights can touch one thing (Compatibility renderer). The terrain is one
+  thing under the whole overworld, so every lamp counts toward its 16.
+- All runs of the project share `user://` (save, medals, records, settings): tests run
+  in parallel worktrees clobber each other. Run `tools/run_checks.sh` alone.
+- The old v0.1-v0.5 art is still on disk (unused); see `docs/ART_AND_ASSETS.md`.

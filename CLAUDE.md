@@ -15,6 +15,7 @@ showing the overworld and the flower-growing animation).
    `data/upgrades/*.tres` (also registered in `upgrade_catalog.gd`). Never
    hard-code balance numbers inside scene scripts.
 2. **Upgrade -> stat math lives only in `GameState` ("Derived stats" section).**
+   Perks and timed buffs enter there through `Arcade.modify(base, stat)`.
 3. **Cross-scene communication goes through the `Events` autoload** (signal bus).
    New signal? Add it to the table in `docs/ARCHITECTURE.md`.
 4. **Anything that must persist** joins the `saveable` group and implements
@@ -41,17 +42,20 @@ showing the overworld and the flower-growing animation).
 - v0.5.0: look and feel. Sky/ground/grass shaders, night lights, particles, sounds + music
   (`Audio`), new HUD/theme/fonts/title, dodge roll, wind-ups, crits, knockback, combos,
   golden flowers, daily goals + night stars + blood moon (`Progress`). Save format v5.
-- New art comes from the user's OpenToonz work: follow `docs/OPENTOONZ_PIPELINE.md`
-  (raw exports in `art_source/exports/`, game-ready in `assets/`).
+- v0.6.0: "swarm" build (8 parallel streams, notes in `docs/swarm/`, decision 0013).
+  Pre-rendered 3D art with rage-comic troll faces, terrain/sky/grading, `Arcade` (score,
+  multiplier, XP, perk cards, callouts, high score), `Medals`, new title/pause/results,
+  KO launches, power-ups, MEGA BLUE boss, new sounds + 4 music loops. Save format v6.
+- Art is rendered by the Python tools in `tools/` (`docs/ART_AND_ASSETS.md`, decision 0014);
+  hand-made OpenToonz art can replace any file (`docs/OPENTOONZ_PIPELINE.md`).
 - Next up: see `docs/ROADMAP.md`.
 
 ## Gotchas
 - `docs/`, `reference/`, `tools/` contain a `.gdignore` so Godot does not import them.
 - Buildings are solid via FOOTPRINT shapes on layer 4 (characters mask 1+4 = 9).
   Movement is also clamped to `GameConfig.WALK_AREA`.
-- Farm plots = soil sprite + 8 `CropSpot`s; plant art comes from
-  `crops_{red,blue}_atlas.png` (8 cols x 5 rows of full 198x95 frames). `SPOT_CENTERS`
-  exists in BOTH farm_plot.gd and the extraction tool: keep them in sync.
+- Farm plots = HD soil sprite + 8 `CropSpot`s (`Hill`, `Wet`, per-stage plant textures). `SPOT_CENTERS`
+  exists in farm_plot.gd, the extraction tool AND `tools/render_props.py`: keep them in sync.
 - The game starts fullscreen; while developing, press F11 to get a window.
 - `tools/run_checks.sh` is the real gate: it also catches runtime SCRIPT ERRORs the
   smoke test alone would miss.
@@ -67,8 +71,8 @@ showing the overworld and the flower-growing animation).
   which sets camera limits + walk rect. Exits drop you at `Overworld/Markers/*`.
 - Attacks are queued by input and performed in `_physics_process`; hit rules live only in
   `Combat.try_hit()` (night only, `enemy`/`blue_house` groups).
-- Weapon/furniture/interior art is placeholder from `tools/make_placeholder_art.py`
-  (2x, shown at scale 0.5). Rerunning it overwrites those PNGs.
+- Art comes from the Python renderers (`tools/render_*.py`, `make_medal_art.py`; deterministic):
+  change the tool and rerun it, never hand-edit the PNGs. 2x art in `hd/` folders, shown at 0.5.
 - `Tree*` and `VillageSite*` node names are save keys (tree_<name>, GameState.village):
   never rename them. Extra fields use `unlock_level` + `save_id` farm_plot_2..5.
 - Shapes defined as sub_resources in a .tscn are shared by all instances; set
@@ -79,12 +83,30 @@ showing the overworld and the flower-growing animation).
 - Scripts run with `-s` (tests) compile before autoloads exist: no `Player`/`House`/etc.
   type hints in `tests/`. Don't `preload()` `UpgradeData` `.tres` in consts (decision 0003).
 - `Fx` is autoload-free on purpose (tests set `Fx.hit_stop_enabled = false`). Tests also pin
-  randomness: `GameState.crit_chance_override`, `golden_chance_override`, `Progress.paused`.
+  randomness: `GameState.crit_chance_override`, `golden_chance_override`, `Progress.paused`,
+  `Arcade.paused` and `Mayhem.drop_chance_override` (the `Main/Mayhem` node).
 - `Audio` turns itself off when headless (the dummy driver leaks a playback at exit).
   Play sounds from `audio.gd` reacting to `Events`, not from gameplay scripts.
 - Hit flashes use `self_modulate`; `modulate` is for states (destroyed, wind-up glow).
   `Fx.pop()` keeps the base scale in meta `base_scale`.
 - Max 16 PointLight2D can touch one canvas item (Compatibility renderer): keep lights few.
 - World text is drawn at 2x font size + scale 0.5 so it's crisp under the 2x camera.
-- Sounds come from `tools/make_sounds.py` (numpy + scipy); new art PNGs from
-  `make_placeholder_art.py` (it only appends new files; old ones stay byte-identical).
+- Sounds come from `tools/make_sounds.py` (it also rewrites the `TRIM` table in `audio.gd`: don't
+  edit that by hand). Fx/UI icon PNGs: `make_placeholder_art.py` (only appends new files).
+- `CharacterLook` owns a character sprite's texture/offset/scale (one AtlasTexture per frame):
+  never set `hframes` on characters. It polls `_windup`, `_attack_cooldown`, `is_knocked_out()`... by name.
+- Ground = `Overworld/Terrain` (splat mask + `terrain.gdshader`). Moved plots/lots/doors/road? Rerun
+  `python3 tools/render_terrain.py mask` and the prop layout (`python3 tools/render_buildings.py --layout`).
+- `ScreenFx` owns the only `WorldEnvironment` (grading up to canvas layer 2, never the HUD).
+- Perk cards pause the tree; scripted (`-s`) runs turn off `Arcade.persist` and
+  `Arcade.offer_perks` automatically. Special perks live in `PerkEffects`, not in gameplay scripts.
+- Global `user://` files (`medals.json`, `arcade_records.json`, `settings.cfg`) and the save are
+  shared by every run, also parallel test runs in other worktrees: run the checks alone.
+- Waits owned by a node: `await Fx.node_timer(self, sec)`, not `get_tree().create_timer()` (pending
+  timers and static caches at exit = "ObjectDB instances leaked"; caches drop in `_exit_tree`).
+- `tests/sections/80_audio.gd` fails on any `Audio.play(&"name")` literal with no sound file.
+- New tests: `tests/sections/NN_name.gd` with `func run(t)` (run by the smoke test); shots in `tests/shots/`.
+- MEGA BLUE = a `BossBrain` child on the Neighbor on blood-moon nights (not a scene); KO kind `&"boss"`.
+- Glowing fx use `MayhemFx.make_unshaded()`; `NightGlow` divides out the night `CanvasModulate`.
+- Canvas layers: -1 sky, 0 world, 2 ScreenFx, 3 HUD, 4 arcade, 5 shop/build, 6 meta,
+  7 pause popups + MayhemUI, 20 door fade.
