@@ -222,6 +222,17 @@ const _B3_MAYHEM_SECTION := true
 
 # --- v0.6 [A1 CHARACTERS] add below ---
 const _A1_CHARACTERS_SECTION := true
+## CharacterLook (pre-rendered sprite sheets): seconds a swing shows the
+## STRIKE frame (rage face) after an attack starts.
+const CHARACTER_STRIKE_POSE_SEC := 0.24
+## Seconds the HURT frame (pain face) shows after taking damage.
+const CHARACTER_HURT_POSE_SEC := 0.32
+## Idle loop length; the last CHARACTER_IDLE_WAGGLE_SEC of it is the smug
+## eyebrow waggle frame.
+const CHARACTER_IDLE_CYCLE_SEC := 2.6
+const CHARACTER_IDLE_WAGGLE_SEC := 0.5
+## Faster than this (px/s) = walking frames (same threshold as BodyAnimator).
+const CHARACTER_MOVING_SPEED := 12.0
 
 # --- v0.6 [A2 BUILDINGS] add below ---
 const _A2_BUILDINGS_SECTION := true

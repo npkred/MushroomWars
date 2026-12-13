@@ -1,12 +1,18 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scenes/interiors/interior.gd" id="1_r"]
 [ext_resource type="Texture2D" path="res://assets/sprites/interiors/shop_interior.png" id="2_r"]
 [ext_resource type="PackedScene" path="res://scenes/world/door/door.tscn" id="3_r"]
 [ext_resource type="Texture2D" path="res://assets/sprites/furniture/counter.png" id="4_r"]
 [ext_resource type="Script" path="res://scenes/interiors/props/shopkeeper.gd" id="5_r"]
-[ext_resource type="Texture2D" path="res://assets/sprites/characters/shopkeeper.png" id="6_r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/hd/shopkeeper.png" id="6_r"]
+[ext_resource type="Script" path="res://scripts/components/character_look.gd" id="9_look"]
 [ext_resource type="Texture2D" path="res://assets/sprites/furniture/plant_pot.png" id="7_r"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shopkeeper"]
+atlas = ExtResource("6_r")
+region = Rect2(0, 0, 160, 144)
+filter_clip = true
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(300, 40)
@@ -62,10 +68,16 @@ monitoring = false
 script = ExtResource("5_r")
 
 [node name="Sprite2D" type="Sprite2D" parent="Shopkeeper"]
-scale = Vector2(1.0, 1.0)
-texture = ExtResource("6_r")
+position = Vector2(0, -24)
+scale = Vector2(0.5, 0.5)
+texture = SubResource("AtlasTexture_shopkeeper")
 centered = false
-offset = Vector2(-28, -64)
+offset = Vector2(-80, -140)
+
+[node name="CharacterLook" type="Node" parent="Shopkeeper" node_paths=PackedStringArray("sprite")]
+script = ExtResource("9_look")
+character = &"shopkeeper"
+sprite = NodePath("../Sprite2D")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Shopkeeper"]
 position = Vector2(0, 100)
