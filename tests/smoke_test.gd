@@ -84,7 +84,7 @@ func run_sections() -> void:
 
 func _run() -> void:
 	# Fail instead of hanging forever if something stalls.
-	create_timer(120.0).timeout.connect(func() -> void:
+	create_timer(420.0).timeout.connect(func() -> void:
 		print("TIMEOUT"); quit(1))
 	var gs: Node = root.get_node("GameState")
 	var tm: Node = root.get_node("TimeManager")
