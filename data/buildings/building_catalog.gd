@@ -8,6 +8,7 @@ const PATHS: Array[String] = [
 	"res://data/buildings/farmhand_hut.tres",
 	"res://data/buildings/guard_hut.tres",
 	"res://data/buildings/market_stall.tres",
+	"res://data/buildings/target_range.tres",
 ]
 
 static var _cache: Array[BuildingData] = []

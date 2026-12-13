@@ -15,6 +15,13 @@ extends Node
 ##
 ## Saved by SaveManager next to GameState (to_save_dict / from_save_dict).
 ## New game: call reset() after GameState.reset().
+##
+## v0.7 F1: more goal kinds (see goal_catalog.gd). Progress works some out itself:
+##   gun_hit  = your hit on an enemy right after you fired your equipped gun
+##   gun_ko   = an enemy you hit with a gun KO'd soon after (also re-emitted as
+##              Events.progress_made(&"gun_ko", 1) for Medals)
+##   wave / all_waves (wave_cleared / all_waves_cleared), build (building_built +
+##   building_upgraded), village_up (village_level_changed with upgraded = true).
 
 var goals: Array[Dictionary] = []
 ## The all-goals bonus was paid today.
@@ -30,6 +37,13 @@ var _combo_timer: float = 0.0
 var _tracking_night: bool = false
 var _night: Dictionary = {}
 var _last_house_hp: int = -1
+## v0.7 F1: msec of your last gun shot; enemy instance id -> msec of your last gun hit on it.
+var _last_gun_shot_msec: int = -100000
+var _gun_hits: Dictionary = {}
+
+## A gun hit counts if it lands this soon after you fired; a KO this soon after a gun hit.
+const GUN_HIT_WINDOW_MSEC := 900
+const GUN_KO_WINDOW_MSEC := 2500
 
 
 func _ready() -> void:
@@ -39,6 +53,14 @@ func _ready() -> void:
 	Events.night_started.connect(_on_night_started)
 	Events.house_health_changed.connect(_on_house_health_changed)
 	Events.house_destroyed.connect(_on_house_destroyed)
+	# v0.7 F1
+	Events.gun_fired.connect(_on_gun_fired)
+	Events.enemy_knocked_out.connect(_on_enemy_knocked_out)
+	Events.wave_cleared.connect(func(_wave: int, _total: int) -> void: _on_progress_made(&"wave", 1))
+	Events.all_waves_cleared.connect(func(_night: int, _bonus: int) -> void: _on_progress_made(&"all_waves", 1))
+	Events.building_built.connect(func(_site: String, _id: StringName) -> void: _on_progress_made(&"build", 1))
+	Events.building_upgraded.connect(func(_site: String, _level: int) -> void: _on_progress_made(&"build", 1))
+	Events.village_level_changed.connect(_on_village_level_changed)
 	reset()
 
 
@@ -81,9 +103,44 @@ func roll_goals(day: int) -> void:
 func _is_available(template: Dictionary, day: int) -> bool:
 	if day < int(template.get("from_day", 1)):
 		return false
-	if template.get("needs", "") == "minions" and GameState.get_neighbor_helper_count() == 0:
-		return false
+	match String(template.get("needs", "")):
+		"minions":
+			return GameState.get_neighbor_helper_count() > 0
+		"drops":
+			var fun := _fun_director()
+			return fun != null and fun.call("get_drop_count", day) > 0
+		"goblin":
+			var fun := _fun_director()
+			return fun != null and fun.call("is_goblin_day", day)
+		"range":
+			return GameState.count_buildings(&"target_range") > 0
+		"gun":
+			return _owns_a_gun()
+		"waves":
+			return _waves_active()
+		"village_up":
+			return not GameState.is_village_maxed()
 	return true
+
+
+func _fun_director() -> Node:
+	return get_tree().get_first_node_in_group("fun_director") if is_inside_tree() else null
+
+
+func _owns_a_gun() -> bool:
+	for data in WeaponCatalog.all():
+		if data.kind == WeaponData.Kind.GUN and GameState.owns_weapon(data.id):
+			return true
+	return false
+
+
+## The raid-wave director (Main/Waves, G2) has a real script (not the v0.7 stub).
+func _waves_active() -> bool:
+	var main := get_tree().current_scene if is_inside_tree() else null
+	var waves := main.get_node_or_null("Waves") if main else null
+	if waves == null or waves.get_script() == null:
+		return false
+	return not (waves.get_script() as Script).get_script_method_list().is_empty()
 
 
 func get_done_count() -> int:
@@ -141,6 +198,38 @@ func _on_player_hit_landed(target: Node, damage: int, crit: bool) -> void:
 		_on_progress_made(&"crit", 1)
 	if is_instance_valid(target) and target.is_in_group("blue_house"):
 		_on_progress_made(&"raid_damage", damage)
+	# v0.7 F1: a hit right after your gun fired is a gun hit.
+	if is_instance_valid(target) and target.is_in_group("enemy") \
+			and Time.get_ticks_msec() - _last_gun_shot_msec <= GUN_HIT_WINDOW_MSEC \
+			and GameState.get_equipped_weapon().kind == WeaponData.Kind.GUN:
+		_gun_hits[target.get_instance_id()] = Time.get_ticks_msec()
+		_on_progress_made(&"gun_hit", 1)
+
+
+# --- v0.7 F1: guns, waves, village ------------------------------------------------
+
+func _on_gun_fired(_weapon_id: StringName, from: Vector2, team: int) -> void:
+	if paused or team != GameConfig.Team.RED:
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player and player.global_position.distance_to(from) < 8.0:
+		_last_gun_shot_msec = Time.get_ticks_msec()
+
+
+func _on_enemy_knocked_out(enemy: Node, _pos: Vector2, _kind: StringName) -> void:
+	if paused or not is_instance_valid(enemy):
+		return
+	var id := enemy.get_instance_id()
+	if _gun_hits.has(id):
+		var when: int = _gun_hits[id]
+		_gun_hits.erase(id)
+		if Time.get_ticks_msec() - when <= GUN_KO_WINDOW_MSEC:
+			Events.progress_made.emit(&"gun_ko", 1)
+
+
+func _on_village_level_changed(_level: int, upgraded: bool) -> void:
+	if upgraded:
+		_on_progress_made(&"village_up", 1)
 
 
 # --- Night report ----------------------------------------------------------------
@@ -167,6 +256,7 @@ func _on_house_destroyed(team: int) -> void:
 
 
 func _on_day_started(day: int) -> void:
+	_gun_hits = {}
 	if TimeManager.resuming:
 		return
 	if _tracking_night and not paused:

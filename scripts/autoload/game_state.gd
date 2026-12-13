@@ -500,6 +500,35 @@ func get_building_max_hp(site_id: String) -> int:
 
 # --- v0.7 [F1 FUN] derived stats: add below ---
 
+## Coins / wood in a supply crate on `day`.
+func get_crate_coins(day: int = -1) -> int:
+	var d := day_number if day < 0 else day
+	return roundi(Arcade.modify(GameConfig.CRATE_COINS + GameConfig.CRATE_COINS_PER_DAY * (d - 1), &"crate_coins"))
+
+func get_crate_wood(day: int = -1) -> int:
+	var d := day_number if day < 0 else day
+	return GameConfig.CRATE_WOOD + GameConfig.CRATE_WOOD_PER_DAY * (d - 1)
+
+## The loot goblin: HP, coins per hit, jackpot for catching him.
+func get_goblin_hp(day: int = -1) -> int:
+	var d := day_number if day < 0 else day
+	return GameConfig.GOBLIN_HP + GameConfig.GOBLIN_HP_PER_DAY * (d - 1)
+
+func get_goblin_hit_coins(day: int = -1) -> int:
+	var d := day_number if day < 0 else day
+	return roundi(Arcade.modify(GameConfig.GOBLIN_HIT_COINS + GameConfig.GOBLIN_HIT_COINS_PER_DAY * (d - 1), &"goblin_coins"))
+
+func get_goblin_jackpot(day: int = -1) -> int:
+	var d := day_number if day < 0 else day
+	return roundi(Arcade.modify(GameConfig.GOBLIN_JACKPOT + GameConfig.GOBLIN_JACKPOT_PER_DAY * (d - 1), &"goblin_coins"))
+
+## Target Range: round length for a range of `level`; coins for a paid round's score.
+func get_range_round_sec(level: int = 1) -> float:
+	return GameConfig.RANGE_ROUND_SEC + GameConfig.RANGE_ROUND_SEC_PER_LEVEL * maxi(0, level - 1)
+
+func get_range_coins(score: int) -> int:
+	return clampi(roundi(score * GameConfig.RANGE_COINS_PER_POINT), 0, GameConfig.RANGE_COINS_MAX)
+
 # --- v0.7 end of derived stats ---
 
 

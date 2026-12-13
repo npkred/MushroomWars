@@ -64,6 +64,22 @@ const MEDALS: Array[Dictionary] = [
 	# --- Village ---------------------------------------------------------------
 	{"id": &"helpers_3", "name": "Middle Management", "desc": "Have 3 helpers working for you.", "tier": &"bronze", "icon": &"mushroom", "stat": "most_helpers", "target": 3},
 	{"id": &"build_all", "name": "Town Planner", "desc": "Build every kind of village building.", "tier": &"gold", "icon": &"hammer", "stat": "building_kinds", "target": 0, "dynamic": "buildings"},
+	# --- v0.7 F1: guns, waves, villages, fun -----------------------------------------
+	{"id": &"first_gun", "name": "Lock and Load", "desc": "Get your first gun.", "tier": &"bronze", "icon": &"gun", "stat": "guns_owned", "target": 1},
+	{"id": &"all_guns", "name": "Walking Armory", "desc": "Own every gun in one game.", "tier": &"gold", "icon": &"gun", "stat": "guns_owned", "target": 0, "dynamic": "guns"},
+	{"id": &"gun_kos_100", "name": "Trigger Happy", "desc": "Knock out 100 enemies with guns.", "tier": &"silver", "icon": &"gun", "stat": "gun_kos", "target": 100},
+	{"id": &"defense_kos_25", "name": "Set It and Forget It", "desc": "Your turrets and armed villagers knock out 25 enemies.", "tier": &"silver", "icon": &"turret", "stat": "defense_kos", "target": 25},
+	{"id": &"all_waves", "name": "Wave Breaker", "desc": "Clear every raid wave of a night.", "tier": &"silver", "icon": &"waves", "stat": "all_wave_nights", "target": 1},
+	{"id": &"waves_25", "name": "Breakwater", "desc": "Clear 25 raid waves.", "tier": &"gold", "icon": &"waves", "stat": "waves", "target": 25},
+	{"id": &"village_3", "name": "Mushroom Town", "desc": "Raise your Town Hall to level 3.", "tier": &"silver", "icon": &"castle", "stat": "best_village", "target": 3},
+	{"id": &"village_5", "name": "Shroom Metropolis", "desc": "Raise your Town Hall to level 5.", "tier": &"gold", "icon": &"castle", "stat": "best_village", "target": 5},
+	{"id": &"upgrades_10", "name": "Fixer Upper", "desc": "Upgrade village buildings 10 times.", "tier": &"bronze", "icon": &"castle", "stat": "building_upgrades", "target": 10},
+	{"id": &"goblin_1", "name": "Goblin Hunter", "desc": "Catch a loot goblin.", "tier": &"bronze", "icon": &"goblin", "stat": "goblins", "target": 1},
+	{"id": &"goblin_10", "name": "Goblin Mode", "desc": "Catch 10 loot goblins.", "tier": &"gold", "icon": &"goblin", "stat": "goblins", "target": 10},
+	{"id": &"crates_10", "name": "Care Package", "desc": "Open 10 supply crates.", "tier": &"bronze", "icon": &"crate", "stat": "crates", "target": 10},
+	{"id": &"crates_50", "name": "Crate Expectations", "desc": "Open 50 supply crates.", "tier": &"silver", "icon": &"crate", "stat": "crates", "target": 50},
+	{"id": &"range_300", "name": "Sharpshooter", "desc": "Score 300 in one Target Range round.", "tier": &"silver", "icon": &"target", "stat": "best_range", "target": 300},
+	{"id": &"range_600", "name": "Deadeye", "desc": "Score 600 in one Target Range round.", "tier": &"gold", "icon": &"target", "stat": "best_range", "target": 600},
 	# --- Secret (troll) ----------------------------------------------------------
 	{"id": &"trolled", "name": "Problem?", "desc": "Get knocked out. Happens to the best of us.", "tier": &"bronze", "icon": &"troll", "stat": "knocked_out", "target": 1, "secret": true, "hint": "Everybody falls down sometimes."},
 	{"id": &"u_mad", "name": "U Mad?", "desc": "Get knocked out 10 times.", "tier": &"silver", "icon": &"rage", "stat": "knocked_out", "target": 10, "secret": true, "hint": "Fall down. A lot."},
@@ -73,6 +89,8 @@ const MEDALS: Array[Dictionary] = [
 	{"id": &"thief", "name": "Five-Finger Discount", "desc": "Steal 50 of the neighbor's flowers.", "tier": &"silver", "icon": &"sack", "stat": "stolen", "target": 50, "secret": true, "hint": "His flowers look tasty at night."},
 	{"id": &"pacifist", "name": "Conscientious Objector", "desc": "Survive a night without landing a single hit.", "tier": &"bronze", "icon": &"heart", "stat": "pacifist_nights", "target": 1, "secret": true, "hint": "Violence is optional. Sometimes."},
 	{"id": &"window_shopper", "name": "Just Looking", "desc": "Visit the shopkeeper 25 times.", "tier": &"bronze", "icon": &"eye", "stat": "shop_visits", "target": 25, "secret": true, "hint": "Browse. Browse a lot."},
+	{"id": &"goblin_escapes", "name": "LOL BYE", "desc": "Let 3 loot goblins get away.", "tier": &"bronze", "icon": &"goblin", "stat": "goblin_escapes", "target": 3, "secret": true, "hint": "Some thieves are just too fast."},
+	{"id": &"friendly_fire", "name": "Not That One!", "desc": "Shoot the friendly cut-out at the Target Range.", "tier": &"bronze", "icon": &"target", "stat": "range_oops", "target": 1, "secret": true, "hint": "Read the targets before you shoot."},
 	# --- The big one -------------------------------------------------------------
 	{"id": &"completionist", "name": "Fungus Maximus", "desc": "Unlock every other medal.", "tier": &"platinum", "icon": &"gem"},
 ]
@@ -105,6 +123,8 @@ static func get_target(medal: Dictionary) -> int:
 			return WeaponCatalog.all().size()
 		"buildings":
 			return BuildingCatalog.all().size()
+		"guns":
+			return WeaponCatalog.all().filter(func(w: WeaponData) -> bool: return w.kind == WeaponData.Kind.GUN).size()
 	return int(medal.get("target", 0))
 
 

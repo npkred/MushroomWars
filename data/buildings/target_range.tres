@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/building_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fun/target_range.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"target_range"
+display_name = "Target Range"
+description = "A carnival shooting gallery. By day, step up to the counter (E): 20 seconds of pop-up targets, coins for your score once a day, and a best record to beat."
+coin_cost = 90
+wood_cost = 20
+job = 0
+max_count = 1
+texture = ExtResource("2_tex")
+footprint = Vector2(176, 24)
+category = &"fun"
+lot_kind = &"village"
+unlock_village_level = 2
+max_level = 2
+level_coin_costs = Array[int]([140])
+level_wood_costs = Array[int]([30])
+max_hp = 160
+hp_per_level = 60
+scene_path = "res://scenes/fun/target_range/target_range.tscn"
