@@ -434,11 +434,14 @@ func _play_intro() -> void:
 	_tween.parallel().tween_property(_stamp, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 	_tween.tween_callback(func() -> void: Audio.play(&"hit", 0.0, 0.7))
 	_tween.tween_property(_panel, "modulate:a", 1.0, 0.25)
-	for row in _row_nodes:
+	for i in _row_nodes.size():
+		var row: Array = _row_nodes[i]
 		var target := read_int(results, row[2])
 		_tween.tween_property(row[0], "modulate:a", 1.0, 0.12)
 		_tween.tween_method(_count.bind(row[1], target), 0.0, 1.0, 0.18 + minf(0.5, target * 0.03))
 		_tween.tween_callback(_bump.bind(row[1]))
+		# Each finished row "stamps" a little higher.
+		_tween.tween_callback(Audio.play.bind(&"tally", 0.0, 1.0 + i * 0.05, 0.0))
 	_tween.tween_property(_score_row, "modulate:a", 1.0, 0.15)
 	_tween.tween_method(_count.bind(_score_label, read_int(results, "score")), 0.0, 1.0, 1.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	_tween.tween_callback(_bump.bind(_score_label))
