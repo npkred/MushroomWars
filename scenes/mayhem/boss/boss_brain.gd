@@ -24,6 +24,8 @@ const SHEET_PATH := "res://assets/sprites/characters/hd/boss_mega_blue.png"
 const SHEET_HFRAMES := 10
 const SHEET_VFRAMES := 1
 const SHEET_SCALE := 0.5
+## Where the feet sit inside one frame of the sheet (A1: 352x320 frames).
+const SHEET_FEET := Vector2(176, 314)
 const FRAME_IDLE: Array[int] = [0, 1]
 const FRAME_WALK: Array[int] = [2, 3, 4, 5]
 const FRAME_WINDUP := 6
@@ -182,8 +184,7 @@ func _setup_look() -> void:
 		look.vframes = SHEET_VFRAMES
 		look.frame = FRAME_IDLE[0]
 		look.centered = false
-		var frame_size := tex.get_size() / Vector2(SHEET_HFRAMES, SHEET_VFRAMES)
-		look.offset = Vector2(-floorf(frame_size.x / 2.0), -frame_size.y)
+		look.offset = -SHEET_FEET
 		look.scale = Vector2.ONE * SHEET_SCALE
 		look.material = MayhemFx.unshaded_material()
 		tint = Color.WHITE
