@@ -17,6 +17,18 @@ godot --path . -s res://tests/screenshot_tour.gd -- /some/output/folder
 ## Change a gameplay number
 Edit `data/game_config.gd`. Write the reason in `docs/BALANCING.md`.
 
+## Make the game harder or easier (v0.8)
+- Players: Settings > DIFFICULTY (EASY / NORMAL / HARD / BRUTAL).
+- Tuning a level: the per-difficulty arrays `[EASY, NORMAL, HARD, BRUTAL]` in the `[DUEL]`
+  section of `data/game_config.gd` (`DIFFICULTY_*_MULT`, `DUEL_DODGE_CHANCE`, `DUEL_COMBO_HITS`,
+  `DUEL_LUNGE_COOLDOWN`, `DUEL_BOMB_FROM_NIGHT`...). The neighbor's base stats are the
+  `NEIGHBOR_*` constants near the top.
+
+## Change what villagers do by day (v0.8)
+Day-job numbers are in the `[JOBS]` section of `data/game_config.gd`. A new job: add it to
+`GameState.VILLAGER_JOBS`, a row to `JOB_ROWS` in `town_menu.gd`, a tool to
+`Villager.TOOL_TEXTURES`, and a `_find_*` + action branch in `villager.gd` (`_job_tick`, `_work`).
+
 ## Add an upgrade
 1. In Godot: FileSystem, right-click `data/upgrades/` > **New Resource** > `UpgradeData`.
    Or copy an existing `.tres` file.

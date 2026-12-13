@@ -117,6 +117,12 @@ state mods (e.g. Berserker below 40% HP).
 | `WeaponCard`, `WaveBadge` | `scenes/ui/hud/widgets/` | HUD weapon card + 1-6 hotbar; wave indicator under the clock |
 | `SettingsPanel` | `scenes/ui/meta/settings_panel.gd` | Volume sliders, sound on/off, fullscreen (`SettingsPanel.create()`, `closed`) |
 
+### v0.8 classes
+| Class | File | What it is |
+|-------|------|-----------|
+| `NeighborDuel` | `scenes/characters/neighbor/neighbor_duel.gd` | The `Duel` child of the Neighbor: dodge roll (i-frames: `is_evading()`), combos, lunge, strafe, spore bomb, gun lead, rage. `physics_step()` drives his body while a move runs. Off as MEGA BLUE, by day and on EASY |
+| `SporeBomb` | `scenes/characters/neighbor/spore_bomb.gd` | His lobbed bomb: arc, ground ring during the fuse, `Events.explosion(..., Team.BLUE)` + `blast_red_side()` through `Combat.try_hit_red` |
+
 ### v0.7 scene scripts (no `class_name`)
 | Script | What |
 |--------|------|
@@ -274,6 +280,9 @@ sky and a Sprite2D with `terrain.gdshader` showing world x 0..1920 at 1:1.
 | `building_health_changed(site_id, current, maximum)` | BuildSite | HUD ("under attack!"), BuildMenu, DefenseBase (barricade thorns, art), Audio |
 | `building_wrecked(site_id)` / `building_repaired(site_id)` | BuildSite (wrecked at 0 HP / repaired at dawn) | HUD (alert), RedVillage, DefenseBase, Audio |
 | `population_changed(team, count, capacity)` | RedVillage (RED), BlueCamp (BLUE) | HUD (population chip), TownMenu |
+| `difficulty_changed(difficulty)` (v0.8) | `GameState.set_difficulty()` | SettingsPanel (difficulty row) |
+| `player_swing_started(world_position, direction, reach)` (v0.8) | Player `_melee_attack()`, before the hit is checked | NeighborDuel (dodge a swing) |
+| `neighbor_tactic(kind, world_position)` (v0.8) | NeighborDuel, SporeBomb. Kinds `dodge, combo, lunge_windup, lunge, strafe, bomb_throw, bomb_blast, rage` | Tests (effects and sounds go through `sfx_cue` `neighbor_*`) |
 | `villager_jobs_changed(farmers, woodcutters)` (v0.8) | GameState (`set_villager_job_count()`, `fit_villager_jobs()`, `emit_all()`) | RedVillage (hands out the jobs), TownMenu (DAY JOBS rows) |
 | `blue_village_level_changed(level)` | BlueCamp (on load and when it grows) | WaveDirector (wave size), TownMenu, Audio |
 | `open_town_menu_requested` | TownHallBoard | TownMenu |
@@ -388,7 +397,7 @@ Enter / Space / E work once you used the keyboard to highlight one.
 | `savegame.json` | SaveManager | The run (see SAVE_SYSTEM.md) | Shared: run checks alone |
 | `medals.json` | Medals | `{"version", "unlocked": {id: unix time}, "stats": {...}}` | `Medals.persist = false` |
 | `arcade_records.json` | Arcade | `{"high_score", "best_level", "best_day"}`; the title reads it | `Arcade.persist` is off in scripted (`-s`) runs |
-| `settings.cfg` | Audio | `[audio] muted, master_volume, music_volume, sfx_volume` | `Audio.settings_path` can point elsewhere |
+| `settings.cfg` | Audio, GameState (v0.8) | `[audio] muted, master_volume, music_volume, sfx_volume`; `[gameplay] difficulty` (0-3, `GameConfig.Difficulty`) | `Audio.settings_path` can point elsewhere; scripted runs never read or write the difficulty |
 
 All runs of the project share these (same project name), including parallel test runs
 in other worktrees.
@@ -404,7 +413,9 @@ in other worktrees.
   get autoloads with `t.root.get_node("Name")`.
   v0.7 sections: `01_v07_core` (groundwork contracts), `12_guns`, `22_village`,
   `24_defenses`, `62_ui`, `72_waves`, `75_fun`, `82_audio_v07`.
-  v0.8 sections: `23_villager_jobs`.
+  v0.8 sections: `14_neighbor_duel`, `23_villager_jobs`.
+  The difficulty is NORMAL in scripted runs, and the neighbor's dodge chance is 0 while
+  `Arcade.paused` unless `GameState.neighbor_dodge_chance_override >= 0`.
 - `SMOKE_ONLY=<part of a file name>` (env var) runs only the matching sections, e.g.
   `SMOKE_ONLY=72_waves`. The whole suite has a 420 s timeout.
 - `t.new_game()` gives a pinned run: no random crits / golden flowers, `Progress` and

@@ -52,9 +52,12 @@ showing the overworld and the flower-growing animation).
   levels + HP, defenses on `DefenseSite*` lots, blue village grows, supply drops, loot goblin,
   Target Range (`Main/Fun`), town menu + new shop/build/HUD/settings. Save format v7.
 - v0.7.1: engine moved to Godot 4.7.2 (decision 0016); `project.godot` conflict fix.
+- v0.8.0: harder neighbor (`NeighborDuel` child: dodge, combo, lunge, strafe, spore bomb, rage),
+  EASY..BRUTAL difficulty (global, settings.cfg), villager day jobs + DAY JOBS panel. Save format v8.
+  Notes `docs/swarm/v08-duel.md`, decision 0017.
 - Art is rendered by the Python tools in `tools/` (`docs/ART_AND_ASSETS.md`, decision 0014);
   hand-made OpenToonz art can replace any file (`docs/OPENTOONZ_PIPELINE.md`).
-- Next up: see `docs/ROADMAP.md` (v0.7.x: balance pass from real play, small polish).
+- Next up: see `docs/ROADMAP.md` (v0.8.x: balance pass from real play, small polish).
 
 ## Gotchas
 - `docs/`, `reference/`, `tools/` contain a `.gdignore` so Godot does not import them.
@@ -126,6 +129,10 @@ showing the overworld and the flower-growing animation).
 - `gun_fired` comes from the muzzle, not the feet: `Combat.is_player_shot(tree, pos)` tells the player's shots apart.
 - Gameplay sounds are named cues (`Events.sfx_cue`, `gun_fired`); a new cue needs a `CUE_SOUNDS`/`GUN_SOUNDS` row in audio.gd.
 - `WaveDirector` / `FunDirector` are off while `Arcade.paused` (tests) unless `enabled_override` / their `*_override`s are set.
+  Same for villager day jobs (`RedVillage.jobs_enabled_override`) and the neighbor's dodge (`GameState.neighbor_dodge_chance_override`).
+- Difficulty (`GameState.difficulty`) is global (settings.cfg), never in the save; scripted runs pin NORMAL. Enemy numbers
+  get it only through GameState (`_enemy_hp_multiplier()`, `_enemy_damage_multiplier()`, `_ko_reward()`).
+- The neighbor's tricks live in `NeighborDuel` (child `Duel`); while he rolls `Combat.is_evading()` makes hits whiff.
 - Engine is Godot 4.7.2: test with that binary. A Git conflict in `project.godot` makes Godot show "Missing
   Project"; `tools/run_checks.sh` fails on leftover conflict markers.
 - Raiders leave with `vanish()` or a KO (both emit `gone` for the WaveDirector), never a bare `queue_free()`.

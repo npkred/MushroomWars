@@ -290,6 +290,47 @@ all-rounder, the mortar beats clumps, the Tesla beats swarms, the barricade buys
 - Night 1: two waves of 2 and 3 grunts (28 HP): 2 pistol shots each.
 - Town Hall Lv 2 (120c + 25w) is a day-2 or day-3 goal; Lv 5 (1000c + 160w) a late-game one.
 
+## v0.8: a tougher neighbor, difficulty, villager jobs
+Where: `data/game_config.gd` (the neighbor block for base stats, `[DUEL]` and `[JOBS]` sections
+at the end). Every per-difficulty array is [EASY, NORMAL, HARD, BRUTAL]. The full list of DUEL
+numbers is in `docs/swarm/v08-duel.md`.
+
+### Neighbor base stats (NORMAL)
+| Setting | v0.7 | v0.8 | Why |
+|---------|------|------|-----|
+| HP | 60 + 15/night | 80 + 20/night | The user asked for harder PvP; guns made him melt |
+| Damage | 6 + 2/night | 7 + 2/night | |
+| Speed / attack cooldown | 160 / 0.9 s | 172 / 0.8 s | Kiting with a gun was too safe |
+| Aggro range | 200 | 260 | |
+| Respawn | 9 s | 7 s | |
+| KO coins | 12 | 15 | Harder fight, better pay |
+| Gun from night | 3 | 2 (EASY 3) | |
+| Minion aggro | 160 | 200 | His minions join the duel |
+
+### Difficulty
+| | EASY | NORMAL | HARD | BRUTAL |
+|---|---|---|---|---|
+| Enemy HP / damage | x0.8 / x0.75 | x1 / x1 | x1.25 / x1.2 | x1.5 / x1.4 |
+| KO + boss coins | x0.8 | x1 | x1.25 | x1.5 |
+| Dodge chance | 0 | 30% | 45% | 60% |
+| Combo hits | 1 | 2 | 3 | 3 |
+| Lunge cooldown | never | 4.5 s | 3.6 s | 2.8 s |
+| Spore bomb from night | never | 2 | 2 | 1 |
+| Wind-up time | x1.3 | x1 | x0.85 | x0.72 |
+| Gun aim lead | 0 | 0.5 | 0.8 | 1.0 |
+| Rage at 40% HP | no | yes | yes | yes |
+EASY is roughly v0.7 (no tricks), a little softer.
+
+### Villager jobs
+| Setting | Value | Why |
+|---------|-------|-----|
+| Farm / chop time | 1.6 s / 1.4 s per action (hut workers 1.2 / 1.0) | Huts stay worth building |
+| Walk to work | 108 px/s (hut workers 150) | |
+| Work speed per Town Hall level | +15% | The village gets better at it as it grows |
+| Help radius / bias | 420 px, x0.35 | Work near you feels 3x closer: they come help you |
+| Newcomers | all get a job (`VILLAGER_NEWCOMER_FREE_SHARE` 0) | Free villagers are your choice in the DAY JOBS panel |
+Seeds still cost you 1 coin each; harvests go to your flowers (you still sell them).
+
 ## Quick math
 - Unguarded night 1 (v0.7: 50 s): 50 s / 0.9 s x 6 dmg ≈ **330 damage** from the neighbor alone
   if he never stops, plus the raiders. That kills the 300 HP Town Hall (an idle player lost it
@@ -306,4 +347,5 @@ all-rounder, the mortar beats clumps, the Tesla beats swarms, the barricade buys
 | 2026-12-12 | v0.4: fields, wood, village, helpers, minions (values above) | First pass; watch the night difficulty with 3 minions |
 | 2026-12-13 | v0.5: dodge, crits, combos, golden flowers, goals, stars, blood moon (values above) | Moment-to-moment feel and daily hooks |
 | 2026-12-13 | v0.6: score, multiplier, XP + perks, power-ups, MEGA BLUE (values above). No v0.5 number changed | First pass; watch perk stacking (Glass Cannon + Mushroom Royalty) and boss difficulty on night 5 |
+| 2026-12-13 | v0.8: neighbor HP/damage/speed/aggro/respawn up, gun from night 2, duel tricks; difficulty multipliers; villager day jobs (v0.8 section) | User asked for harder PvP and villagers who help with the work. First guesses: watch the 30% dodge with slow guns and the economy with every villager farming |
 | 2026-12-13 | v0.7: faster loop (days 70 s, nights 50 s, growth/water halved, more coins, cheaper curves, XP 60 x 1.25), village levels, guns, raid waves, defenses, villagers + tax, supply drops, goblin, Target Range (v0.7 section) | User asked for faster progression and shorter days/nights. Defense and raider numbers are first guesses: balance pass with real waves + defenses + armed villagers next |

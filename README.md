@@ -33,6 +33,12 @@ They have mouse aim, reloads, recoil and screen shake. By day, catch **supply dr
 the **loot goblin** and beat your record at the **Target Range**. The shop,
 build menu and new Town Hall menu are card-based and pause the game.
 
+Since v0.8 the neighbor fights like a **rival**: he dodge-rolls your shots,
+chains combos, lunges, lobs spore bombs and enrages, and you pick the
+**difficulty** (EASY / NORMAL / HARD / BRUTAL, in Settings). Your **villagers
+help you work**: by day they farm your fields and chop trees, near you first. Set
+how many do each job in the Town Hall menu (**T**).
+
 Built with **Godot 4.7** (GDScript, GL Compatibility renderer).
 
 | **v0.7: your village by day** | **The Town Hall and its defenses** |
@@ -44,6 +50,12 @@ Built with **Godot 4.7** (GDScript, GL Compatibility renderer).
 | ![gun shop](docs/screenshots/26_v07_shop_guns.jpg) | ![town menu](docs/screenshots/27_v07_town_menu.jpg) |
 | **Build a defense** | **Loot goblin** |
 | ![build defense](docs/screenshots/28_v07_build_defense.jpg) | ![goblin](docs/screenshots/29_v07_loot_goblin.jpg) |
+
+| **v0.8: the neighbor lunges (watch the lane)** | **His spore bomb: get out of the ring** |
+|---|---|
+| ![lunge](docs/screenshots/30_v08_lunge.jpg) | ![spore bomb](docs/screenshots/31_v08_spore_bomb.jpg) |
+| **Villagers help on your field** | **DAY JOBS in the Town Hall menu** |
+| ![villagers farming](docs/screenshots/32_v08_villagers_farming.jpg) | ![day jobs](docs/screenshots/33_v08_day_jobs.jpg) |
 
 Earlier versions:
 

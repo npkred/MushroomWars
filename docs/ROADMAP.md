@@ -99,7 +99,20 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [ ] Balance pass with real waves: wave sizes vs defenses, gun prices vs income, tax, minigun
 - [x] Bump `config/version` in `project.godot` to 0.7.0
 
-## v0.8: more to do
+## v0.8.0: "a tougher rival, a working village" (DONE)
+- [x] Difficulty setting EASY / NORMAL / HARD / BRUTAL (global, settings panel)
+- [x] The neighbor duels: dodge roll, combos, lunge, strafe, spore bomb, gun lead, rage; tougher stats
+- [x] Villagers help you work: day jobs (farm / wood / free), DAY JOBS panel in the Town Hall menu
+- [x] Save format v8 (villager jobs)
+
+## v0.8.x: balance and polish
+- [ ] Balance pass from real play: 30% dodge on NORMAL vs slow guns, lunge damage, bomb cooldown
+- [ ] The neighbor dodges arrows too (the bow emits no `gun_fired`)
+- [ ] Changing the difficulty mid-night rescales enemies already alive
+- [ ] Villager jobs: a "sell flowers" job at the shop, a "water only" farmer, a whistle to call helpers
+- [ ] A HUD hint the first time villagers start working ("Your villagers help on the farm! T to set jobs")
+
+## v0.9: more to do
 - [ ] Sprinkler building
 - [ ] Fishing pond or foraging as a second daytime activity
 - [ ] Minions steal your flowers / trample fields; you raid his village (his huts, his defenses)
@@ -111,7 +124,7 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [ ] Watering can with limited water + a well to refill it
 - [ ] More defenses: traps, a guard snail? Walls you can place freely, not only on lots
 - [ ] Arrow ammo for the bow (guns have magazines now)
-- [ ] Neighbor learns: buys his own upgrades with "his" coins
+- [ ] Neighbor learns: buys his own upgrades with "his" coins (v0.8 made him fight smarter)
 - [ ] A win condition (survive N nights / neighbor moves out / Lv 5 village)
 - [ ] More bosses, or a new boss move every blood moon
 - [ ] More perks and medals (the catalogs are one line per entry)

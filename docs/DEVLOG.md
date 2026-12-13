@@ -3,6 +3,22 @@
 Short dated notes: what you did, what you learned, what's next. Newest on top.
 This is the memory of the project; write in it every session, even a single line.
 
+## 2026-12-13: v0.8.0 "a tougher rival, a working village"
+- Asked: "make the pvp more difficult" and "villagers help you work". Two streams on top of
+  a markers-only groundwork commit: DUEL (a background agent in a worktree: neighbor tricks,
+  stat bumps, EASY..BRUTAL difficulty) and JOBS (me: villager day jobs, DAY JOBS panel, save v8).
+- The neighbor's tricks live in a child node (`NeighborDuel`), like MEGA BLUE's `BossBrain`, so
+  `neighbor.gd` only asks it each frame. Every trick has a tell; dodges never happen during his
+  own wind-ups, so there's always an opening.
+- Difficulty is a global setting (settings.cfg), not in the save, and scripted runs pin NORMAL:
+  a player's BRUTAL can't break the smoke test (decision 0017).
+- Villagers reuse the hut workers' rules (`CropSpot.work_as_helper()`, `claimed_by`), are
+  slower than hut workers and prefer work within 420 px of you. Jobs are off in tests unless
+  `RedVillage.jobs_enabled_override = 1` (same pattern as the wave and fun directors).
+- Lesson: parallel test runs in two checkouts share `user://`. Running each with its own
+  `XDG_DATA_HOME` keeps them apart on Linux.
+- Gate: full suite green on Godot 4.7.2 after the merge.
+
 ## 2026-12-13: v0.7.1, Godot 4.7
 - The owner opened the project in Godot 4.7.2, which re-saved `project.godot`; a merge then left
   conflict markers in the `attack` action and the Project Manager showed "Missing Project".

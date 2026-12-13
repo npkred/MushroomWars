@@ -140,6 +140,21 @@ building is repaired for free.
 **The blue village** grows too: one level every 3 days, never more than one level behind
 yours. More huts, more minions, more decor and blue villagers, and bigger raid waves.
 
+## The duel and difficulty (v0.8)
+The neighbor is a rival, not a punching bag. He reads your attacks and dodge-rolls out of
+shots and swings, chains combos, lunges at you when you kite, zig-zags when you hold a gun,
+lobs spore bombs where you're going, leads his shots and enrages when he's almost down.
+Hard but fair: every trick has a tell (glow, lane, ring, laser), and he never dodges during
+his own wind-ups, so there's always a punish window. The difficulty setting (EASY / NORMAL /
+HARD / BRUTAL) scales every enemy, turns the tricks up or off, and pays more coins when
+it's harder.
+
+## Villagers at work (v0.8)
+Your villagers aren't just tax payers: by day they farm your fields and chop trees, and they
+come help where you are. The Town Hall menu's DAY JOBS panel says how many farm, how many
+chop and how many are free (free villagers wander and chat). They're slower than hut workers,
+get faster as the Town Hall grows, and go home at night (or grab guns, if the Armory arms them).
+
 ## Guns (v0.7)
 Bought in the shop's GUNS tab once the Town Hall is high enough. Aim with the mouse,
 click (or Space) to fire, hold for automatic guns. Each gun has its own magazine (kept

@@ -3,6 +3,26 @@
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/),
 versions follow `application/config/version` in `project.godot`.
 
+## [0.8.0] - 2026-12-13
+"A tougher rival, a working village." Two streams: DUEL (a background agent, notes in `docs/swarm/v08-duel.md`) and JOBS (lead). Decision 0017.
+### Added
+- **Difficulty setting** (Settings panel on the title screen and in the pause menu): EASY / NORMAL / HARD / BRUTAL. Enemy HP x0.8 / 1 / 1.25 / 1.5, enemy damage x0.75 / 1 / 1.2 / 1.4, KO and boss coins x0.8 / 1 / 1.25 / 1.5 (harder pays more), and it turns the neighbor's tricks up or off. Applies to the neighbor, his minions, raiders, MEGA BLUE, his gun and his spore bombs (blood moon stacks on top). A global setting in `user://settings.cfg` (`[gameplay] difficulty`), not in the save; scripted runs always play NORMAL. `Events.difficulty_changed`.
+- **The neighbor fights like a duelist** (`scenes/characters/neighbor/neighbor_duel.gd`, a `Duel` child like MEGA BLUE's brain; every trick is telegraphed, none as MEGA BLUE):
+  - **Dodge roll** out of your shots and swings (30% / 45% / 60% on NORMAL / HARD / BRUTAL, 1.6 s cooldown, i-frames: bullets fly through him, "DODGE!"). Never during his own wind-up, aim, lunge or throw: those are your openings.
+  - **Combos**: 2 hits on NORMAL, 3 on HARD and BRUTAL, a short glow before each follow-up.
+  - **Lunge**: at 90-230 px he crouches and glows, a lane appears on the ground, then he dashes to where you stood (1.25x damage, knockback) and stands still for 0.4 s after. A crit during the tell interrupts it.
+  - **Strafe**: he zig-zags toward you while you hold a gun.
+  - **Spore bomb** (from night 2; night 1 on BRUTAL): lobbed to where you're going, a ring fills during a 0.9 s fuse, then it blows up and hurts your side (you, militia, buildings) in 80 px.
+  - **Gun from night 2** (was 3; EASY 3), aims faster on HARD / BRUTAL and leads a moving target (the laser shows where).
+  - **Rage** below 40% HP (once per life, not on EASY): red tint, steam, "ENRAGED!", 1.2x speed, 0.75x cooldowns.
+- **Villagers help you work** (day jobs): your villagers farm your fields (plant with your coins, water, harvest; flowers go to you) and chop trees (wood goes to you). Work close to you comes first, so they come and help where you are ("Need a hand, Mayor?"). They carry a watering can or an axe, rest between jobs, still chat, and go home at night. +15% work speed per Town Hall level above 1; slower than hut workers. Their work counts for daily goals and gives half score, like the hut workers.
+- **Town Hall menu: DAY JOBS** panel: - / + for FARMERS and WOODCUTTERS, and how many villagers are FREE (they wander and chat). Newcomers get a job automatically (even split, farm first). `Events.villager_jobs_changed`.
+- Tests: `tests/sections/14_neighbor_duel.gd`, `tests/sections/23_villager_jobs.gd`; look checks `tests/shots/v08_duel.gd`, `tests/shots/v08_jobs.gd`.
+### Changed
+- The neighbor is tougher: HP 60 -> 80 (+20 a night, was 15), damage 6 -> 7, speed 160 -> 172, attack cooldown 0.9 -> 0.8 s, notices you from 260 px (was 200), respawns after 7 s (was 9), pays 15 coins per KO (was 12). His minions join a fight from 200 px (was 160).
+- Save format **v8**: `game_state.villager_jobs` (older saves give every villager a job).
+- `Combat` skips a body that is dodge-rolling (`Combat.is_evading()` / `whiff()`); the player's melee swing emits `Events.player_swing_started` first. New `Events.neighbor_tactic(kind, pos)`.
+
 ## [0.7.1] - 2026-12-13
 ### Changed
 - **Engine: Godot 4.7** (4.7.2 stable). `project.godot` is in the 4.7 format (saved by the 4.7 editor: `config/features` "4.7", `[animation]` compatibility key, one input event per line). The full gate passes on 4.7.2 and a re-import changes no asset files (decision 0016). Open the project with 4.7.2 or newer.

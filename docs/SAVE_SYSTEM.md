@@ -81,7 +81,7 @@ the save, survive New Game, and are never migrated with `SAVE_VERSION`.
 |------|-------|----------|---------|
 | `user://medals.json` | `Medals` | `{"version": 1, "unlocked": {id: unix time}, "stats": {lifetime counters}}` | On unlock, at most every 12 s when counters changed, at game over, on quit |
 | `user://arcade_records.json` | `Arcade` | `{"high_score", "best_level", "best_day"}` (the title screen reads it) | At dawn (not when resuming), on save, at game over, on window close |
-| `user://settings.cfg` | `Audio` | `[audio] muted, master_volume, music_volume, sfx_volume` | When you change the volume or press M |
+| `user://settings.cfg` | `Audio`, `GameState` (v0.8) | `[audio] muted, master_volume, music_volume, sfx_volume`; `[gameplay] difficulty` | When you change the volume, press M, or pick a difficulty (each owner loads the file first, so the other section survives) |
 
 Tests and screenshot scripts keep their hands off these: `Arcade.persist` turns itself off
 in scripted (`-s`) runs, the smoke test sets `Medals.persist = false`, and the audio test points
