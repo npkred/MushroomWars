@@ -273,6 +273,8 @@ const CUE_SOUNDS := {
 	# v0.9 [RUN] cues (existing sounds only): add below
 	# v0.9 [VS] cues (existing sounds only): add below
 	# v0.9 [ONB] cues (existing sounds only): add below
+	&"tutorial_step": [&"card_flip", -7.0, false], &"tutorial_done": [&"goal", -5.0, false],
+	&"tutorial_hint": [&"shine", -6.0, false], &"hud_reveal": [&"score_pop", -9.0, false],
 	# v0.9 [PAD] cues (existing sounds only): add below
 	# v0.9 [SHIP] cues (existing sounds only): add below
 }

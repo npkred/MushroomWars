@@ -204,6 +204,23 @@ signal versus_score_changed(p1_points: int, p2_points: int)
 signal split_screen_changed(on: bool)
 
 # --- v0.9 [ONB] signals: add below ---
+## The guided tutorial (Main/Tutorial) moved to a step; step &"" = no step (between
+## steps or ended). index is 1-based of total.
+signal tutorial_step_changed(step: StringName, index: int, total: int)
+## The tutorial ended for good (skipped = the player skipped it, or turned hints off).
+signal tutorial_finished(skipped: bool)
+## A first-time hint showed (once per profile; ids in Tutorial.HINTS, settings.cfg [hints]).
+signal first_hint_shown(hint_id: StringName)
+## HUD reveal (new game with the tutorial): the HUD hides its late parts now...
+signal hud_reveal_started
+## ...and shows one when asked (part ids in HudReveal.PARTS, &"all" = everything)...
+signal hud_reveal_requested(part: StringName)
+## ...emitting this when a part pops in.
+signal hud_part_revealed(part: StringName)
+## A big centred banner, queued with the HUD's own DAY / NIGHT banners (one at a time).
+signal banner_requested(title: String, subtitle: String, color: Color)
+## The "Tutorial hints" setting was switched (settings panel; Onboarding.set_enabled()).
+signal onboarding_setting_changed(enabled: bool)
 
 # --- v0.9 [PAD] signals: add below ---
 

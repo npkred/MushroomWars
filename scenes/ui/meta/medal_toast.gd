@@ -3,8 +3,13 @@ extends Control
 ## "MEDAL GET!" card: slides in at the bottom right, the badge spins in with a
 ## flash and sparkles, a shine sweeps across, then it slides out again.
 ## MetaOverlay queues them (one at a time) and positions them.
+## v0.9 [ONB]: while `MedalToast.held` is true (a tutorial instruction is on screen) a
+## new toast waits hidden and slides in once it is false again; the queue behind it waits.
 
 signal finished
+
+## Set every frame by Main/Tutorial: true = "don't show a new medal toast yet".
+static var held: bool = false
 
 const SIZE := Vector2(520, 136)
 const TWINKLE := preload("res://assets/sprites/fx/twinkle.png")
@@ -14,6 +19,8 @@ var _medal: Dictionary
 var _badge: MedalBadge
 var _shine: float = -1.0
 var _tier_col: Color
+## > 0: waiting for `held` to clear before the slide-in (the hold time to use then).
+var _waiting_hold: float = -1.0
 
 
 func setup(id: StringName, hold_sec: float) -> void:
@@ -28,7 +35,22 @@ func setup(id: StringName, hold_sec: float) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = false
 	_build()
+	if held:
+		_waiting_hold = hold_sec
+		modulate.a = 0.0
+		return
 	_animate(hold_sec)
+
+
+func _process(_delta: float) -> void:
+	if _waiting_hold > 0.0 and not held:
+		var hold := _waiting_hold
+		_waiting_hold = -1.0
+		_animate(hold)
+
+
+func is_waiting() -> bool:
+	return _waiting_hold > 0.0
 
 
 func _build() -> void:

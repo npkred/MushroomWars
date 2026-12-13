@@ -304,8 +304,54 @@ func _pad_rows(_column: VBoxContainer) -> void:
 
 
 # --- v0.9 [ONB] tutorial rows: fill below ---
-func _onb_rows(_column: VBoxContainer) -> void:
-	pass
+## "TUTORIAL  [HINTS: ON]  [REPLAY]": the guided first day + first-time hints on/off, and
+## a button that shows them all again (next new game). Saved by Onboarding in
+## settings.cfg [tutorial] / [hints] (memory only in scripted runs).
+var tutorial_button: BouncyButton
+var replay_button: BouncyButton
+
+
+func _onb_rows(column: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.name = "TutorialRow"
+	row.add_theme_constant_override("separation", 14)
+	column.add_child(row)
+	var l := MetaStyle.label("TUTORIAL", 32, MetaStyle.CREAM, true, 8)
+	l.custom_minimum_size = Vector2(270, 0)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(l)
+	tutorial_button = MetaStyle.make_button("TUTORIAL HINTS: ON", MetaStyle.GREEN, 26, Vector2(330, 64))
+	tutorial_button.name = "TutorialHintsButton"
+	tutorial_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tutorial_button.pressed.connect(func() -> void:
+		var on := not Onboarding.is_enabled()
+		Onboarding.set_enabled(on)
+		Events.onboarding_setting_changed.emit(on)
+		Audio.play(&"click")
+		_sync_onb())
+	row.add_child(tutorial_button)
+	replay_button = MetaStyle.make_button("REPLAY TUTORIAL", MetaStyle.PURPLE, 26, Vector2(250, 64))
+	replay_button.name = "ReplayTutorialButton"
+	replay_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	replay_button.pressed.connect(func() -> void:
+		Onboarding.reset_progress()
+		if not Onboarding.is_enabled():
+			Onboarding.set_enabled(true)
+			Events.onboarding_setting_changed.emit(true)
+		Audio.play(&"click")
+		replay_button.text = "SEE YOU NEXT GAME!"
+		_sync_onb())
+	row.add_child(replay_button)
+	_sync_onb()
+
+
+func _sync_onb() -> void:
+	if tutorial_button == null:
+		return
+	var on := Onboarding.is_enabled()
+	tutorial_button.text = "TUTORIAL HINTS: ON" if on else "TUTORIAL HINTS: OFF"
+	MetaStyle.style_button(tutorial_button, MetaStyle.GREEN if on else DIFFICULTY_OFF_COLOR, 26, 16)
+	MetaStyle.style_button(replay_button, MetaStyle.PURPLE, 26, 16)
 
 
 # --- v0.9 [LOC] language row (lead, after the merge) ---
