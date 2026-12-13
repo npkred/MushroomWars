@@ -7,9 +7,24 @@ extends Area2D
 ##
 ## Saveable: its save_id comes from the node name ("tree_" + name), so never
 ## rename tree nodes in overworld.tscn once players have saves.
+##
+## Art (v0.6): one of three pre-rendered trees (tools/render_buildings.py), picked
+## from the number in the node name, with a ground shadow that is not swaying.
+
+const VARIANTS := [
+	preload("res://assets/sprites/environment/hd/tree_a.png"),
+	preload("res://assets/sprites/environment/hd/tree_b.png"),
+	preload("res://assets/sprites/environment/hd/tree_c.png"),
+]
+const VARIANT_SHADOWS := [
+	preload("res://assets/sprites/environment/hd/tree_a_shadow.png"),
+	preload("res://assets/sprites/environment/hd/tree_b_shadow.png"),
+	preload("res://assets/sprites/environment/hd/tree_c_shadow.png"),
+]
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var stump: Sprite2D = $Stump
+@onready var shadow: Sprite2D = $Shadow
 
 var save_id: String = ""
 var chops: int = 0
@@ -25,8 +40,21 @@ func _ready() -> void:
 	add_to_group("interactable")
 	add_to_group("saveable")
 	add_to_group("tree")
+	_apply_variant()
 	Events.day_started.connect(_on_day_started)
 	_refresh()
+
+
+## Which of the tree looks this one uses (Tree1 -> b, Tree2 -> c, Tree3 -> a...).
+func get_variant() -> int:
+	var n := String(name).to_int()
+	return (n if n > 0 else absi(String(name).hash())) % VARIANTS.size()
+
+
+func _apply_variant() -> void:
+	var i := get_variant()
+	BuildingArt.place(sprite, VARIANTS[i])
+	BuildingArt.place_shadow(shadow, VARIANT_SHADOWS[i])
 
 
 func is_standing() -> bool:
@@ -87,6 +115,7 @@ func chop() -> int:
 		Fx.shake(0.3))
 	var fall := create_tween()
 	fall.tween_property(sprite, "rotation", 1.45, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fall.parallel().tween_property(shadow, "modulate:a", 0.0, 0.45)
 	fall.tween_property(sprite, "modulate:a", 0.0, 0.3)
 	fall.tween_callback(_refresh)
 	return GameConfig.WOOD_PER_TREE
@@ -101,6 +130,8 @@ func _refresh() -> void:
 	sprite.visible = is_standing()
 	sprite.rotation = 0.0
 	sprite.modulate.a = 1.0
+	shadow.modulate.a = 1.0
+	shadow.visible = is_standing()
 	stump.visible = not is_standing()
 
 

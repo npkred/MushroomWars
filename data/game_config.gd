@@ -469,6 +469,12 @@ const CHARACTER_MOVING_SPEED := 12.0
 
 # --- v0.6 [A2 BUILDINGS] add below ---
 const _A2_BUILDINGS_SECTION := true
+## Houses look cracked below this HP ratio and wrecked below the second one
+## (art: assets/sprites/buildings/hd/house_*_dmg1/_dmg2.png); destroyed = ruin.
+const HOUSE_CRACKED_BELOW := 0.66
+const HOUSE_WRECKED_BELOW := 0.33
+## How strong the wind sways decorative foliage (px at the top of the sprite).
+const PROP_SWAY_STRENGTH := 2.5
 
 # --- v0.6 [A3 FARM+INTERIORS] add below ---
 const _A3_FARM_SECTION := true

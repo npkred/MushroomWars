@@ -9,13 +9,21 @@ extends Area2D
 ##
 ## site_id = node name, and it is the key in GameState.village (save file):
 ## never rename BuildSite nodes in overworld.tscn once players have saves.
+##
+## Art (v0.6): buildings use the pre-rendered `hd/` version of their texture
+## (with ground shadow + night glow) when it exists; the empty lot is centred art
+## with its shadow baked in.
 
 const HELPER_SCENE := preload("res://scenes/characters/helper/helper.tscn")
-const EMPTY_TEXTURE := preload("res://assets/sprites/village/build_site.png")
+const EMPTY_TEXTURE := preload("res://assets/sprites/village/hd/build_site.png")
+## The empty lot's centre sits this many texture px above the anchor.
+const EMPTY_LIFT := 40.0
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var body: StaticBody2D = $Body
 @onready var body_shape: CollisionShape2D = $Body/CollisionShape2D
+@onready var shadow: Sprite2D = $Shadow
+@onready var glow: Sprite2D = $Sprite2D/Glow
 
 var site_id: String = ""
 var helper: Helper = null
@@ -64,11 +72,25 @@ func set_highlighted(on: bool) -> void:
 
 func _refresh(animate: bool) -> void:
 	var data := get_building()
-	var tex: Texture2D = data.texture if data else EMPTY_TEXTURE
-	sprite.texture = tex
-	var size := tex.get_size()
-	# Buildings stand on the anchor; the empty lot is centred a bit above it.
-	sprite.offset = Vector2(-size.x / 2.0, -size.y) if data else Vector2(-size.x / 2.0, -120.0)
+	if data:
+		# Buildings stand on the anchor (HD art when there is some).
+		var hd := BuildingArt.hd_path(data.texture.resource_path)
+		var tex := BuildingArt.load_tex(hd)
+		if tex:
+			BuildingArt.place(sprite, tex)
+			BuildingArt.place_shadow(shadow, BuildingArt.load_tex(BuildingArt.variant(hd, "_shadow")))
+			BuildingArt.place_glow(glow, sprite, BuildingArt.load_tex(BuildingArt.variant(hd, "_glow")))
+		else:
+			BuildingArt.place(sprite, data.texture)
+			BuildingArt.place_shadow(shadow, null)
+			BuildingArt.place_glow(glow, sprite, null)
+	else:
+		# The empty lot is centred a bit above the anchor (shadow baked in).
+		BuildingArt.place(sprite, EMPTY_TEXTURE)
+		var size := EMPTY_TEXTURE.get_size()
+		sprite.offset = Vector2(-floorf(size.x / 2.0), -floorf(size.y / 2.0) - EMPTY_LIFT)
+		BuildingArt.place_shadow(shadow, null)
+		BuildingArt.place_glow(glow, sprite, null)
 	body.collision_layer = 8 if data else 0
 	$HutLight.visible = data != null
 	if data:

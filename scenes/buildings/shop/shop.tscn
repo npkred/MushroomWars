@@ -1,7 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scenes/world/door/door.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/shop.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/hd/shop.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/hd/shop_shadow.png" id="3_shadow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/hd/shop_glow.png" id="4_glow"]
+[ext_resource type="Script" path="res://scenes/buildings/common/ground_shadow.gd" id="5_shadow"]
+[ext_resource type="Script" path="res://scenes/buildings/common/night_glow.gd" id="6_glow"]
 [ext_resource type="Script" path="res://scripts/components/night_light.gd" id="90_light"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
@@ -16,10 +20,24 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_script")
 
+[node name="Shadow" type="Sprite2D" parent="."]
+z_index = -3
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_shadow")
+script = ExtResource("5_shadow")
+
 [node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_tex")
 centered = false
-offset = Vector2(-54, -281)
+offset = Vector2(-123, -609)
+
+[node name="Glow" type="Sprite2D" parent="Sprite2D"]
+texture = ExtResource("4_glow")
+centered = false
+offset = Vector2(-123, -609)
+script = ExtResource("6_glow")
+flicker = 0.06
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -45)
