@@ -70,10 +70,14 @@ func _refresh(animate: bool) -> void:
 	# Buildings stand on the anchor; the empty lot is centred a bit above it.
 	sprite.offset = Vector2(-size.x / 2.0, -size.y) if data else Vector2(-size.x / 2.0, -120.0)
 	body.collision_layer = 8 if data else 0
+	$HutLight.visible = data != null
 	if data:
 		(body_shape.shape as RectangleShape2D).size = data.footprint
 		if animate:
 			Fx.pop(sprite, 0.25)
+			Fx.burst(get_parent(), global_position + Vector2(0, -20), &"build")
+			Fx.burst(get_parent(), global_position + Vector2(0, -90), &"sparkle")
+			Fx.shake(0.25)
 
 
 func _spawn_helper(announce: bool) -> void:

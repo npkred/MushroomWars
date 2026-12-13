@@ -14,6 +14,8 @@ extends CharacterBody2D
 ##
 ## Movement is the same cheap steering as the Neighbor: walk straight, detour
 ## upward for a moment when a building blocks the way.
+## v0.5: minions wind up (MINION_WINDUP_SEC) before hitting you or your helpers;
+## hits knock helpers back.
 
 const NAMES: Array[String] = ["Morel", "Button", "Truffle", "Chanterelle", "Puffball",
 	"Shiitake", "Enoki", "Porcini", "Oyster", "Inky", "Toadstool", "Russula"]
@@ -60,6 +62,9 @@ var _think: float = 0.0
 var _wander: float = 0.0
 var _knocked_out: bool = false
 var _asleep: bool = false
+var _knockback: Vector2 = Vector2.ZERO
+var _windup: float = 0.0
+var _windup_target: Node2D = null
 
 
 ## Call before add_child().
@@ -107,6 +112,18 @@ func _physics_process(delta: float) -> void:
 	if _knocked_out or GameState.is_game_over:
 		return
 	_cooldown = maxf(0.0, _cooldown - delta)
+	if _knockback.length() > 10.0:
+		velocity = _knockback
+		move_and_slide()
+		global_position = global_position.clamp(GameConfig.WALK_AREA.position, GameConfig.WALK_AREA.end)
+		_knockback = _knockback.lerp(Vector2.ZERO, minf(1.0, GameConfig.KNOCKBACK_DECAY * delta))
+		return
+	if _windup > 0.0:
+		_windup -= delta
+		velocity = Vector2.ZERO
+		if _windup <= 0.0:
+			_release_attack()
+		return
 	match job:
 		GameConfig.HelperJob.FARMER:
 			if _worker_sleeps_at_night():
@@ -271,7 +288,10 @@ func _raid() -> void:
 		return
 	var victim := _pick_raid_victim()
 	if victim:
-		_fight(victim, GameState.get_minion_damage(), GameConfig.MINION_ATTACK_COOLDOWN)
+		if _move_to(victim.global_position, GameConfig.HELPER_SPEED, GameConfig.HELPER_ATTACK_RANGE):
+			_face(victim.global_position)
+			if _cooldown <= 0.0:
+				_start_windup(victim)
 	elif _move_to(house.get_attack_point() + Vector2(post_offset.x, 0), GameConfig.HELPER_SPEED):
 		if _cooldown <= 0.0:
 			_cooldown = GameConfig.MINION_ATTACK_COOLDOWN
@@ -313,11 +333,46 @@ func _fight(enemy: Node2D, damage: int, cooldown: float) -> void:
 			enemy.take_damage(damage, self)
 
 
-func take_damage(amount: int, _attacker: Node = null) -> void:
+## Minions lean back and glow before they hit a character (dodge it!).
+func _start_windup(target: Node2D) -> void:
+	_windup = GameConfig.MINION_WINDUP_SEC
+	_windup_target = target
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(tool_pivot, "rotation", -1.2, _windup)
+	tween.tween_property(sprite, "modulate", Color(1.6, 0.75, 0.6), _windup)
+
+
+func _release_attack() -> void:
+	_windup = 0.0
+	_cooldown = GameConfig.MINION_ATTACK_COOLDOWN
+	sprite.modulate = Color.WHITE
+	_swing_tool()
+	var target = _windup_target
+	_windup_target = null
+	if is_instance_valid(target) and target.visible and \
+			global_position.distance_to(target.global_position) <= GameConfig.HELPER_ATTACK_RANGE * GameConfig.WINDUP_REACH_MULT:
+		target.take_damage(GameState.get_minion_damage(), self)
+
+
+func apply_knockback(push: Vector2) -> void:
+	if _knocked_out or _asleep:
+		return
+	_knockback += push
+	if _windup > 0.0 and push.length() >= GameConfig.CRIT_KNOCKBACK * 0.9:
+		_windup = 0.0
+		_windup_target = null
+		sprite.modulate = Color.WHITE
+		tool_pivot.rotation = 0.0
+
+
+func take_damage(amount: int, attacker: Node = null) -> void:
 	if _knocked_out or _asleep:
 		return
 	health.take_damage(amount)
 	Fx.hit_flash(sprite)
+	# Guards and minions hitting each other also get pushed around.
+	if is_instance_valid(attacker) and attacker is Helper:
+		apply_knockback((global_position - (attacker as Node2D).global_position).normalized() * GameConfig.KNOCKBACK * 0.6)
 
 
 func _reset_hp() -> void:
@@ -333,16 +388,26 @@ func _reset_hp() -> void:
 func _on_night_started(_day: int) -> void:
 	if not _knocked_out:
 		_reset_hp()
+	_windup = 0.0
+	sprite.modulate = Color.WHITE
 
 
 func _on_died() -> void:
 	_knocked_out = true
+	_windup = 0.0
+	_knockback = Vector2.ZERO
+	sprite.modulate = Color.WHITE
 	_release_target()
+	Fx.burst(get_parent(), global_position + Vector2(0, -20), &"poof", Color.WHITE, 0.7)
 	visible = false
 	feet.set_deferred("disabled", true)
 	if team == GameConfig.Team.BLUE:
-		GameState.add_coins(GameConfig.MINION_KO_REWARD_COINS)
-		Events.show_message.emit("Knocked out a blue minion! +%d coins" % GameConfig.MINION_KO_REWARD_COINS)
+		var reward := GameState.get_minion_ko_reward()
+		GameState.add_coins(reward)
+		Fx.burst(get_parent(), global_position + Vector2(0, -20), &"coins", Color.WHITE, 0.6)
+		Audio.play(&"ko", -3.0, 1.3)
+		Events.progress_made.emit(&"minion_ko", 1)
+		Events.show_message.emit("Knocked out a blue minion! +%d coins" % reward)
 	else:
 		Events.show_message.emit("%s the %s got knocked out!" % [display_name, get_job_name()])
 	await get_tree().create_timer(GameConfig.HELPER_RESPAWN_SEC).timeout
@@ -350,6 +415,7 @@ func _on_died() -> void:
 	_reset_hp()
 	_knocked_out = false
 	visible = true
+	Fx.burst(get_parent(), global_position + Vector2(0, -20), &"dust")
 	feet.set_deferred("disabled", false)
 
 

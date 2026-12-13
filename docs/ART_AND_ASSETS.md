@@ -64,6 +64,29 @@ Room backgrounds: wall down to y 460 (2x), floor below, exit gap at the bottom c
 | `sprites/characters/helper_red.png`, `helper_blue.png` | 56x64 (1x) | Helpers (recoloured mushrooms, shown at scale 0.75) |
 | `sprites/ui/wood_icon.png` | 64x64 | Wood icon (for the HUD later) |
 
+### v0.5: look and feel
+**Fonts** (`assets/fonts/`, SIL Open Font License, licence files next to them):
+Lilita One (titles, numbers, buttons) and Fredoka SemiBold (body text, theme default).
+From the `@fontsource` npm packages.
+
+**Same tool (`make_placeholder_art.py`), new files** (older files are unchanged):
+| File | Size (px) | Used by |
+|------|-----------|---------|
+| `sprites/environment/overworld_ground.png`, `overworld_ground_west.png` | 1920x1080, 1440x1080 | The backgrounds with the flat sky colour cut out (top part only), so the sky shader shows through |
+| `sprites/environment/lamp_post.png` | 80x240 (2x) | LampPost |
+| `sprites/ui/icons/*.png` (coin, flower, heart, house, blue_house, sun, moon, star, check, skull, gift) | 64x64 | HUD, night report, title |
+| `sprites/fx/soft_circle.png`, `light.png` (256), `dot`, `spark`, `petal`, `puff`, `twinkle` | small | Particles (`Fx.BURSTS`), lights |
+| `sprites/fx/noise.png` | 256x256 tileable | Shaders. R = big blobs, G = medium, B = fine |
+
+**Shaders** (`assets/shaders/`): `sky` (gradient, sun/moon path, stars, clouds,
+two hill layers, blood moon), `ground` (grass patches, gravel, cloud shadows),
+`grass` (tuft sway), `sway` (tree sway), `vignette` (darkening, hurt pulse, blood rim).
+
+**Sounds** (`assets/audio/sfx/*.wav`, `assets/audio/music/day.wav` + `night.wav`):
+synthesized by `tools/make_sounds.py` (Python + numpy + scipy, ~6 s, fixed seed).
+22 kHz mono 16-bit. Music loops seamlessly (the tail is folded into the start).
+Replace any of them with real recordings using the same file name.
+
 ## Replacing a sprite
 - **Same size:** just overwrite the PNG. Done.
 - **New size:** overwrite the PNG, then in the scene set the Sprite2D `offset` to
@@ -75,7 +98,6 @@ Room backgrounds: wall down to y 460 (2x), floor below, exit gap at the bottom c
 - Attack pose / "spore puff" effect (currently a yellow star polygon)
 - Damaged and destroyed versions of each house
 - Upgraded house looks (walls, thorny fence)
-- Night sky (stars, moon) instead of the colour tint
 - Real art for weapons, furniture, the 3 rooms and the shopkeeper (now placeholders)
 - Arrow hit / sword slash effects
 - Real trees, huts, market stall, helper mushrooms (walk + work animations), tools

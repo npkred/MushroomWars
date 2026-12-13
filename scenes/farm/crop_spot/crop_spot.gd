@@ -14,6 +14,10 @@ extends Area2D
 ## water meter; the plant you are aiming at shows a tag with its stage and
 ## growth; watering plays a short pour (drops fall, the meter fills up).
 ## You can top up a plant before it runs dry (below WATER_TOPUP_BELOW).
+##
+## v0.5: your plants sometimes bloom GOLDEN (GameState.get_golden_chance()):
+## they sparkle and pay bonus coins when harvested. Plants sway in the wind.
+## Planting / watering / harvesting your spots reports Events.progress_made.
 
 enum Stage { EMPTY, SEEDED, SPROUT, GROWING, BUDDING, BLOOMING }
 
@@ -27,6 +31,8 @@ const GROW_COLOR := Color(0.45, 0.9, 0.35)
 const THIRSTY_COLOR := Color(1.0, 0.35, 0.3)
 ## Watering is allowed once the water meter is below this fraction.
 const WATER_TOPUP_BELOW := 0.6
+const GOLD_TINT := Color(1.55, 1.25, 0.45)
+const FLOWER_TEXT_COLOR := Color(1.0, 0.6, 0.65)
 
 @onready var plant_pivot: Node2D = $PlantPivot
 @onready var plant_sprite: Sprite2D = $PlantPivot/PlantSprite
@@ -46,6 +52,8 @@ var plot: Node = null
 var show_details: bool = false
 ## The helper currently walking here to work this spot (so two don't pick it).
 var claimed_by: Node = null
+## This bloom is a golden flower (bonus coins). Saved.
+var golden: bool = false
 
 var _highlighted: bool = false
 var _time: float = 0.0
@@ -55,6 +63,8 @@ var _pour: float = 0.0
 var _water_before_pour: float = 0.0
 ## Draws the info tag above everything (characters included), unlike Overlay.
 var _tag: Node2D
+## Sparkles + glow while golden (created on demand).
+var _golden_fx: Node2D
 
 
 func _ready() -> void:
@@ -95,6 +105,8 @@ func _process(delta: float) -> void:
 		if progress >= GameConfig.GROWTH_STAGE_SEC:
 			progress = 0.0
 			stage = (stage + 1) as Stage
+			if stage == Stage.BLOOMING:
+				_on_bloomed()
 			_refresh_visual(true)
 		if water == 0.0:
 			queue_redraw()
@@ -102,6 +114,12 @@ func _process(delta: float) -> void:
 		overlay.queue_redraw()
 	if _highlighted:
 		_tag.queue_redraw()
+	# Sway in the wind (taller plants sway more).
+	if stage >= Stage.SPROUT:
+		var amount := 0.025 * float(stage)
+		plant_pivot.skew = sin(_time * 1.9 + index * 1.3 + global_position.x * 0.013) * amount
+	if _golden_fx:
+		_golden_fx.modulate.a = 0.75 + 0.25 * sin(_time * 4.0)
 
 
 # --- State queries --------------------------------------------------------------
@@ -154,7 +172,11 @@ func plant() -> void:
 	stage = Stage.SEEDED
 	progress = 0.0
 	water = 0.0
+	_set_golden(false)
 	_refresh_visual(true)
+	Fx.burst(_fx_parent(), global_position, &"dust", Color(0.75, 0.6, 0.45), 0.5)
+	if team == GameConfig.Team.RED:
+		Events.progress_made.emit(&"plant", 1)
 
 
 func water_plant() -> void:
@@ -162,9 +184,12 @@ func water_plant() -> void:
 	water = GameConfig.WATER_LASTS_SEC
 	_pour = 1.0
 	queue_redraw()
+	if team == GameConfig.Team.RED:
+		Events.progress_made.emit(&"water", 1)
 
 
 ## Empties the spot. Returns how many flowers it gave (0 if not blooming).
+## A golden bloom also pays GameState.get_golden_coins() right away.
 func harvest() -> int:
 	if stage != Stage.BLOOMING:
 		return 0
@@ -172,7 +197,81 @@ func harvest() -> int:
 	progress = 0.0
 	water = 0.0
 	_refresh_visual(true)
-	return GameState.roll_harvest_amount() if team == GameConfig.Team.RED else GameConfig.FLOWERS_PER_SPOT
+	var parent := _fx_parent()
+	Fx.burst(parent, global_position + Vector2(0, -16), &"petals", Color(0.6, 0.75, 1.0) if team != GameConfig.Team.RED else Color.WHITE)
+	if team != GameConfig.Team.RED:
+		return GameConfig.FLOWERS_PER_SPOT
+	var amount := GameState.roll_harvest_amount()
+	Events.progress_made.emit(&"harvest", amount)
+	if golden:
+		_set_golden(false)
+		var coins := GameState.get_golden_coins()
+		GameState.add_coins(coins)
+		Fx.burst(parent, global_position + Vector2(0, -20), &"golden")
+		Fx.burst(parent, global_position + Vector2(0, -20), &"coins")
+		Fx.float_text(parent, global_position + Vector2(0, -20), "GOLDEN! +%d coins" % coins, Color(1, 0.85, 0.3))
+		Fx.shake(0.2)
+		Events.progress_made.emit(&"golden", 1)
+		Events.golden_flower_harvested.emit(global_position, coins)
+	return amount
+
+
+func _on_bloomed() -> void:
+	if team == GameConfig.Team.RED and randf() < GameState.get_golden_chance():
+		_set_golden(true)
+		Fx.burst(_fx_parent(), global_position + Vector2(0, -20), &"sparkle", Color(1, 0.9, 0.4))
+
+
+func _set_golden(on: bool) -> void:
+	golden = on
+	plant_sprite.self_modulate = GOLD_TINT if on else Color.WHITE
+	if on and _golden_fx == null:
+		_golden_fx = _make_golden_fx()
+		add_child(_golden_fx)
+	elif not on and _golden_fx:
+		_golden_fx.queue_free()
+		_golden_fx = null
+
+
+## A soft additive glow plus a few twinkles drifting up.
+func _make_golden_fx() -> Node2D:
+	var root := Node2D.new()
+	root.name = "GoldenFx"
+	root.position = Vector2(0, -18)
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var glow := Sprite2D.new()
+	glow.texture = Fx.TEX_SOFT
+	glow.material = add_mat
+	glow.modulate = Color(1, 0.8, 0.3, 0.55)
+	glow.scale = Vector2(1.1, 0.9)
+	root.add_child(glow)
+	var sparkles := CPUParticles2D.new()
+	sparkles.amount = 5
+	sparkles.lifetime = 1.4
+	sparkles.texture = Fx.TEX_TWINKLE
+	sparkles.material = add_mat
+	sparkles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	sparkles.emission_rect_extents = Vector2(14, 10)
+	sparkles.direction = Vector2.UP
+	sparkles.spread = 20.0
+	sparkles.gravity = Vector2.ZERO
+	sparkles.initial_velocity_min = 8.0
+	sparkles.initial_velocity_max = 20.0
+	sparkles.scale_amount_min = 0.2
+	sparkles.scale_amount_max = 0.4
+	sparkles.angular_velocity_min = -180.0
+	sparkles.angular_velocity_max = 180.0
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
+	grad.colors = PackedColorArray([Color(1, 0.95, 0.6, 0.0), Color(1, 0.95, 0.6, 1.0), Color(1, 0.8, 0.3, 0.0)])
+	sparkles.color_ramp = grad
+	root.add_child(sparkles)
+	return root
+
+
+func _fx_parent() -> Node:
+	return plot.get_parent() if plot and plot.get_parent() else get_parent()
 
 
 ## A farmhand helper works this spot like the player would (pays for seeds).
@@ -237,10 +336,11 @@ func interact(player: Node) -> void:
 	elif stage == Stage.BLOOMING:
 		var amount := harvest()
 		GameState.add_flowers(amount)
-		Events.show_message.emit("+%d flowers" % amount)
+		Fx.float_text(_fx_parent(), global_position, "+%d flowers" % amount, FLOWER_TEXT_COLOR)
 		_play_player_action(player, &"harvest", GameConfig.HARVEST_SEC)
 	elif can_water():
 		water_plant()
+		Fx.burst(_fx_parent(), global_position + Vector2(0, -8), &"water")
 		if plot and plot.has_method("splash_water"):
 			plot.splash_water(self, GameState.get_watering_radius())
 		_play_player_action(player, &"water", GameConfig.WATERING_SEC)
@@ -255,6 +355,8 @@ func _interact_with_neighbor_spot(player: Node) -> void:
 	if stage == Stage.BLOOMING and TimeManager.is_night():
 		var amount := harvest()
 		GameState.add_flowers(amount)
+		Events.progress_made.emit(&"steal", amount)
+		Fx.float_text(_fx_parent(), global_position, "Stole %d!" % amount, Color(0.6, 0.75, 1.0))
 		Events.show_message.emit("Stole %d blue flowers! They sell just as well." % amount)
 		_play_player_action(player, &"harvest", GameConfig.HARVEST_SEC)
 	elif stage == Stage.BLOOMING:
@@ -312,13 +414,14 @@ func _draw_overlay() -> void:
 # --- Save --------------------------------------------------------------------
 
 func save_data() -> Dictionary:
-	return {"stage": int(stage), "progress": progress, "water": water}
+	return {"stage": int(stage), "progress": progress, "water": water, "golden": golden}
 
 
 func load_data(data: Dictionary) -> void:
 	stage = clampi(int(data.get("stage", 0)), 0, Stage.BLOOMING) as Stage
 	progress = float(data.get("progress", 0.0))
 	water = float(data.get("water", 0.0))
+	_set_golden(bool(data.get("golden", false)) and stage == Stage.BLOOMING and team == GameConfig.Team.RED)
 	_refresh_visual(false)
 
 
@@ -348,20 +451,40 @@ func _draw_water_meter() -> void:
 
 
 ## Tag above the plant you are aiming at: stage, growth bar, water bar.
+## Drawn at 2x and scaled down so the text stays crisp under the 2x camera.
 func _draw_info_tag() -> void:
 	if not _highlighted or team != GameConfig.Team.RED or stage == Stage.EMPTY:
 		return
-	var font := ThemeDB.fallback_font
-	var box := Rect2(-44, -92, 88, 34) if is_growing() else Rect2(-44, -83, 88, 25)
-	_tag.draw_rect(box, Color(0, 0, 0, 0.7))
-	var title := get_stage_name()
+	var font := Fx.TITLE_FONT
+	_tag.draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))
+	var box := Rect2(-96, -190, 192, 70) if is_growing() else Rect2(-96, -172, 192, 52)
+	_tag.draw_style_box(_tag_style(), box)
+	var title := "GOLDEN BLOOM" if golden else get_stage_name()
 	if is_growing():
 		title += "  %d/4" % int(stage)
-	_tag.draw_string(font, box.position + Vector2(4, 11), title, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 8, 10, Color.WHITE)
-	var bar_w := box.size.x - 8
+	var title_color := Color(1, 0.85, 0.3) if golden else Color(1, 0.98, 0.92)
+	_tag.draw_string(font, box.position + Vector2(10, 24), title, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 20, 20, title_color)
+	var bar_w := box.size.x - 20
 	var growth := 1.0 if stage == Stage.BLOOMING else progress / GameConfig.GROWTH_STAGE_SEC
-	_tag.draw_rect(Rect2(box.position + Vector2(4, 15), Vector2(bar_w, 5)), METER_BG)
-	_tag.draw_rect(Rect2(box.position + Vector2(4, 15), Vector2(bar_w * growth, 5)), GROW_COLOR)
+	_draw_bar(Rect2(box.position + Vector2(10, 32), Vector2(bar_w, 10)), growth, GROW_COLOR)
 	if is_growing():
-		_tag.draw_rect(Rect2(box.position + Vector2(4, 24), Vector2(bar_w, 5)), METER_BG)
-		_tag.draw_rect(Rect2(box.position + Vector2(4, 24), Vector2(bar_w * _water_fraction(), 5)), DROP_COLOR)
+		_draw_bar(Rect2(box.position + Vector2(10, 50), Vector2(bar_w, 10)), _water_fraction(), DROP_COLOR)
+
+
+func _draw_bar(rect: Rect2, fraction: float, color: Color) -> void:
+	_tag.draw_rect(rect.grow(2.0), Color(0.04, 0.02, 0.02))
+	_tag.draw_rect(rect, METER_BG)
+	if fraction > 0.0:
+		_tag.draw_rect(Rect2(rect.position, Vector2(rect.size.x * clampf(fraction, 0.0, 1.0), rect.size.y)), color)
+
+
+static var _tag_box: StyleBoxFlat
+
+static func _tag_style() -> StyleBoxFlat:
+	if _tag_box == null:
+		_tag_box = StyleBoxFlat.new()
+		_tag_box.bg_color = Color(0.12, 0.08, 0.06, 0.88)
+		_tag_box.border_color = Color(0.04, 0.02, 0.02)
+		_tag_box.set_border_width_all(4)
+		_tag_box.set_corner_radius_all(14)
+	return _tag_box

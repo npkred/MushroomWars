@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/world/overworld.tscn" id="2_world"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud/hud.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shop_menu/shop_menu.tscn" id="4_shop"]
 [ext_resource type="PackedScene" path="res://scenes/ui/build_menu/build_menu.tscn" id="5_build"]
+[ext_resource type="Script" path="res://scenes/main/screen_fx.gd" id="6_screenfx"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_script")
@@ -12,6 +13,10 @@ script = ExtResource("1_script")
 [node name="Overworld" parent="." instance=ExtResource("2_world")]
 
 [node name="NightTint" type="CanvasModulate" parent="."]
+
+[node name="ScreenFx" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("6_screenfx")
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
 

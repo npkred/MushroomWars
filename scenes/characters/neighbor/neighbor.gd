@@ -9,6 +9,8 @@ extends CharacterBody2D
 ##           guard helpers hits him he turns on that guard instead.
 ## Gets stronger every night (see GameState.get_neighbor_*()).
 ## Buildings are solid: when he bumps into one he detours "behind" it (up).
+## v0.5: before hitting a character he winds up for NEIGHBOR_WINDUP_SEC
+## (leans back, glows): roll away or land a crit to cancel it. Hits knock him back.
 
 enum State { HOME, MARCH, ATTACK_HOUSE, CHASE_PLAYER, RETREAT, KNOCKED_OUT, FARM }
 
@@ -29,6 +31,11 @@ var _farm_work: float = 0.0
 var _farm_target: CropSpot = null
 ## Who CHASE_PLAYER chases: you, or a guard that hit him.
 var _chase_target: Node2D = null
+var _knockback: Vector2 = Vector2.ZERO
+## Seconds left of an attack wind-up, and who it is aimed at.
+var _windup: float = 0.0
+var _windup_target: Node2D = null
+var _windup_tween: Tween
 
 
 func _ready() -> void:
@@ -46,7 +53,20 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
-	if GameState.is_game_over:
+	if GameState.is_game_over or state == State.KNOCKED_OUT:
+		return
+	if _knockback.length() > 10.0:
+		velocity = _knockback
+		move_and_slide()
+		global_position = global_position.clamp(GameConfig.WALK_AREA.position, GameConfig.WALK_AREA.end)
+		_knockback = _knockback.lerp(Vector2.ZERO, minf(1.0, GameConfig.KNOCKBACK_DECAY * delta))
+		if _windup <= 0.0:
+			return
+	if _windup > 0.0:
+		_windup -= delta
+		velocity = Vector2.ZERO
+		if _windup <= 0.0:
+			_release_attack()
 		return
 	var player := _get_player()
 	var red_house := _get_red_house()
@@ -92,14 +112,68 @@ func _physics_process(delta: float) -> void:
 				state = State.MARCH
 			elif _move_toward(target.global_position, GameConfig.NEIGHBOR_SPEED, GameConfig.NEIGHBOR_ATTACK_RANGE):
 				if _attack_cooldown <= 0.0:
-					_attack_cooldown = GameConfig.NEIGHBOR_ATTACK_COOLDOWN
-					Fx.pop(sprite, 0.2)
-					target.take_damage(GameState.get_neighbor_damage(), self)
+					_start_windup(target)
 		State.RETREAT:
 			if _move_toward(home_position, GameConfig.NEIGHBOR_SPEED):
 				state = State.HOME
 		State.KNOCKED_OUT:
 			pass
+
+
+## Leans back and glows for NEIGHBOR_WINDUP_SEC, then swings (_release_attack).
+func _start_windup(target: Node2D) -> void:
+	_windup = GameConfig.NEIGHBOR_WINDUP_SEC
+	_windup_target = target
+	var facing := -1.0 if sprite.flip_h else 1.0
+	if _windup_tween:
+		_windup_tween.kill()
+	_windup_tween = create_tween().set_parallel(true)
+	_windup_tween.tween_property(sprite, "skew", -0.35 * facing, _windup)
+	_windup_tween.tween_property(sprite, "modulate", Color(1.6, 0.75, 0.6), _windup)
+
+
+func _release_attack() -> void:
+	_windup = 0.0
+	_attack_cooldown = GameConfig.NEIGHBOR_ATTACK_COOLDOWN
+	_reset_windup_look(true)
+	var target = _windup_target
+	_windup_target = null
+	if not is_instance_valid(target) or not target.visible:
+		return
+	if global_position.distance_to(target.global_position) <= GameConfig.NEIGHBOR_ATTACK_RANGE * GameConfig.WINDUP_REACH_MULT:
+		target.take_damage(GameState.get_neighbor_damage(), self)
+	else:
+		Audio.play(&"swing", -4.0, 0.8)
+
+
+func _cancel_windup() -> void:
+	if _windup > 0.0:
+		_windup = 0.0
+		_windup_target = null
+		_attack_cooldown = GameConfig.NEIGHBOR_ATTACK_COOLDOWN * 0.5
+		_reset_windup_look(false)
+		Fx.float_text(get_parent(), global_position, "INTERRUPTED!", Color(1, 0.85, 0.4))
+
+
+func _reset_windup_look(swing: bool) -> void:
+	if _windup_tween:
+		_windup_tween.kill()
+	sprite.modulate = Color.WHITE
+	var facing := -1.0 if sprite.flip_h else 1.0
+	_windup_tween = create_tween()
+	if swing:
+		sprite.skew = 0.3 * facing
+		Fx.pop(sprite, 0.2)
+	_windup_tween.tween_property(sprite, "skew", 0.0, 0.12)
+
+
+## Pushed back by a hit. A crit-sized push also cancels his wind-up.
+func apply_knockback(push: Vector2) -> void:
+	if state == State.KNOCKED_OUT:
+		return
+	_knockback += push
+	if push.length() >= GameConfig.CRIT_KNOCKBACK * 0.9:
+		_cancel_windup()
 
 
 func _connect_to_house() -> void:
@@ -172,14 +246,23 @@ func _on_health_changed(current: int, maximum: int) -> void:
 
 func _on_died() -> void:
 	state = State.KNOCKED_OUT
+	_windup = 0.0
+	_knockback = Vector2.ZERO
+	_reset_windup_look(false)
+	Fx.burst(get_parent(), global_position + Vector2(0, -26), &"poof")
+	Fx.burst(get_parent(), global_position + Vector2(0, -26), &"coins")
+	Fx.shake(0.55)
 	visible = false
-	GameState.add_coins(GameConfig.NEIGHBOR_KO_REWARD_COINS)
+	var reward := GameState.get_neighbor_ko_reward()
+	GameState.add_coins(reward)
 	Events.neighbor_knocked_out.emit()
-	Events.show_message.emit("Neighbor knocked out! +%d coins" % GameConfig.NEIGHBOR_KO_REWARD_COINS)
+	Events.progress_made.emit(&"neighbor_ko", 1)
+	Events.show_message.emit("Neighbor knocked out! +%d coins" % reward)
 	await get_tree().create_timer(GameConfig.NEIGHBOR_RESPAWN_SEC).timeout
 	global_position = home_position
 	_reset_stats()
 	visible = true
+	Fx.burst(get_parent(), global_position + Vector2(0, -26), &"dust")
 	state = State.MARCH if TimeManager.is_night() else State.HOME
 
 
@@ -190,6 +273,8 @@ func _on_night_started(_day: int) -> void:
 
 
 func _on_day_started(_day: int) -> void:
+	_windup = 0.0
+	_reset_windup_look(false)
 	if state != State.KNOCKED_OUT:
 		state = State.RETREAT
 

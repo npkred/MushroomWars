@@ -34,16 +34,18 @@ func _exit_tree() -> void:
 	TimeManager.stop()
 
 
-## Day is bright, night is blue, with a fade during the last TWILIGHT_SEC.
-## Rooms are always lit (INTERIOR_TINT).
+## Day is bright, night is blue (red under a blood moon), with a warm
+## orange glow halfway through dusk and dawn. Rooms are always lit (INTERIOR_TINT).
 func _compute_tint() -> Color:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player and player.current_interior:
 		return GameConfig.INTERIOR_TINT
-	var fade := clampf(1.0 - TimeManager.time_left / GameConfig.TWILIGHT_SEC, 0.0, 1.0)
-	if TimeManager.is_day():
-		return GameConfig.DAY_TINT.lerp(GameConfig.NIGHT_TINT, fade)
-	return GameConfig.NIGHT_TINT.lerp(GameConfig.DAY_TINT, fade)
+	var dark := TimeManager.get_darkness()
+	var night_tint := GameConfig.NIGHT_TINT
+	if GameState.is_blood_moon_night(GameState.day_number):
+		night_tint = GameConfig.BLOOD_MOON_TINT
+	var tint := GameConfig.DAY_TINT.lerp(night_tint, dark)
+	return tint * GameConfig.DAY_TINT.lerp(GameConfig.DUSK_TINT, sin(dark * PI))
 
 
 func _on_travel_requested(destination: Vector2, interior: Node) -> void:

@@ -54,3 +54,20 @@ This is the memory of the project; write in it every session, even a single line
 - Lesson: a `-s` test script compiles before autoloads exist, so it can't name
   classes that use autoloads. Tests use untyped vars.
 - Next: sounds and animations (ROADMAP v0.2).
+
+## 2026-12-13: v0.5.0 "make it beautiful, fun and addictive"
+- Look: sky/ground/grass shaders, lights at night, particles, new HUD, fonts, theme,
+  title screen. Feel: dodge roll, wind-ups, crits, knockback, shake, hit-stop,
+  damage numbers, sounds + music (all synthesized, no downloads besides OFL fonts).
+- Hooks: daily goals, golden flowers, combos, night stars, blood moon (decisions 0011, 0012).
+- Lesson: `TimeManager.begin()` re-emits day/night_started on load; the old note in
+  CLAUDE.md said the opposite. Added `TimeManager.resuming` and guarded every
+  dawn-only effect (autosave, house repair, heal, goals, banners, stinger).
+- Lesson: headless runs + the dummy audio driver leak a playback at exit, so
+  `Audio` switches itself off when the display server is "headless".
+- Lesson: random crits/golden flowers break exact-number tests; tests set
+  `GameState.crit_chance_override` / `golden_chance_override`, `Progress.paused`
+  and `Fx.hit_stop_enabled = false`.
+- Lesson: a typed `Array[Dictionary]` property can't be assigned a plain array
+  literal from an untyped test script; use `clear()` + `append()`.
+

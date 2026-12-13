@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/village/blue_camp/blue_camp.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/village/hut_blue.png" id="2_hut"]
+[ext_resource type="Script" path="res://scripts/components/night_light.gd" id="90_light"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hut"]
 size = Vector2(70, 24)
@@ -60,3 +61,30 @@ collision_mask = 0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hut3/Body"]
 position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_hut")
+
+[node name="Glow" type="PointLight2D" parent="Hut1"]
+position = Vector2(0, -50)
+energy = 0.0
+color = Color(0.6, 0.45, 1, 1)
+texture_scale = 1
+script = ExtResource("90_light")
+base_energy = 0.85
+flicker = 0.08
+
+[node name="Glow" type="PointLight2D" parent="Hut2"]
+position = Vector2(0, -50)
+energy = 0.0
+color = Color(0.6, 0.45, 1, 1)
+texture_scale = 1
+script = ExtResource("90_light")
+base_energy = 0.85
+flicker = 0.08
+
+[node name="Glow" type="PointLight2D" parent="Hut3"]
+position = Vector2(0, -50)
+energy = 0.0
+color = Color(0.6, 0.45, 1, 1)
+texture_scale = 1
+script = ExtResource("90_light")
+base_energy = 0.85
+flicker = 0.08

@@ -98,9 +98,24 @@ on physics layer 4 (buildings, value 8). See `shop.tscn` (`Footprint`).
 Add it to `scripts/autoload/events.gd` **and** the table in `docs/ARCHITECTURE.md`.
 
 ## Add a sound
-Put `.ogg`/`.wav` in `assets/audio/sfx/` or `music/`. Add an `AudioStreamPlayer`
-where it's needed, or build an `Audio` autoload (see ROADMAP). Free hooks:
-`Events.player_knocked_out`, `neighbor_knocked_out`, `upgrade_purchased`...
+Put a `.wav` (or `.ogg`) in `assets/audio/sfx/` and call `Audio.play(&"name")`
+(name = file name without extension; optional volume, pitch, pitch jitter). Most
+sounds are triggered from `Events` inside `scripts/autoload/audio.gd`, so
+gameplay code rarely needs to know about audio. Music: `assets/audio/music/`,
+`Audio.play_music(&"day")`. To regenerate the placeholder sounds:
+`python3 tools/make_sounds.py` (needs numpy + scipy). If a sound is too loud,
+add it to `TRIM` in audio.gd instead of editing the file.
+
+## Add a daily goal
+Add a template to `DAY_GOALS` or `NIGHT_GOALS` in `data/goals/goal_catalog.gd`.
+Its `kind` must be something the game reports with
+`Events.progress_made.emit(&"kind", amount)` (list at the top of that file).
+
+## Add juice to something
+`Fx.burst(parent, pos, &"hit")` (presets in `Fx.BURSTS`), `Fx.damage_number()`,
+`Fx.float_text()`, `Fx.shake(0.3)`, `Fx.hit_stop(0.04)`, `Fx.hit_flash(sprite)`,
+`Fx.pop(node)`. Give a character a shadow + waddle by adding a `BodyAnimator`
+child (target = its sprite). A light that comes on at night: `NightLight`.
 
 ## Replace art
 See `docs/ART_AND_ASSETS.md`.

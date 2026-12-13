@@ -8,6 +8,7 @@ var direction: Vector2 = Vector2.RIGHT
 var speed: float = 700.0
 var max_distance: float = 500.0
 var damage: int = 10
+var crit: bool = false
 var shooter: Node = null
 
 var _travelled: float = 0.0
@@ -15,8 +16,9 @@ var _travelled: float = 0.0
 @onready var sprite: Sprite2D = $Sprite2D
 
 
-func setup(p_shooter: Node, from: Vector2, dir: Vector2, weapon: WeaponData, p_damage: int) -> void:
+func setup(p_shooter: Node, from: Vector2, dir: Vector2, weapon: WeaponData, p_damage: int, p_crit: bool = false) -> void:
 	shooter = p_shooter
+	crit = p_crit
 	global_position = from
 	direction = dir.normalized()
 	speed = weapon.projectile_speed
@@ -32,6 +34,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if crit and Engine.get_physics_frames() % 2 == 0:
+		Fx.burst(get_parent(), global_position + Vector2(0, -20), &"sparkle", Color(1, 0.7, 0.3), 0.15)
 	var step := speed * delta
 	global_position += direction * step
 	_travelled += step
@@ -42,5 +46,5 @@ func _physics_process(delta: float) -> void:
 func _on_body_entered(body: Node) -> void:
 	if body == shooter:
 		return
-	Combat.try_hit(body, damage, shooter)
+	Combat.try_hit(body, damage, shooter, crit, global_position - direction * 40.0)
 	queue_free()

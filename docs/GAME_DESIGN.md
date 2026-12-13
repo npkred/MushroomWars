@@ -21,9 +21,28 @@ house from him, and sneak over to smash his.
          │  your house reaches 0 HP  ->  GAME OVER                      │
          └──────────────────────────────┬───────────────────────────────┘
                                         v
-                 DAWN: house repairs 25%, neighbor rebuilds stronger,
+                 DAWN: night report (stars -> coins), house repairs 25%,
+                 you heal, neighbor rebuilds stronger, new daily goals,
                  day counter +1, game autosaves. Repeat.
 ```
+
+## Hooks (v0.5): why you play "one more day"
+- **Daily goals**: every morning 2 day goals (plant, water, harvest, sell, chop,
+  golden flowers) + 1 night goal (KO him, raid damage, crits, combo, dodges,
+  minion KOs). Each pays coins; finishing all three pays a growing **sweep bonus**.
+- **Night report**: at dawn you get up to 3 stars: *survived*, *house held*
+  (lost < 40% HP), *fought back* (KO'd him or raided). Each star pays coins.
+- **Golden flowers**: 12% of your blooms glow gold and pay +15 coins.
+- **Combos**: chain hits within 2.5 s; every 5 hits = +2 coins. Best combo is a record.
+- **Blood moon**: every 5th night the sky turns red, enemies are tougher
+  and hit harder, and every fight reward is doubled.
+
+## Combat feel (v0.5)
+- **Dodge roll** (Shift/K) with invincibility frames. Enemies **wind up**
+  (lean back + glow) before they hit, so you can roll through or step away.
+- **Crits** (15%, double damage, big knockback), knockback on every hit, damage
+  numbers, screen shake, a few frames of hit-stop, particles and sounds.
+- You wake up at full health every morning.
 
 ## The world (from the sketch video)
 One screen, side-on view, 1920x1080. Left to right:

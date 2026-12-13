@@ -21,6 +21,9 @@ var equipped_weapon: StringName = WeaponCatalog.STARTING_WEAPON
 ## Build site id (String) -> building id (StringName) standing there.
 var village: Dictionary = {}
 var is_game_over: bool = false
+## Debug/tests: >= 0 replaces the crit / golden flower chance (0 = never, 1 = always).
+var crit_chance_override: float = -1.0
+var golden_chance_override: float = -1.0
 
 
 func _ready() -> void:
@@ -76,6 +79,8 @@ func sell_all_flowers() -> int:
 	flowers = 0
 	Events.flowers_changed.emit(flowers)
 	add_coins(earned)
+	if earned > 0:
+		Events.progress_made.emit(&"sell", earned)
 	return earned
 
 
@@ -84,6 +89,8 @@ func sell_all_flowers() -> int:
 func add_wood(amount: int) -> void:
 	wood += amount
 	Events.wood_changed.emit(wood)
+	if amount > 0:
+		Events.progress_made.emit(&"wood", amount)
 
 
 func get_building_at(site_id: String) -> BuildingData:
@@ -218,7 +225,57 @@ func get_player_damage() -> int:
 	return get_weapon_damage(get_equipped_weapon())
 
 func get_chest_loot() -> int:
-	return GameConfig.CHEST_LOOT_BASE + GameConfig.CHEST_LOOT_PER_NIGHT * (day_number - 1)
+	return (GameConfig.CHEST_LOOT_BASE + GameConfig.CHEST_LOOT_PER_NIGHT * (day_number - 1)) * get_reward_multiplier()
+
+## Chance per swing / arrow of a critical hit, and what a crit does to damage.
+func get_crit_chance() -> float:
+	return crit_chance_override if crit_chance_override >= 0.0 else GameConfig.CRIT_CHANCE
+
+func get_crit_damage(base_damage: int) -> int:
+	return roundi(base_damage * GameConfig.CRIT_MULTIPLIER)
+
+## Chance that one of your plants blooms golden, and its bonus coins.
+func get_golden_chance() -> float:
+	return golden_chance_override if golden_chance_override >= 0.0 else GameConfig.GOLDEN_FLOWER_CHANCE
+
+func get_golden_coins() -> int:
+	return GameConfig.GOLDEN_FLOWER_COINS
+
+## Blood moon: every BLOOD_MOON_EVERY-th night (night = the day number it follows).
+func is_blood_moon_night(night: int) -> bool:
+	return night > 0 and night % GameConfig.BLOOD_MOON_EVERY == 0
+
+## True while a blood moon is in the sky right now.
+func is_blood_moon() -> bool:
+	return TimeManager.is_night() and is_blood_moon_night(day_number)
+
+## Coins from fights and raids are doubled under a blood moon.
+func get_reward_multiplier() -> int:
+	return GameConfig.BLOOD_MOON_REWARD_MULT if is_blood_moon() else 1
+
+func get_neighbor_ko_reward() -> int:
+	return GameConfig.NEIGHBOR_KO_REWARD_COINS * get_reward_multiplier()
+
+func get_minion_ko_reward() -> int:
+	return GameConfig.MINION_KO_REWARD_COINS * get_reward_multiplier()
+
+func get_raid_reward() -> int:
+	return GameConfig.RAID_REWARD_COINS * get_reward_multiplier()
+
+## Night report: coins for each star earned on `night`.
+func get_night_star_coins(night: int) -> int:
+	var coins_per_star := GameConfig.NIGHT_STAR_COINS + GameConfig.NIGHT_STAR_COINS_PER_NIGHT * (night - 1)
+	return coins_per_star * (GameConfig.BLOOD_MOON_REWARD_MULT if is_blood_moon_night(night) else 1)
+
+## Bonus for finishing every daily goal.
+func get_goal_sweep_bonus() -> int:
+	return GameConfig.GOAL_SWEEP_BONUS + GameConfig.GOAL_SWEEP_BONUS_PER_DAY * (day_number - 1)
+
+func _enemy_hp_multiplier() -> float:
+	return GameConfig.BLOOD_MOON_ENEMY_HP_MULT if is_blood_moon() else 1.0
+
+func _enemy_damage_multiplier() -> float:
+	return GameConfig.BLOOD_MOON_ENEMY_DAMAGE_MULT if is_blood_moon() else 1.0
 
 func get_player_speed() -> float:
 	return GameConfig.PLAYER_SPEED + get_upgrade_value(&"player_boots")
@@ -253,11 +310,12 @@ func get_flower_price() -> int:
 	return GameConfig.FLOWER_SELL_PRICE + int(get_upgrade_value(&"farm_flower_quality"))
 
 ## The neighbor gets tougher every night so upgrades stay important.
+## (Blood moon nights multiply enemy HP and damage.)
 func get_neighbor_max_hp() -> int:
-	return GameConfig.NEIGHBOR_BASE_HP + GameConfig.NEIGHBOR_HP_PER_NIGHT * (day_number - 1)
+	return roundi((GameConfig.NEIGHBOR_BASE_HP + GameConfig.NEIGHBOR_HP_PER_NIGHT * (day_number - 1)) * _enemy_hp_multiplier())
 
 func get_neighbor_damage() -> int:
-	return GameConfig.NEIGHBOR_BASE_DAMAGE + GameConfig.NEIGHBOR_DAMAGE_PER_NIGHT * (day_number - 1)
+	return roundi((GameConfig.NEIGHBOR_BASE_DAMAGE + GameConfig.NEIGHBOR_DAMAGE_PER_NIGHT * (day_number - 1)) * _enemy_damage_multiplier())
 
 ## The neighbor keeps up with your village: one helper for each of yours, and
 ## at least one every NEIGHBOR_HIRE_EVERY_DAYS days, up to NEIGHBOR_MAX_HELPERS.
@@ -266,10 +324,10 @@ func get_neighbor_helper_count() -> int:
 	return mini(GameConfig.NEIGHBOR_MAX_HELPERS, maxi(get_helper_count(), by_time))
 
 func get_minion_max_hp() -> int:
-	return GameConfig.MINION_BASE_HP + GameConfig.MINION_HP_PER_NIGHT * (day_number - 1)
+	return roundi((GameConfig.MINION_BASE_HP + GameConfig.MINION_HP_PER_NIGHT * (day_number - 1)) * _enemy_hp_multiplier())
 
 func get_minion_damage() -> int:
-	return GameConfig.MINION_BASE_DAMAGE + GameConfig.MINION_DAMAGE_PER_NIGHT * (day_number - 1)
+	return roundi((GameConfig.MINION_BASE_DAMAGE + GameConfig.MINION_DAMAGE_PER_NIGHT * (day_number - 1)) * _enemy_damage_multiplier())
 
 func get_blue_house_max_hp() -> int:
 	return GameConfig.BLUE_HOUSE_BASE_HP + GameConfig.BLUE_HOUSE_HP_PER_DAY * (day_number - 1)

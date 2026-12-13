@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/world/door/door.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/shop.png" id="2_tex"]
+[ext_resource type="Script" path="res://scripts/components/night_light.gd" id="90_light"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
 size = Vector2(120, 90)
@@ -31,3 +32,12 @@ collision_mask = 0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Footprint"]
 position = Vector2(0, -24)
 shape = SubResource("RectangleShape2D_footprint")
+
+[node name="ShopLight" type="PointLight2D" parent="."]
+position = Vector2(0, -40)
+energy = 0.0
+color = Color(1, 0.78, 0.45, 1)
+texture_scale = 2.0
+script = ExtResource("90_light")
+base_energy = 1
+flicker = 0.08

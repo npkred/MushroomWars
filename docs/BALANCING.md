@@ -3,7 +3,7 @@
 All numbers: `data/game_config.gd` (general) and `data/upgrades/*.tres` (upgrades).
 Write down **why** you change a number here, so you don't undo a fix later.
 
-## Current values (v0.4.0) and reasons
+## Current values (v0.5.0) and reasons
 | Setting | Value | Why |
 |---------|-------|-----|
 | Day / night length | 120 s / 75 s | Day long enough for 1 harvest + shopping; night short and intense |
@@ -29,6 +29,16 @@ Write down **why** you change a number here, so you don't undo a fix later.
 | Minion | 40 HP +8/night, 3 dmg +1/night, +3 coins when KO'd | Weaker than the neighbor, but there can be 3 |
 | Neighbor hires | one per helper you have, at least one per 3 days, max 3, decided at dawn | Arms race: helpers make your days easier but your nights harder |
 | Nap (bed) | full heal, once per day + once per night | Reason to go home between fights, costs walking time |
+| Wake up | full heal at every dawn | Every night starts fair; the bed is for mid-night top-ups |
+| Dodge roll | 640 px/s for 0.22 s, i-frames 0.32 s, cooldown 0.55 s | Can roll through a wind-up if you read it; cooldown stops roll-spam |
+| Enemy wind-ups | neighbor 0.32 s, minion 0.4 s, reach x1.35 to land | Telegraphed hits = something to react to (roll or back off) |
+| Crits | 15% chance, x2 damage, double knockback | A crit every ~7 hits: frequent enough to feel, rare enough to cheer |
+| Knockback | 260 px/s (crit 520), decays x9/s; player gets 200 | Hits feel heavy; a crit interrupts a wind-up |
+| Combo | 2.5 s window, +2 coins every 5 hits | Rewards staying aggressive; small enough not to beat farming |
+| Golden flowers | 12% of your blooms, +15 coins on harvest | About 1 per field per harvest: a little jackpot to look for |
+| Daily goals | 2 day + 1 night goal, ~6-20 coins each, sweep bonus 15 +5/day | A short to-do list every morning; the sweep bonus is the "one more day" hook |
+| Night stars | 3 stars (survived, house lost < 40%, KO'd him or raided), 5 +2/night coins each | Pays for playing well at night, not only for surviving |
+| Blood moon | every 5th night: enemies x1.4 HP, x1.3 damage, rewards x2 | A spike to prepare for; double pay makes it exciting, not just punishing |
 
 ## Quick math
 - Unguarded night 1: 75 s / 0.9 s x 6 dmg ≈ **500 damage** if he never stops.

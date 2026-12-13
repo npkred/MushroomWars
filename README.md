@@ -2,13 +2,17 @@
 
 > Farm by day. Fight by night.
 
+![title](docs/screenshots/01_title.png)
+
 You are a **red mushroom**. Next door lives an **evil blue mushroom**.
 During the **day** you grow flowers and sell them at the shop for coins, then
 spend those coins on upgrades for your **house**, your **farm** and yourself.
 At **night** the neighbor comes to wreck your house. Defend it, and raid
 his house for bonus coins. Chop wood, buy more fields and build a village of
 **mushroom helpers** that farm, chop and guard for you, while the neighbor
-hires minions of his own.
+hires minions of his own. Every morning brings new **goals**, every night ends
+with a **star report**, some flowers bloom **golden**, and every 5th night
+is a **blood moon**.
 
 Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 
@@ -25,6 +29,10 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | ![watering](docs/screenshots/10_watering.png) | ![village](docs/screenshots/11_village.png) |
 | **Build menu** | **Night: his minions raid you** |
 | ![build menu](docs/screenshots/12_build_menu.png) | ![minions](docs/screenshots/13_night_minions.png) |
+| **Golden flowers + daily goals** | **Blood moon** |
+| ![golden](docs/screenshots/14_golden_flowers_goal.png) | ![blood moon](docs/screenshots/15_blood_moon_banner.png) |
+| **Crits and combos** | **Night report** |
+| ![combo](docs/screenshots/16_crits_combo.png) | ![report](docs/screenshots/17_night_report.png) |
 
 ---
 
@@ -41,6 +49,8 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | WASD / Arrow keys | Move |
 | E | Interact: plant, water, harvest, chop trees, build, buy fields, enter/leave buildings, talk to the shopkeeper, nap, loot, read sign, steal (night). **Hold E** to keep going |
 | Space / J | Attack with your weapon (night only) |
+| Shift / K | Dodge roll (you can't be hit while rolling) |
+| M | Mute / unmute sound |
 | Q | Switch weapon (fists / sword / bow) |
 | F5 (in game) | Quick save |
 | F11 | Toggle fullscreen (the game starts fullscreen) |

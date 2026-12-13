@@ -3,6 +3,33 @@
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/),
 versions follow `application/config/version` in `project.godot`.
 
+## [0.5.0] - 2026-12-13
+### Added
+- **A living world**: animated sky shader (gradient, sun and moon crossing the sky, stars, drifting clouds, two parallax hill layers, sunset glow), ground shader (grass patches, gravel, cloud shadows), ~3400 swaying grass tufts and little flowers, swaying trees, butterflies, pollen by day and fireflies at night.
+- **Lights at night**: lantern around the player, glowing house windows (warm for you, violet for him), shop light, hut lights, 6 lamp posts, glowing minion camp. Dusk tint between day and night; a vignette that deepens at night.
+- **Juice**: particle bursts (hits, crits, dust, leaves, wood chips, petals, water, coins, sparkles), damage numbers, screen shake, a few frames of hit-stop, hit flashes, walk waddle/bob, idle breathing, drop shadows, footstep dust, "Timber!" tree falls, KO poofs.
+- **Dodge roll** (Shift / K) with invincibility frames and afterimages. "DODGED!" when you roll through a hit.
+- **Enemy wind-ups**: the neighbor and his minions lean back and glow before they hit, so you can react. A crit interrupts a wind-up.
+- **Crits** (15%, double damage, big knockback) and **knockback** on every hit.
+- **Combo counter**: chain hits within 2.5 s; every 5 hits pays 2 coins.
+- **Golden flowers**: 12% of your blooms glow gold and pay +15 coins when harvested.
+- **Daily goals** (new `Progress` autoload, `data/goals/goal_catalog.gd`): 2 day goals + 1 night goal each morning, coins for each, a sweep bonus for all three.
+- **Night report** at dawn: up to 3 stars (survived / house held / fought back), each pays coins; stats and best combo.
+- **Blood moon** every 5th night: red sky, enemies tougher and harder-hitting, all fight rewards doubled.
+- **Sound and music** (new `Audio` autoload): ~27 synthesized sound effects and a looping day and night theme (`tools/make_sounds.py`). **M** mutes (remembered in `user://settings.cfg`).
+- **New HUD**: icon chips for coins/flowers/wood/helpers that roll and bump, health bars with damage trails and a low-HP throb, a day/night clock dome, goals panel, combo counter, toasts, big DAY/NIGHT/BLOOD MOON banners, prompt pill, weapon card.
+- **New look for every menu**: Lilita One + Fredoka fonts, chunky buttons, shadowed panels (`game_theme.tres`).
+- **Title screen**: sunset sky, firefly motes, bouncing two-colour logo, the two rivals hopping, save summary, fade into the game, music.
+- Reusable components: `BodyAnimator`, `ShakeCamera`, `NightLight`; `Fx` rewritten (bursts, numbers, shake, hit-stop).
+- Smoke test: golden flowers, goals + sweep bonus, crits, knockback, combo coins, dodge i-frames, night report, wake-up heal, blood moon, save v5 round-trip, no double dawn repair on load. Screenshot tour: golden flowers, blood moon, crits/combo, night report.
+### Changed
+- You wake up at full health every morning.
+- Save format v5 (`progress`: goals + records; `golden` per crop spot); older saves migrate.
+- Night tint is bluer; the backgrounds have their flat sky cut out.
+- Raid, KO and chest rewards go through `GameState` (`get_raid_reward()` etc.) so the blood moon can double them.
+### Fixed
+- Loading a save no longer repeats the dawn (house repair, autosave): `TimeManager.resuming` is true while `begin()` re-emits the phase signal.
+
 ## [0.4.0] - 2026-12-12
 ### Added
 - **Homestead**: the world now continues west of the shop (x -1440..0, mirrored sketch background) with room for fields, trees and a village.

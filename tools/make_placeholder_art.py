@@ -448,6 +448,191 @@ def wood_icon():
     save(img, "ui/wood_icon.png")
 
 
+# --- v0.5: sky-less ground, HUD icons, particles, lamp post ---------------------
+
+SKY_RGB = (30, 222, 172)
+
+
+def ground_without_sky(src_rel, dst_rel):
+    """The sketch background with its flat sky made transparent, so the animated
+    sky shader (scenes/world/sky) shows through. Pixels near the sky colour fade
+    out smoothly so the black horizon line stays crisp."""
+    img = np.array(Image.open(os.path.join(OUT, src_rel)).convert("RGBA")).astype(float)
+    diff = np.abs(img[..., :3] - np.array(SKY_RGB)).sum(axis=2)
+    alpha = np.clip((diff - 40.0) / 60.0, 0.0, 1.0)
+    # Only the top part of the picture is sky: never cut holes lower down.
+    h = img.shape[0]
+    alpha[int(h * 0.55):, :] = 1.0
+    img[..., 3] = img[..., 3] * alpha
+    save(Image.fromarray(img.astype(np.uint8), "RGBA"), dst_rel)
+
+
+def icon(name, draw_fn, size=64):
+    img, d = canvas(size, size)
+    draw_fn(d)
+    save(img, f"ui/icons/{name}.png")
+
+
+def _coin(d):
+    shape(d, ellipse_pts(32, 32, 26, 26), GOLD)
+    shape(d, ellipse_pts(32, 32, 16, 16), (255, 222, 110, 255), width=4)
+    d.line([(26, 22), (26, 42)], fill=(200, 150, 30, 255), width=5)
+
+
+def _flower(d):
+    d.line([(32, 40), (32, 62)], fill=LEAF, width=6)
+    for a in np.linspace(0, 2 * np.pi, 6, endpoint=False):
+        px, py = 32 + 14 * np.cos(a), 26 + 14 * np.sin(a)
+        shape(d, ellipse_pts(px, py, 10, 10, 16), RED_CAP, width=4)
+    shape(d, ellipse_pts(32, 26, 8, 8, 16), GOLD, width=4)
+
+
+def _heart(d):
+    pts = [(32, 58)] + ellipse_pts(20, 24, 14, 14, 20, np.pi * 0.75, np.pi * 2.0)[::-1][:0]
+    pts = []
+    for t in np.linspace(0, 2 * np.pi, 48, endpoint=False):
+        x = 16 * np.sin(t) ** 3
+        y = -(13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t))
+        pts.append((32 + x * 1.6, 30 + y * 1.6))
+    shape(d, pts, (235, 60, 70, 255))
+    d.ellipse((18, 18, 28, 26), fill=(255, 160, 160, 255))
+
+
+def _house(d):
+    shape(d, rect_pts(22, 34, 42, 60), STEM, width=5)
+    shape(d, ellipse_pts(32, 36, 28, 24, 30, np.pi, 2 * np.pi) + [(60, 36), (4, 36)], RED_CAP)
+    d.ellipse((14, 20, 22, 27), fill=SPOTS)
+    d.ellipse((38, 16, 46, 23), fill=SPOTS)
+
+
+def _blue_house(d):
+    shape(d, rect_pts(22, 34, 42, 60), STEM, width=5)
+    shape(d, ellipse_pts(32, 36, 28, 24, 30, np.pi, 2 * np.pi) + [(60, 36), (4, 36)], BLUE_CAP)
+    d.ellipse((14, 20, 22, 27), fill=SPOTS)
+
+
+def _sun(d):
+    for a in np.linspace(0, 2 * np.pi, 10, endpoint=False):
+        d.line([(32 + 18 * np.cos(a), 32 + 18 * np.sin(a)), (32 + 29 * np.cos(a), 32 + 29 * np.sin(a))], fill=BLACK, width=7)
+        d.line([(32 + 18 * np.cos(a), 32 + 18 * np.sin(a)), (32 + 28 * np.cos(a), 32 + 28 * np.sin(a))], fill=GOLD, width=3)
+    shape(d, ellipse_pts(32, 32, 16, 16), (255, 210, 60, 255))
+
+
+def _moon(d):
+    pass  # drawn with a mask in moon_icon()
+
+
+def moon_icon():
+    y, x = np.mgrid[0:64, 0:64]
+    outer = np.hypot(x - 30, y - 32) < 24
+    cut = np.hypot(x - 42, y - 24) < 20
+    body = outer & ~cut
+    border = np.zeros_like(body)
+    for dy in range(-4, 5):
+        for dx in range(-4, 5):
+            if dx * dx + dy * dy <= 16:
+                border |= np.roll(np.roll(body, dy, 0), dx, 1)
+    arr = np.zeros((64, 64, 4), np.uint8)
+    arr[border] = BLACK
+    arr[body] = (240, 236, 200, 255)
+    save(Image.fromarray(arr, "RGBA"), "ui/icons/moon.png")
+
+
+def _star(d):
+    pts = []
+    for i in range(10):
+        r = 28 if i % 2 == 0 else 12
+        a = -np.pi / 2 + i * np.pi / 5
+        pts.append((32 + r * np.cos(a), 34 + r * np.sin(a)))
+    shape(d, pts, GOLD)
+
+
+def _check(d):
+    shape(d, ellipse_pts(32, 32, 26, 26), (90, 200, 90, 255))
+    d.line([(20, 33), (29, 42), (45, 22)], fill=BLACK, width=10, joint="curve")
+    d.line([(20, 33), (29, 42), (45, 22)], fill=(255, 255, 255, 255), width=5, joint="curve")
+
+
+def _skull(d):
+    shape(d, ellipse_pts(32, 28, 22, 20), CLOTH)
+    shape(d, rect_pts(22, 40, 42, 56), CLOTH)
+    d.ellipse((20, 22, 30, 32), fill=BLACK)
+    d.ellipse((34, 22, 44, 32), fill=BLACK)
+    for x in (27, 32, 37):
+        d.line([(x, 46), (x, 56)], fill=BLACK, width=3)
+
+
+def _gift(d):
+    shape(d, rect_pts(10, 26, 54, 58), (90, 170, 230, 255))
+    shape(d, rect_pts(6, 18, 58, 30), (110, 190, 245, 255))
+    d.line([(32, 18), (32, 58)], fill=GOLD, width=8)
+    shape(d, ellipse_pts(24, 14, 9, 6, 12), GOLD, width=4)
+    shape(d, ellipse_pts(40, 14, 9, 6, 12), GOLD, width=4)
+
+
+def particle_textures():
+    def soft(size, name):
+        y, x = np.mgrid[0:size, 0:size]
+        r = np.hypot(x - size / 2 + 0.5, y - size / 2 + 0.5) / (size / 2)
+        a = np.clip(1.0 - r, 0, 1) ** 1.6
+        arr = np.zeros((size, size, 4), np.uint8)
+        arr[..., :3] = 255
+        arr[..., 3] = (a * 255).astype(np.uint8)
+        save(Image.fromarray(arr, "RGBA"), f"fx/{name}.png")
+    soft(64, "soft_circle")
+    soft(256, "light")  # PointLight2D texture
+    img, d = canvas(32, 32)
+    d.ellipse((4, 4, 28, 28), fill=(255, 255, 255, 255))
+    save(img, "fx/dot.png")
+    img, d = canvas(40, 12)
+    d.polygon([(0, 6), (20, 0), (40, 6), (20, 12)], fill=(255, 255, 255, 255))
+    save(img, "fx/spark.png")
+    img, d = canvas(28, 18)
+    d.ellipse((1, 1, 27, 17), fill=(255, 255, 255, 255))
+    d.line([(4, 9), (24, 9)], fill=(220, 220, 220, 255), width=2)
+    save(img, "fx/petal.png")
+    img, d = canvas(64, 64)
+    for (cx, cy, r) in ((24, 36, 18), (40, 34, 20), (32, 24, 18), (20, 26, 12), (46, 44, 12)):
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, 255))
+    save(img, "fx/puff.png")
+    img, d = canvas(32, 32)
+    pts = []
+    for i in range(8):
+        r = 15 if i % 2 == 0 else 5
+        a = -np.pi / 2 + i * np.pi / 4
+        pts.append((16 + r * np.cos(a), 16 + r * np.sin(a)))
+    d.polygon(pts, fill=(255, 255, 255, 255))
+    save(img, "fx/twinkle.png")
+
+
+def noise_texture(size=256):
+    """Tileable smooth noise (R = big blobs, G = medium, B = fine grain).
+    Shaders sample it with repeat for grass patches, cloud shadows and clouds."""
+    rng = np.random.default_rng(77)
+    out = np.zeros((size, size, 4), np.uint8)
+    fy = np.fft.fftfreq(size)[:, None]
+    fx = np.fft.fftfreq(size)[None, :]
+    f = np.sqrt(fx * fx + fy * fy)
+    for ch, cutoff in ((0, 0.02), (1, 0.06), (2, 0.25)):
+        spectrum = np.fft.fft2(rng.normal(size=(size, size)))
+        filt = np.exp(-(f / cutoff) ** 2)
+        field = np.real(np.fft.ifft2(spectrum * filt))
+        field = (field - field.min()) / (field.max() - field.min())
+        out[..., ch] = (field * 255).astype(np.uint8)
+    out[..., 3] = 255
+    save(Image.fromarray(out, "RGBA"), "fx/noise.png")
+
+
+def lamp_post():
+    img, d = canvas(80, 240)
+    shape(d, rect_pts(34, 60, 46, 236), (60, 50, 44, 255))
+    shape(d, rect_pts(22, 226, 58, 238), (60, 50, 44, 255), width=5)
+    shape(d, [(40, 60), (70, 52), (70, 60)], (60, 50, 44, 255), width=5)
+    shape(d, rect_pts(56, 60, 76, 92), (255, 214, 110, 255), width=5)  # lantern glass
+    shape(d, [(52, 60), (66, 48), (80, 60)], (60, 50, 44, 255), width=5)
+    save(img, "environment/lamp_post.png")
+
+
 if __name__ == "__main__":
     sword(); bow(); arrow(); fist_icon()
     house_interior("red"); house_interior("blue"); shop_interior()
@@ -458,3 +643,11 @@ if __name__ == "__main__":
     hut("hut_farmhand", GREEN_CAP, badge_flower); hut("hut_woodcutter", BROWN_CAP, badge_axe)
     hut("hut_guard", GREY_CAP, badge_shield); hut("hut_blue", BLUE_CAP, None)
     market_stall(); watering_can(); axe(); spear(); club(); helpers(); wood_icon()
+    # v0.5
+    ground_without_sky("environment/overworld_background.png", "environment/overworld_ground.png")
+    ground_without_sky("environment/overworld_background_west.png", "environment/overworld_ground_west.png")
+    for name, fn in (("coin", _coin), ("flower", _flower), ("heart", _heart), ("house", _house),
+                     ("blue_house", _blue_house), ("sun", _sun), ("moon", _moon), ("star", _star),
+                     ("check", _check), ("skull", _skull), ("gift", _gift)):
+        icon(name, fn)
+    particle_textures(); lamp_post(); moon_icon(); noise_texture()

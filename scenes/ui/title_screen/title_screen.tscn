@@ -1,9 +1,21 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/title_screen/title_screen.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/overworld_background.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/overworld_ground.png" id="2_ground"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/house_red.png" id="3_red"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/house_blue.png" id="4_blue"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/red_mushroom.png" id="5_hero"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/blue_mushroom.png" id="6_villain"]
+[ext_resource type="Script" path="res://scenes/ui/title_screen/title_logo.gd" id="7_logo"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_tag"]
+font_size = 40
+font_color = Color(1, 0.96, 0.86, 1)
+outline_size = 12
+outline_color = Color(0.07, 0.04, 0.03, 1)
+shadow_size = 0
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_offset = Vector2(3, 4)
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -14,56 +26,100 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Sky" type="ColorRect" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_bg")
+mouse_filter = 2
+
+[node name="Ground" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_ground")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="RedHouse" type="TextureRect" parent="."]
+[node name="Scene" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RedHouse" type="TextureRect" parent="Scene"]
 layout_mode = 0
-offset_left = 260.0
-offset_top = 600.0
-offset_right = 444.0
-offset_bottom = 784.0
-scale = Vector2(1.4, 1.4)
+offset_left = 200.0
+offset_top = 560.0
+offset_right = 384.0
+offset_bottom = 744.0
+scale = Vector2(1.6, 1.6)
 texture = ExtResource("3_red")
 
-[node name="BlueHouse" type="TextureRect" parent="."]
+[node name="BlueHouse" type="TextureRect" parent="Scene"]
 layout_mode = 0
-offset_left = 1400.0
-offset_top = 604.0
-offset_right = 1568.0
-offset_bottom = 786.0
-scale = Vector2(1.4, 1.4)
+offset_left = 1420.0
+offset_top = 564.0
+offset_right = 1604.0
+offset_bottom = 748.0
+scale = Vector2(1.6, 1.6)
 texture = ExtResource("4_blue")
 
-[node name="Title" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 130.0
-offset_bottom = 290.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.85, 0.2, 0.25, 1)
-theme_override_constants/outline_size = 18
-theme_override_font_sizes/font_size = 140
-text = "MUSHROOM WARS"
-horizontal_alignment = 1
+[node name="Hero" type="TextureRect" parent="Scene"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 560.0
+offset_top = 740.0
+offset_right = 616.0
+offset_bottom = 804.0
+pivot_offset = Vector2(28, 64)
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("5_hero")
 
-[node name="Subtitle" type="Label" parent="."]
+[node name="Villain" type="TextureRect" parent="Scene"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1300.0
+offset_top = 740.0
+offset_right = 1358.0
+offset_bottom = 804.0
+pivot_offset = Vector2(29, 64)
+scale = Vector2(-2.4, 2.4)
+texture = ExtResource("6_villain")
+
+[node name="Logo" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 305.0
-offset_bottom = 355.0
+offset_top = 20.0
+offset_bottom = 340.0
 grow_horizontal = 2
-text = "Farm by day. Fight by night."
+mouse_filter = 2
+script = ExtResource("7_logo")
+
+[node name="Tagline" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 340.0
+offset_bottom = 400.0
+grow_horizontal = 2
+text = "Farm by day.  Fight by night."
+label_settings = SubResource("LabelSettings_tag")
 horizontal_alignment = 1
 
 [node name="Menu" type="VBoxContainer" parent="."]
@@ -73,31 +129,70 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -40.0
-offset_right = 180.0
-offset_bottom = 200.0
+offset_left = -210.0
+offset_top = -50.0
+offset_right = 210.0
+offset_bottom = 230.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 
 [node name="ContinueButton" type="Button" parent="Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
+theme_type_variation = &"GreenButton"
+theme_override_font_sizes/font_size = 38
 text = "Continue"
 
 [node name="NewGameButton" type="Button" parent="Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
+theme_override_font_sizes/font_size = 38
 text = "New Game"
 
 [node name="QuitButton" type="Button" parent="Menu"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
+theme_override_font_sizes/font_size = 30
 text = "Quit"
+
+[node name="SaveInfo" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -500.0
+offset_top = -240.0
+offset_right = 500.0
+offset_bottom = -200.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+
+[node name="Footer" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -700.0
+offset_top = -48.0
+offset_right = 700.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 0.75)
+theme_override_font_sizes/font_size = 20
+text = "WASD move  -  E interact  -  Space attack  -  Shift roll  -  M mute  -  F11 fullscreen"
+horizontal_alignment = 1
 
 [node name="VersionLabel" type="Label" parent="."]
 unique_name_in_owner = true
@@ -114,5 +209,5 @@ offset_bottom = -12.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 20
-text = "v0.1.0"
+text = "v0.5.0"
 horizontal_alignment = 2

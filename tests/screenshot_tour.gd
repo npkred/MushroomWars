@@ -36,7 +36,7 @@ func _run() -> void:
 	root.size = Vector2i(1920, 1080)
 
 	change_scene_to_file("res://scenes/ui/title_screen/title_screen.tscn")
-	await wait(0.5)
+	await wait(1.6)  # let the logo and buttons finish their intro
 	await shot("01_title")
 
 	gs.reset()
@@ -158,6 +158,45 @@ func _run() -> void:
 	player.global_position = Vector2(560, 760)
 	await wait(7.0)
 	await shot("13_night_minions")
+
+	# v0.5: golden flower + goal toast, crits and combo, blood moon, night report.
+	var events: Node = root.get_node("Events")
+	var progress: Node = root.get_node("Progress")
+	tm.advance_phase()  # day
+	player.enter_area(null, Vector2(330, 870))
+	for i in plot.spots.size():
+		plot.spots[i].stage = 5
+		plot.spots[i]._refresh_visual(false)
+	plot.spots[2]._set_golden(true)
+	plot.spots[5]._set_golden(true)
+	player.global_position = plot.global_position + Vector2(0, 70)
+	await wait(1.0)
+	current_scene.find_child("NightReport", true, false).hide()
+	if progress.goals.size() > 0:
+		events.progress_made.emit(progress.goals[0].kind, progress.goals[0].target)
+	await wait(0.5)
+	await shot("14_golden_flowers_goal")
+
+	gs.day_number = 5  # the coming night is a blood moon
+	tm.advance_phase()  # night
+	tm.time_left = 60.0
+	await wait(0.9)
+	await shot("15_blood_moon_banner")
+	var neighbor = get_first_node_in_group("enemy")
+	gs.crit_chance_override = 1.0
+	gs.equip_weapon(&"sword")
+	for i in 6:
+		player.global_position = neighbor.global_position + Vector2(-70, 0)
+		player.aim = Vector2.RIGHT
+		player._attack_cooldown = 0.0
+		player.attack()
+		await wait(0.16)
+	await shot("16_crits_combo")
+	gs.crit_chance_override = -1.0
+
+	tm.advance_phase()  # dawn: night report
+	await wait(2.2)
+	await shot("17_night_report")
 
 	sm.delete_save()
 	quit(0)

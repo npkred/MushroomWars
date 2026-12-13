@@ -23,6 +23,26 @@ signal building_built(site_id: String, building_id: StringName)
 ## A helper moved in (team = GameConfig.Team, job = GameConfig.HelperJob).
 signal helper_hired(team: int, job: int)
 
+# --- Progress, goals & combat feedback (v0.5) ---------------------------------
+## Something counted toward daily goals happened (kinds: data/goals/goal_catalog.gd).
+signal progress_made(kind: StringName, amount: int)
+## One of YOUR attacks (swing or arrow) hit something. Progress counts combos.
+signal player_hit_landed(target: Node, damage: int, crit: bool)
+## The player got hurt (after dodges/i-frames).
+signal player_hurt(amount: int)
+## An attack hit you while you were rolling (no damage).
+signal player_dodged
+## Combo counter changed (0 = the combo ended).
+signal combo_changed(count: int)
+signal goals_changed
+signal goal_completed(text: String, reward: int)
+## Every goal of the day is done: bonus coins paid.
+signal goals_swept(bonus: int)
+## Dawn after a night: {night, stars: [bool x3], coins, damage, kos, best_combo, blood_moon, ...}
+signal night_report_ready(report: Dictionary)
+## A golden flower was harvested at `position` (world) for bonus coins.
+signal golden_flower_harvested(position: Vector2, coins: int)
+
 # --- Day / night cycle ---------------------------------------------------------
 signal day_started(day_number: int)
 signal night_started(day_number: int)

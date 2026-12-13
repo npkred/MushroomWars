@@ -59,7 +59,7 @@ func interact(player: Node) -> void:
 		player.play_action(&"chop", global_position + Vector2(0, -20), GameConfig.CHOP_SEC)
 	var wood := chop()
 	if wood > 0:
-		Events.show_message.emit("Timber! +%d wood" % wood)
+		Fx.float_text(get_parent(), global_position + Vector2(0, -40), "Timber! +%d wood" % wood, Color(1.0, 0.85, 0.5))
 
 
 ## One chop. Returns the wood gained (0 until the tree falls).
@@ -67,6 +67,8 @@ func chop() -> int:
 	if not is_standing():
 		return 0
 	chops += 1
+	Fx.burst(get_parent(), global_position + Vector2(0, -24), &"wood", Color.WHITE, 0.7)
+	Fx.burst(get_parent(), global_position + Vector2(randf_range(-30, 30), -120), &"leaves", Color.WHITE, 0.4)
 	var tween := create_tween()
 	tween.tween_property(sprite, "rotation", 0.06, 0.05)
 	tween.tween_property(sprite, "rotation", -0.04, 0.06)
@@ -78,6 +80,11 @@ func chop() -> int:
 	GameState.add_wood(GameConfig.WOOD_PER_TREE)
 	tween.kill()
 	stump.visible = true
+	Audio.play(&"tree_fall")
+	Fx.burst(get_parent(), global_position + Vector2(40, -100), &"leaves", Color.WHITE, 2.0)
+	get_tree().create_timer(0.45).timeout.connect(func() -> void:
+		Fx.burst(get_parent(), global_position + Vector2(90, -10), &"dust", Color.WHITE, 2.0)
+		Fx.shake(0.3))
 	var fall := create_tween()
 	fall.tween_property(sprite, "rotation", 1.45, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	fall.tween_property(sprite, "modulate:a", 0.0, 0.3)
@@ -103,6 +110,7 @@ func _on_day_started(day: int) -> void:
 		chops = 0
 		_refresh()
 		Fx.pop(sprite, 0.2)
+		Fx.burst(get_parent(), global_position + Vector2(0, -80), &"leaves", Color.WHITE, 0.8)
 
 
 func save_data() -> Dictionary:

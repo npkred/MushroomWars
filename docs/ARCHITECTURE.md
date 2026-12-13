@@ -18,6 +18,8 @@ How the code is put together. If you add a system, signal or folder, update this
 | `TimeManager` | `scripts/autoload/time_manager.gd` | Day/night phase + timer |
 | `SaveManager` | `scripts/autoload/save_manager.gd` | JSON save/load, autosave at dawn, migrations |
 | `DisplaySettings` | `scripts/autoload/display_settings.gd` | Fullscreen by default, F11 toggles |
+| `Progress` | `scripts/autoload/progress.gd` | Daily goals, combo counter, records, night report (stars) |
+| `Audio` | `scripts/autoload/audio.gd` | Sound effects (voice pool), crossfading music, mute (M). Off when headless |
 
 ## Global classes (`class_name`)
 | Class | File | Kind |
@@ -37,7 +39,16 @@ How the code is put together. If you add a system, signal or folder, update this
 | `Door` | `scenes/world/door/door.gd` | Interactable that sends the player in/out (`Access` ALWAYS / DAY_ONLY / NIGHT_ONLY) |
 | `Interior` | `scenes/interiors/interior.gd` | A room: size, walk rect, `EntrySpawn`, exit marker |
 | `HealthComponent` | `scripts/components/health_component.gd` | HP node |
-| `Fx` | `scripts/utils/fx.gd` | Tween helpers (hit flash, pop) |
+| `Fx` | `scripts/utils/fx.gd` | Juice: hit flash, pop, particle bursts, damage numbers, float text, screen shake, hit-stop. Autoload-free (tests use it) |
+| `BodyAnimator` | `scripts/components/body_animator.gd` | Child node: drop shadow, walk waddle/bob, idle breathing for a sprite |
+| `ShakeCamera` | `scripts/components/shake_camera.gd` | Camera2D with trauma-based shake (`Fx.shake()` finds it by group `shake_camera`) |
+| `NightLight` | `scripts/components/night_light.gd` | PointLight2D that fades in with darkness and flickers |
+| `Atmosphere` | `scenes/world/atmosphere/atmosphere.gd` | Sky shader layer, ground shader, pollen, fireflies, butterflies |
+| `Butterfly` | `scenes/world/atmosphere/butterfly.gd` | Drawn butterfly that flutters around a home point |
+| `GrassField` | `scenes/world/decor/grass_field.gd` | One mesh with ~3400 swaying grass tufts + flowers |
+| `GoalCatalog` | `data/goals/goal_catalog.gd` | Daily goal templates, `make_goal()` |
+| `ResourceChip`, `StatBar`, `DayClock`, `GoalsPanel`, `ComboCounter`, `NightReport` | `scenes/ui/hud/widgets/` | HUD widgets |
+| `TitleLogo` | `scenes/ui/title_screen/title_logo.gd` | Bouncing title letters |
 | `Player` | `scenes/characters/player/player.gd` | Red mushroom |
 | `Neighbor` | `scenes/characters/neighbor/neighbor.gd` | Blue mushroom AI |
 | `House` | `scenes/buildings/house/house.gd` | Both houses (`team` export) |
@@ -47,11 +58,13 @@ How the code is put together. If you add a system, signal or folder, update this
 ## Scene tree at runtime
 ```
 root
-├── Events / GameState / TimeManager / SaveManager   (autoloads)
+├── Events / GameState / TimeManager / SaveManager / DisplaySettings / Progress / Audio   (autoloads)
 └── Main (scenes/main/main.tscn)                      main.gd: tint, game over, F5 save
     ├── Overworld (scenes/world/overworld.tscn)
-    │   ├── Background        Sprite2D, z -100 (the sketch, x 0..1920)
+    │   ├── Atmosphere        SkyLayer (CanvasLayer -1, sky shader), pollen/fireflies, butterflies
+    │   ├── Background        Sprite2D, z -100 (the sketch, x 0..1920, sky cut out, ground shader)
     │   ├── BackgroundWest    Sprite2D, z -100 (mirrored sketch, x -1440..0: the homestead)
+    │   ├── GrassField        z -50, one mesh of swaying grass tufts and little flowers
     │   ├── Ground            z -10: things you walk ON
     │   │   ├── RedFarmPlot   (team RED, save_id farm_plot_1)
     │   │   │   ├── Soil
@@ -62,8 +75,10 @@ root
     │       ├── Shop (Door), RedHouse, BlueHouse, TownSign   (solid footprints)
     │       ├── RedHouseDoor, BlueHouseDoor                 (Door areas at the house doors)
     │       ├── Player
+    │       │   ├── BodyAnimator (shadow, waddle), Lantern (NightLight)
     │       │   ├── WeaponPivot/WeaponSprite, AttackFx
-    │       │   └── Camera2D  zoom GameConfig.CAMERA_ZOOM, limits = current area
+    │       │   └── Camera2D  ShakeCamera, zoom GameConfig.CAMERA_ZOOM, limits = current area
+    │       ├── LampPost1..6         NightLight on a post (lights come on at dusk)
     │       ├── Neighbor
     │       ├── Tree1..Tree8         WoodTree (saveable as tree_<name>)
     │       ├── VillageSite1..6      BuildSite (key in GameState.village = node name)
@@ -73,9 +88,10 @@ root
     │       ├── RedHouseInterior   (x 3800) Bed, table, ExitDoor
     │       └── BlueHouseInterior  (x 5200) Chest, bed, table, ExitDoor
     │   └── Markers           ShopOutside, RedHouseOutside, BlueHouseOutside (where exits drop you)
-    ├── NightTint             CanvasModulate (world only, UI unaffected)
+    ├── NightTint             CanvasModulate (world only, UI unaffected): day, dusk, night, blood moon
+    ├── ScreenFx              CanvasLayer 2, vignette shader (darker at night, red pulse when hurt)
     ├── DoorFade              CanvasLayer 20, black ColorRect for door transitions
-    ├── HUD                   CanvasLayer 1 (process_mode ALWAYS: pause/game over)
+    ├── HUD                   CanvasLayer 3 (process_mode ALWAYS: pause/game over)
     ├── ShopMenu              CanvasLayer 5 (process_mode ALWAYS, pauses the tree)
     └── BuildMenu             CanvasLayer 5, made in code (pauses the tree)
 ```
@@ -90,7 +106,7 @@ Flow: `title_screen.tscn` (main scene in project settings) -> New Game / Continu
 | `coins_changed(amount)` | GameState | HUD, ShopMenu |
 | `flowers_changed(amount)` | GameState | HUD, ShopMenu |
 | `upgrade_purchased(id, level)` | GameState | House (walls) |
-| `day_started(day)` | TimeManager (real phase change only) | House, Neighbor, HUD, SaveManager (autosave) |
+| `day_started(day)` | TimeManager (also from `begin()`, see note below) | House, Neighbor, Player (heal), HUD, SaveManager (autosave), Progress, Audio |
 | `night_started(day)` | TimeManager | Neighbor, HUD |
 | `phase_time_changed(left, length)` | TimeManager every frame | HUD clock bar |
 | `player_health_changed(cur, max)` | Player | HUD |
@@ -111,6 +127,21 @@ Flow: `title_screen.tscn` (main scene in project settings) -> New Game / Continu
 | `area_changed(interior)` | Player | Main (indoor tint), HUD (room name). `interior` null = outside |
 | `game_over(reason)` | Main | HUD |
 | `game_saved` / `game_loaded` | SaveManager | (free) |
+| `progress_made(kind, amount)` | CropSpot, GameState (sell, wood), Player (dodge), Neighbor/Helper (KOs) | Progress (goals) |
+| `player_hit_landed(target, damage, crit)` | Combat.try_hit (player's hits only) | Progress (combo, crit/raid goals), Audio |
+| `player_hurt(amount)` | Player | ScreenFx (red pulse), Audio |
+| `player_dodged` | Player (hit during i-frames) | Audio |
+| `combo_changed(count)` | Progress | HUD ComboCounter, Audio (pitch) |
+| `goals_changed` | Progress | HUD GoalsPanel |
+| `goal_completed(text, reward)` | Progress | HUD toast, Audio |
+| `goals_swept(bonus)` | Progress | HUD toast, Audio |
+| `night_report_ready(report)` | Progress (at dawn) | HUD NightReport |
+| `golden_flower_harvested(position, coins)` | CropSpot | Audio |
+
+Note: `TimeManager.begin()` (new game / load) DOES emit `day_started` / `night_started`
+for the current phase, with `TimeManager.resuming == true` while it does. Anything that
+should only happen at a REAL dawn/dusk (autosave, repairs, healing, goals, banners,
+stingers) checks `TimeManager.resuming` first.
 
 ## Groups
 | Group | Members | Why |
@@ -142,7 +173,24 @@ bump into walls but can walk behind a cap. The neighbor steers upward for
 
 ## Input actions
 `move_left/right/up/down` (WASD + arrows), `interact` (E), `attack` (Space, J), `switch_weapon` (Q),
-`pause` (Esc), `quick_save` (F5), `toggle_fullscreen` (F11), `debug_skip_phase` (F9, debug builds only).
+`dodge` (Shift, K), `pause` (Esc), `quick_save` (F5), `toggle_fullscreen` (F11), `toggle_mute` (M),
+`debug_skip_phase` (F9, debug builds only).
+
+## Canvas layers
+| Layer | What |
+|-------|------|
+| -1 | Sky (Atmosphere's SkyLayer) |
+| 0 | The world (tinted by NightTint) |
+| 2 | ScreenFx vignette |
+| 3 | HUD |
+| 5 | ShopMenu, BuildMenu |
+| 20 | DoorFade |
+
+## Juice conventions
+- Hit flashes use `self_modulate`; `modulate` is reserved for states (destroyed grey, wind-up glow).
+- `Fx.pop()` remembers the sprite's base scale in meta `base_scale` (helpers are drawn at 0.75).
+- World text (damage numbers, tags) is drawn at 2x font size and scale 0.5, so it stays crisp under the 2x camera.
+- Max 16 PointLight2D per canvas item in the Compatibility renderer: keep lights few and small.
 
 ## Coordinate conventions
 - World = `GameConfig.WORLD_RECT` = x -1440..1920, y 0..1080. The sketch part is x 0..1920 (origin top-left of the sketch);

@@ -7,6 +7,7 @@ extends Node
 ## What is saved:
 ##   * GameState  (coins, flowers, wood, day, upgrades, weapons, village)
 ##   * TimeManager (phase + time left)
+##   * Progress  (daily goals, records)
 ##   * every node in the "saveable" group. Such a node needs:
 ##       - a unique `save_id: String` property
 ##       - save_data() -> Dictionary
@@ -40,6 +41,7 @@ func save_game() -> bool:
 		"saved_at": Time.get_datetime_string_from_system(),
 		"game_state": GameState.to_save_dict(),
 		"time": TimeManager.to_save_dict(),
+		"progress": Progress.to_save_dict(),
 		"nodes": nodes,
 	}
 	var file := FileAccess.open(GameConfig.SAVE_PATH, FileAccess.WRITE)
@@ -64,9 +66,28 @@ func load_game() -> bool:
 	var data: Dictionary = _migrate(parsed)
 	GameState.from_save_dict(data.get("game_state", {}))
 	TimeManager.from_save_dict(data.get("time", {}))
+	Progress.from_save_dict(data.get("progress", {}))
 	_pending_node_data = data.get("nodes", {})
 	Events.game_loaded.emit()
 	return true
+
+
+## A quick look at the save for the title screen, without loading it:
+## {day, coins, nights_survived, best_combo}. Empty if there is no (valid) save.
+func peek_save() -> Dictionary:
+	if not has_save():
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(GameConfig.SAVE_PATH))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	var gs: Dictionary = parsed.get("game_state", {})
+	var records: Dictionary = parsed.get("progress", {}).get("records", {})
+	return {
+		"day": int(gs.get("day_number", 1)),
+		"coins": int(gs.get("coins", 0)),
+		"nights_survived": int(records.get("nights_survived", 0)),
+		"best_combo": int(records.get("best_combo", 0)),
+	}
 
 
 func apply_pending_node_data() -> void:
@@ -113,7 +134,12 @@ func _migrate(data: Dictionary) -> Dictionary:
 		gs4["village"] = gs4.get("village", {})
 		data["game_state"] = gs4
 		data["version"] = 4
-	# Next format change: add "if version < 5:" here.
+	if version < 5:
+		# v5 added Progress (goals, records) and golden flowers on crop spots.
+		# Missing goals are rolled fresh; spots without "golden" load as normal.
+		data["progress"] = data.get("progress", {})
+		data["version"] = 5
+	# Next format change: add "if version < 6:" here.
 	if version > GameConfig.SAVE_VERSION:
 		push_warning("Save is from a newer version of the game (%d)." % version)
 	return data
@@ -121,7 +147,7 @@ func _migrate(data: Dictionary) -> Dictionary:
 
 func _on_day_started(_day: int) -> void:
 	# Deferred so houses finish their dawn repairs before we write the file.
-	if TimeManager.running:
+	if TimeManager.running and not TimeManager.resuming:
 		save_game.call_deferred()
 
 

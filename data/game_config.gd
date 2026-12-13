@@ -18,7 +18,11 @@ const NIGHT_LENGTH_SEC := 75.0
 ## Seconds of colour fade at dusk and dawn.
 const TWILIGHT_SEC := 8.0
 const DAY_TINT := Color(1, 1, 1)
-const NIGHT_TINT := Color(0.32, 0.36, 0.62)
+## Darker than v0.4 so lanterns, windows and lamp posts glow (NightLight).
+const NIGHT_TINT := Color(0.27, 0.3, 0.55)
+## Warm orange mixed in halfway through dusk and dawn.
+const DUSK_TINT := Color(1.0, 0.74, 0.58)
+const BLOOD_MOON_TINT := Color(0.52, 0.22, 0.26)
 
 # --- Economy --------------------------------------------------------------------
 const START_COINS := 10
@@ -135,7 +139,59 @@ const WORLD_RECT := Rect2(-1440, 0, 3360, 1080)
 ## Rectangle characters can walk in outdoors. Rooms have their own walk_rect (Interior).
 const WALK_AREA := Rect2(-1410, 500, 3300, 390)
 
+# --- Combat feel (v0.5) -----------------------------------------------------------
+## Dodge roll (Shift / K): a quick dash you can't be hurt during.
+const DODGE_SPEED := 640.0
+const DODGE_SEC := 0.22
+const DODGE_COOLDOWN := 0.55
+## Invulnerable this long from the start of a roll (a bit longer than the roll).
+const DODGE_IFRAMES_SEC := 0.32
+## Chance per swing / arrow to deal CRIT_MULTIPLIER damage.
+const CRIT_CHANCE := 0.15
+const CRIT_MULTIPLIER := 2.0
+## Push (pixels/s) a hit gives; it fades out quickly (KNOCKBACK_DECAY per second).
+const KNOCKBACK := 260.0
+const CRIT_KNOCKBACK := 520.0
+const KNOCKBACK_DECAY := 9.0
+## How hard enemies push YOU when they hit.
+const PLAYER_KNOCKBACK := 200.0
+## Enemies lean back this long before a hit lands (a tell: roll away!).
+## A crit interrupts the wind-up.
+const NEIGHBOR_WINDUP_SEC := 0.32
+const MINION_WINDUP_SEC := 0.4
+## A wound-up hit still lands if the target is within range x this.
+const WINDUP_REACH_MULT := 1.35
+## Hits closer together than this keep your combo going.
+const COMBO_WINDOW_SEC := 2.5
+## Every COMBO_COIN_EVERY hits in one combo pays COMBO_COINS.
+const COMBO_COIN_EVERY := 5
+const COMBO_COINS := 2
+
+# --- Golden flowers (v0.5) ----------------------------------------------------------
+## Chance that one of YOUR plants blooms golden. Harvesting it pays extra coins.
+const GOLDEN_FLOWER_CHANCE := 0.12
+const GOLDEN_FLOWER_COINS := 15
+
+# --- Daily goals & night report (v0.5) ------------------------------------------------
+## Goals offered each morning (definitions: data/goals/goal_catalog.gd).
+const GOALS_PER_DAY := 3
+## Extra coins for finishing ALL of a day's goals.
+const GOAL_SWEEP_BONUS := 15
+const GOAL_SWEEP_BONUS_PER_DAY := 5
+## Coins per star in the dawn night report (stars: survived / house held / fought back).
+const NIGHT_STAR_COINS := 5
+const NIGHT_STAR_COINS_PER_NIGHT := 2
+## "House held" star: the house lost less than this fraction of its max HP.
+const NIGHT_STAR_MAX_HOUSE_LOSS := 0.4
+
+# --- Blood moon (v0.5) ----------------------------------------------------------------
+## Every Nth night the moon turns red: tougher enemies, double rewards.
+const BLOOD_MOON_EVERY := 5
+const BLOOD_MOON_ENEMY_HP_MULT := 1.4
+const BLOOD_MOON_ENEMY_DAMAGE_MULT := 1.3
+const BLOOD_MOON_REWARD_MULT := 2
+
 # --- Saving ---------------------------------------------------------------------
 const SAVE_PATH := "user://savegame.json"
 ## Bump when the save format changes; handle the old one in SaveManager._migrate().
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5

@@ -50,7 +50,14 @@ func _run() -> void:
 	var gs: Node = root.get_node("GameState")
 	var tm: Node = root.get_node("TimeManager")
 	var sm: Node = root.get_node("SaveManager")
+	var progress: Node = root.get_node("Progress")
 	sm.delete_save()
+	# Exact numbers: no random crits / golden flowers, no goal or combo coins,
+	# no hit-stop slow-motion (sections below switch these on to test them).
+	gs.crit_chance_override = 0.0
+	gs.golden_chance_override = 0.0
+	progress.paused = true
+	Fx.hit_stop_enabled = false
 
 	print("Title screen")
 	change_scene_to_file("res://scenes/ui/title_screen/title_screen.tscn")
@@ -434,6 +441,130 @@ func _run() -> void:
 	check(plot.spots[5].stage == 3, "v1 whole-plot crop becomes per-spot crops")
 	check(gs.owned_weapons == [&"fists"], "v1 save gets starting weapon")
 	check(gs.wood == 0 and gs.village.is_empty(), "v1 save gets an empty village")
+
+	print("v0.5: crits, dodge, golden flowers, goals, combo, night report, blood moon")
+	var events: Node = root.get_node("Events")
+	gs.reset()
+	tm.reset()
+	sm.clear_pending()
+	progress.reset()
+	change_scene_to_file("res://scenes/main/main.tscn")
+	await wait_frames(5)
+	player = get_first_node_in_group("player")
+	plot = get_first_node_in_group("red_plot")
+	red_house = get_first_node_in_group("red_house")
+	neighbor = get_first_node_in_group("enemy")
+
+	# Golden flower (forced): pays bonus coins on harvest.
+	gs.golden_chance_override = 1.0
+	spot = plot.spots[0]
+	player.global_position = spot.global_position + Vector2(0, 30)
+	spot.interact(player)
+	for i in 5:
+		spot.water = GameConfig.WATER_LASTS_SEC
+		spot.progress = GameConfig.GROWTH_STAGE_SEC
+		await wait_frames(2)
+	check(spot.stage == 5 and spot.golden, "a forced golden flower blooms golden")
+	var coins_b: int = gs.coins
+	spot.interact(player)
+	check(gs.coins == coins_b + gs.get_golden_coins() and not spot.golden, "golden harvest pays bonus coins")
+	gs.golden_chance_override = 0.0
+
+	# Daily goals: finishing a goal pays it; finishing all pays the sweep bonus.
+	progress.paused = false
+	progress.goals.clear()
+	progress.goals.append({"kind": "plant", "text": "Plant 2 seeds", "target": 2, "count": 0,
+		"reward": 7, "best": false, "night": false, "done": false})
+	progress.swept = false
+	var swept_bonus := [0]
+	events.goals_swept.connect(func(b: int) -> void: swept_bonus[0] = b)
+	coins_b = gs.coins
+	events.progress_made.emit(&"plant", 1)
+	check(not progress.goals[0].done, "goal counts progress")
+	events.progress_made.emit(&"plant", 1)
+	check(progress.goals[0].done, "goal completes at its target")
+	check(swept_bonus[0] == gs.get_goal_sweep_bonus() and gs.coins == coins_b + 7 + gs.get_goal_sweep_bonus(), "goal reward + sweep bonus paid")
+
+	# Night: crits, knockback, combo coins, dodge i-frames.
+	progress.goals.clear()
+	tm.advance_phase()
+	await wait_frames(2)
+	check(tm.is_night() and not gs.is_blood_moon(), "night 1 (no blood moon)")
+	player.global_position = neighbor.global_position + Vector2(-30, 0)
+	player.aim = Vector2.RIGHT
+	await physics_frame
+	gs.crit_chance_override = 1.0
+	gs.equip_weapon(&"fists")
+	var n_hp2: int = neighbor.health.current_health
+	await swing(player)
+	check(neighbor.health.current_health == n_hp2 - gs.get_crit_damage(gs.get_player_damage()), "critical hit does crit damage")
+	check(neighbor._knockback.length() > 0.0 or neighbor.global_position.x > player.global_position.x + 30.0, "hits knock the neighbor back")
+	gs.crit_chance_override = 0.0
+	check(progress.combo == 1, "a hit starts a combo")
+	coins_b = gs.coins
+	for i in GameConfig.COMBO_COIN_EVERY - 1:
+		events.player_hit_landed.emit(neighbor, 1, false)
+	check(progress.combo == GameConfig.COMBO_COIN_EVERY and gs.coins == coins_b + GameConfig.COMBO_COINS, "combo pays coins every COMBO_COIN_EVERY hits")
+	progress._combo_timer = 0.0
+	await wait_frames(2)
+	check(progress.combo == 0, "combo ends after its window")
+
+	var p_hp: int = player.health.current_health
+	player.dodge()
+	await physics_frame
+	await physics_frame
+	check(player.is_rolling() and player.is_invulnerable(), "dodge roll gives i-frames")
+	player.take_damage(10, neighbor)
+	check(player.health.current_health == p_hp, "rolling through a hit takes no damage")
+	await wait_sec(GameConfig.DODGE_IFRAMES_SEC + 0.1)
+	player.take_damage(10, neighbor)
+	check(player.health.current_health == p_hp - 10, "after the roll hits land again")
+
+	# Dawn: the night report pays a star for each goal of the night; you wake up healed.
+	var report := {}
+	events.night_report_ready.connect(func(r: Dictionary) -> void: report.merge(r))
+	coins_b = gs.coins
+	tm.advance_phase()
+	await wait_frames(3)
+	check(report.get("night", 0) == 1 and report.stars[0], "night report after night 1")
+	check(int(report.coins) == int(report.star_count) * gs.get_night_star_coins(1) and gs.coins >= coins_b + int(report.coins), "night stars pay coins")
+	check(player.health.current_health == player.health.max_health, "you wake up at full health")
+	check(progress.goals.size() == GameConfig.GOALS_PER_DAY, "new goals every morning")
+
+	# Blood moon on night BLOOD_MOON_EVERY.
+	gs.day_number = GameConfig.BLOOD_MOON_EVERY
+	var base_ko: int = gs.get_neighbor_ko_reward()
+	tm.advance_phase()
+	await wait_frames(2)
+	check(gs.is_blood_moon(), "blood moon on night %d" % GameConfig.BLOOD_MOON_EVERY)
+	check(gs.get_neighbor_ko_reward() == base_ko * GameConfig.BLOOD_MOON_REWARD_MULT, "blood moon doubles fight rewards")
+	var normal_hp: int = GameConfig.NEIGHBOR_BASE_HP + GameConfig.NEIGHBOR_HP_PER_NIGHT * (gs.day_number - 1)
+	check(gs.get_neighbor_max_hp() == roundi(normal_hp * GameConfig.BLOOD_MOON_ENEMY_HP_MULT), "blood moon neighbor is tougher")
+	tm.advance_phase()
+	await wait_frames(2)
+
+	# Save v5: records, goals and golden flowers survive; no second dawn repair on load.
+	progress.paused = true
+	progress.records.best_combo = 42
+	plot.spots[3].stage = 5
+	plot.spots[3]._set_golden(true)
+	red_house.health.take_damage(30)
+	var hp_at_save: int = red_house.health.current_health
+	check(sm.save_game(), "save v5")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameConfig.SAVE_PATH))
+	check(int(saved.version) == GameConfig.SAVE_VERSION and saved.has("progress"), "save has version + progress")
+	check(sm.peek_save().get("day", 0) == gs.day_number, "title screen can peek at the save")
+	progress.reset()
+	tm.reset()
+	check(sm.load_game(), "load v5")
+	change_scene_to_file("res://scenes/main/main.tscn")
+	await wait_frames(6)
+	plot = get_first_node_in_group("red_plot")
+	red_house = get_first_node_in_group("red_house")
+	check(int(progress.records.best_combo) == 42, "records restored")
+	check(plot.spots[3].golden, "golden flower restored")
+	check(red_house.health.current_health == hp_at_save, "loading does not repair the house again")
+	progress.paused = true
 
 	print("Game over")
 	change_scene_to_file("res://scenes/main/main.tscn")

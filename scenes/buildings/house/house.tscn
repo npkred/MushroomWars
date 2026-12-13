@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/buildings/house/house.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/house_red.png" id="2_tex"]
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="3_health"]
+[ext_resource type="Script" path="res://scripts/components/night_light.gd" id="4_light"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(120, 36)
@@ -31,3 +32,12 @@ offset_top = -208.0
 offset_right = 60.0
 offset_bottom = -196.0
 show_percentage = false
+
+[node name="WindowLight" type="PointLight2D" parent="."]
+position = Vector2(0, -24)
+energy = 0.0
+color = Color(1, 0.72, 0.38, 1)
+texture_scale = 2.2
+script = ExtResource("4_light")
+base_energy = 1.1
+flicker = 0.06

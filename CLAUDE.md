@@ -38,6 +38,9 @@ showing the overworld and the flower-growing animation).
 - v0.4.0: world extended west (homestead), 4 buyable fields, watering feedback + hold E,
   trees/wood, village build lots, helpers (farmhand/woodcutter/guard) and the neighbor's
   minions. Save format v4.
+- v0.5.0: look and feel. Sky/ground/grass shaders, night lights, particles, sounds + music
+  (`Audio`), new HUD/theme/fonts/title, dodge roll, wind-ups, crits, knockback, combos,
+  golden flowers, daily goals + night stars + blood moon (`Progress`). Save format v5.
 - New art comes from the user's OpenToonz work: follow `docs/OPENTOONZ_PIPELINE.md`
   (raw exports in `art_source/exports/`, game-ready in `assets/`).
 - Next up: see `docs/ROADMAP.md`.
@@ -54,8 +57,9 @@ showing the overworld and the flower-growing animation).
   smoke test alone would miss.
 - `house.gd` is a `@tool` script (so the sprite anchors correctly in the editor);
   gameplay code in it is guarded by `Engine.is_editor_hint()`.
-- `TimeManager.begin()` does NOT emit day_started/night_started; those only fire on a real
-  phase change. That way, loading a save doesn't repeat the dawn repairs.
+- `TimeManager.begin()` DOES re-emit day_started/night_started (new game and load), with
+  `TimeManager.resuming == true` meanwhile. Dawn-only effects (autosave, house repair,
+  wake-up heal, new goals, night report, banners, stinger) must check `resuming`.
 - Commit the `*.gd.uid` and `*.import` files Godot creates (they keep references stable);
   never commit `.godot/`.
 - Interiors are rooms in the SAME world at x 2400/3800/5200 (decision 0007), not separate
@@ -74,3 +78,13 @@ showing the overworld and the flower-growing animation).
   `GameState.village` and `GameState.get_neighbor_helper_count()`.
 - Scripts run with `-s` (tests) compile before autoloads exist: no `Player`/`House`/etc.
   type hints in `tests/`. Don't `preload()` `UpgradeData` `.tres` in consts (decision 0003).
+- `Fx` is autoload-free on purpose (tests set `Fx.hit_stop_enabled = false`). Tests also pin
+  randomness: `GameState.crit_chance_override`, `golden_chance_override`, `Progress.paused`.
+- `Audio` turns itself off when headless (the dummy driver leaks a playback at exit).
+  Play sounds from `audio.gd` reacting to `Events`, not from gameplay scripts.
+- Hit flashes use `self_modulate`; `modulate` is for states (destroyed, wind-up glow).
+  `Fx.pop()` keeps the base scale in meta `base_scale`.
+- Max 16 PointLight2D can touch one canvas item (Compatibility renderer): keep lights few.
+- World text is drawn at 2x font size + scale 0.5 so it's crisp under the 2x camera.
+- Sounds come from `tools/make_sounds.py` (numpy + scipy); new art PNGs from
+  `make_placeholder_art.py` (it only appends new files; old ones stay byte-identical).

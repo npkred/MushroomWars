@@ -37,13 +37,21 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [x] Mushroom helpers (farmhand, woodcutter, guard) and the neighbor's minions
 - [x] Save format v4
 
-## v0.5: feel and feedback
-- [ ] Sound effects and music (Audio autoload)
-- [ ] Walk/attack animations
-- [ ] Damage numbers, screen shake on big hits
-- [ ] Damaged house sprites
-- [ ] Night sky art, lantern light around the player (PointLight2D)
-- [ ] Coin/flower icons in the HUD
+## v0.5.0: look and feel (DONE)
+- [x] Sound effects and music (Audio autoload, synthesized by `tools/make_sounds.py`)
+- [x] Walk waddle, idle breathing, shadows, dodge roll, afterimages
+- [x] Damage numbers, crits, knockback, screen shake, hit-stop, particles
+- [x] Animated sky, sun/moon, clouds, hills, grass, butterflies, fireflies, lamp posts, lantern
+- [x] New HUD (icons, chips, bars, day clock, goals, combo, banners, night report), new fonts + theme
+- [x] Daily goals, golden flowers, night stars, blood moon
+- [x] Title screen with sunset sky and bouncing logo
+- [x] Save format v5
+
+## v0.5.x: polish leftovers
+- [ ] Damaged house sprites (cracks as HP drops)
+- [ ] Real walk/attack frames from OpenToonz (replace the code waddle)
+- [ ] Settings menu: music/SFX volume sliders
+- [ ] Achievements screen from `Progress.records`
 
 ## v0.6: more to do
 - [ ] Upgrade huts (faster helpers, 2 helpers per hut), sprinkler building
@@ -77,3 +85,7 @@ Tick things off and move them to `CHANGELOG.md` when done.
   for a moment between huts.
 - Tree, hut, stall, tool and helper art is generated placeholder art.
 - No arrow ammo yet: the bow is balanced by its long cooldown and lower damage.
+- Sounds and music are synthesized placeholders; swap in real recordings any time
+  (same file names in `assets/audio/`).
+- Up to 16 lights can touch one thing (Compatibility renderer); adding many more
+  lamp posts close together would make some of them not light the ground.
