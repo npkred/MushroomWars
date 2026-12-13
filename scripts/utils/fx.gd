@@ -49,6 +49,19 @@ const BURSTS := {
 		"scale": [0.3, 0.6], "colors": [Color(1, 1, 1), Color(1, 0.95, 0.6, 0)], "additive": true, "spin": 200.0, "damping": 60.0},
 	&"build": {"tex": "puff", "amount": 18, "life": 0.8, "speed": [80.0, 200.0], "spread": 90.0, "direction": Vector2.UP,
 		"gravity": Vector2(0, 120), "scale": [0.3, 0.6], "colors": [Color(0.95, 0.88, 0.7, 0.9), Color(0.9, 0.85, 0.75, 0)], "damping": 140.0},
+	# v0.6 (B3 mayhem)
+	&"spores": {"tex": "puff", "amount": 22, "life": 1.1, "speed": [90.0, 300.0], "spread": 180.0, "gravity": Vector2(0, -25),
+		"scale": [0.3, 0.75], "colors": [Color(0.75, 1.0, 0.45, 0.95), Color(0.55, 0.35, 0.8, 0)], "damping": 260.0},
+	&"embers": {"tex": "spark", "amount": 14, "life": 0.55, "speed": [60.0, 170.0], "spread": 50.0, "direction": Vector2.UP,
+		"gravity": Vector2(0, -120), "scale": [0.25, 0.5], "colors": [Color(1, 0.85, 0.4), Color(1, 0.2, 0.1, 0)], "additive": true, "align": true, "damping": 40.0},
+	&"debris": {"tex": "petal", "amount": 16, "life": 0.8, "speed": [140.0, 330.0], "spread": 75.0, "direction": Vector2.UP,
+		"gravity": Vector2(0, 900), "scale": [0.3, 0.6], "colors": [Color(0.55, 0.45, 0.35), Color(0.45, 0.38, 0.3, 0)], "spin": 720.0},
+	&"ground_dust": {"tex": "puff", "amount": 26, "life": 0.75, "speed": [160.0, 380.0], "spread": 180.0, "gravity": Vector2(0, -20),
+		"scale": [0.3, 0.65], "colors": [Color(0.85, 0.78, 0.66, 0.85), Color(0.8, 0.75, 0.7, 0)], "damping": 420.0},
+	&"stars": {"tex": "twinkle", "amount": 14, "life": 0.8, "speed": [120.0, 300.0], "spread": 180.0, "gravity": Vector2(0, 260),
+		"scale": [0.4, 0.8], "colors": [Color(1, 0.95, 0.5), Color(1, 0.7, 0.2, 0)], "additive": true, "spin": 500.0, "damping": 120.0},
+	&"confetti": {"tex": "petal", "amount": 40, "life": 1.6, "speed": [200.0, 520.0], "spread": 70.0, "direction": Vector2.UP,
+		"gravity": Vector2(0, 520), "scale": [0.3, 0.55], "colors": [Color(1, 1, 1), Color(1, 1, 1, 0)], "spin": 900.0, "damping": 60.0, "hue": true},
 }
 
 static var _shrink_curve: Curve
@@ -104,10 +117,19 @@ static func afterimage(sprite: Sprite2D, tint: Color = Color(1.0, 0.55, 0.45, 0.
 	ghost.centered = sprite.centered
 	ghost.offset = sprite.offset
 	ghost.flip_h = sprite.flip_h
+	# Sprite sheets: keep the current frame instead of the whole sheet.
+	ghost.hframes = sprite.hframes
+	ghost.vframes = sprite.vframes
+	ghost.frame = sprite.frame
+	ghost.region_enabled = sprite.region_enabled
+	ghost.region_rect = sprite.region_rect
 	ghost.modulate = tint
 	ghost.z_as_relative = false
 	ghost.z_index = -1
+	# Leave the ghost in the world, not on the (moving) body or its rig.
 	var parent := sprite.get_parent().get_parent()
+	while parent is CollisionObject2D:
+		parent = parent.get_parent()
 	if parent == null:
 		return
 	parent.add_child(ghost)
@@ -151,6 +173,12 @@ static func burst(parent: Node, world_pos: Vector2, kind: StringName, tint: Colo
 	grad.set_color(0, cfg.colors[0] * tint)
 	grad.set_color(1, cfg.colors[1] * tint)
 	p.color_ramp = grad
+	if cfg.get("hue", false):
+		var hues := Gradient.new()
+		hues.colors = PackedColorArray([Color(1, 0.3, 0.3), Color(1, 0.85, 0.2), Color(0.3, 0.9, 0.4), Color(0.3, 0.6, 1), Color(0.9, 0.4, 1)])
+		hues.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
+		hues.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+		p.color_initial_ramp = hues
 	if cfg.get("additive", false):
 		var mat := CanvasItemMaterial.new()
 		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -247,5 +275,95 @@ static func hit_stop(seconds: float) -> void:
 	var tree := _tree()
 	if not hit_stop_enabled or tree == null or tree.paused:
 		return
-	Engine.time_scale = 0.05
-	tree.create_timer(seconds, true, false, true).timeout.connect(func() -> void: Engine.time_scale = 1.0)
+	_hit_stop_end_ms = maxi(_hit_stop_end_ms, Time.get_ticks_msec() + roundi(seconds * 1000.0))
+	_apply_time_scale()
+
+
+# --- v0.6 (B3 mayhem): slow-mo + screen flash -------------------------------------------
+
+## Real-time ends (Time.get_ticks_msec) of the running hit-stop / slow-mo. Both can
+## overlap: time runs at the slowest of the active ones, and back at 1.0 after.
+static var _hit_stop_end_ms: int = 0
+static var _slow_end_ms: int = 0
+static var _slow_scale: float = 1.0
+
+
+## Slows time to `time_scale` for `seconds` of REAL time (big KOs). Off in tests
+## (same switch as hit-stop) so they stay fast and deterministic.
+static func slow_mo(time_scale: float, seconds: float) -> void:
+	var tree := _tree()
+	if not hit_stop_enabled or tree == null or tree.paused:
+		return
+	var now := Time.get_ticks_msec()
+	_slow_scale = minf(time_scale, _slow_scale) if now < _slow_end_ms else time_scale
+	_slow_end_ms = maxi(_slow_end_ms, now + roundi(seconds * 1000.0))
+	_apply_time_scale()
+
+
+## Sets Engine.time_scale from the running hit-stop / slow-mo and, while one is
+## still running, checks again at the next end time. Timers count frame deltas,
+## which can drift from the wall clock: re-checking until both ends have passed
+## means time can never get stuck slowed down.
+static func _apply_time_scale() -> void:
+	var now := Time.get_ticks_msec()
+	var time_scale := 1.0
+	var next_end := 0
+	if now < _slow_end_ms:
+		time_scale = _slow_scale
+		next_end = _slow_end_ms
+	else:
+		_slow_scale = 1.0
+	if now < _hit_stop_end_ms:
+		time_scale = minf(time_scale, 0.05)
+		next_end = _hit_stop_end_ms if next_end == 0 else mini(next_end, _hit_stop_end_ms)
+	Engine.time_scale = time_scale
+	var tree := _tree()
+	if next_end > 0 and tree != null:
+		var wait := maxf(float(next_end - now) / 1000.0, 0.005)
+		tree.create_timer(wait, true, false, true).timeout.connect(_apply_time_scale)
+
+
+## Flashes the whole screen (strength = peak alpha 0..1). Needs a node in group
+## "screen_flash" with flash(color, strength, seconds) (the Mayhem director has one).
+static func flash(color: Color = Color.WHITE, strength: float = 0.5, seconds: float = 0.3) -> void:
+	var tree := _tree()
+	if tree == null:
+		return
+	var node := tree.get_first_node_in_group(&"screen_flash")
+	if node and node.has_method("flash"):
+		node.flash(color, strength, seconds)
+
+
+## A glowing ring that grows and fades on the ground (impacts, pickups).
+## Drawn flat like the ground (y squashed). z under characters unless `on_top`.
+static func ground_ring(parent: Node, world_pos: Vector2, radius: float, color: Color, seconds: float = 0.35, width: float = 10.0, on_top: bool = false) -> void:
+	if not is_instance_valid(parent):
+		return
+	var ring := _GroundRing.new()
+	ring.color = color
+	ring.width = width
+	ring.z_as_relative = false
+	ring.z_index = FX_Z if on_top else -6
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	ring.material = mat
+	parent.add_child(ring)
+	ring.global_position = world_pos
+	var tween := ring.create_tween()
+	tween.tween_property(ring, "radius", radius, seconds).from(radius * 0.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(ring, "modulate:a", 0.0, seconds).from(1.0).set_ease(Tween.EASE_IN)
+	tween.tween_callback(ring.queue_free)
+
+
+class _GroundRing extends Node2D:
+	var radius: float = 10.0:
+		set(v):
+			radius = v
+			queue_redraw()
+	var color: Color = Color.WHITE
+	var width: float = 10.0
+
+	func _draw() -> void:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))
+		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, color, width, true)
+		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(color, color.a * 0.35), width * 2.4, true)

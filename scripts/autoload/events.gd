@@ -105,3 +105,9 @@ signal powerup_collected(powerup_id: StringName)
 signal boss_spawned(boss: Node)
 signal boss_health_changed(current: int, maximum: int)
 signal boss_defeated
+
+## [B3 MAYHEM] A spectacle beat for sounds/effects (hook it in audio.gd). kinds:
+## &"ko_launch", &"ko_bounce", &"ko_poof", &"coin_land", &"powerup_drop", &"powerup_expire",
+## &"spore_bomb", &"boss_hulk", &"boss_step", &"boss_swipe", &"slam_windup", &"slam",
+## &"charge_windup", &"charge", &"boss_dazed", &"summon", &"enrage", &"boss_ko".
+signal mayhem_cue(kind: StringName, world_position: Vector2)
