@@ -619,6 +619,9 @@ func _run() -> void:
 
 	sm.delete_save()
 	paused = false
+	# Let one-shot timers started by the game-over screens run out, so none is
+	# still pending at exit ("ObjectDB instances leaked" warning).
+	await create_timer(1.0).timeout
 	print("")
 	if _failures.is_empty():
 		print("ALL SMOKE TESTS PASSED")
