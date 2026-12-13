@@ -3,6 +3,34 @@
 Short dated notes: what you did, what you learned, what's next. Newest on top.
 This is the memory of the project; write in it every session, even a single line.
 
+## 2026-12-13: v0.7.0 "Mushroom villages at war", the second swarm
+- Goal: faster progression, shorter days/nights, more to do, better menus, villages
+  instead of a lone mushroom, base building + fighting, guns. Built like v0.6: a lead
+  groundwork commit (faster numbers, village level + building levels in GameState,
+  WeaponData GUN + `Bullet`, `Combat.try_hit_red` / any-time targets, BuildSite lot
+  kinds, 21 new signals, save v7, slots `Main/Waves`, `Main/Fun`, `Main/TownMenu`) +
+  `docs/swarm/BRIEF_v07.md`, then 7 streams (G1 guns, G2 waves, V1 village, V2 defenses,
+  U1 UI, F1 fun, S1 audio) in worktrees (decision 0015).
+- Contract-first worked again. Merge conflicts only in append-only lists (the
+  building catalog's `PATHS`, new functions at the end of `combat.gd`): keep both sides.
+- Sound cues as names (`Events.sfx_cue(kind)`) agreed up front let S1 build every
+  sound before the sounds' triggers existed.
+- Lesson: in headless tests, frames are not time. Bullets move per physics frame and
+  some waits are a fraction of a second: wait with `t.wait_sec()`, not `wait_frames()`.
+- Lesson: in Godot 4.5 `set_global_position()` places the SCALED transform's origin:
+  `Fx.float_text()` set the scale first, so every float text was ~120 px off. Position first.
+- Lesson: shared hit code must know WHO hit. Villagers, guards and turrets went through
+  the player's `try_hit()` and shook the screen and fed the combo; `Combat.is_player()`
+  now gates the feel and `player_hit_landed`.
+- The suite got long (420 s timeout); `SMOKE_ONLY=75_fun` runs one section.
+- Lesson: a signal's position argument is a contract too. The player fires `gun_fired` at
+  the muzzle, three listeners looked for it at the feet: `Combat.is_player_shot()`.
+  Likewise the wave director read `GameState.blue_village_level`, a name that didn't exist
+  (`get_blue_village_level()`): `GameState.get(&"x")` hides typos, call the getter.
+- Balance: an idle player loses the Town Hall on night 1 even without waves (the neighbor
+  alone, ~33 s); with waves the Town Hall got 300 HP so night 1 stays about as hard as before.
+- Next: a balance pass from real play (economy curve, wave sizes vs defenses), see ROADMAP v0.7.x.
+
 ## 2026-12-13: v0.6.0, the swarm build
 - Goal: "hyper realistic graphics, trollface-style faces, fun and addictive like
   an old Miniclip game". Built by 8 parallel stream agents (A1-A4 art, B1-B4

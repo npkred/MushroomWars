@@ -2,7 +2,8 @@
 
 Since v0.6 almost all game art is **pre-rendered** by Python tools in `tools/`
 (numpy, scipy, PIL): lit, textured "3D" sprites with a thin dark outline, and
-rage-comic "troll" faces on the mushrooms (decision 0014). The older art (cut from
+rage-comic "troll" faces on the mushrooms (decision 0014). v0.7 added six more tools
+(guns, raiders, village, defenses, fun, UI icons) built on the same renderers and sun. The older art (cut from
 the sketch video, or placeholders) is listed further down; most of it is unused now.
 **Making new art in OpenToonz:** see [`OPENTOONZ_PIPELINE.md`](OPENTOONZ_PIPELINE.md).
 Raw art goes in `art_source/`, game-ready art in `assets/`.
@@ -37,7 +38,13 @@ Raw art goes in `art_source/`, game-ready art in `assets/`.
 | `tools/render_terrain.py` | `sprites/terrain/` | `python3 tools/render_terrain.py [mask grass dirt cobble soil clouds]` | ~1 min |
 | `tools/render_mayhem.py` | `sprites/mayhem/` (power-ups, `rays.png`) | `python3 tools/render_mayhem.py` | < 1 s |
 | `tools/make_medal_art.py` | `sprites/ui/medals/<tier>_<icon>.png` (192 px, one per tier/icon pair in `MedalCatalog`) | `python3 tools/make_medal_art.py [--sheet out.png]` | ~6 s |
-| `tools/make_sounds.py` | `audio/sfx/*.wav`, `audio/music/{day,night,boss,menu}.wav`; rewrites the `TRIM` table in `scripts/autoload/audio.gd` | `python3 tools/make_sounds.py [names...] [--report] [--sheet DIR]` | ~9 s |
+| `tools/make_sounds.py` | `audio/sfx/*.wav`, `audio/music/{day,night,boss,menu,siege}.wav`; rewrites the `TRIM` table in `scripts/autoload/audio.gd` | `python3 tools/make_sounds.py [names...] [--report] [--sheet DIR]` | ~12 s |
+| `tools/render_guns.py` (v0.7) | `sprites/weapons/hd/guns/` + `sprites/weapons/hd/fx/`; writes each gun's `grip` / `muzzle` / `eject` into `data/weapons/<id>.tres` | `python3 tools/render_guns.py [guns] [fx] [--preview DIR]` | ~10 s |
+| `tools/render_raiders.py` (v0.7) | `sprites/characters/hd/raider_*.png` (imports `render_characters.py`) | `python3 tools/render_raiders.py [--only raider_grunt] [--frames idle_a windup] [--preview DIR]` | ~40 s |
+| `tools/render_village.py` (v0.7) | `sprites/village/hd/` (hut/home/armory/stall levels + ruins, locked and defense lots, board, blue camp decor), `sprites/buildings/hd/house_red_lv<2..5>*` (imports `render_buildings.py`) | `python3 tools/render_village.py [home lot ...] [--preview]` (`RENDER_WORKERS=n`) | ~3-4 min |
+| `tools/render_defenses.py` (v0.7) | `sprites/defenses/` + `sprites/defenses/hd/`; the generated block in `scenes/village/defenses/defense_art.gd` (full runs only) | `python3 tools/render_defenses.py [turret mortar ...] [--preview DIR]` | ~1-2 min |
+| `tools/render_fun.py` (v0.7) | `sprites/fun/` + `sprites/fun/hd/`, `sprites/characters/hd/goblin.png`, the v0.7 medal badges in `sprites/ui/medals/` | `python3 tools/render_fun.py [goblin crate parachute target range plane medal] [--preview DIR]` | ~1-2 min |
+| `tools/make_ui_art.py` (v0.7) | `sprites/ui/hd/*.png` (menu/HUD icons) | `python3 tools/make_ui_art.py [--sheet out.png]` | seconds |
 
 ### Characters (`render_characters.py`)
 Ray-marched SDF mushrooms: soft shadows, AO, glowing cap edges, bumpy cap with raised
@@ -49,6 +56,11 @@ expressions in `paint_face(style, expr)`.
 | `player.png`, `neighbor.png`, `helper_red.png`, `helper_blue.png`, `shopkeeper.png` | 1760x144 | 11 of 160x144, one row | (80, 140) |
 | `boss_mega_blue.png` | 3520x320 | 10 of 352x320 (no roll) | (176, 314) = `SHEET_FEET` in `boss_brain.gd` |
 | `portrait_player.png`, `portrait_neighbor.png`, `portrait_player_strike.png`, `portrait_neighbor_windup.png` | 480x432 | single image for menus (the title uses the two idle ones; the strike/windup ones are spare) | (240, 420) |
+
+v0.7 added villagers to this tool: `villager_red_1..6.png` and `villager_blue_1..3.png` (same
+11-frame layout; new face styles cheery / sleepy / toothy / elder / derp; hats: straw, flower,
+top hat, beanie, helmet; windup = cheer pose, strike = aim pose). Rerender one with
+`python3 tools/render_characters.py --only villager_red_1`.
 
 Frames: 0 idle_a, 1 idle_b (eyebrow waggle), 2-5 walk, 6 windup, 7 strike (boss: slam),
 8 hurt, 9 KO, 10 roll. Faces: `smug` (idle/walk), `smug_b`, `rage` (windup/strike),
@@ -104,6 +116,73 @@ contact shadows, spec, leaf/petal translucency), 2-4x supersampled.
 - `assets/shaders/terrain.gdshader` blends them by the mask in one pass, in world space,
   with anti-tiling. The sky is `overworld_sky.gdshader` (fully procedural).
 
+### Guns and gun effects (`render_guns.py`, v0.7)
+Built on `render_props.py`'s deferred renderer.
+- `weapons/hd/guns/<id>.png`: the held gun, pointing right, stock/grip at the left edge, 2x
+  (shown at 0.5). `<id>_icon.png`: 96x96 shop/HUD icon. `minigun_spin.png`: 4 frames with
+  the barrels turned. Ids: `pistol shotgun smg rifle rocket minigun` (these paths are fixed
+  by the `.tres` files; villagers' guns reuse them).
+- `weapons/hd/fx/`: `flash_small`, `flash_big`, `flash_rocket` (3 frames each, muzzle at the
+  left-centre of a frame), `casing`, `shell`, `rocket`, `rocket_flame`, `explosion_fire` +
+  `explosion_smoke` (12 frames each, 3840x320 at 2x, same canvas: fire over smoke; blast
+  centre = `EXPLOSION_ANCHOR` (160, 250), shared with `gun_fx.gd`), `scorch` (centred),
+  `crosshair` (hotspot = centre).
+- The tool writes each gun's rig (`grip`, `muzzle`, `eject` in texture px) into its `.tres`.
+
+### Raiders (`render_raiders.py`, v0.7)
+Imports A1's mushroom model, light rig, face painter and ray marcher and adds gear as SDF parts.
+- `characters/hd/raider_{grunt,gunner,bomber,shield,shield_broken}.png`: one row of 10 frames
+  of 160x144, feet at (80, 140) (no roll frame). Gunner: windup = aiming, strike = firing.
+  Bomber: windup/strike = fuse about to blow.
+- `characters/hd/raider_blaster.png` (96x48, grip at (22, 30); the neighbor's gun) and
+  `raider_bomb.png` (64x64, bottom-centre; the dropped bomb).
+- Faces: brute, sniper, maniac, stoic (original rage-comic grins). Raider FX (laser, shot glow,
+  fuse spark, bomb blast) are drawn in code (`scenes/characters/raider/fx/`).
+
+### Village (`render_village.py`, v0.7)
+Uses `render_buildings.py` as a library (buildings: bottom-centre + `_glow` + `_shadow`;
+lots/props: shadow baked, centred).
+- `village/hd/`: `mushroom_home`, `armory`, `hut_{farmhand,woodcutter,guard}`, `market_stall`
+  each with `_lv2`, `_lv3`, `_ruin` (BuildSite picks `<texture>_lv<N>` / `_ruin` itself and
+  falls back to lower levels); `lot_locked_<2..5>`, `lot_defense`, `lot_defense_locked_<2..5>`;
+  `town_hall_board`; blue camp decor `blue_{banner,campfire,tower,fence,totem}`.
+- `buildings/hd/house_red_lv<2..5>.png` (+ `_dmg1`, `_dmg2`): the Town Hall per village level
+  (the ruin is shared). `house.gd` picks them by `GameState.village_level`.
+- Damage on village buildings is a shader (`scenes/village/build_site/building_damage.gdshader`: cracks + soot by HP)
+  plus smoke/fire particles, not extra PNGs.
+
+### Defenses (`render_defenses.py`, v0.7)
+Uses `render_buildings.py` (same SDF ray marcher and sun), camera tilt 30 degrees like the lots.
+- `defenses/<id>.png`: 256 px menu portrait (`BuildingData.texture`).
+- `defenses/hd/<id>.png`, `<id>_l2.png`, `<id>_l3.png`: the base per level as BuildSite shows
+  it (bottom-centre) + `_shadow` (centred) + `_glow`. Barricade also `_dmg` per level and
+  `barricade_wreck.png`.
+- `defenses/hd/turret_head_l<N>.png` (24-frame azimuth sheets, + `_glow`), `mortar_tube_l<N>.png`
+  (16 frames): frame k = 360 x k / N degrees (0 = right, N/4 = toward the viewer).
+- fx: `muzzle_flash`, `mortar_shell`, `casing`, `spark_bolt`.
+- A full run rewrites the generated constants in `scenes/village/defenses/defense_art.gd`
+  (frame sizes, offsets, muzzle and orb positions): rerun after changing geometry.
+
+### Fun (`render_fun.py`, v0.7)
+Reuses `render_characters.py` (the goblin), `render_buildings.py` (props, booth) and
+`make_medal_art.py` (badges).
+- `fun/hd/`: `crate`, `crate_open`, `crate_lid` (+ `crate_shadow`), `parachute`, `plane_shadow`
+  (centred, black + alpha), `target_{bullseye,blue,friend,gold}` + `_hit` (stick base =
+  bottom-centre), `target_range` (+ `_shadow`, `_glow`, `_ledge`, `_counter`: same canvas).
+  `fun/target_range.png`: 1x booth for menus.
+- `characters/hd/goblin.png`: 11-frame CharacterLook sheet (`character = &"goblin"` is set in
+  the goblin scene; it is not in `CharacterLook.CHARACTERS`).
+- `ui/medals/<tier>_{gun,turret,waves,castle,goblin,crate,target}.png`: the v0.7 badges.
+  `make_medal_art.py` doesn't know these icons: after rerunning it, run
+  `python3 tools/render_fun.py medal`.
+
+### UI icons (`make_ui_art.py`, v0.7)
+Flat parts on a 4x canvas, bevelled from a distance field, lit by the game's sun, glossy,
+ink outline + drop shadow; no randomness. `ui/hd/`: `coin`, `wood`, `lock`, `villager`, `town`,
+`swords`, `ammo`, `gear`, `tab_{guns,melee,hero,farm,town}`, one `up_*` icon per shop upgrade
+(`walls thorns fertilizer harvest quality fields watering muscles boots`; the shop maps
+upgrade ids to them in `shop_menu.gd`).
+
 ### Medals, power-ups, sounds
 - Medal badges (`ui/medals/`, 40 files): pre-lit metal (bronze plain rim, silver milled,
   gold scalloped, platinum star plate), enamel centre, embossed icon. Rerun after adding a
@@ -114,6 +193,13 @@ contact shadows, spec, leaf/petal translucency), 2-4x supersampled.
   brass, FM bells, a circular step sequencer so loops are seamless). Each sound has a
   loudness target; the tool measures every file and fails on clipping, NaNs, clicks or
   loop seams. Replace any file with a real recording of the same name.
+- v0.7 sounds (section "v0.7 SFX (stream S1)" in the tool): 108 more sfx files (71 sounds,
+  many with 2-6 takes `name_2.wav`... picked round-robin by `audio.gd`'s `VARIANTS`): one
+  sound per gun id, reloads, impacts per surface, three explosion sizes + debris, defenses,
+  waves, village, fun and UI cues. New music `siege.wav` (D minor, 152 BPM, 25.3 s seamless
+  loop) for nights with waves. Existing files are unchanged by a full rerun. A new
+  `sfx_cue` kind needs a row in `CUE_SOUNDS`, a new gun id one in `GUN_SOUNDS` (else a
+  keyword guess).
 
 ## Old art (v0.1-v0.5)
 ### Still used
@@ -226,7 +312,7 @@ Replace any of them with real recordings using the same file name.
 - Keep transparent backgrounds (PNG with alpha) and a thin near-black outline.
 
 ## Wanted next (art to-do)
-- Upgraded house looks (walls, thorny fence)
+- Upgraded house looks for Sturdy Walls / Thorny Fence (the Town Hall levels have their own art since v0.7)
 - Arrow hit / sword slash effects (still particles + a polygon flash)
-- UI icons for each upgrade (`UpgradeData.icon` is ready for them)
+- Bigger blue-camp buildings for his higher village levels (only decor changes now)
 - Delete the unused old art listed above
