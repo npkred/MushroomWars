@@ -20,6 +20,7 @@ const HERO_TOP := 580.0
 @onready var medals_button: BouncyButton = %MedalsButton
 @onready var how_to_button: BouncyButton = %HowToButton
 @onready var quit_button: BouncyButton = %QuitButton
+@onready var settings_button: BouncyButton = %SettingsButton
 @onready var version_label: Label = %VersionLabel
 @onready var records_panel: PanelContainer = %Records
 @onready var hero: TextureRect = %Hero
@@ -39,6 +40,7 @@ var _t: float = 0.0
 var _vs: Label
 var _sky_mat: ShaderMaterial
 var _leaving: bool = false
+var _sticker: Control
 
 
 func _ready() -> void:
@@ -64,10 +66,12 @@ func _ready() -> void:
 	new_game_button.pressed.connect(_on_new_game)
 	medals_button.pressed.connect(_open_medals)
 	how_to_button.pressed.connect(_open_how_to)
+	settings_button.pressed.connect(_open_settings)
 	quit_button.pressed.connect(get_tree().quit)
 	logo.poked.connect(func() -> void: Medals.bump("logo_pokes"))
 	version_label.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.0.0")
 	_build_records()
+	_add_new_sticker()
 	play_button.grab_focus()
 	Audio.play_music(&"menu")
 	_intro()
@@ -84,6 +88,8 @@ func _process(delta: float) -> void:
 	_vs.scale = Vector2(pulse, pulse)
 	_vs.rotation = sin(_t * 1.9) * 0.08
 	tagline.modulate.a = 0.85 + 0.15 * sin(_t * 2.0)
+	if _sticker:
+		_sticker.queue_redraw()
 	# (The sky's clouds drift on their own; panning it would slide the mountains.)
 
 
@@ -92,6 +98,7 @@ func _style_buttons() -> void:
 	MetaStyle.style_button(new_game_button, MetaStyle.WOOD.lightened(0.15), 30, 18)
 	MetaStyle.style_button(medals_button, MetaStyle.YELLOW, 34, 20)
 	MetaStyle.style_button(how_to_button, MetaStyle.BLUE, 34, 20)
+	MetaStyle.style_button(settings_button, MetaStyle.PURPLE, 34, 20)
 	MetaStyle.style_button(quit_button, MetaStyle.RED, 34, 20)
 
 
@@ -231,7 +238,7 @@ func _record_block(row: HBoxContainer, tier: StringName, icon: StringName, capti
 ## Buttons pop in one after another (BouncyButton springs back from a small scale).
 func _intro() -> void:
 	var i := 0
-	for item: Control in [play_button, new_game_button, medals_button, how_to_button, quit_button, records_panel]:
+	for item: Control in [play_button, new_game_button, medals_button, how_to_button, settings_button, quit_button, records_panel]:
 		if not item.visible:
 			continue
 		item.modulate.a = 0.0
@@ -256,6 +263,41 @@ func _open_medals() -> void:
 func _open_how_to() -> void:
 	var screen := HowToPlay.create()
 	screen.closed.connect(how_to_button.grab_focus)
+	popups.add_child(screen)
+
+
+## A spinning "NEW!" starburst next to the logo: what v0.7 added.
+func _add_new_sticker() -> void:
+	var sticker := Control.new()
+	sticker.name = "NewSticker"
+	sticker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sticker.position = Vector2(1330, 250)
+	add_child(sticker)
+	move_child(sticker, logo.get_index() + 1)
+	sticker.draw.connect(func() -> void:
+		var pulse := 1.0 + 0.06 * sin(_t * 5.0)
+		sticker.draw_set_transform(Vector2.ZERO, 0.18 + sin(_t * 1.7) * 0.05, Vector2(pulse, pulse))
+		var star := PackedVector2Array()
+		for i in 28:
+			star.append(Vector2.from_angle(_t * 0.4 + TAU * i / 28.0) * (96.0 if i % 2 == 0 else 80.0))
+		sticker.draw_colored_polygon(star, MetaStyle.INK)
+		var inner := PackedVector2Array()
+		for p in star:
+			inner.append(p * 0.9)
+		sticker.draw_colored_polygon(inner, MetaStyle.YELLOW)
+		sticker.draw_circle(Vector2.ZERO, 62.0, MetaStyle.GOLD.lightened(0.2))
+		for row in [["NEW!", -18.0, 40, MetaStyle.RED], ["GUNS +", 14.0, 24, MetaStyle.INK], ["TOWNS", 40.0, 24, MetaStyle.INK]]:
+			var fs: int = row[2]
+			if row[0] == "NEW!":
+				sticker.draw_string_outline(MetaStyle.TITLE_FONT, Vector2(-90, row[1]), row[0], HORIZONTAL_ALIGNMENT_CENTER, 180, fs, 8, MetaStyle.INK)
+			sticker.draw_string(MetaStyle.TITLE_FONT, Vector2(-90, row[1]), row[0], HORIZONTAL_ALIGNMENT_CENTER, 180, fs, row[3])
+		sticker.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
+	_sticker = sticker
+
+
+func _open_settings() -> void:
+	var screen := SettingsPanel.create()
+	screen.closed.connect(settings_button.grab_focus)
 	popups.add_child(screen)
 
 

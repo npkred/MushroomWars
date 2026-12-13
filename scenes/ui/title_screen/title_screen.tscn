@@ -160,25 +160,32 @@ script = ExtResource("8_bouncy")
 [node name="Row" type="HBoxContainer" parent="Menu"]
 layout_mode = 2
 alignment = 1
-theme_override_constants/separation = 18
+theme_override_constants/separation = 14
 
 [node name="MedalsButton" type="Button" parent="Menu/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(250, 72)
+custom_minimum_size = Vector2(200, 72)
 layout_mode = 2
 text = "MEDALS"
 script = ExtResource("8_bouncy")
 
 [node name="HowToButton" type="Button" parent="Menu/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(290, 72)
+custom_minimum_size = Vector2(260, 72)
 layout_mode = 2
 text = "HOW TO PLAY"
 script = ExtResource("8_bouncy")
 
+[node name="SettingsButton" type="Button" parent="Menu/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 72)
+layout_mode = 2
+text = "SETTINGS"
+script = ExtResource("8_bouncy")
+
 [node name="QuitButton" type="Button" parent="Menu/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 72)
+custom_minimum_size = Vector2(150, 72)
 layout_mode = 2
 text = "QUIT"
 script = ExtResource("8_bouncy")
@@ -211,7 +218,7 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(1, 1, 1, 0.8)
 theme_override_font_sizes/font_size = 20
-text = "WASD move  -  E interact  -  Space attack  -  Shift roll  -  Esc pause  -  M mute  -  F11 fullscreen"
+text = "WASD move  -  Mouse aim  -  Click/Space attack  -  R reload  -  1-6 weapons  -  Shift roll  -  E interact  -  T town  -  Esc pause"
 horizontal_alignment = 1
 
 [node name="VersionLabel" type="Label" parent="."]
