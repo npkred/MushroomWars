@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scenes/characters/player/player.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/hd/player.png" id="2_tex"]
@@ -7,6 +7,9 @@
 [ext_resource type="Script" path="res://scripts/components/body_animator.gd" id="4_body"]
 [ext_resource type="Script" path="res://scripts/components/shake_camera.gd" id="5_cam"]
 [ext_resource type="Script" path="res://scripts/components/night_light.gd" id="6_light"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fx/light.png" id="8_light"]
+[ext_resource type="Script" path="res://scenes/combat/gun/gun_overlay.gd" id="9_overlay"]
+[ext_resource type="Script" path="res://scenes/combat/gun/gun_cursor.gd" id="10_cursor"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_frame0"]
 atlas = ExtResource("2_tex")
@@ -55,6 +58,17 @@ position = Vector2(0, 0)
 scale = Vector2(0.5, 0.5)
 centered = false
 
+[node name="MuzzleFlash" type="Sprite2D" parent="WeaponPivot/WeaponSprite"]
+visible = false
+centered = false
+
+[node name="MuzzleLight" type="PointLight2D" parent="WeaponPivot"]
+enabled = false
+color = Color(1, 0.78, 0.45, 1)
+energy = 0.0
+texture = ExtResource("8_light")
+texture_scale = 0.9
+
 [node name="AttackFx" type="Polygon2D" parent="WeaponPivot"]
 position = Vector2(36, 0)
 color = Color(1, 0.94, 0.55, 0.85)
@@ -93,3 +107,9 @@ offset_top = -80.0
 offset_right = 26.0
 offset_bottom = -72.0
 show_percentage = false
+
+[node name="GunOverlay" type="Node2D" parent="."]
+script = ExtResource("9_overlay")
+
+[node name="GunCursor" type="Node" parent="."]
+script = ExtResource("10_cursor")

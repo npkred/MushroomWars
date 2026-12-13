@@ -145,3 +145,48 @@ static func _apply_hit(body: Node, damage: int, attacker: Node, crit: bool, from
 		Fx.burst(fx_parent, body_2d.global_position + height + lift, &"crit" if crit else &"hit")
 		Fx.damage_number(fx_parent, body_2d.global_position + lift, damage, crit)
 	Events.player_hit_landed.emit(body, damage, crit)
+
+
+# --- v0.7 [G1 GUNS] (new functions only) ------------------------------------------
+
+## A hit from YOUR side with the feel chosen by the caller (bullets): like
+## try_hit(..., quiet = true), but shake and hit-stop are passed in, because an
+## SMG lands ten hits a second (try_hit's full shake + hit-stop on each one
+## would freeze and rattle the screen non-stop). Night only, except any-time targets.
+static func try_hit_feel(body: Node, damage: int, attacker: Node, crit: bool, from: Vector2, knockback: float, shake_amount: float, hit_stop_sec: float) -> bool:
+	body = target_of(body)
+	if not can_hit_now(body, attacker):
+		return false
+	_apply_hit(body, damage, attacker, crit, from, knockback)
+	if shake_amount > 0.0:
+		Fx.shake(shake_amount)
+	if hit_stop_sec > 0.0:
+		Fx.hit_stop(hit_stop_sec)
+	return true
+
+
+## Like blast(), for your explosions (rockets): also hits any-time targets
+## (goblin, practice targets, crates; by day too) and `direct`, the thing the
+## rocket hit (e.g. the blue house, which blast() skips), at full damage.
+## Returns how many got hit.
+static func blast_all(center: Vector2, radius: float, damage: int, knockback: float, attacker: Node, direct: Node = null) -> int:
+	var hits := blast(center, radius, damage, knockback, attacker)
+	var tree := Engine.get_main_loop() as SceneTree
+	var done := {}
+	for node in tree.get_nodes_in_group(ANY_TIME_GROUP):
+		var body := node as Node2D
+		if body == null or body.is_in_group("enemy") and TimeManager.is_night():
+			continue  # blast() already hit it
+		if not body.visible or not can_hit_now(body, attacker):
+			continue
+		var dist := body.global_position.distance_to(center)
+		if dist > radius:
+			continue
+		done[body] = true
+		_apply_hit(body, damage, attacker, true, center, knockback * lerpf(1.0, 0.55, dist / radius))
+		hits += 1
+	direct = target_of(direct)
+	if direct != null and not done.has(direct) and not direct.is_in_group("enemy") and can_hit_now(direct, attacker):
+		_apply_hit(direct, damage, attacker, true, center, knockback)
+		hits += 1
+	return hits
