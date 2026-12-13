@@ -1039,6 +1039,67 @@ const _V09_RUN_SECTION := true
 
 # --- v0.9 [VS] local co-op / versus: add below ---
 const _V09_VS_SECTION := true
+## Co-op: player 2 is a Buddy (scenes/coop/buddy/), a second red mushroom.
+## Its max HP = the player's (upgrades, perks and buffs included) x this.
+const BUDDY_HP_MULT := 1.0
+## Seconds a knocked-out buddy waits before popping up in front of the Town Hall.
+const BUDDY_RESPAWN_SEC := 5.0
+## Where the buddy appears next to player 1 (joining, going through a door) and
+## next to the Town Hall spawn point (respawn).
+const BUDDY_SPAWN_OFFSET := Vector2(54, 8)
+const BUDDY_RESPAWN_OFFSET := Vector2(64, 18)
+## Pad aim assist of the buddy: cone (degrees either side of the aim) and reach
+## (x the weapon's reach). Player 1's keyboard assist is GUN_AIM_ASSIST_DEG.
+const BUDDY_AIM_ASSIST_DEG := 28.0
+const BUDDY_AIM_ASSIST_RANGE := 1.0
+## Melee swings and bow shots also snap to an enemy this close to the aim line.
+const BUDDY_MELEE_ASSIST_DEG := 40.0
+## Fallback look (until the ID stream's "buddy" sheet exists): the player sheet with
+## its red cap hue-shifted to yellow-orange (buddy_cap.gdshader).
+const BUDDY_CAP_HUE_SHIFT := 0.105
+## Name tags over the heads in a 2-player game.
+const P1_TAG_COLOR := Color(1.0, 0.42, 0.36)
+const P2_TAG_COLOR := Color(1.0, 0.8, 0.26)
+const P2_BLUE_TAG_COLOR := Color(0.5, 0.74, 1.0)
+## A pad button press counts as "player 2 joins" (A / START on a free pad).
+const P2_JOIN_BUTTONS: Array[int] = [JOY_BUTTON_A, JOY_BUTTON_START]
+## Versus: player 2 drives the blue neighbor at night (scenes/coop/versus/neighbor_pilot.gd).
+## Walk speed x (the AI's NEIGHBOR_SPEED is slower than you on purpose).
+const VS_NEIGHBOR_SPEED_MULT := 1.2
+## P2's melee: wind-up = the AI's (GameState.get_neighbor_windup_sec()) x this, hit
+## circle radius, cooldown after the last swing of a combo, push.
+const VS_WINDUP_MULT := 0.7
+const VS_SWING_REACH := 48.0
+const VS_ATTACK_COOLDOWN := 0.5
+const VS_SWING_KNOCKBACK := 220.0
+## Pressing attack again within this window after a landed swing chains a quick
+## follow-up (DUEL_COMBO_WINDUP_SEC tell), up to VS_COMBO_HITS swings in a row.
+const VS_COMBO_WINDOW_SEC := 0.6
+const VS_COMBO_HITS := 3
+## Button presses made while busy (a tell, a roll) wait this long to happen.
+const VS_INPUT_BUFFER_SEC := 0.22
+const VS_DODGE_COOLDOWN := 1.2
+## Spore bomb (LB / special): cooldown, how far it flies when nobody is in the aim
+## cone, and the cone (degrees) in which it homes in on a red target.
+const VS_BOMB_COOLDOWN := 6.0
+const VS_BOMB_THROW_RANGE := 260.0
+const VS_BOMB_ASSIST_DEG := 35.0
+## Gun (from the night he has one, RB toggles it): a short laser tell, then the burst.
+const VS_GUN_AIM_SEC := 0.35
+const VS_GUN_COOLDOWN := 1.6
+const VS_GUN_ASSIST_DEG := 18.0
+## By day his AI farms; P2 may walk him around: the AI takes over again after this
+## many seconds without P2 input.
+const VS_DAY_HANDBACK_SEC := 4.0
+## Versus scoring (P2 = blue): points for knocking out player 1, wrecking a
+## village building, flattening the Town Hall; player 1 scores per neighbor KO.
+const VS_POINTS_P1_KO := 100
+const VS_POINTS_WRECK := 50
+const VS_POINTS_TOWN_HALL := 500
+const VS_POINTS_NEIGHBOR_KO := 100
+## Split screen: P2's half is the right one; a dark seam this wide between them.
+const SPLIT_SEAM_PX := 6.0
+const SPLIT_SEAM_COLOR := Color(0.06, 0.04, 0.03)
 
 # --- v0.9 [ONB] tutorial + HUD reveal: add below ---
 const _V09_ONB_SECTION := true

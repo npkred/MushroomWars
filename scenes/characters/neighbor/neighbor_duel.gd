@@ -57,6 +57,8 @@ var _lunge_dir: Vector2 = Vector2.RIGHT
 var _lunge_left: float = 0.0
 var _lunge_hit: bool = false
 var _throw_target: Node2D = null
+## v0.9 [VS]: where player 2's bomb lands (INF = at _throw_target, the AI's throw).
+var _throw_point: Vector2 = Vector2.INF
 var _combo_left: int = 0
 var _in_combo: bool = false
 var _strafing: bool = false
@@ -138,6 +140,7 @@ func stop_moves() -> void:
 	move = Move.NONE
 	_iframes = 0.0
 	_throw_target = null
+	_throw_point = Vector2.INF
 	_clear_telegraph()
 
 
@@ -513,13 +516,18 @@ func _recover() -> void:
 # --- Spore bomb ----------------------------------------------------------------------------
 
 func _start_throw(target: Node2D) -> void:
+	_throw_target = target
+	_begin_throw(target.global_position)
+
+
+## The throw's wind-up, facing `toward` (v0.9 [VS]: split out of _start_throw for player 2).
+func _begin_throw(toward: Vector2) -> void:
 	move = Move.THROW
 	_move_time = GameConfig.DUEL_BOMB_WINDUP_SEC
-	_throw_target = target
 	body.velocity = Vector2.ZERO
 	end_combo()
 	var sprite := body.sprite
-	sprite.flip_h = target.global_position.x < body.global_position.x
+	sprite.flip_h = toward.x < body.global_position.x
 	if body._look:
 		body._look.force_pose(CharacterLook.Pose.WINDUP, _move_time)
 	_set_animator(true)
@@ -539,15 +547,19 @@ func _throw_step(delta: float) -> void:
 		return
 	var target := _throw_target
 	_throw_target = null
+	var point := _throw_point
+	_throw_point = Vector2.INF
 	_end_body_move()
 	move = Move.NONE
 	_bomb_cooldown = GameState.get_neighbor_bomb_cooldown() * cooldown_mult()
 	_gap = GameConfig.DUEL_MOVE_GAP_SEC
-	if not _player_ok(target):
-		return
-	var land: Vector2 = target.global_position
-	if "velocity" in target:
-		land += (target.get("velocity") as Vector2).limit_length(GameConfig.PLAYER_SPEED) * GameConfig.DUEL_BOMB_LEAD_SEC
+	var land: Vector2 = point  # v0.9 [VS]: player 2 picked the spot
+	if point == Vector2.INF:
+		if not _player_ok(target):
+			return
+		land = target.global_position
+		if "velocity" in target:
+			land += (target.get("velocity") as Vector2).limit_length(GameConfig.PLAYER_SPEED) * GameConfig.DUEL_BOMB_LEAD_SEC
 	land = land.clamp(GameConfig.WALK_AREA.position, GameConfig.WALK_AREA.end)
 	var facing := -1.0 if body.sprite.flip_h else 1.0
 	var bomb := SPORE_BOMB.new()
@@ -600,9 +612,10 @@ func _steam(delta: float) -> void:
 
 # --- Helpers -------------------------------------------------------------------------------------
 
-## May he use a trick right now? (Night, plain neighbor, fighting, awake.)
+## May he use a trick right now? (Night, plain neighbor, fighting, awake; v0.9: not
+## while player 2 drives him, his tricks are player 2's buttons then.)
 func _can_act() -> bool:
-	return body.boss == null and body.visible and body.is_physics_processing() \
+	return body.boss == null and not body.is_piloted() and body.visible and body.is_physics_processing() \
 		and not GameState.is_game_over and TimeManager.is_night() \
 		and body.state in [Neighbor.State.MARCH, Neighbor.State.ATTACK_HOUSE, Neighbor.State.CHASE_PLAYER]
 
@@ -684,3 +697,26 @@ func _clear_telegraph() -> void:
 	if is_instance_valid(_telegraph):
 		_telegraph.queue_free()
 	_telegraph = null
+
+
+# --- v0.9 [VS] player 2's buttons (neighbor_pilot.gd; versus only) ------------------------
+
+## Player 2 pressed dodge: roll along `dir` (same roll, i-frames and tell as his AI's);
+## `cooldown` replaces his AI's dodge cooldown. True = rolling.
+func player_roll(dir: Vector2, cooldown: float) -> bool:
+	if move != Move.NONE or _dodge_cooldown > 0.0 or body.boss != null or not body.visible:
+		return false
+	_start_roll((dir if dir.length() > 0.01 else Vector2.RIGHT).normalized())
+	_dodge_cooldown = cooldown
+	return true
+
+
+## Player 2 pressed special: lob a spore bomb at `point` (his AI's wind-up, bomb and
+## ground ring). True = throwing.
+func player_throw(point: Vector2) -> bool:
+	if move != Move.NONE or body.boss != null or not body.visible:
+		return false
+	_throw_target = null
+	_throw_point = point
+	_begin_throw(point)
+	return true
