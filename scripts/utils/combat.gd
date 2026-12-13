@@ -34,6 +34,9 @@ static func try_hit(body: Node, damage: int, attacker: Node, crit: bool = false,
 		if not quiet:
 			Events.show_message.emit("No fighting in daylight! Wait for the night.")
 		return false
+	if is_evading(body):
+		whiff(body)
+		return false
 	_apply_hit(body, damage, attacker, crit, from, knockback)
 	# v0.7: only YOUR hits shake the screen and freeze frames (villagers,
 	# guards and turrets hit a lot, all over the field).
@@ -132,6 +135,9 @@ static func blast(center: Vector2, radius: float, damage: int, knockback: float,
 		var dist := body.global_position.distance_to(center)
 		if dist > radius:
 			continue
+		if is_evading(body):
+			whiff(body)
+			continue
 		var falloff := lerpf(1.0, 0.55, dist / radius)
 		_apply_hit(body, damage, attacker, true, center, knockback * falloff)
 		hits += 1
@@ -181,6 +187,9 @@ static func try_hit_defense(body: Node, damage: int, attacker: Node, from: Vecto
 		return false
 	if body.has_method("is_knocked_out") and body.call("is_knocked_out"):
 		return false
+	if is_evading(body):
+		whiff(body)
+		return false
 	var body_2d := body as Node2D
 	var push := Vector2.ZERO
 	if body_2d:
@@ -212,6 +221,9 @@ static func try_hit_feel(body: Node, damage: int, attacker: Node, crit: bool, fr
 	body = target_of(body)
 	if not can_hit_now(body, attacker):
 		return false
+	if is_evading(body):
+		whiff(body)
+		return false
 	_apply_hit(body, damage, attacker, crit, from, knockback)
 	if shake_amount > 0.0:
 		Fx.shake(shake_amount)
@@ -235,13 +247,33 @@ static func blast_all(center: Vector2, radius: float, damage: int, knockback: fl
 		if not body.visible or not can_hit_now(body, attacker):
 			continue
 		var dist := body.global_position.distance_to(center)
-		if dist > radius:
+		if dist > radius or is_evading(body):
 			continue
 		done[body] = true
 		_apply_hit(body, damage, attacker, true, center, knockback * lerpf(1.0, 0.55, dist / radius))
 		hits += 1
 	direct = target_of(direct)
-	if direct != null and not done.has(direct) and not direct.is_in_group("enemy") and can_hit_now(direct, attacker):
+	if direct != null and not done.has(direct) and not direct.is_in_group("enemy") and can_hit_now(direct, attacker) \
+			and not is_evading(direct):
 		_apply_hit(direct, damage, attacker, true, center, knockback)
 		hits += 1
 	return hits
+
+
+# --- v0.8 [DUEL] (new functions only) -----------------------------------------------
+
+## True while `body` dodge-rolls with i-frames (the neighbor's duel roll): hits from
+## your side whiff (no damage, sparks, push, score or perks). try_hit(),
+## try_hit_feel(), try_hit_defense(), blast() and blast_all() all check it; bullets fly
+## on through. The body's own take_damage() also ignores hits while it rolls.
+static func is_evading(body: Node) -> bool:
+	body = target_of(body)
+	return body != null and body.has_method("is_evading") and bool(body.call("is_evading"))
+
+
+## A hit just whiffed on a rolling body: it reacts (on_hit_evaded(): a little puff;
+## "DODGE!" already floated when the roll started).
+static func whiff(body: Node) -> void:
+	body = target_of(body)
+	if body != null and body.has_method("on_hit_evaded"):
+		body.call("on_hit_evaded")

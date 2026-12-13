@@ -164,5 +164,13 @@ signal menu_visibility_changed(menu_open: bool)
 signal sfx_cue(kind: StringName, world_position: Vector2)
 
 # --- v0.8 [DUEL] signals: add below ---
+## The difficulty setting changed (GameConfig.Difficulty; GameState.set_difficulty()).
+signal difficulty_changed(difficulty: int)
+## You started a melee swing, BEFORE it lands: world_position = your feet, direction =
+## your aim, reach = the weapon's reach. The neighbor may dodge-roll out of it.
+signal player_swing_started(world_position: Vector2, direction: Vector2, reach: float)
+## The neighbor used a duel tactic (for effects, medals, tests). kind: &"dodge",
+## &"combo", &"lunge_windup", &"lunge", &"strafe", &"bomb_throw", &"bomb_blast", &"rage".
+signal neighbor_tactic(kind: StringName, world_position: Vector2)
 
 # --- v0.8 [JOBS] signals: add below ---

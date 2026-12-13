@@ -352,6 +352,8 @@ func _perform_attack() -> void:
 ## Hits every valid body in a circle in front of you (at feet level, where
 ## footprints and feet shapes are).
 func _melee_attack(weapon: WeaponData, damage: int, crit: bool) -> void:
+	# v0.8 [DUEL]: told before the hit lands (the neighbor may roll out of it).
+	Events.player_swing_started.emit(global_position, aim, weapon.reach)
 	_play_swing(weapon)
 	Audio.play(&"swing", 0.0, 1.15 if crit else 1.0)
 	var shape := CircleShape2D.new()

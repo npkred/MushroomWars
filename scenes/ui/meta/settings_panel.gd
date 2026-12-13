@@ -3,6 +3,8 @@ extends Control
 ## "SETTINGS": master / music / sound-effect volume sliders, mute and fullscreen
 ## toggles. Used by the title screen and the pause menu (like HowToPlay).
 ## Volumes go through Audio.set_volume() (saved in user://settings.cfg).
+## v0.8 [DUEL]: a DIFFICULTY row (EASY / NORMAL / HARD / BRUTAL) with a description
+## line; GameState.set_difficulty() saves it in the same file ([gameplay]).
 
 signal closed
 
@@ -11,11 +13,17 @@ const ROWS := [
 	[&"music", "MUSIC"],
 	[&"sfx", "SOUND EFFECTS"],
 ]
+## v0.8: button colour per difficulty (GameConfig.Difficulty order).
+const DIFFICULTY_COLORS: Array[Color] = [MetaStyle.GREEN, MetaStyle.BLUE, MetaStyle.YELLOW, MetaStyle.RED]
+const DIFFICULTY_OFF_COLOR := Color(0.36, 0.32, 0.36)
 
 var sliders := {}
 var mute_button: BouncyButton
 var fullscreen_button: BouncyButton
 var back_button: BouncyButton
+## v0.8: one button per difficulty, and the line that explains the chosen one.
+var difficulty_buttons: Array[BouncyButton] = []
+var difficulty_label: Label
 var _value_labels := {}
 var _t: float = 0.0
 var _gear: Control
@@ -104,6 +112,7 @@ func _build() -> void:
 
 	for row in ROWS:
 		column.add_child(_slider_row(row[0], row[1]))
+	column.add_child(_difficulty_row())
 
 	var toggles := HBoxContainer.new()
 	toggles.add_theme_constant_override("separation", 22)
@@ -225,3 +234,57 @@ func _sync() -> void:
 	var full := is_fullscreen()
 	fullscreen_button.text = "FULLSCREEN: ON" if full else "FULLSCREEN: OFF"
 	MetaStyle.style_button(fullscreen_button, MetaStyle.BLUE if full else Color(0.45, 0.4, 0.5), 32, 18)
+	_sync_difficulty()
+
+
+# --- v0.8 [DUEL] difficulty --------------------------------------------------------------
+
+## "DIFFICULTY  [EASY] [NORMAL] [HARD] [BRUTAL]" + the chosen one's description.
+func _difficulty_row() -> Control:
+	var box := VBoxContainer.new()
+	box.name = "DifficultyRow"
+	box.add_theme_constant_override("separation", 8)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	box.add_child(row)
+	var l := MetaStyle.label("DIFFICULTY", 32, MetaStyle.CREAM, true, 8)
+	l.custom_minimum_size = Vector2(270, 0)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(l)
+	difficulty_buttons.clear()
+	for i in GameConfig.DIFFICULTY_NAMES.size():
+		var b := MetaStyle.make_button(GameConfig.DIFFICULTY_NAMES[i], DIFFICULTY_COLORS[i], 26, Vector2(130, 64))
+		b.name = "Difficulty_" + GameConfig.DIFFICULTY_NAMES[i]
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var level := i
+		b.pressed.connect(func() -> void:
+			GameState.set_difficulty(level)
+			Audio.play(&"click")
+			_sync_difficulty())
+		row.add_child(b)
+		difficulty_buttons.append(b)
+	difficulty_label = MetaStyle.label("", 24, MetaStyle.CREAM, false, 5)
+	difficulty_label.name = "DifficultyText"
+	difficulty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	difficulty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	difficulty_label.custom_minimum_size = Vector2(840, 0)
+	box.add_child(difficulty_label)
+	var hint := MetaStyle.label("Mid-game: tricks and damage change at once, enemy HP from the next night or respawn.",
+		20, Color(MetaStyle.CREAM, 0.6), false, 4)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size = Vector2(840, 0)
+	box.add_child(hint)
+	return box
+
+
+## Highlights the current difficulty (its colour; the others dimmed) + its description.
+func _sync_difficulty() -> void:
+	var current: int = GameState.difficulty
+	for i in difficulty_buttons.size():
+		var on := i == current
+		MetaStyle.style_button(difficulty_buttons[i], DIFFICULTY_COLORS[i] if on else DIFFICULTY_OFF_COLOR, 26, 16)
+		difficulty_buttons[i].modulate = Color.WHITE if on else Color(1, 1, 1, 0.82)
+	if difficulty_label:
+		difficulty_label.text = "%s:  %s" % [GameState.get_difficulty_name(), GameState.get_difficulty_description()]
+		difficulty_label.add_theme_color_override("font_color", DIFFICULTY_COLORS[current].lightened(0.45))
