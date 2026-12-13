@@ -10,6 +10,7 @@ const PATHS: Array[String] = [
 	"res://data/buildings/mushroom_home.tres",
 	"res://data/buildings/armory.tres",
 	"res://data/buildings/market_stall.tres",
+	"res://data/buildings/target_range.tres",
 	# v0.7 [V2 DEFENSES] (defense lots only)
 	"res://data/buildings/spore_turret.tres",
 	"res://data/buildings/barricade.tres",

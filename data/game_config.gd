@@ -808,6 +808,74 @@ const U1_BUILT_CLOSE_SEC := 0.55
 
 # --- v0.7 [F1 FUN] supply drops, loot goblin, target range, goals, medals: add below ---
 const _F1_FUN_SECTION := true
+## Supply drops (day): how many per day (x..y, day 1 always x), when (fraction
+## of the day, +- jitter), where (this far from the player, on open grass).
+const SUPPLY_DROPS_PER_DAY := Vector2i(1, 2)
+const SUPPLY_DROP_TIMES: Array[float] = [0.16, 0.55]
+const SUPPLY_DROP_JITTER := 0.06
+const SUPPLY_DROP_DISTANCE := Vector2(150.0, 360.0)
+## The crate falls this high (world px) for this long under its parachute.
+const SUPPLY_DROP_HEIGHT := 460.0
+const SUPPLY_DROP_FALL_SEC := 5.0
+## The plane's shadow sweeps over at this speed (px/s) just before the drop.
+const SUPPLY_PLANE_SPEED := 1100.0
+## Crate loot weights. &"gun" only counts while a gun can be given (not owned,
+## unlocked by the Town Hall level); otherwise the roll is coins.
+const CRATE_LOOT_WEIGHTS := {&"coins": 36, &"wood": 22, &"powerup": 20, &"ammo": 14, &"gun": 8}
+const CRATE_COINS := 18
+const CRATE_COINS_PER_DAY := 6
+const CRATE_WOOD := 6
+const CRATE_WOOD_PER_DAY := 2
+## Ammo crate: a timed buff (Arcade) + a full refill (player.refill_ammo() if it exists).
+const CRATE_AMMO_BUFF_SEC := 45.0
+const CRATE_AMMO_MAGAZINE_MULT := 1.5
+const CRATE_AMMO_RELOAD_MULT := 0.5
+## Unopened crates vanish at the next dawn.
+
+## Loot goblin: shows up on some days (always on the first possible one).
+const GOBLIN_FROM_DAY := 2
+const GOBLIN_DAY_CHANCE := 0.6
+const GOBLIN_APPEAR_AT := 0.3
+const GOBLIN_APPEAR_JITTER := 0.08
+## He leaves (with a laugh) after this long, or at dusk.
+const GOBLIN_STAY_SEC := 20.0
+const GOBLIN_HP := 70
+const GOBLIN_HP_PER_DAY := 10
+## Speeds (px/s): sneaking around, running away (the player walks 240), dodge dash.
+const GOBLIN_SNEAK_SPEED := 120.0
+const GOBLIN_FLEE_SPEED := 205.0
+const GOBLIN_DODGE_SPEED := 560.0
+const GOBLIN_DODGE_SEC := 0.2
+## He runs when you get this close, and may dodge (chance, cooldown) when you attack nearby.
+const GOBLIN_SCARE_DISTANCE := 280.0
+const GOBLIN_DODGE_CHANCE := 0.35
+const GOBLIN_DODGE_COOLDOWN := 1.4
+## Coins on every hit and the jackpot for catching him (+ per day).
+const GOBLIN_HIT_COINS := 3
+const GOBLIN_HIT_COINS_PER_DAY := 0.5
+const GOBLIN_JACKPOT := 40
+const GOBLIN_JACKPOT_PER_DAY := 10
+
+## Target Range: a round lasts this long (+ per building level above 1), after
+## a 3-2-1 countdown. The first round of a day pays coins, then a few practice rounds.
+const RANGE_ROUND_SEC := 20.0
+const RANGE_ROUND_SEC_PER_LEVEL := 5.0
+const RANGE_COUNTDOWN_SEC := 2.4
+const RANGE_PRACTICE_ROUNDS := 3
+## Points per target kind; the centre (bull) of a bullseye/cutout pays the second value.
+const RANGE_POINTS := {&"bullseye": Vector2i(10, 25), &"blue": Vector2i(15, 30), &"gold": Vector2i(50, 50), &"friend": Vector2i(-20, -20)}
+## Every this many good hits in a row raises the multiplier by 1 (max RANGE_STREAK_MAX).
+const RANGE_STREAK_STEP := 4
+const RANGE_STREAK_MAX := 3
+## Pop-ups: at most this many up at once, a new one every x..y seconds, each stays up x..y s.
+const RANGE_MAX_TARGETS := 4
+const RANGE_SPAWN_EVERY := Vector2(0.45, 0.85)
+const RANGE_TARGET_UP_SEC := Vector2(1.8, 3.4)
+## Pop-up kind weights (gold only in the back lane, short and fast).
+const RANGE_TARGET_WEIGHTS := {&"bullseye": 52, &"blue": 26, &"friend": 13, &"gold": 9}
+## Coins for the paid round: score * this, capped.
+const RANGE_COINS_PER_POINT := 0.15
+const RANGE_COINS_MAX := 90
 
 # --- v0.7 [S1 AUDIO] add below ---
 const _S1_AUDIO_SECTION := true
