@@ -1460,6 +1460,910 @@ def s_game_over(v):
 
 
 # =============================================================================
+# v0.7 SFX (stream S1): guns, reloads, impacts, explosions, defenses, raid waves,
+# the village, fun events and the new menus.
+# =============================================================================
+# Gun anatomy: crack (supersonic snap, 1-3 ms) + blast (band-passed, saturated
+# noise) + thump (pitch-dropping sine: the weight) + mechanics (inharmonic metal
+# clacks) + an outdoor tail (dark reverb + late echoes off the houses).
+# Automatics (smg, minigun, turret_mg, raider) are short takes in several
+# variants: audio.gd round-robins them and jitters the pitch.
+
+def _crack(bright=1.0, decay=0.0022):
+    """Muzzle snap / supersonic crack: a very short, very bright spike."""
+    sec = 0.02
+    x = highpass(white(sec), 1800 * bright, 2) * perc(sec, 0.0002, decay, 0.002)
+    return mix(x, tick(0.0015, 4000) * 0.8)
+
+
+def _blast(sec, lo, hi, decay, amount=3.0, gain=2.0):
+    """Muzzle blast body: band-passed noise, hard-saturated (oversampled)."""
+    return drive_os(noise_hit(sec, lo, hi, decay) * gain, amount)
+
+
+def _bark(sec, lo, hi, decay, gain=2.0, amount=2.5):
+    """The 'pop' of the muzzle blast in the mids (what makes a shot read on small speakers)."""
+    return drive_os(noise_hit(sec, lo, hi, decay) * gain, amount)
+
+
+def _metal(f, sec=0.06, decay=0.012, partials=((1.0, 1.0), (1.47, 0.7), (2.09, 0.45), (2.83, 0.3), (3.6, 0.18))):
+    """Inharmonic ring: gun actions, casings, clanks (or wooden modes when low)."""
+    t = t_axis(sec)
+    x = np.zeros(len(t))
+    for i, (r, a) in enumerate(partials):
+        if f * r < SR * 0.45:
+            x += a * np.sin(TAU * f * r * t + rng.uniform(0, TAU)) * np.exp(-t / (decay / (1 + 0.35 * i)))
+    return fade_out(x * perc(sec, 0.0003, 1e9, 0.003), 0.003)
+
+
+def _clack(f=2800.0, gain=1.0, body=0.6):
+    """One gun action: metal-on-metal click + a little knock."""
+    knock = noise_hit(0.025, 700, 3500, 0.004) * body
+    return mix(_metal(f * rng.uniform(0.95, 1.05), 0.05, 0.008) * 0.55, knock, tick(0.002, 3000) * 0.7) * gain
+
+
+def _rolling_echo(x, taps=((0.11, 0.45), (0.24, 0.3), (0.42, 0.2), (0.66, 0.12)), lp=1800.0):
+    """Outdoor echoes off hills and houses: later copies, darker each time."""
+    out = np.array(x, dtype=float)
+    dark = lowpass(x, lp, 2)
+    for d, g in taps:
+        out = mix(out, at(dark * g, d))
+        dark = lowpass(dark, lp * 0.8, 1)
+    return out
+
+
+def _slide(sec, lo=1200, hi=5500, peak=0.3, gain=0.35):
+    """Metal sliding on metal (mags, slides, pumps): a swelling band of noise."""
+    return bandpass(white(sec), lo, hi) * lin_env(sec, (0, 0), (sec * peak, 1), (sec, 0)) * gain
+
+
+def _scatter(sec, count, make, spread=1.0, decay=None):
+    """`count` copies of make() at random times (debris, splinters, coins)."""
+    x = np.zeros(N(sec))
+    for _ in range(count):
+        o = rng.random() ** spread * sec * 0.85
+        c = make() * (np.exp(-o / decay) if decay else 1.0)
+        s = N(o)
+        x[s: s + len(c)] += c[: len(x) - s]
+    return x
+
+
+# --- guns --------------------------------------------------------------------------
+
+@sound("gun_pistol", -14.0, variants=3)
+def s_gun_pistol(v):
+    k = (1.0, 0.95, 1.06)[v]
+    blast = _blast(0.1, 1000 * k, 6000 * k, 0.014, 3.0)
+    bark = _bark(0.12, 250 * k, 1300 * k, 0.022)
+    th = thump(200 * k, 100, 0.12, 0.008, 0.028, 2.0)
+    slide = at(_clack(3100 * k, 0.45), 0.048 + 0.004 * v)
+    ring = _metal(4200 * k, 0.12, 0.03) * 0.07
+    dry = mix(_crack(1.0), blast * 0.7, bark * 0.9, th * 0.55, slide, ring)
+    return _rolling_echo(reverb(dry, 0.12, 0.35, 3000), ((0.09, 0.22), (0.2, 0.12)), 1600)
+
+
+@sound("gun_shotgun", -11.5, variants=2)
+def s_gun_shotgun(v):
+    d = 0.5
+    t = t_axis(d)
+    # a wide blast whose filter slams shut from bright to dark: BOOM
+    blast = tvf(pink(d) * 0.7 + white(d) * 0.3, 7000 * np.exp(-t / 0.05) + 350, 0.8) * perc(d, 0.0008, 0.07)
+    blast = drive_os(blast * 3.0, 3.5)
+    th = thump(140 - 12 * v, 42, 0.6, 0.02, 0.14, 2.8)
+    sub = osc_sine(glide(70, 36, 0.5, 0.12), 0.5) * perc(0.5, 0.002, 0.16) * 0.5
+    crunch = _bark(0.2, 200, 1500, 0.05, 2.0, 3.0)
+    dry = mix(_crack(0.8, 0.003), blast * 0.9, crunch * 0.8, th * 0.9, sub)
+    return _rolling_echo(reverb(dry, 0.18, 0.8, 2200), ((0.13, 0.35), (0.29, 0.22), (0.5, 0.13), (0.78, 0.07)), 1200)
+
+
+@sound("shotgun_pump", -16.0)
+def s_shotgun_pump(v):
+    back = mix(_slide(0.07, 1200, 5000, 0.3), at(_clack(2300, 1.0, 0.9), 0.055))
+    fwd = mix(_slide(0.06, 1500, 6000, 0.3, 0.3), at(_clack(2700, 1.2, 1.0), 0.045),
+              at(thump(260, 120, 0.08, 0.008, 0.02, 1.4) * 0.4, 0.045))
+    return reverb(mix(back, at(fwd, 0.17)), 0.08, 0.3)
+
+
+@sound("gun_smg", -16.0, variants=4)
+def s_gun_smg(v):
+    k = (1.0, 1.04, 0.97, 1.08)[v]
+    blast = _blast(0.07, 1200 * k, 7000 * k, 0.009, 3.0)
+    bark = _bark(0.07, 350 * k, 1600 * k, 0.012)
+    th = thump(250 * k, 130, 0.07, 0.006, 0.016, 2.0)
+    bolt = at(_metal(3600 * k, 0.04, 0.006) * 0.25, 0.03)
+    return reverb(mix(_crack(1.2, 0.0018) * 0.9, blast * 0.7, bark * 0.8, th * 0.4, bolt), 0.1, 0.25, 3200)
+
+
+@sound("gun_rifle", -12.0, variants=2)
+def s_gun_rifle(v):
+    crack = mix(_crack(1.6, 0.0015) * 1.2, at(_crack(1.3, 0.002) * 0.5, 0.0035))  # N-wave: double snap
+    blast = _blast(0.18, 900, 6000, 0.024, 3.5)
+    bark = _bark(0.15, 250, 1100, 0.03)
+    th = thump(160 - 10 * v, 60, 0.35, 0.014, 0.06, 2.6)
+    boom = lowpass(brown(0.5), 260) * perc(0.5, 0.003, 0.14) * 0.5
+    dry = mix(crack, blast * 0.8, bark * 0.8, th * 0.75, boom)
+    tail = _rolling_echo(reverb(dry, 0.15, 0.9, 2400),
+                         ((0.16, 0.4), (0.34, 0.27), (0.58, 0.17), (0.9, 0.1), (1.25, 0.05)), 1400)
+    bolt = mix(_clack(2400, 0.5, 0.7), at(_clack(2900, 0.6, 0.8), 0.11))  # bolt cycles: click-clack
+    return mix(tail, at(bolt * 0.6, 0.42))
+
+
+@sound("gun_rocket", -12.5)
+def s_gun_rocket(v):
+    d = 1.1
+    t = t_axis(d)
+    pop = mix(thump(120, 42, 0.35, 0.018, 0.08, 2.5), _blast(0.12, 200, 2500, 0.025, 2.5) * 0.7, _crack(0.7) * 0.5)
+    # the motor: a noise roar whose band climbs, then drifts away, with fizzy crackle
+    fc = 900 + 2600 * (1 - np.exp(-t / 0.12)) * np.exp(-t / 1.2)
+    roar = tvf(pink(d) * 0.6 + white(d) * 0.4, fc, 1.1, "bp")
+    crackle = bandpass((rng.random(N(d)) < 0.02) * rng.uniform(-1, 1, N(d)), 1500, 7000) * 1.5
+    motor = (roar + crackle * 0.4) * lin_env(d, (0, 0), (0.04, 1.0), (0.3, 0.8), (d, 0))
+    hiss = whoosh(0.9, 3000, 900, 1.2, 0.1) * 0.5
+    return reverb(mix(pop, at(drive_os(motor * 1.5, 2.0) * 0.8, 0.02), at(hiss, 0.05)), 0.15, 0.8, 2500)
+
+
+@sound("gun_minigun", -16.5, variants=3)
+def s_gun_minigun(v):
+    k = (1.0, 0.96, 1.04)[v]
+    blast = _blast(0.06, 800 * k, 5000 * k, 0.008, 3.5)
+    bark = _bark(0.06, 250 * k, 1400 * k, 0.011)
+    th = thump(180 * k, 105, 0.06, 0.006, 0.016, 2.4)
+    motor = lowpass(osc_saw(95 * k, 0.07) + osc_square(190 * k, 0.07, 0.3) * 0.5, 900) * perc(0.07, 0.002, 0.03) * 0.3
+    clink = at(_metal(5200 * k, 0.03, 0.004) * 0.15, 0.02)
+    return reverb(mix(_crack(1.0, 0.0016) * 0.8, blast * 0.7, bark * 0.9, th * 0.5, motor, clink), 0.08, 0.2, 3000)
+
+
+def _barrels(f, sec, gain=0.15):
+    """The minigun's barrels ticking past at their spin rate (f = rev/s track)."""
+    ph = np.cumsum(track(f, N(sec)) * 6) / SR  # six barrels
+    pulses = np.maximum(0.0, np.sin(TAU * ph)) ** 12
+    return bandpass(white(sec) * pulses, 2000, 6500) * gain
+
+
+@sound("minigun_spin", -17.0)
+def s_minigun_spin(v):
+    d = 0.6
+    t = t_axis(d)
+    f = 30 + 170 * (1 - np.exp(-t / 0.22))  # motor revs up
+    whine = osc_saw(f, d) * 0.5 + osc_square(f * 2, d, 0.3) * 0.3 + osc_sine(f * 6, d) * 0.15
+    whine = tvf(whine, 400 + 3000 * (t / d), 1.4)
+    e = lin_env(d, (0, 0), (0.05, 0.6), (0.45, 1.0), (d, 0.8))
+    return fade_out(mix(whine, _barrels(f / 3, d, 0.6)) * e, 0.06)
+
+
+@sound("minigun_stop", -18.0)
+def s_minigun_stop(v):
+    d = 1.0
+    t = t_axis(d)
+    f = 200 * np.exp(-t / 0.33) + 15  # winding down
+    whine = osc_saw(f, d) * 0.45 + osc_sine(f * 6, d) * 0.12 + osc_square(f * 2, d, 0.3) * 0.2
+    whine = tvf(whine, 300 + 2600 * np.exp(-t / 0.3), 1.4) * perc(d, 0.002, 0.35)
+    return mix(whine, _barrels(f / 3, d, 0.7) * perc(d, 0.002, 0.45), at(_clack(2100, 0.4), 0.0))
+
+
+@sound("gun_raider", -15.0, variants=3)
+def s_gun_raider(v):
+    """The blue raiders' spore blaster: an alien FM 'pew' + a wet spore squelch."""
+    d = 0.28
+    t = t_axis(d)
+    k = (1.0, 1.08, 0.93)[v]
+    f = 2100 * k * np.exp(-t / 0.035) + 260 * k
+    mod = 2.5 * np.exp(-t / 0.05) * np.sin(TAU * np.cumsum(f * 1.5) / SR)
+    pew = np.sin(TAU * np.cumsum(f) / SR + mod) * perc(d, 0.001, 0.07)
+    squelch = tvf(white(d), 2600 * np.exp(-t / 0.04) + 300, 6.0, "bp") * perc(d, 0.001, 0.04) * 1.6
+    pop = thump(210 * k, 90, 0.12, 0.01, 0.03, 1.6) * 0.7
+    bubbles = mix(*[at(osc_sine(glide(fb, fb * 1.8, 0.035), 0.035) * perc(0.035, 0.001, 0.01) * 0.25, rng.uniform(0.04, 0.16))
+                    for fb in rng.uniform(600, 1300, 4)])
+    return reverb(mix(pew * 0.55, drive(squelch, 2.0) * 0.5, pop, bubbles), 0.12, 0.35)
+
+
+@sound("gun_neighbor", -13.5, variants=2)
+def s_gun_neighbor(v):
+    """The neighbor's spore cannon: a fat resonant BWOMP + a spray of spores."""
+    d = 0.6
+    t = t_axis(d)
+    k = (1.0, 0.9)[v]
+    src = osc_saw(glide(420 * k, 70, d, 0.06), d) + osc_square(glide(212 * k, 36, d, 0.06), d, 0.3)
+    bwomp = drive_os(tvf(src, 2400 * np.exp(-t / 0.08) + 200, 4.0) * 1.2, 2.5) * perc(d, 0.002, 0.16)
+    th = thump(150, 40, 0.4, 0.02, 0.1, 2.4)
+    spray = tvf(white(0.3), glide(5000, 800, 0.3), 2.0, "bp") * perc(0.3, 0.002, 0.08) * 0.7
+    f = 3000 * k * np.exp(-t / 0.05) + 400
+    zap = np.sin(TAU * np.cumsum(f) / SR + 3 * np.exp(-t / 0.08) * np.sin(TAU * np.cumsum(f * 0.5) / SR)) * perc(d, 0.001, 0.06)
+    return reverb(mix(bwomp * 0.7, th, spray, zap * 0.3, _crack(0.6) * 0.3), 0.15, 0.6, 2500)
+
+
+@sound("gun_turret_mg", -16.0, variants=3)
+def s_gun_turret_mg(v):
+    k = (1.0, 0.97, 1.03)[v]
+    blast = _blast(0.08, 900 * k, 5500 * k, 0.011, 3.2)
+    bark = _bark(0.08, 300 * k, 1300 * k, 0.014)
+    th = thump(210 * k, 105, 0.08, 0.007, 0.02, 2.2)
+    clank = at(_metal(2600 * k, 0.07, 0.014) * 0.3, 0.012)  # the steel turret rings
+    link = at(_clack(4200 * k, 0.25, 0.3), 0.04)  # belt link
+    return reverb(mix(_crack(1.1, 0.0018) * 0.7, blast * 0.7, bark * 0.85, th * 0.5, clank, link), 0.12, 0.3, 2800)
+
+
+@sound("gun_cannon", -12.0)
+def s_gun_cannon(v):
+    d = 1.2
+    t = t_axis(d)
+    th = thump(110, 30, 1.0, 0.03, 0.25, 3.0)
+    blast = drive_os(tvf(pink(d), 5000 * np.exp(-t / 0.07) + 250, 0.8) * perc(d, 0.001, 0.12) * 3.0, 3.0)
+    ring = _metal(620, 0.8, 0.25, ((1, 1), (2.32, 0.5), (4.25, 0.3))) * 0.12  # the barrel rings
+    bark = _bark(0.3, 150, 1200, 0.06, 2.0, 3.0)
+    dry = mix(_crack(0.7, 0.003), blast, bark * 0.7, th * 1.1, at(ring, 0.01))
+    return _rolling_echo(reverb(dry, 0.2, 1.1, 2000), ((0.18, 0.35), (0.38, 0.22), (0.66, 0.12)), 1000)
+
+
+@sound("gun_mortar", -14.0)
+def s_gun_mortar(v):
+    """THOONK: a hollow pipe resonance with a pitch drop, then the shell's air."""
+    d = 0.7
+    t = t_axis(d)
+    fr = 230 * (1 + 0.25 * np.exp(-t / 0.02))
+    tube = sum(a * np.sin(TAU * np.cumsum(fr * h) / SR) * np.exp(-t / dec)
+               for h, a, dec in ((1, 1.0, 0.12), (2.03, 0.5, 0.07), (3.1, 0.3, 0.04), (4.2, 0.15, 0.025)))
+    tube = drive(tube * perc(d, 0.001, 1e9, 0.02) * 1.2, 1.6)
+    th = thump(130, 60, 0.4, 0.02, 0.07, 2.0)
+    air = whoosh(0.45, 600, 2800, 1.3, 0.2) * 0.4
+    return reverb(mix(th * 0.7, tube * 0.8, _bark(0.1, 300, 1500, 0.02) * 0.4, _crack(0.5) * 0.3, at(air, 0.04)), 0.15, 0.7, 2200)
+
+
+# --- reloads, casings, swaps -------------------------------------------------------
+
+@sound("reload_start", -19.0)
+def s_reload_start(v):
+    drop = _metal(1900, 0.06, 0.012) * 0.25  # the mag leaves the gun
+    return mix(_clack(3400, 0.9, 0.4), at(_slide(0.09, 1500, 6000, 0.17, 0.3), 0.02), at(drop, 0.1))
+
+
+@sound("reload_mag", -18.0)
+def s_reload_mag(v):
+    seat = mix(_clack(2500, 1.2, 1.0), thump(240, 110, 0.07, 0.006, 0.018, 1.5) * 0.5)
+    return mix(_slide(0.07, 1200, 5000, 0.7), at(seat, 0.065))
+
+
+@sound("reload_end", -17.0)
+def s_reload_end(v):
+    back = mix(_clack(2900, 0.8, 0.6), at(noise_hit(0.05, 2000, 7000, 0.015) * 0.3, 0.005))
+    fwd = mix(_clack(2300, 1.2, 1.0), thump(230, 100, 0.08, 0.006, 0.02, 1.5) * 0.45)
+    return reverb(mix(back, at(fwd, 0.085)), 0.08, 0.25)
+
+
+@sound("reload_shell", -20.0)
+def s_reload_shell(v):
+    return mix(_slide(0.06, 900, 4000, 0.65, 0.4), at(_clack(2000, 0.8, 0.8), 0.05))
+
+
+@sound("reload_heavy", -17.0)
+def s_reload_heavy(v):
+    scrape = tvf(white(0.25), glide(800, 2500, 0.25), 2.0, "bp") * lin_env(0.25, (0, 0), (0.15, 0.6), (0.25, 0)) * 0.4
+    clunk = mix(thump(150, 60, 0.2, 0.01, 0.05, 2.0), _metal(900, 0.25, 0.08) * 0.35, noise_hit(0.05, 300, 2000, 0.012) * 0.6)
+    return reverb(mix(scrape, at(clunk, 0.24), at(_clack(2600, 1.0), 0.34)), 0.1, 0.35)
+
+
+@sound("reload_belt", -18.0)
+def s_reload_belt(v):
+    links = mix(*[at(_metal(rng.uniform(3000, 5000), 0.03, 0.005) * rng.uniform(0.15, 0.35), 0.012 * i + rng.uniform(0, 0.006))
+                  for i in range(28)])
+    box = mix(thump(140, 60, 0.2, 0.012, 0.05, 1.8), noise_hit(0.06, 300, 2500, 0.015) * 0.6)
+    return mix(links, at(box, 0.38), at(_clack(2200, 1.0), 0.48))
+
+
+@sound("dry_fire", -18.5)
+def s_dry_fire(v):
+    click = mix(_metal(3800, 0.04, 0.005) * 0.5, tick(0.002, 2500))
+    spring = _metal(1500, 0.08, 0.025, ((1, 1), (1.9, 0.3))) * 0.08
+    return mix(click, at(spring, 0.004), at(tick(0.002, 3500) * 0.4, 0.018))
+
+
+@sound("shell_drop", -25.0, variants=4)
+def s_shell_drop(v):
+    """A brass casing bouncing on the ground: ting, ting-ting."""
+    f = rng.uniform(5200, 7400)
+    parts, o, g = [], 0.0, 1.0
+    gap = rng.uniform(0.05, 0.08)
+    for _ in range(3 + v % 2):
+        parts.append(at(_metal(f * rng.uniform(0.97, 1.03), 0.12, 0.03 * g + 0.006) * g, o))
+        o += gap
+        gap *= 0.65
+        g *= 0.55
+    return mix(*parts)
+
+
+@sound("weapon_swap", -18.0)
+def s_weapon_swap(v):
+    cloth = bandpass(white(0.12), 600, 3000) * lin_env(0.12, (0, 0), (0.05, 1), (0.12, 0)) * 0.35
+    grab = mix(_clack(2600, 1.0, 0.8), thump(200, 90, 0.08, 0.008, 0.02, 1.4) * 0.4, _metal(1700, 0.2, 0.05) * 0.08)
+    return mix(cloth, at(grab, 0.1))
+
+
+@sound("ammo_low", -24.0)
+def s_ammo_low(v):
+    return mix(_metal(2200, 0.05, 0.006, ((1, 1), (2.4, 0.3))) * 0.5, tick(0.002, 3000) * 0.4)
+
+
+@sound("mag_empty", -18.0)
+def s_mag_empty(v):
+    """The empty clip flies out: a bright metallic PING."""
+    ping = _metal(2650, 0.7, 0.18, ((1.0, 1.0), (2.02, 0.35), (2.93, 0.25), (4.1, 0.12)))
+    return mix(tick(0.002, 3000) * 0.6, ping * 0.8, _clack(3400, 0.4))
+
+
+# --- impacts + explosions ----------------------------------------------------------
+
+@sound("impact_flesh", -17.0, variants=3)
+def s_impact_flesh(v):
+    """Bullet into a mushroom: a splat-thwack."""
+    d = 0.2
+    t = t_axis(d)
+    th = thump((150, 135, 165)[v], 58, 0.16, 0.012, 0.035, 2.0)
+    squelch = tvf(white(d), 2600 * np.exp(-t / (0.03 + 0.01 * v)) + 380, 4.5, "bp") * perc(d, 0.001, 0.045) * 2.0
+    slap = lowpass(white(0.03), 3000) * perc(0.03, 0.0005, 0.006)
+    return mix(th, drive(squelch, 2.2) * 0.6, slap * 0.7, tick(0.002, 2500) * 0.4)
+
+
+@sound("impact_wood", -18.0, variants=3)
+def s_impact_wood(v):
+    """Bullet into a building: a woody thunk + splinters."""
+    f = (310, 270, 360)[v] * rng.uniform(0.97, 1.03)
+    knock = _metal(f, 0.14, 0.04, ((1, 1), (2.31, 0.45), (3.9, 0.2), (5.7, 0.1)))
+    thud = thump(180, 80, 0.1, 0.01, 0.025, 1.6) * 0.6
+    splinters = _scatter(0.08, 5, lambda: noise_hit(0.012, 2500, 8000, 0.002) * rng.uniform(0.2, 0.6))
+    return mix(knock * 0.8, thud, noise_hit(0.03, 500, 3000, 0.006) * 0.7, splinters)
+
+
+@sound("impact_ground", -21.0, variants=3)
+def s_impact_ground(v):
+    """A stray bullet in the dirt: a puff (the third take ricochets: pyeeew)."""
+    thud = lowpass(white(0.05), 700) * perc(0.05, 0.001, 0.01)
+    spray = _scatter(0.1, 9, lambda: noise_hit(0.02, 1200, 5000, 0.004) * rng.uniform(0.1, 0.35))
+    puff = lowpass(pink(0.2), 1200) * perc(0.2, 0.006, 0.05) * 0.4
+    parts = [thud, spray, puff]
+    if v == 2:
+        rd = 0.32
+        rt = t_axis(rd)
+        ric = osc_sine(glide(3800, 2300, rd) * (1 + 0.01 * np.sin(TAU * 40 * rt)), rd) * perc(rd, 0.004, 0.12)
+        parts.append(at(ric * 0.2, 0.01))
+    return mix(*parts)
+
+
+@sound("impact_shield", -17.0, variants=2)
+def s_impact_shield(v):
+    ping = _metal((1450, 1720)[v], 0.6, 0.12, ((1, 1), (1.58, 0.6), (2.37, 0.4), (3.3, 0.25), (4.6, 0.12)))
+    clank = mix(noise_hit(0.03, 1500, 6000, 0.005), thump(260, 120, 0.08, 0.008, 0.02, 1.5) * 0.4)
+    return mix(clank, ping * 0.5)
+
+
+def _debris_bit():
+    kind = rng.random()
+    if kind < 0.4:  # rock
+        return mix(thump(rng.uniform(150, 260), 70, 0.08, 0.008, 0.02, 1.5) * 0.5, noise_hit(0.03, 300, 2500, 0.006) * 0.6)
+    if kind < 0.75:  # pebble / grit
+        return noise_hit(0.02, 1200, 6000, 0.004)
+    return _metal(rng.uniform(300, 600), 0.06, 0.015, ((1, 1), (2.3, 0.4))) * 0.4  # plank
+
+
+def _debris(sec=1.4, amount=1.0):
+    """Stuff raining down after a blast: rocks, splinters, pebbles."""
+    return _scatter(sec, int(40 * amount), lambda: _debris_bit() * rng.uniform(0.2, 1.0), 0.8, sec * 0.6)
+
+
+@sound("debris", -17.0)
+def s_debris(v):
+    return reverb(_debris(1.4), 0.12, 0.6)
+
+
+@sound("explosion_small", -12.5)
+def s_explosion_small(v):
+    return _explosion(1.1, 0.6)
+
+
+@sound("explosion_big", -10.0)
+def s_explosion_big(v):
+    sec = 2.8
+    t = t_axis(sec)
+    sub = drive(np.sin(TAU * np.cumsum(22 + 40 * np.exp(-t / 0.2)) / SR) * perc(sec, 0.003, 0.7), 2.0)
+    return mix(_explosion(sec, 1.6), sub * 0.8, at(_debris(2.0, 1.3) * 0.5, 0.25))
+
+
+# --- defenses -------------------------------------------------------------------------
+
+@sound("mortar_whistle", -15.0)
+def s_mortar_whistle(v):
+    """Incoming! A falling whistle that gets louder as the shell comes down."""
+    d = 1.2
+    t = t_axis(d)
+    f = 2300 * (700 / 2300) ** ((t / d) ** 1.3) * (1 + 0.006 * np.sin(TAU * 9 * t))
+    tone = osc_sine(f, d) + 0.15 * osc_sine(f * 2, d)
+    air = tvf(white(d), f, 6.0, "bp") * 0.35
+    return mix(tone * 0.6, air) * lin_env(d, (0, 0), (0.15, 0.25), (d * 0.9, 1.0), (d, 0))
+
+
+@sound("tesla_zap", -14.0, variants=3)
+def s_tesla_zap(v):
+    """Electric arc: a crackling mains buzz + a falling zap."""
+    d = 0.42
+    t = t_axis(d)
+    flicker = lowpass(rng.standard_normal(N(d)), 45)
+    flicker = 0.35 + 0.65 * (flicker > np.percentile(flicker, 40))
+    hum = drive_os(osc_square(100 + 20 * v, d, 0.5) * 0.6 + osc_saw(150 + 30 * v, d) * 0.4, 3.0)
+    hum = bandpass(hum, 200, 5000) * flicker
+    spikes = highpass((rng.random(N(d)) < 0.05) * rng.uniform(-1, 1, N(d)), 1500) * 1.6
+    f = 4200 * np.exp(-t / 0.06) + 500
+    zap = np.sin(TAU * np.cumsum(f) / SR + 4 * np.sin(TAU * np.cumsum(f * 2.3) / SR)) * perc(d, 0.001, 0.05)
+    return mix(hum * 0.5, spikes * flicker * 0.6, zap * 0.4) * perc(d, 0.002, 0.16)
+
+
+@sound("barricade_hit", -16.0, variants=2)
+def s_barricade_hit(v):
+    th = thump((120, 105)[v], 50, 0.25, 0.015, 0.06, 2.0)
+    planks = _metal((190, 165)[v], 0.25, 0.07, ((1, 1), (2.4, 0.5), (3.7, 0.3))) * 0.7
+    spikes = mix(*[at(_metal(rng.uniform(1800, 3200), 0.05, 0.01) * 0.12, 0.02 + 0.025 * i + rng.uniform(0, 0.01))
+                   for i in range(5)])
+    return mix(th, planks, noise_hit(0.06, 400, 3500, 0.012) * 0.7, spikes)
+
+
+@sound("turret_build", -15.0)
+def s_turret_build(v):
+    """Ratchet, servo whirr, ka-CHUNK, ding: a turret bolts itself together."""
+    clicks, o, gap = [], 0.0, 0.07
+    for i in range(9):
+        clicks.append(at(_clack(3000 + 120 * i, 0.5, 0.3), o))
+        o += gap
+        gap *= 0.88
+    sd = 0.4
+    st = t_axis(sd)
+    servo = tvf(osc_saw(glide(150, 420, sd), sd) + osc_square(glide(300, 840, sd), sd, 0.3) * 0.4,
+                600 + 1900 * st / sd, 3.0, "bp") * lin_env(sd, (0, 0), (0.05, 1), (0.35, 1), (sd, 0)) * 0.4
+    lock = mix(thump(170, 60, 0.25, 0.012, 0.06, 2.2), _clack(2200, 1.3, 1.0), _metal(820, 0.3, 0.08) * 0.2)
+    ding = mix(bell(note_freq("E6"), 0.6, 0.15) * 0.3, at(bell(note_freq("B6"), 0.6, 0.15) * 0.25, 0.07))
+    return reverb(mix(*clicks, at(servo, 0.3), at(lock, 0.72), at(ding, 0.8)), 0.12, 0.5)
+
+
+# --- raid waves -------------------------------------------------------------------------
+
+def _horn(f, sec, swell=0.3):
+    """A war horn: buzzing brass + a big 'ooo' throat, with a lip scoop."""
+    t = t_axis(sec)
+    fv = f * (1 + 0.004 * np.sin(TAU * 4.5 * t)) * (1 - 0.03 * np.exp(-t / 0.08))
+    x = osc_saw(fv, sec) + 0.7 * osc_saw(fv * 1.003, sec) + 0.4 * osc_square(fv * 0.5, sec, 0.4)
+    e = adsr(sec, swell, 0.4, 0.85, 0.3)
+    x = tvf(x, 180 + 1600 * e ** 1.5, 1.1) * e
+    vox = voice([("u", sec * 0.3, 1.0, 0.05), ("o", sec * 0.7, 1.0, 0.05)], fv, scale=0.62, breath=0.12, growl=0.25)
+    return x * 0.7 + vox[: len(x)] * e * 0.4
+
+
+@sound("wave_horn", -11.0)
+def s_wave_horn(v):
+    low = _horn(note_freq("D2"), 1.15, 0.3)
+    high = _horn(note_freq("A2"), 1.6, 0.18)
+    drum = mix(timpani(note_freq("D2"), 1.2), thump(100, 38, 0.6, 0.03, 0.2, 2.0)) * 0.45
+    return reverb(mix(low, at(high, 1.0), at(drum, 1.0)), 0.35, 2.2, 2200)
+
+
+def _war_drum(g=1.0):
+    return mix(timpani(note_freq("D2"), 0.8) * 0.8, tom(85, 0.5, 0.18) * 0.8, thump(120, 45, 0.4, 0.02, 0.12, 1.8)) * g
+
+
+@sound("wave_start", -12.0)
+def s_wave_start(v):
+    """War drums: BOM . BOM . BOM-BOM-BOM + a minor brass stab."""
+    drums = mix(*[at(_war_drum(g), o) for o, g in ((0.0, 1.0), (0.3, 0.85), (0.6, 0.9), (0.75, 0.75), (0.9, 1.0))])
+    stab = _stab(["D4", "F4", "A4", "D5"], 0.5, 1.5)
+    return reverb(mix(drums, at(stab * 0.6, 0.9), at(crash(1.4) * 0.3, 0.9)), 0.25, 1.2)
+
+
+@sound("wave_clear", -13.0)
+def s_wave_clear(v):
+    """Ta-DAA: one wave down."""
+    ta = _stab(["D4", "F#4", "A4"], 0.1, 1.4)
+    daa = _stab(["D4", "A4", "D5", "F#5"], 0.6, 1.4)
+    hitp = mix(snare_drum(0.3, 0.6, 1.0) * 0.6, thump(140, 50, 0.3, 0.02, 0.08, 1.8) * 0.7)
+    sparkle = mix(*[at(glock(note_freq(n), 0.5) * 0.18, 0.18 + 0.05 * i) for i, n in enumerate(["D7", "F#7", "A7"])])
+    return reverb(mix(ta * 0.5, at(daa * 0.55, 0.14), at(hitp, 0.14), at(crash(1.1) * 0.25, 0.14), sparkle), 0.2, 1.0)
+
+
+def _mushroom_cheer(sec, n=9, f_lo=260, f_hi=470, claps=28):
+    """A crowd of little mushroom villagers: 'yaaay!' + claps."""
+    x = np.zeros(N(sec))
+    for i in range(n):
+        f = rng.uniform(f_lo, f_hi)
+        o = rng.uniform(0, 0.2)
+        d = sec - o - rng.uniform(0, 0.35)
+        t = t_axis(d)
+        f0 = f * (1 + 0.3 * np.exp(-((t - 0.12) / 0.1) ** 2)) * (1 + 0.05 * np.sin(TAU * rng.uniform(5, 9) * t))
+        vw = ["e", "ae", "a"][i % 3]
+        vv = voice([("i", 0.05, 0.7, 0.05), (vw, d - 0.05, 1.0, 0.1)], f0, scale=rng.uniform(1.3, 1.55), breath=0.2)
+        vv *= lin_env(d, (0, 0), (0.06, 1), (d * 0.5, 0.7), (d, 0))
+        s = N(o)
+        x[s: s + len(vv)] += vv[: len(x) - s] * rng.uniform(0.5, 1.0)
+    cl = _scatter(sec * 0.9, claps, lambda: clap(0.1) * rng.uniform(0.2, 0.6), 1.0)
+    return x / 3 + np.pad(cl, (0, len(x) - len(cl)))[: len(x)] * 0.25
+
+
+@sound("waves_victory", -10.5)
+def s_waves_victory(v):
+    """Every wave beaten: a big brass fanfare, war drums, cheering villagers."""
+    run = ["D4", "F#4", "A4", "D5", "F#5", "A5"]
+    parts = [at(mix(brass(note_freq(n), 0.11, 1.3, 0, 0.004, 0.03) * 0.5, chip(note_freq(n), 0.09, 0.25, 0.05) * 0.25), i * 0.06)
+             for i, n in enumerate(run)]
+    t1 = 0.4
+    tadaa = [at(_stab(["F#4", "A4", "D5"], 0.12, 1.5) * 0.5, t1), at(_stab(["F#4", "A4", "D5"], 0.12, 1.5) * 0.5, t1 + 0.15)]
+    t2 = t1 + 0.32
+    chord = at(_fanfare_chord(["D4", "A4", "D5", "F#5", "A5"], 1.8, 1.3), t2)
+    drums = mix(*[at(_war_drum(0.5 + 0.1 * i), t2 - 0.3 + 0.1 * i) for i in range(3)])
+    bells = mix(*[at(glock(note_freq(n), 0.9) * 0.22, t2 + 0.07 * i) for i, n in enumerate(["D7", "F#7", "A7", "D8"])])
+    cheer = at(_mushroom_cheer(2.3) * 0.7, t2)
+    return reverb(mix(*parts, *tadaa, chord, drums, bells, cheer, at(crash(2.0) * 0.4, t2),
+                      at(timpani(note_freq("D2"), 1.6) * 0.8, t2)), 0.22, 1.3)
+
+
+@sound("raider_warcry", -15.0, variants=3)
+def s_raider_warcry(v):
+    """Three little blue raiders yelling 'WAAAGH!'"""
+    d = 0.85
+    x = np.zeros(N(d))
+    for i in range(3):
+        o = 0.04 * i + rng.uniform(0, 0.03)
+        dd = d - o - rng.uniform(0, 0.1)
+        t = t_axis(dd)
+        base = rng.uniform(190, 280) * (1.0, 1.12, 0.9)[v]
+        f0 = base * (1 + 0.35 * np.clip(t / 0.12, 0, 1)) * (1 - 0.2 * np.clip((t - 0.45) / 0.3, 0, 1))
+        f0 = f0 * (1 + 0.03 * np.sin(TAU * 7 * t))
+        segs = [("w", 0.05, 0.8, 0.2), ("a", dd * 0.6, 1.0, 0.25), ("r", dd * 0.15, 0.9, 0.3), ("uh", dd * 0.25 - 0.05, 0.8, 0.35)]
+        vv = voice(segs, f0, scale=rng.uniform(1.15, 1.3), breath=0.25, growl=0.55, rough_hz=45)
+        vv = drive_os(vv * 1.3, 2.2) * adsr(len(vv) / SR, 0.03, 0.3, 0.8, 0.12)
+        s = N(o)
+        x[s: s + len(vv)] += vv[: len(x) - s] * rng.uniform(0.6, 1.0)
+    return reverb(x / 2, 0.15, 0.7)
+
+
+@sound("raider_spawn", -18.0)
+def s_raider_spawn(v):
+    poof = lowpass(pink(0.35), 1500) * perc(0.35, 0.008, 0.08)
+    pop = osc_sine(glide(260, 620, 0.06), 0.06) * perc(0.06, 0.001, 0.02) * 0.6
+    steps = mix(at(thump(110, 55, 0.1, 0.01, 0.025, 1.5) * 0.5, 0.12), at(thump(100, 50, 0.1, 0.01, 0.025, 1.5) * 0.45, 0.24))
+    spores = _scatter(0.3, 5, lambda: osc_sine(rng.uniform(900, 1600), 0.03) * perc(0.03, 0.001, 0.008) * 0.15)
+    return reverb(mix(poof, pop, steps, at(spores, 0.03)), 0.12, 0.5)
+
+
+@sound("bomber_fuse", -16.0)
+def s_bomber_fuse(v):
+    """A sizzling fuse and a beeper counting down faster and faster."""
+    d = 1.2
+    t = t_axis(d)
+    fl = lowpass(rng.standard_normal(N(d)), 30)
+    sizzle = bandpass(white(d), 2500, 9000) * (0.6 + 0.4 * fl / (np.max(np.abs(fl)) or 1))
+    crackle = highpass((rng.random(N(d)) < 0.012) * rng.uniform(-1, 1, N(d)), 2000) * 1.5
+    beeps = mix(*[at(osc_square(1800, 0.05, 0.5) * perc(0.05, 0.002, 0.03) * 0.25, o) for o in (0.15, 0.5, 0.75, 0.92, 1.03, 1.11)])
+    return fade_out(mix(sizzle * 0.5, crackle * 0.5, lowpass(beeps, 5000)) * lin_env(d, (0, 0), (0.05, 1), (d, 1)), 0.05)
+
+
+# --- the village ------------------------------------------------------------------------------
+
+def _hammer_hit(f=420.0, metal=2600.0):
+    board = _metal(f, 0.18, 0.04, ((1, 1), (2.25, 0.5), (3.8, 0.25)))
+    th = thump(200, 90, 0.1, 0.008, 0.025, 1.6) * 0.5
+    tink = _metal(metal, 0.12, 0.025, ((1, 1), (2.7, 0.4))) * 0.25  # the hammer head rings
+    return mix(board * 0.7, th, tink, noise_hit(0.02, 800, 4000, 0.004) * 0.5)
+
+
+@sound("hammer", -18.0, variants=3)
+def s_hammer(v):
+    return reverb(_hammer_hit((420, 380, 470)[v] * rng.uniform(0.97, 1.03), (2600, 2900, 2400)[v]), 0.1, 0.35)
+
+
+def _saw_rasp(sec):
+    t = t_axis(sec)
+    strokes = 0.5 + 0.5 * np.sin(TAU * 7 * t) ** 2
+    return bandpass(white(sec), 1500, 6000) * strokes * lin_env(sec, (0, 0), (0.05, 1), (sec - 0.05, 1), (sec, 0))
+
+
+@sound("village_upgrade", -14.0)
+def s_village_upgrade(v):
+    """Builders at work on the Town Hall: hammers, a saw, a creak, WHOOMP, sparkle."""
+    hits = mix(*[at(_hammer_hit(rng.uniform(360, 520), rng.uniform(2300, 3000)) * rng.uniform(0.6, 1.0), 0.11 * i + rng.uniform(0, 0.02))
+                 for i in range(6)])
+    creak = bandpass(osc_saw(glide(110, 80, 0.3) * (1 + 0.05 * np.sin(TAU * 11 * t_axis(0.3))), 0.3), 300, 1600) \
+        * lin_env(0.3, (0, 0), (0.1, 1), (0.3, 0)) * 0.3
+    whoomp = mix(thump(110, 40, 0.5, 0.03, 0.15, 2.0), lowpass(pink(0.5), 1100) * perc(0.5, 0.01, 0.12) * 0.6)
+    sparkle = mix(*[at(bell(note_freq(n), 0.5, 0.12) * 0.25, 0.05 * i) for i, n in enumerate(["G6", "B6", "D7", "G7"])])
+    return reverb(mix(hits, at(_saw_rasp(0.4) * 0.3, 0.2), at(creak, 0.65), at(whoomp, 0.95), at(sparkle, 1.02)), 0.15, 0.7)
+
+
+@sound("village_level_up", -10.0)
+def s_village_level_up(v):
+    """The Town Hall levels up: brass fanfare, bells, choir, the whole village cheering."""
+    run = ["C5", "E5", "G5", "C6"]
+    parts = [at(_stab([n], 0.14, 1.3) * 0.5, 0.11 * i) for i, n in enumerate(run)]
+    t1 = 0.5
+    roll = mix(*[at(timpani(note_freq("G2") * (1 + 0.002 * (i % 2)), 0.3) * (0.15 + 0.03 * i), 0.03 * i) for i in range(16)])
+    chord = at(_fanfare_chord(["C4", "G4", "C5", "E5", "G5"], 2.2, 1.3), t1)
+    choirp = at(choir([note_freq(n) for n in ("C4", "G4", "C5", "E5")], 2.0, "a", 0.1, 0.6) * 0.4, t1)
+    bells = mix(*[at(glock(note_freq(n), 1.0) * 0.22, t1 + 0.07 * i) for i, n in enumerate(["C7", "E7", "G7", "C8", "E8"])])
+    cheer = at(_mushroom_cheer(2.6, 12) * 0.75, t1 + 0.05)
+    return reverb(mix(*parts, roll * 0.5, chord, choirp, bells, cheer, at(crash(2.2) * 0.4, t1),
+                      at(timpani(note_freq("C2"), 1.8), t1), at(thump(100, 38, 0.6, 0.03, 0.25) * 0.8, t1)), 0.25, 1.4)
+
+
+@sound("building_upgrade", -14.0)
+def s_building_upgrade(v):
+    hits = mix(at(_hammer_hit(440, 2700), 0.0), at(_hammer_hit(500, 2900) * 0.9, 0.14))
+    arp = mix(*[at(mix(bell(note_freq(n), 0.5, 0.12) * 0.3, chip(note_freq(n), 0.08, 0.25, 0.04) * 0.15), 0.3 + 0.06 * i)
+                for i, n in enumerate(["C6", "E6", "G6", "C7"])])
+    return reverb(mix(hits, whoosh(0.3, 600, 4000, 1.4, 0.8) * 0.3, arp, at(highpass(white(0.6), 6500) * perc(0.6, 0.05, 0.18) * 0.15, 0.3)), 0.15, 0.7)
+
+
+@sound("building_wreck", -12.0)
+def s_building_wreck(v):
+    """A building gives way: splintering crack, beams falling, a dusty collapse."""
+    d = 1.6
+    crack = mix(drive(noise_hit(0.1, 800, 6000, 0.02) * 2.0, 2.5), _metal(260, 0.3, 0.06, ((1, 1), (2.6, 0.4))) * 0.4)
+    beams = mix(*[at(mix(thump(rng.uniform(90, 150), 45, 0.3, 0.02, 0.08, 1.8), _metal(rng.uniform(150, 260), 0.3, 0.08,
+                                                                                        ((1, 1), (2.4, 0.4), (3.9, 0.2))) * 0.5) * g, o)
+                  for o, g in ((0.12, 1.0), (0.3, 0.8), (0.42, 0.7), (0.6, 0.55))])
+    collapse = lowpass(brown(d), 900) * lin_env(d, (0, 0), (0.15, 1), (0.6, 0.6), (d, 0)) * 0.6
+    dust = lowpass(pink(1.0), 2200) * perc(1.0, 0.1, 0.3) * 0.3
+    return reverb(mix(crack, beams, collapse, at(_debris(1.2, 0.8) * 0.5, 0.15), at(dust, 0.4)), 0.2, 1.0, 2200)
+
+
+@sound("building_repair", -16.0)
+def s_building_repair(v):
+    taps = mix(*[at(_hammer_hit(470 + 30 * i, 2800) * (0.6 + 0.15 * i), 0.1 * i) for i in range(3)])
+    ding = at(mix(bell(note_freq("G6"), 0.6, 0.15) * 0.3, at(bell(note_freq("C7"), 0.6, 0.15) * 0.3, 0.06)), 0.32)
+    return reverb(mix(taps, ding), 0.12, 0.5)
+
+
+SYLLABLE_VOWELS = ["a", "e", "i", "o", "u", "ae", "uh"]
+SYLLABLE_CONSONANTS = ["m", "l", "w", "r", "h", "stop"]
+
+
+def _gibberish(n_syl, base, scale, question=False):
+    """Mushroom small talk: random syllables with a sing-song melody."""
+    segs, pitch = [], []
+    for i in range(n_syl):
+        c = SYLLABLE_CONSONANTS[rng.integers(len(SYLLABLE_CONSONANTS))]
+        vw = SYLLABLE_VOWELS[rng.integers(len(SYLLABLE_VOWELS))]
+        vd = rng.uniform(0.06, 0.12) * (1.6 if i == n_syl - 1 else 1.0)
+        if c == "stop":  # a 'p'/'t'/'k': silence, then a puff
+            segs += [("uh", 0.025, 0.0, 0.0), ("h", 0.012, 0.0, 0.7)]
+            cd = 0.037
+        elif c == "h":
+            segs += [("h", 0.03, 0.0, 0.5)]
+            cd = 0.03
+        else:
+            segs += [(c, 0.04, 0.65, 0.0)]
+            cd = 0.04
+        segs += [(vw, vd, 1.0, 0.03)]
+        step = rng.choice([-2, 0, 2, 3, 5, -3])
+        f = base * 2 ** (step / 12)
+        if i == n_syl - 1:
+            f *= 1.25 if question else 0.85
+        pitch.append((f, cd + vd))
+    f0 = sung(pitch, 0.018, 6.0, 0.01, 0.05, hz=True)
+    return voice(segs, f0, scale=scale, breath=0.08, tilt=1300)
+
+
+@sound("villager_chatter", -20.0, variants=6)
+def s_villager_chatter(v):
+    base = (300, 340, 270, 380, 320, 250)[v] * rng.uniform(0.95, 1.05)
+    scale = (1.35, 1.42, 1.3, 1.5, 1.38, 1.28)[v]
+    x = _gibberish(3 + v % 3, base, scale, question=v % 2 == 1)
+    return reverb(x * perc(len(x) / SR, 0.01, 1e9, 0.04), 0.08, 0.4)
+
+
+@sound("villager_cheer", -16.0)
+def s_villager_cheer(v):
+    return reverb(_mushroom_cheer(1.1, 5, 280, 480, 10), 0.12, 0.6)
+
+
+@sound("tax_collected", -15.0)
+def s_tax_collected(v):
+    """Coins in the coffers: a coin bag jingle + the register's ka-CHING."""
+    jingle = _scatter(0.35, 18, lambda: bell(rng.uniform(2500, 4200), 0.07, 0.02, ((1, 1.0), (1.5, 0.5), (2.7, 0.2))) * rng.uniform(0.2, 0.6))
+    drawer = mix(thump(160, 70, 0.2, 0.012, 0.05, 1.8), _clack(1800, 1.0, 1.0), _metal(700, 0.2, 0.05) * 0.2)
+    ching = mix(bell(note_freq("E7"), 0.8, 0.22) * 0.5, at(bell(note_freq("C8"), 0.8, 0.22) * 0.45, 0.07))
+    return reverb(mix(jingle * 0.7, at(drawer, 0.3), at(ching, 0.33)), 0.12, 0.6)
+
+
+@sound("blue_grow", -15.0)
+def s_blue_grow(v):
+    """The blue village grew: an ominous low 'dun dun DUNN'."""
+    a = _stab(["D3", "F3", "A3"], 0.18, 0.9)
+    b = _stab(["Db3", "F3", "Ab3"], 0.18, 0.9)
+    c = _stab(["D3", "F3", "Ab3", "D4"], 1.0, 1.0)
+    drum = mix(timpani(note_freq("D2"), 1.4), thump(90, 35, 0.7, 0.03, 0.25, 1.8) * 0.7)
+    return reverb(mix(a * 0.5, at(b * 0.5, 0.25), at(c * 0.6, 0.55), at(drum * 0.7, 0.55)), 0.3, 1.6, 2200)
+
+
+# --- fun events -------------------------------------------------------------------------------
+
+@sound("plane_flyby", -14.0)
+def s_plane_flyby(v):
+    """A propeller plane passing overhead (Doppler: higher coming, lower going)."""
+    d = 3.6
+    t = t_axis(d)
+    x = (t - 1.7) / 0.55
+    f = 88 * (1 - 0.1 * np.tanh(x))
+    ph = np.cumsum(f) / SR
+    engine = sum(a * np.sin(TAU * k * ph + rng.uniform(0, 6))
+                 for k, a in ((1, 1.0), (2, 0.7), (3, 0.5), (4, 0.35), (5, 0.25), (6, 0.18), (8, 0.1)))
+    prop = 0.55 + 0.45 * np.sin(TAU * 0.5 * ph) ** 2
+    engine = drive(engine * prop * 0.5, 1.5)
+    cutoff = 600 + 2600 / (1 + x ** 2)
+    engine = tvf(engine, cutoff, 0.9)
+    wind = tvf(pink(d), cutoff * 1.5, 0.8) * 0.25
+    return fade_in(fade_out((engine + wind) / (1 + x ** 2) ** 0.8, 0.3), 0.3)
+
+
+@sound("crate_land", -14.0)
+def s_crate_land(v):
+    thud = mix(thump(100, 40, 0.4, 0.02, 0.1, 2.2), noise_hit(0.08, 200, 1800, 0.02) * 0.8)
+    box = _metal(230, 0.3, 0.07, ((1, 1), (2.3, 0.5), (3.7, 0.25))) * 0.5
+    rattle = _scatter(0.25, 6, lambda: _metal(rng.uniform(500, 900), 0.05, 0.012) * 0.2)
+    dust = lowpass(pink(0.5), 1500) * perc(0.5, 0.02, 0.12) * 0.35
+    return reverb(mix(thud, box, at(rattle, 0.05), dust), 0.12, 0.6)
+
+
+@sound("crate_open", -14.0)
+def s_crate_open(v):
+    """Pry, CRACK, the lid clatters off, and the loot sparkles."""
+    creak = bandpass(osc_saw(glide(140, 210, 0.3), 0.3), 300, 2000) * lin_env(0.3, (0, 0), (0.25, 1), (0.3, 0)) * 0.3
+    snap = mix(drive(noise_hit(0.06, 800, 5000, 0.012) * 2.0, 2.0), _metal(300, 0.2, 0.05) * 0.4)
+    lid = mix(at(_metal(260, 0.2, 0.05) * 0.4, 0.0), at(_metal(240, 0.15, 0.04) * 0.3, 0.12), at(thump(130, 60, 0.15, 0.01, 0.04) * 0.4, 0.12))
+    sparkle = mix(*[at(bell(note_freq(n), 0.5, 0.12) * 0.25, 0.045 * i) for i, n in enumerate(["C6", "E6", "G6", "C7", "E7"])])
+    shimmer = highpass(white(0.7), 6500) * perc(0.7, 0.05, 0.2) * 0.15
+    return reverb(mix(creak, at(snap, 0.28), at(lid, 0.34), at(sparkle, 0.42), at(shimmer, 0.42)), 0.12, 0.7)
+
+
+@sound("goblin_laugh", -15.0, variants=2)
+def s_goblin_laugh(v):
+    """The loot goblin's squeaky cackle: 'hee-hee-hee-heh!'"""
+    n = 4 + v
+    segs, pitch = [], []
+    for i in range(n):
+        vd = 0.07 if i < n - 1 else 0.14
+        segs += [("h", 0.03, 0.0, 0.6), ("i" if i < n - 1 else "e", vd, 1.0, 0.15), ("i", 0.025, 0.0, 0.0)]
+        pitch.append(((760 - 45 * i) * (1.0, 1.1)[v], 0.03 + vd + 0.025))
+    f0 = sung(pitch, 0.012, 9.0, 0.03, 0.02, hz=True)
+    x = voice(segs, f0, scale=1.55, breath=0.18, growl=0.2, tilt=1500)
+    return reverb(drive_os(x * 1.2, 1.6), 0.1, 0.4)
+
+
+@sound("goblin_coin", -18.0)
+def s_goblin_coin(v):
+    return mix(bell(note_freq("B6"), 0.25, 0.05, ((1, 1.0), (2.0, 0.3), (3.0, 0.1))),
+               at(bell(note_freq("E7"), 0.3, 0.06) * 0.8, 0.045), chip(note_freq("E7"), 0.05, 0.5, 0.015) * 0.2)
+
+
+@sound("target_pop", -18.0)
+def s_target_pop(v):
+    spring = _boing(0.3, 260) * 0.7
+    tok = mix(_metal(700, 0.08, 0.015, ((1, 1), (2.5, 0.4))) * 0.6, tick(0.002, 2500) * 0.5)
+    return mix(spring, at(tok, 0.03))
+
+
+@sound("target_hit", -15.0)
+def s_target_hit(v):
+    """DING! Bullseye bell + the board's wooden tok."""
+    ding = mix(fm(note_freq("C7"), 0.7, 3.5, 2.0, 0.05, 0.3), bell(note_freq("C7"), 0.7, 0.25) * 0.6)
+    tok = mix(_metal(420, 0.1, 0.025, ((1, 1), (2.3, 0.4))) * 0.7, thump(220, 100, 0.08, 0.008, 0.02, 1.4) * 0.4)
+    return reverb(mix(tok, at(ding * 0.5, 0.005)), 0.12, 0.6)
+
+
+def _whistle(sec, f=2750.0):
+    """Referee whistle: a pea trill + breath."""
+    t = t_axis(sec)
+    trill = 1 + 0.5 * np.sin(TAU * 32 * t)
+    tone = osc_sine(f * (1 + 0.012 * np.sin(TAU * 32 * t)), sec) * trill
+    breath = bandpass(white(sec), 1500, 6000) * 0.25
+    return (tone * 0.6 + breath) * adsr(sec, 0.01, 0.1, 0.85, 0.03)
+
+
+@sound("range_start", -14.0)
+def s_range_start(v):
+    go = mix(bell(note_freq("G6"), 0.7, 0.2) * 0.4, chip(note_freq("G5"), 0.3, 0.5, 0.15) * 0.3)
+    return reverb(mix(_whistle(0.12), at(_whistle(0.45), 0.2), at(go, 0.66)), 0.12, 0.6)
+
+
+@sound("range_end", -14.0)
+def s_range_end(v):
+    """Time's up: a game-show buzzer."""
+    d = 0.75
+    buzz = lowpass(osc_square(110, d, 0.5) + osc_square(116.5, d, 0.5) + osc_saw(220, d) * 0.5, 2200)
+    buzz = drive(buzz * 0.6, 1.8) * adsr(d, 0.005, 0.1, 0.9, 0.06)
+    return reverb(mix(buzz, at(bell(note_freq("C6"), 0.8, 0.25) * 0.25, d)), 0.1, 0.5)
+
+
+@sound("fun_alert", -16.0)
+def s_fun_alert(v):
+    """Something's happening! A quick rising chime."""
+    notes = ["G5", "C6", "E6", "G6"]
+    parts = [at(mix(i_marimba_sfx(n), glock(note_freq(n) * 2, 0.4) * 0.2), 0.07 * i) for i, n in enumerate(notes)]
+    return echo(mix(*parts), 0.1, 0.25, 2)
+
+
+def i_marimba_sfx(n):
+    f = note_freq(n)
+    sec = 0.45
+    t = t_axis(sec)
+    x = np.sin(TAU * f * t) * np.exp(-t / 0.2) + 0.32 * np.sin(TAU * f * 3.93 * t) * np.exp(-t / 0.05)
+    return fade_out(x * perc(sec, 0.0015, 1e9, 0.02), 0.02) * 0.6
+
+
+@sound("fun_win", -14.0)
+def s_fun_win(v):
+    run = ["C5", "E5", "G5"]
+    parts = [at(mix(brass(note_freq(n), 0.1, 1.3, 0, 0.004, 0.03) * 0.5, chip(note_freq(n), 0.08, 0.25, 0.04) * 0.3), 0.07 * i)
+             for i, n in enumerate(run)]
+    chord = at(_fanfare_chord(["C5", "E5", "G5", "C6"], 0.6, 1.2), 0.24)
+    bells = mix(*[at(glock(note_freq(n), 0.6) * 0.2, 0.26 + 0.05 * i) for i, n in enumerate(["C7", "E7", "G7"])])
+    return reverb(mix(*parts, chord, bells, at(snare_drum(0.2, 0.4, 1.0) * 0.4, 0.24)), 0.18, 0.9)
+
+
+@sound("fun_fail", -16.0)
+def s_fun_fail(v):
+    """Aww: it got away."""
+    a = mix(chip(note_freq("E5"), 0.16, 0.25, 0.1), brass(note_freq("E4"), 0.16, 0.8, 0, 0.01, 0.04) * 0.4)
+    d = 0.5
+    t = t_axis(d)
+    slide = lowpass(osc_square(note_freq("C5") * (1 - 0.12 * (t / d) ** 1.5) * (1 + 0.02 * np.sin(TAU * 6 * t)), d, 0.4), 2000)
+    slide = slide * adsr(d, 0.01, 0.2, 0.7, 0.1) * 0.6
+    return reverb(mix(a * 0.6, at(slide, 0.18)), 0.15, 0.6)
+
+
+# --- menus (U1) -----------------------------------------------------------------------------
+
+@sound("ui_open", -20.0)
+def s_ui_open(v):
+    w = whoosh(0.18, 600, 3500, 1.5, 0.7)
+    pop = osc_sine(glide(500, 900, 0.06, 0.02), 0.06) * perc(0.06, 0.001, 0.02) * 0.5
+    paper = highpass(white(0.08), 3000) * perc(0.08, 0.005, 0.02) * 0.25
+    return mix(w * 0.7, at(pop, 0.14), at(paper, 0.13))
+
+
+@sound("ui_close", -21.0)
+def s_ui_close(v):
+    w = whoosh(0.16, 3200, 600, 1.5, 0.3)
+    thud = thump(160, 80, 0.1, 0.01, 0.025, 1.4) * 0.5
+    return mix(w * 0.7, at(thud, 0.12))
+
+
+@sound("ui_tab", -23.0)
+def s_ui_tab(v):
+    flick = highpass(white(0.02), 3000) * perc(0.02, 0.0005, 0.005)
+    blip = osc_sine(glide(1100, 1500, 0.05, 0.01), 0.05) * perc(0.05, 0.001, 0.015) * 0.6
+    return mix(flick, at(blip, 0.008))
+
+
+@sound("ui_buy", -15.0)
+def s_ui_buy(v):
+    """Ka-CHING: the register drawer, a bell and a few coins."""
+    drawer = mix(_clack(2000, 0.9, 0.9), thump(180, 80, 0.15, 0.01, 0.04, 1.6) * 0.6)
+    ching = mix(bell(note_freq("C7"), 0.7, 0.2) * 0.5, at(bell(note_freq("G7"), 0.7, 0.2) * 0.45, 0.06))
+    coins = _scatter(0.25, 8, lambda: bell(rng.uniform(2800, 4200), 0.06, 0.018) * rng.uniform(0.2, 0.5))
+    return reverb(mix(drawer, at(ching, 0.04), at(coins, 0.08)), 0.1, 0.5)
+
+
+@sound("ui_deny", -18.0)
+def s_ui_deny(v):
+    """Eh-eh: can't do that."""
+    def blip():
+        return lowpass(osc_square(185, 0.09, 0.5) + osc_square(196, 0.09, 0.5) * 0.6, 1800) * adsr(0.09, 0.004, 0.05, 0.8, 0.015)
+    return mix(blip() * 0.6, at(blip() * 0.55, 0.12))
+
+
+@sound("ui_upgrade", -15.0)
+def s_ui_upgrade(v):
+    notes = ["C5", "E5", "G5", "C6", "E6"]
+    parts = [at(chip(note_freq(n), 0.08, 0.25, 0.04) * 0.5, 0.045 * i) for i, n in enumerate(notes)]
+    rise = whoosh(0.3, 500, 5000, 1.4, 0.85) * 0.35
+    shine = at(mix(bell(note_freq("C7"), 0.5, 0.15) * 0.35, highpass(white(0.4), 6500) * perc(0.4, 0.02, 0.12) * 0.12), 0.24)
+    return echo(mix(rise, *parts, shine, at(_hammer_hit(480, 2800) * 0.35, 0.22)), 0.08, 0.2, 2)
+
+
+# =============================================================================
 # Music: a tiny step sequencer that renders seamless loops
 # =============================================================================
 # Events are placed CIRCULARLY into a loop-length buffer (a note that rings past
@@ -2120,7 +3024,112 @@ def song_menu():
                                bass=s.get("bass") * 0.72, drums=s.get("drums") * 0.85, wet=wet * 0.17))
 
 
-MUSIC = {"day": song_day, "night": song_night, "boss": song_boss, "menu": song_menu}
+
+# --- siege theme (v0.7: nights with raid waves) ------------------------------------------------
+
+@cached
+def i_lead_brass(m, dur):
+    return brass(mf(m), dur + 0.08, 1.35, 0.007, 0.012, 0.07)
+
+
+@cached
+def i_hey(var=0):
+    """A bunch of mushrooms shouting 'HEY!'"""
+    sec = 0.32
+    x = np.zeros(N(sec))
+    for i in range(6):
+        t = t_axis(sec)
+        f0 = rng.uniform(170, 300) * (1 + 0.15 * np.exp(-t / 0.05)) * (1 - 0.1 * t / sec)
+        vv = voice([("h", 0.04, 0.0, 0.6), ("e", 0.16, 1.0, 0.15), ("i", 0.12, 0.8, 0.1)], f0,
+                   scale=rng.uniform(1.0, 1.3), breath=0.2, growl=0.3)
+        o = N(rng.uniform(0, 0.015))
+        x[o:] += vv[: len(x) - o] * rng.uniform(0.6, 1.0)
+    return drive_os(x / 3, 1.8) * lin_env(sec, (0, 0), (0.02, 1), (0.16, 0.8), (sec, 0))
+
+
+SIEGE_CHORDS = [("D3", "F3", "A3"), ("D3", "F3", "A3"), ("Bb2", "D3", "F3"), ("C3", "E3", "G3"),
+                ("D3", "F3", "A3"), ("D3", "F3", "A3"), ("Bb2", "D3", "F3"), ("A2", "C#3", "E3"),
+                ("G2", "Bb2", "D3"), ("Bb2", "D3", "F3"), ("C3", "E3", "G3"), ("D3", "F3", "A3"),
+                ("G2", "Bb2", "D3"), ("Bb2", "D3", "F3"), ("A2", "C#3", "E3"), ("A2", "C#3", "E3")]
+SIEGE_MELODY = [
+    "D5 - . D5 F5 - D5 . A5 - - . G5 - F5 .",
+    "E5 - . F5 E5 - D5 . C5 - D5 . A4 - - .",
+    "D5 - . D5 F5 - D5 . Bb5 - - . A5 - G5 .",
+    "A5 - . G5 F5 - E5 . G5 - - - . . . .",
+    "D5 - . D5 F5 - D5 . A5 - - . G5 - F5 .",
+    "E5 - . F5 G5 - A5 . C6 - - . A5 - . .",
+    "Bb5 - A5 - G5 - F5 - G5 - A5 - Bb5 - . .",
+    "A5 - - - C#6 - - - E6 - - - . . . .",
+    "G5 - - . D6 - - . Bb5 - A5 - G5 - . .",
+    "F5 - - . Bb5 - - . D6 - C6 - Bb5 - . .",
+    "E5 - - . G5 - - . C6 - Bb5 - A5 - G5 -",
+    "A5 - - - - - . . D5 . F5 . A5 . D6 .",
+    "Bb5 - - . A5 - - . G5 - - . D6 - - .",
+    "D6 - C6 - Bb5 - A5 - Bb5 - C6 - D6 - . .",
+    "E6 - - . C#6 - - . A5 - - . E5 - - .",
+    "A5 - G5 - F5 - E5 - C#5 - D5 - E5 - . .",
+]
+
+
+def song_siege():
+    """D minor war march at 152 BPM: galloping bass, taiko + march snare, power
+    chords, a plucky hook (A) that turns into heroic brass (B), 'HEY!' shouts."""
+    s = Song(152, 16)
+    s.notes("lead", 0, SIEGE_MELODY[:8], i_lead_pluck, 0.42)
+    s.notes("brass", 4, SIEGE_MELODY[4:8], i_lead_brass, 0.14, transpose=-12)
+    s.notes("brass", 8, SIEGE_MELODY[8:], i_lead_brass, 0.34)
+    s.notes("lead", 8, SIEGE_MELODY[8:], i_lead_pluck, 0.16, transpose=12)
+    gallop = (0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15)
+    kicks = []
+    for b in range(16):
+        ch = chord_m(SIEGE_CHORDS[b])
+        root = ch[0] - 12
+        while mf(root) > 75:
+            root -= 12
+        for st in gallop:
+            iv = 12 if b % 2 == 1 and st in (6, 7, 14, 15) else 0
+            ln = 1.6 if st % 4 == 0 else 0.8
+            s.put("bass", i_bass_drive(root + iv, round(s.step * ln, 3)), s.time(b, st), 0.75 if st % 4 == 0 else 0.5)
+        pc = (root + 12, root + 19, root + 24)
+        for st, ln in ((0, 2.6), (3, 1.4), (6, 1.4), (8, 2.6), (11, 1.4), (14, 1.4)):
+            s.put("gtr", i_stab(pc, round(s.step * ln, 3), "power"), s.time(b, st), 0.2)
+        if b >= 8:
+            arp = (0, 1, 2, 1)
+            for st in range(16):
+                s.put("strings", i_strings_stacc(ch[arp[st % 4]] + 24, round(s.step * 0.7, 3)), s.time(b, st),
+                      0.17 if st % 4 == 0 else 0.11)
+            s.put("pad", i_pad(tuple(m + 12 for m in ch), round(s.step * 16, 3), "strings"), s.time(b, 0), 0.22)
+        elif b % 2 == 1:
+            s.put("stabs", i_stab(tuple(m + 12 for m in ch), round(s.step * 1.5, 3), "brass"), s.time(b, 14), 0.3)
+        kicks += [s.time(b, 0), s.time(b, 8), s.time(b, 10)]
+    s.hits("drums", 0, 16, "X.......X.x.....", lambda: i_kick("deep"), 0.95)
+    s.hits("drums", 0, 16, "....X..o....X..o", lambda: i_snare("fat"), 0.45)
+    s.hits("drums", 0, 16, "x.x.x.x.x.x.x.x.", lambda: i_hat(False), 0.16)
+    s.hits("drums", 0, 16, "X..x..x.X..x..x.", lambda: i_tom(95), 0.26)  # taiko 3-3-2
+    for b in (0, 8):
+        s.put("drums", i_crash(), s.time(b, 0), 0.32)
+    for b in (3, 11):
+        s.put("drums", i_hat(True), s.time(b, 14), 0.2)
+    for b in (7, 15):  # march-snare roll + 'HEY! HEY!'
+        for k, st in enumerate((8, 9, 10, 11)):
+            s.put("drums", i_snare("tight"), s.time(b, st), 0.12 + 0.06 * k)
+        s.put("vox", i_hey(0), s.time(b, 12), 0.5)
+        s.put("vox", i_hey(1), s.time(b, 14), 0.55)
+    for st, f in ((12, 210), (13, 175), (14, 140), (15, 110)):
+        s.put("drums", i_tom(f), s.time(15, st), 0.42)
+    s.put("fx", riser(s.step * 16, 300, 7000), s.time(15, 0), 0.1)
+    pm = pump(s, kicks, 0.4, 0.1)
+    lead = s.get("lead")
+    lead = lead + circ_delay(lead, s.step * 3, 0.25, 3, 2500) * 0.45
+    brass_ = s.get("brass") + s.get("stabs")
+    pads = (s.get("pad") + s.get("strings")) * pm
+    wet = circ_reverb(lead * 0.5 + brass_ * 0.5 + pads * 0.6 + s.get("vox") * 0.5 + s.get("drums") * 0.12, 1.4, 3000)
+    return master_loop(mixdown("siege", lead=lead * 0.9, brass=brass_ * 0.9, pads=pads * 1.0, gtr=s.get("gtr") * 1.5,
+                               bass=s.get("bass") * pm * 0.85, drums=s.get("drums") * 0.75, vox=s.get("vox") * 0.8,
+                               fx=s.get("fx"), wet=wet * 0.18))
+
+
+MUSIC = {"day": song_day, "night": song_night, "boss": song_boss, "menu": song_menu, "siege": song_siege}
 
 
 # =============================================================================
