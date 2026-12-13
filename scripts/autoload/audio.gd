@@ -4,23 +4,32 @@ extends Node
 ## Sounds are WAVs in assets/audio/sfx/<name>.wav and assets/audio/music/<name>.wav,
 ## made by tools/make_sounds.py (replace any of them with a recording of the same
 ## name). Most sounds react to Events signals (hits, KOs, score, perks, medals,
-## power-ups, the boss...); direct actions (swing, plant, water, chop, dodge, the
-## boss's slam...) call Audio.play(&"name"). Every Button clicks and blips on hover.
-## The full list of sounds and what triggers them: docs/swarm/b4-audio.md.
+## power-ups, the boss, v0.7 guns / waves / village / fun / menus...); direct actions
+## (swing, plant, water, chop, dodge, the boss's slam...) call Audio.play(&"name").
+## v0.7 gameplay scripts never name new sounds: they emit an event or
+## Events.sfx_cue(kind, pos) and the tables below map it (CUE_SOUNDS, GUN_SOUNDS...).
+## Every Button clicks and blips on hover.
+## The full list of sounds and what triggers them: docs/swarm/b4-audio.md (v0.6)
+## and docs/swarm/v07-s1-audio.md (v0.7).
 ##
-## Mixing: buses Master > Music + SFX. A hard limiter on Master stops pile-ups
-## from clipping; RULES rate-limit each sound, cap its simultaneous copies and give
-## it a priority for voice stealing; TRIM (generated) levels every file.
+## Mixing: buses Master > Music + SFX (+ SFX_L/R/FAR/FAR_L/FAR_R panned and muffled
+## sends for off-screen world sounds). A hard limiter on Master stops pile-ups from
+## clipping; RULES rate-limit each sound, cap its simultaneous copies and give it a
+## priority for voice stealing; VARIANTS round-robin alternate takes; dense automatic
+## fire gets a little quieter (DENSITY_*); TRIM (generated) levels every file.
+## World sounds (play_at) fade with the distance from the camera and are dropped
+## far away (another room). The music ducks smoothly (fanfares + combat heat, no pumping).
 ## Volume API (for a settings menu): set_volume(&"master" | &"music" | &"sfx", 0..1)
 ## and get_volume(); M (toggle_mute) mutes everything. Saved in user://settings.cfg.
-## Music: day / night / boss / menu loops, crossfaded. boss_spawned switches to
-## the boss theme; boss_defeated and dawn switch back. Any pause (perk cards,
-## pause menu) muffles the music; fanfares duck it.
+## Music: day / night / siege / boss / menu loops, crossfaded. wave_started switches
+## night -> siege, all_waves_cleared back; boss_spawned switches to the boss theme
+## (it wins over siege); boss_defeated and dawn switch back. Any pause (perk cards,
+## pause menu) muffles the music, an open menu a little; fanfares duck it.
 
 const SFX_DIR := "res://assets/audio/sfx/"
 const MUSIC_DIR := "res://assets/audio/music/"
-const MUSIC_TRACKS: Array[StringName] = [&"day", &"night", &"boss", &"menu"]
-const VOICES := 24
+const MUSIC_TRACKS: Array[StringName] = [&"day", &"night", &"boss", &"menu", &"siege"]
+const VOICES := 32
 const MUSIC_DB := -7.5
 const MUSIC_FADE_SEC := 1.6
 ## Default: the same sound can't restart faster than this (stops ear-splitting stacks).
@@ -29,29 +38,87 @@ const DEFAULT_MAX_COPIES := 4
 const BUS_MUSIC := &"Music"
 const BUS_SFX := &"SFX"
 const VOLUME_KINDS: Array[StringName] = [&"master", &"music", &"sfx"]
-## Music low-pass while the game is paused (perk cards, pause menu).
+## Music low-pass while the game is paused (perk cards, pause menu) / a menu is open.
 const MUFFLE_HZ := 850.0
+const MENU_HZ := 3200.0
 const OPEN_HZ := 20000.0
 ## Night music is played a little slower/darker on blood moon nights.
 const BLOOD_MOON_PITCH := 0.94
 
+## v0.7 world sounds. Distances are measured in half-screens from the camera
+## centre (1.0 = the left/right screen edge). Full volume near the middle, -2 dB at
+## the edge, then HEAR_DB_PER_SCREEN per further half-screen; past HEAR_MAX a world
+## sound isn't played at all (indoors you don't hear the battle outside).
+const HEAR_FULL := 0.7
+const HEAR_EDGE := 1.0
+const HEAR_EDGE_DB := -2.0
+const HEAR_DB_PER_SCREEN := 8.0
+const HEAR_MAX := 3.4
+## Past this (half-screens left/right) a sound goes to a panned bus; past
+## HEAR_FAR it also goes through a low-pass (distant = muffled).
+const PAN_X := 0.45
+const HEAR_FAR := 1.15
+const DROP_DB := -60.0
+## [bus, pan, low-pass Hz (0 = none)]: sends into SFX, made at runtime.
+const WORLD_BUSES := [
+	[&"SFX_L", -0.5, 0.0], [&"SFX_R", 0.5, 0.0], [&"SFX_FAR", 0.0, 2600.0],
+	[&"SFX_FAR_L", -0.7, 2600.0], [&"SFX_FAR_R", 0.7, 2600.0],
+]
+## Automatic fire: every start of the same sound within DENSITY_WINDOW seconds
+## (beyond the first) makes the next one DENSITY_STEP_DB quieter, down to
+## DENSITY_MAX_DB. The first shot of a burst stays punchy; a 20 shots/s stream
+## doesn't flatten the limiter.
+const DENSITY_WINDOW := 0.3
+const DENSITY_STEP_DB := -1.5
+const DENSITY_MAX_DB := -7.0
+## Combat "heat" (0..1) from gunfire and blasts near the camera ducks the music a
+## little, smoothly (no pumping): heat * COMBAT_DUCK_DB, decaying HEAT_DECAY per second.
+const COMBAT_DUCK_DB := -4.0
+const HEAT_DECAY := 0.9
+## Music ducking smoothing (seconds): fast down, slow back up.
+const DUCK_ATTACK := 0.05
+const DUCK_RELEASE := 0.35
+## Important world alerts are never quieter than this, however far away.
+const ALERT_FLOOR_DB := -10.0
+## A minigun burst of at least this many shots ends with a spin-down whine.
+const MINIGUN_SPIN_DOWN_SHOTS := 4
+const MINIGUN_SPIN_DOWN_AFTER := 0.12
+
 # [make_sounds TRIM begin] (generated by tools/make_sounds.py: target loudness - measured; don't edit by hand)
 const TRIM := {
-	&"arrow": -5.8, &"blood_moon": -1.4, &"boing": -2.3, &"boss_defeated": -0.9,
+	&"ammo_low": -6.3, &"arrow": -5.8, &"barricade_hit": -3.4, &"blood_moon": -1.4,
+	&"blue_grow": -6.7, &"boing": -2.3, &"bomber_fuse": -6.7, &"boss_defeated": -0.9,
 	&"boss_hurt": -4.1, &"boss_roar": -1.8, &"boss_windup": -4.1, &"buff_end": -10.9,
-	&"buff_on": -9.8, &"build": -2.9, &"buy": -6.9, &"callout_crit": -3.0, &"callout_epic": -2.2,
+	&"buff_on": -9.8, &"build": -2.9, &"building_repair": -4.3, &"building_upgrade": -1.4,
+	&"building_wreck": -3.5, &"buy": -6.9, &"callout_crit": -3.0, &"callout_epic": -2.2,
 	&"callout_hit": -4.4, &"callout_ko": -2.2, &"callout_troll": -3.7, &"card_flip": -3.1,
 	&"cards_in": -5.6, &"chop": -2.4, &"click": -6.8, &"coin": -13.1, &"coin_shower": -10.0,
-	&"coin_tick": -7.8, &"combo": -6.9, &"crit": -2.5, &"day": -6.9, &"dodge": -5.9,
-	&"door": -4.4, &"explosion": 0.0, &"game_over": -7.1, &"goal": -5.9, &"golden": -6.4,
-	&"harvest": -9.1, &"highscore": -1.1, &"hit": -5.9, &"house_hit": -2.3, &"hover": -14.3,
-	&"hurt": -4.1, &"ko": -4.9, &"level_up": -0.5, &"medal_bronze": -6.5, &"medal_gold": -3.7,
-	&"medal_platinum": -1.8, &"medal_silver": -4.6, &"multi_lost": -14.4, &"multi_up": -9.2,
-	&"night": -2.2, &"plant": -7.0, &"player_down": -0.5, &"poof": -4.2, &"powerup": -7.5,
-	&"pu_bomb": -0.6, &"pu_heal": -8.6, &"pu_rage": -3.1, &"pu_speed": -7.7, &"respawn": -6.5,
-	&"results": -3.6, &"score_pop": -8.4, &"shine": -10.3, &"shockwave": -2.7, &"slam": -0.1,
-	&"splat": -3.4, &"stamp": -1.4, &"star": -7.9, &"sweep": -4.6, &"swing": -11.8,
-	&"tally": -5.4, &"tree_fall": -4.7, &"water": -8.5,
+	&"coin_tick": -7.8, &"combo": -6.9, &"crate_land": -1.9, &"crate_open": -2.6, &"crit": -2.5,
+	&"day": -6.9, &"debris": -6.2, &"dodge": -5.9, &"door": -4.4, &"dry_fire": 0.9,
+	&"explosion": 0.0, &"explosion_big": -0.1, &"explosion_small": -2.3, &"fun_alert": -8.5,
+	&"fun_fail": -11.6, &"fun_win": -5.6, &"game_over": -7.1, &"goal": -5.9,
+	&"goblin_coin": -11.5, &"goblin_laugh": -9.8, &"golden": -6.4, &"gun_cannon": -1.4,
+	&"gun_minigun": -0.6, &"gun_mortar": -5.4, &"gun_neighbor": -2.7, &"gun_pistol": -0.3,
+	&"gun_raider": -3.5, &"gun_rifle": -1.2, &"gun_rocket": -2.7, &"gun_shotgun": 0.1,
+	&"gun_smg": -0.8, &"gun_turret_mg": -1.3, &"hammer": -2.7, &"harvest": -9.1,
+	&"highscore": -1.1, &"hit": -5.9, &"house_hit": -2.3, &"hover": -14.3, &"hurt": -4.1,
+	&"impact_flesh": -4.4, &"impact_ground": -8.1, &"impact_shield": -4.7, &"impact_wood": -2.8,
+	&"ko": -4.9, &"level_up": -0.5, &"mag_empty": -11.8, &"medal_bronze": -6.5,
+	&"medal_gold": -3.7, &"medal_platinum": -1.8, &"medal_silver": -4.6, &"minigun_spin": -10.7,
+	&"minigun_stop": -10.1, &"mortar_whistle": -11.3, &"multi_lost": -14.4, &"multi_up": -9.2,
+	&"night": -2.2, &"plane_flyby": -7.8, &"plant": -7.0, &"player_down": -0.5, &"poof": -4.2,
+	&"powerup": -7.5, &"pu_bomb": -0.6, &"pu_heal": -8.6, &"pu_rage": -3.1, &"pu_speed": -7.7,
+	&"raider_spawn": -7.0, &"raider_warcry": -7.1, &"range_end": -8.9, &"range_start": -10.5,
+	&"reload_belt": -7.6, &"reload_end": -2.1, &"reload_heavy": -6.2, &"reload_mag": 1.1,
+	&"reload_shell": -1.4, &"reload_start": -1.6, &"respawn": -6.5, &"results": -3.6,
+	&"score_pop": -8.4, &"shell_drop": -16.7, &"shine": -10.3, &"shockwave": -2.7,
+	&"shotgun_pump": 0.6, &"slam": -0.1, &"splat": -3.4, &"stamp": -1.4, &"star": -7.9,
+	&"sweep": -4.6, &"swing": -11.8, &"tally": -5.4, &"target_hit": -7.9, &"target_pop": -3.5,
+	&"tax_collected": -6.8, &"tesla_zap": -1.1, &"tree_fall": -4.7, &"turret_build": -2.7,
+	&"ui_buy": -8.4, &"ui_close": -9.8, &"ui_deny": -12.7, &"ui_open": -6.0, &"ui_tab": -8.3,
+	&"ui_upgrade": -7.3, &"village_level_up": -0.6, &"village_upgrade": -4.5,
+	&"villager_chatter": -11.6, &"villager_cheer": -6.6, &"water": -8.5, &"wave_clear": -5.0,
+	&"wave_horn": -0.7, &"wave_start": -4.1, &"waves_victory": -0.7, &"weapon_swap": -0.4,
 }
 # [make_sounds TRIM end]
 
@@ -76,14 +143,55 @@ const RULES := {
 	&"player_down": [1.0, 1, 3], &"results": [1.0, 1, 3], &"highscore": [2.0, 1, 3], &"game_over": [2.0, 1, 3],
 	&"tree_fall": [0.2, 2, 2], &"goal": [0.2, 1, 2], &"sweep": [0.5, 1, 3], &"golden": [0.15, 2, 2],
 	&"night": [1.0, 1, 3], &"day": [1.0, 1, 3], &"blood_moon": [1.0, 1, 3],
+	# v0.7 guns: automatics restart fast but keep few copies (the buzz is the overlap)
+	&"gun_pistol": [0.05, 3, 2], &"gun_shotgun": [0.1, 2, 3], &"gun_smg": [0.035, 4, 2],
+	&"gun_rifle": [0.1, 2, 3], &"gun_rocket": [0.15, 2, 3], &"gun_minigun": [0.03, 4, 2],
+	&"gun_raider": [0.05, 4, 1], &"gun_neighbor": [0.1, 2, 2], &"gun_turret_mg": [0.04, 4, 1],
+	&"gun_cannon": [0.12, 2, 2], &"gun_mortar": [0.12, 3, 2], &"shotgun_pump": [0.2, 1, 1],
+	&"minigun_spin": [0.2, 1, 1], &"minigun_stop": [0.3, 1, 1],
+	&"reload_start": [0.05, 1, 1], &"reload_mag": [0.05, 1, 1], &"reload_end": [0.05, 1, 1],
+	&"reload_shell": [0.08, 1, 1], &"reload_heavy": [0.1, 1, 1], &"reload_belt": [0.1, 1, 1],
+	&"dry_fire": [0.08, 1, 1], &"shell_drop": [0.03, 3, 0], &"weapon_swap": [0.06, 1, 1],
+	&"ammo_low": [0.03, 1, 0], &"mag_empty": [0.1, 1, 1],
+	&"impact_flesh": [0.03, 4, 2], &"impact_wood": [0.03, 3, 1], &"impact_ground": [0.05, 2, 0],
+	&"impact_shield": [0.04, 2, 1], &"explosion_small": [0.06, 3, 3], &"explosion_big": [0.15, 2, 3],
+	&"debris": [0.15, 2, 1],
+	&"mortar_whistle": [0.1, 3, 1], &"tesla_zap": [0.06, 3, 2], &"barricade_hit": [0.06, 2, 1],
+	&"turret_build": [0.3, 1, 2],
+	&"wave_horn": [3.0, 1, 3], &"wave_start": [1.0, 1, 3], &"wave_clear": [1.0, 1, 3],
+	&"waves_victory": [2.0, 1, 3], &"raider_warcry": [0.4, 2, 2], &"raider_spawn": [0.08, 3, 1],
+	&"bomber_fuse": [0.2, 2, 2],
+	&"village_level_up": [2.0, 1, 3], &"village_upgrade": [0.5, 1, 3], &"building_upgrade": [0.3, 1, 3],
+	&"building_wreck": [0.25, 2, 3], &"building_repair": [0.25, 1, 1], &"hammer": [0.06, 3, 1],
+	&"villager_chatter": [0.3, 2, 0], &"villager_cheer": [0.4, 2, 1], &"tax_collected": [0.5, 1, 2],
+	&"blue_grow": [2.0, 1, 2],
+	&"plane_flyby": [2.0, 1, 2], &"crate_land": [0.2, 2, 2], &"crate_open": [0.2, 1, 2],
+	&"goblin_laugh": [0.6, 1, 2], &"goblin_coin": [0.05, 3, 1], &"target_pop": [0.05, 3, 1],
+	&"target_hit": [0.05, 3, 2], &"range_start": [1.0, 1, 3], &"range_end": [1.0, 1, 3],
+	&"fun_alert": [0.8, 1, 2], &"fun_win": [0.6, 1, 3], &"fun_fail": [0.6, 1, 2],
+	&"ui_open": [0.08, 1, 0], &"ui_close": [0.08, 1, 0], &"ui_tab": [0.04, 2, 0], &"ui_buy": [0.12, 1, 2],
+	&"ui_deny": [0.12, 1, 1], &"ui_upgrade": [0.2, 1, 2],
 }
 ## Musical stingers: never pitch-jittered (they'd sound out of tune against the music).
 const TUNED: Array[StringName] = [&"level_up", &"medal_bronze", &"medal_silver", &"medal_gold",
 	&"medal_platinum", &"results", &"highscore", &"game_over", &"boss_defeated", &"callout_troll",
 	&"callout_epic", &"shine", &"coin_shower", &"goal", &"sweep", &"day", &"night", &"blood_moon",
-	&"respawn", &"golden", &"harvest", &"pu_heal", &"powerup", &"multi_up", &"cards_in"]
-## Sounds with alternate takes (<name>.wav, <name>_2.wav, ...): one is picked at random.
-const VARIANTS := {&"hit": 3}
+	&"respawn", &"golden", &"harvest", &"pu_heal", &"powerup", &"multi_up", &"cards_in",
+	&"wave_horn", &"wave_start", &"wave_clear", &"waves_victory", &"village_level_up", &"building_upgrade",
+	&"building_repair", &"blue_grow", &"fun_alert", &"fun_win", &"fun_fail", &"range_start", &"ui_upgrade",
+	&"ui_buy", &"tax_collected", &"crate_open", &"village_upgrade", &"turret_build"]
+## Sounds with alternate takes (<name>.wav, <name>_2.wav, ...): round-robin, never
+## the same take twice in a row.
+const VARIANTS := {
+	&"hit": 3, &"gun_pistol": 3, &"gun_shotgun": 2, &"gun_smg": 4, &"gun_rifle": 2, &"gun_minigun": 3,
+	&"gun_raider": 3, &"gun_neighbor": 2, &"gun_turret_mg": 3, &"shell_drop": 4,
+	&"impact_flesh": 3, &"impact_wood": 3, &"impact_ground": 3, &"impact_shield": 2,
+	&"tesla_zap": 3, &"barricade_hit": 2, &"raider_warcry": 3, &"hammer": 3, &"villager_chatter": 6,
+	&"goblin_laugh": 2,
+}
+## Sounds that get quieter when they stream (see DENSITY_*).
+const DENSITY_SOUNDS: Array[StringName] = [&"gun_smg", &"gun_minigun", &"gun_turret_mg", &"gun_raider",
+	&"gun_pistol", &"impact_flesh", &"impact_wood", &"impact_ground", &"shell_drop", &"tesla_zap"]
 ## Events.callout style -> sound.
 const CALLOUT_SOUNDS := {
 	&"hit": &"callout_hit", &"crit": &"callout_crit", &"ko": &"callout_ko",
@@ -99,24 +207,109 @@ const POWERUP_SOUNDS := {
 	"rage": &"pu_rage", "frenzy": &"pu_rage", "bomb": &"pu_bomb", "boom": &"pu_bomb",
 	"speed": &"pu_speed", "zoom": &"pu_speed", "fast": &"pu_speed", "heal": &"pu_heal", "life": &"pu_heal",
 }
-## Sounds played with a delay or computed names (so the asset test sees them too).
+## Events.gun_fired weapon id -> [sound, volume_db, pitch jitter, combat heat].
+## Unknown ids are guessed by keyword (_gun_entry()).
+const GUN_SOUNDS := {
+	&"pistol": [&"gun_pistol", 0.0, 0.05, 0.12],
+	&"shotgun": [&"gun_shotgun", 0.0, 0.04, 0.3],
+	&"smg": [&"gun_smg", 0.0, 0.06, 0.1],
+	&"rifle": [&"gun_rifle", 0.0, 0.03, 0.3],
+	&"rocket": [&"gun_rocket", 0.0, 0.04, 0.25],
+	&"minigun": [&"gun_minigun", 0.0, 0.05, 0.1],
+	&"raider_gun": [&"gun_raider", -1.0, 0.07, 0.08],
+	&"neighbor_gun": [&"gun_neighbor", 0.0, 0.05, 0.2],
+	&"turret_mg": [&"gun_turret_mg", -1.0, 0.06, 0.06],
+	&"turret_cannon": [&"gun_cannon", 0.0, 0.05, 0.25],
+	&"mortar": [&"gun_mortar", 0.0, 0.06, 0.15],
+}
+## Keyword in an unknown weapon id -> GUN_SOUNDS key (first match wins).
+const GUN_KEYWORDS := [
+	["shot", &"shotgun"], ["boom", &"rocket"], ["rocket", &"rocket"], ["launcher", &"rocket"],
+	["mini", &"minigun"], ["gatling", &"minigun"], ["shred", &"minigun"], ["smg", &"smg"], ["uzi", &"smg"],
+	["rifle", &"rifle"], ["sniper", &"rifle"], ["cannon", &"turret_cannon"], ["mortar", &"mortar"],
+	["turret", &"turret_mg"], ["neighbor", &"neighbor_gun"], ["raider", &"raider_gun"], ["spore", &"raider_gun"],
+]
+## Events.bullet_impact surface -> [sound, volume_db]. Impacts sit a bit under
+## the guns: under automatic fire they come as often as the shots.
+const IMPACT_SOUNDS := {
+	&"flesh": [&"impact_flesh", -2.5], &"wood": [&"impact_wood", -2.5],
+	&"ground": [&"impact_ground", -2.0], &"shield": [&"impact_shield", 0.0],
+}
+## Events.explosion radius (px) -> sound: below SMALL small, from BIG big.
+const EXPLOSION_SMALL_RADIUS := 90.0
+const EXPLOSION_BIG_RADIUS := 170.0
+## How a reload sounds, by weapon id (default &"mag": out, in at 55%, rack at the end).
+const RELOAD_KINDS := {&"shotgun": &"shells", &"rocket": &"tube", &"minigun": &"belt"}
+## Events.sfx_cue kind -> [sound, volume_db, world] (world = placed at the cue's
+## position: quieter / panned / dropped far away; false = always full volume).
+const CUE_SOUNDS := {
+	# G1 guns
+	&"dry_fire": [&"dry_fire", 0.0, true], &"shell_drop": [&"shell_drop", 0.0, true],
+	&"minigun_spin": [&"minigun_spin", 0.0, true], &"weapon_swap": [&"weapon_swap", 0.0, false],
+	# G2 waves
+	&"raider_warcry": [&"raider_warcry", 0.0, true], &"bomber_fuse": [&"bomber_fuse", 0.0, true],
+	&"raider_spawn": [&"raider_spawn", 0.0, true], &"wave_horn": [&"wave_horn", -1.0, false],
+	# V1 village
+	&"villager_chatter": [&"villager_chatter", 0.0, true], &"villager_cheer": [&"villager_cheer", 0.0, true],
+	&"hammer": [&"hammer", 0.0, true], &"tax_collected": [&"tax_collected", 0.0, false],
+	&"village_upgrade": [&"village_upgrade", 0.0, false],
+	# V2 defenses
+	&"mortar_whistle": [&"mortar_whistle", 0.0, true], &"turret_build": [&"turret_build", 0.0, true],
+	&"barricade_hit": [&"barricade_hit", 0.0, true], &"tesla_zap": [&"tesla_zap", 0.0, true],
+	# F1 fun
+	&"plane_flyby": [&"plane_flyby", 0.0, false], &"crate_land": [&"crate_land", 0.0, true],
+	&"crate_open": [&"crate_open", 0.0, true], &"goblin_laugh": [&"goblin_laugh", 0.0, true],
+	&"goblin_coin": [&"goblin_coin", 0.0, true], &"target_pop": [&"target_pop", 0.0, true],
+	&"target_hit": [&"target_hit", 0.0, true], &"range_start": [&"range_start", 0.0, false],
+	&"range_end": [&"range_end", 0.0, false],
+	# U1 menus
+	&"ui_open": [&"ui_open", 0.0, false], &"ui_close": [&"ui_close", 0.0, false],
+	&"ui_tab": [&"ui_tab", 0.0, false], &"ui_buy": [&"ui_buy", 0.0, false],
+	&"ui_deny": [&"ui_deny", 0.0, false], &"ui_upgrade": [&"ui_upgrade", 0.0, false],
+}
+## Cue -> how far away it may still be heard (an alert: ALERT_FLOOR_DB at worst,
+## never dropped). Danger and loot you should walk to.
+const ALERT_CUES: Array[StringName] = [&"bomber_fuse", &"raider_warcry", &"crate_land", &"goblin_laugh"]
+## Near-duplicates (another stream may trigger both at once): a sound is skipped
+## when one of its partners started less than DUPLICATE_SEC ago.
+const DUPLICATES := {
+	&"ui_buy": [&"buy"], &"buy": [&"ui_buy"], &"ui_upgrade": [&"building_upgrade", &"village_level_up"],
+	&"village_upgrade": [&"village_level_up"],
+	&"fun_alert": [&"goblin_laugh", &"plane_flyby"],
+}
+const DUPLICATE_SEC := 0.25
+## Sounds played with a delay or computed names (so the asset tests see them too).
 const SCHEDULED_SOUNDS: Array[StringName] = [&"coin_shower", &"coin_tick", &"cards_in", &"card_flip", &"shine",
-	&"results", &"highscore", &"powerup"]
+	&"results", &"highscore", &"powerup", &"shotgun_pump", &"minigun_stop", &"reload_start", &"reload_mag",
+	&"reload_end", &"reload_shell", &"reload_heavy", &"reload_belt", &"ammo_low", &"mag_empty", &"debris",
+	&"explosion_small", &"explosion_big", &"wave_horn", &"wave_start", &"wave_clear", &"waves_victory",
+	&"village_level_up", &"building_upgrade", &"building_wreck", &"building_repair", &"blue_grow",
+	&"fun_alert", &"fun_win", &"fun_fail", &"impact_wood"]
 
 var muted: bool = false
 ## No sound in headless runs (tests, CI): the dummy audio driver never
 ## finishes playbacks, which shows up as leaks at exit.
 var enabled: bool = true
+## Tests: run the mixer's bookkeeping (voices, rate limits, round-robin, density)
+## without playing anything. `clock` >= 0 replaces the real time (seconds).
+var simulate: bool = false
+var clock: float = -1.0
+## Seconds after all_waves_cleared before the night music comes back (tests shorten it).
+var siege_return_sec: float = 3.0
 ## Where mute + volumes are stored (tests point this somewhere else).
 var settings_path: String = "user://settings.cfg"
 
 var _volumes: Dictionary = {&"master": 1.0, &"music": 1.0, &"sfx": 1.0}
 var _streams: Dictionary = {}
 var _last_played: Dictionary = {}
+var _last_take: Dictionary = {}
+var _recent_starts: Dictionary = {}
 var _voices: Array[AudioStreamPlayer] = []
 var _voice_sound: Array[StringName] = []
 var _voice_prio: Array[int] = []
 var _voice_started: Array[float] = []
+## When each voice's sound ends (start + length / pitch): busy until then.
+var _voice_end: Array[float] = []
 var _music: Array[AudioStreamPlayer] = []
 var _music_index: int = 0
 var _current_track: StringName = &""
@@ -125,9 +318,13 @@ var _current_track: StringName = &""
 var _music_epoch: int = 0
 var _duck_fx: AudioEffectAmplify
 var _muffle_fx: AudioEffectLowPassFilter
-var _duck_tween: Tween
 var _muffle_tween: Tween
-var _muffled: bool = false
+var _muffle_hz: float = OPEN_HZ
+var _duck_db: float = 0.0
+var _duck_hold_db: float = 0.0
+var _duck_until: float = -1.0
+var _heat: float = 0.0
+var _last_tick: float = -1.0
 
 # Game state the reactions need.
 var _last_coins: int = -1
@@ -144,6 +341,23 @@ var _boss_hp: int = -1
 var _boss_stage: int = 0
 var _game_over_at: float = -100.0
 var _results_mode: bool = false
+# v0.7
+var _siege: bool = false
+var _menu_open: bool = false
+var _night_at: float = -100.0
+var _day_at: float = -100.0
+var _hits_pending: Array = []
+var _bullet_hit_seen: bool = false
+var _hits_flush_queued: bool = false
+var _reload_epoch: int = 0
+var _ammo_weapon: StringName = &""
+var _ammo_left: int = -1
+var _minigun_shots: int = 0
+var _minigun_last: float = -100.0
+var _minigun_pos: Vector2 = Vector2.ZERO
+var _site_hp: Dictionary = {}
+var _blue_level: int = -1
+var _unknown_cues: Dictionary = {}
 
 
 func _ready() -> void:
@@ -158,6 +372,7 @@ func _ready() -> void:
 		_voice_sound.append(&"")
 		_voice_prio.append(0)
 		_voice_started.append(-1.0)
+		_voice_end.append(-1.0)
 	for i in 2:
 		var m := AudioStreamPlayer.new()
 		m.bus = BUS_MUSIC
@@ -178,8 +393,8 @@ func _ready() -> void:
 	Events.goal_completed.connect(func(_t: String, _r: int) -> void: play(&"goal"))
 	Events.goals_swept.connect(func(_b: int) -> void: play(&"sweep"))
 	Events.building_built.connect(func(_s: String, _b: StringName) -> void: play(&"build"))
-	Events.upgrade_purchased.connect(func(_id: StringName, _l: int) -> void: play(&"buy"))
-	Events.weapon_purchased.connect(func(_id: StringName) -> void: play(&"buy"))
+	Events.upgrade_purchased.connect(func(_id: StringName, _l: int) -> void: _play_unique(&"buy"))
+	Events.weapon_purchased.connect(func(_id: StringName) -> void: _play_unique(&"buy"))
 	Events.golden_flower_harvested.connect(func(_p: Vector2, _c: int) -> void: play(&"golden"))
 	Events.house_destroyed.connect(_on_house_destroyed)
 	Events.travel_requested.connect(func(_d: Vector2, _i: Node) -> void: play(&"door"))
@@ -203,6 +418,26 @@ func _ready() -> void:
 	Events.mayhem_cue.connect(_on_mayhem_cue)
 	Events.boss_health_changed.connect(_on_boss_health_changed)
 	Events.boss_defeated.connect(_on_boss_defeated)
+	# v0.7
+	Events.gun_fired.connect(_on_gun_fired)
+	Events.bullet_impact.connect(_on_bullet_impact)
+	Events.explosion.connect(_on_explosion)
+	Events.ammo_changed.connect(_on_ammo_changed)
+	Events.reload_started.connect(_on_reload_started)
+	Events.reload_finished.connect(_on_reload_finished)
+	Events.village_level_changed.connect(_on_village_level_changed)
+	Events.building_upgraded.connect(_on_building_upgraded)
+	Events.building_health_changed.connect(_on_building_health_changed)
+	Events.building_wrecked.connect(_on_building_wrecked)
+	Events.building_repaired.connect(_on_building_repaired)
+	Events.blue_village_level_changed.connect(_on_blue_village_level_changed)
+	Events.wave_started.connect(_on_wave_started)
+	Events.wave_cleared.connect(_on_wave_cleared)
+	Events.all_waves_cleared.connect(_on_all_waves_cleared)
+	Events.fun_event_started.connect(_on_fun_event_started)
+	Events.fun_event_ended.connect(_on_fun_event_ended)
+	Events.menu_visibility_changed.connect(func(open: bool) -> void: _menu_open = open)
+	Events.sfx_cue.connect(_on_sfx_cue)
 
 
 ## Release every stream on quit (a playing stream would leak at exit).
@@ -219,10 +454,20 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	var want := get_tree().paused and not _results_mode
-	if want != _muffled:
-		_muffled = want
-		_set_muffle(want)
+	var hz := OPEN_HZ
+	if get_tree().paused and not _results_mode:
+		hz = MUFFLE_HZ
+	elif _menu_open:
+		hz = MENU_HZ
+	if hz != _muffle_hz:
+		_muffle_hz = hz
+		_set_muffle(hz)
+	var now := _now()
+	_update_duck(now)
+	if _minigun_shots > 0 and now - _minigun_last > MINIGUN_SPIN_DOWN_AFTER:
+		if _minigun_shots >= MINIGUN_SPIN_DOWN_SHOTS:
+			play_at(&"minigun_stop", _minigun_pos)
+		_minigun_shots = 0
 
 
 # --- Playing ----------------------------------------------------------------------
@@ -231,29 +476,20 @@ func _process(_delta: float) -> void:
 ## repeated sounds don't feel robotic. Rate limits, copy caps and voice
 ## stealing follow RULES.
 func play(sound: StringName, volume_db: float = 0.0, pitch: float = 1.0, pitch_jitter: float = 0.06) -> void:
-	if not enabled:
+	_start(sound, volume_db, pitch, pitch_jitter, BUS_SFX)
+
+
+## play() for something happening in the world at `world_position`: full volume
+## on screen, quieter / panned / muffled off-screen, not played far away.
+## `floor_db` > -INF keeps an important sound audible however far it is.
+## Vector2.ZERO (or a non-finite position) = no position: plays like play().
+func play_at(sound: StringName, world_position: Vector2, volume_db: float = 0.0, pitch: float = 1.0,
+		pitch_jitter: float = 0.06, floor_db: float = -INF) -> void:
+	var place := _placement(world_position)
+	var gain := maxf(float(place[0]), floor_db)
+	if gain <= DROP_DB:
 		return
-	var now := _now()
-	if not _rate_ok(sound, now):
-		return
-	var stream := _get_stream(SFX_DIR, _pick_variant(sound))
-	if stream == null:
-		return
-	var prio: int = _rule(sound, 2, 1)
-	var i := _pick_voice(sound, prio)
-	if i < 0:
-		return
-	_last_played[sound] = now
-	var p := _voices[i]
-	p.stop()
-	p.stream = stream
-	p.volume_db = volume_db + float(TRIM.get(sound, 0.0))
-	var jitter := 0.0 if TUNED.has(sound) else pitch_jitter
-	p.pitch_scale = maxf(0.05, pitch * (1.0 + randf_range(-jitter, jitter)))
-	p.play()
-	_voice_sound[i] = sound
-	_voice_prio[i] = prio
-	_voice_started[i] = now
+	_start(sound, volume_db + gain, pitch, pitch_jitter, place[1])
 
 
 ## play() after `delay` seconds (keeps running while the game is paused or in slow-mo).
@@ -264,6 +500,17 @@ func play_later(sound: StringName, delay: float, volume_db: float = 0.0, pitch: 
 		play(sound, volume_db, pitch, pitch_jitter)
 		return
 	_later(delay, func() -> void: play(sound, volume_db, pitch, pitch_jitter))
+
+
+## play_at() after `delay` seconds (placed when it starts: the camera may have moved).
+func play_at_later(sound: StringName, delay: float, world_position: Vector2, volume_db: float = 0.0,
+		pitch: float = 1.0, pitch_jitter: float = 0.04) -> void:
+	if not enabled:
+		return
+	if delay <= 0.0:
+		play_at(sound, world_position, volume_db, pitch, pitch_jitter)
+		return
+	_later(delay, func() -> void: play_at(sound, world_position, volume_db, pitch, pitch_jitter))
 
 
 ## Crossfades to a looping music track (same track again only changes pitch).
@@ -328,15 +575,17 @@ func tape_stop(seconds: float = 0.9) -> void:
 
 
 ## Turns the music down by `db` for `hold` seconds (fanfares, roars, vocals).
+## Overlapping ducks merge (the deepest wins, the longest hold wins), so a
+## volley of explosions holds the music down instead of pumping it.
 func duck(db: float = -8.0, hold: float = 1.0) -> void:
-	if not enabled or _duck_fx == null:
-		return
-	if _duck_tween:
-		_duck_tween.kill()
-	_duck_tween = _tween()
-	_duck_tween.tween_property(_duck_fx, "volume_db", db, 0.06)
-	_duck_tween.tween_interval(hold)
-	_duck_tween.tween_property(_duck_fx, "volume_db", 0.0, 0.7)
+	var now := _now()
+	_duck_hold_db = minf(_duck_hold_db, db) if now < _duck_until else db
+	_duck_until = maxf(_duck_until, now + hold)
+
+
+## The music duck right now (dB): the held duck and the combat heat, smoothed.
+func get_duck_db() -> float:
+	return _duck_db
 
 
 # --- Volume / mute (saved) -----------------------------------------------------------
@@ -408,7 +657,7 @@ func _load_settings() -> void:
 # --- Internals -------------------------------------------------------------------------
 
 func _now() -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return clock if clock >= 0.0 else Time.get_ticks_msec() / 1000.0
 
 
 func _rule(sound: StringName, index: int, fallback: Variant) -> Variant:
@@ -421,27 +670,88 @@ func _rate_ok(sound: StringName, now: float) -> bool:
 	return now - float(_last_played.get(sound, -100.0)) >= float(_rule(sound, 0, MIN_REPEAT_SEC))
 
 
+## Starts a voice (the mixer's one door): rate limit, round-robin take, density
+## gain, voice pick / steal. Returns the voice index or -1 (dropped). With
+## `simulate` the bookkeeping runs but nothing plays (tests).
+func _start(sound: StringName, volume_db: float, pitch: float, pitch_jitter: float, bus: StringName) -> int:
+	if not enabled and not simulate:
+		return -1
+	var now := _now()
+	if not _rate_ok(sound, now):
+		return -1
+	var stream := _get_stream(SFX_DIR, _pick_variant(sound))
+	if stream == null:
+		return -1
+	var prio: int = _rule(sound, 2, 1)
+	var i := _pick_voice(sound, prio, now)
+	if i < 0:
+		return -1
+	var gain := volume_db + _density_db(sound, now)
+	_last_played[sound] = now
+	var jitter := 0.0 if TUNED.has(sound) else pitch_jitter
+	var pitch_scale := maxf(0.05, pitch * (1.0 + randf_range(-jitter, jitter)))
+	_voice_sound[i] = sound
+	_voice_prio[i] = prio
+	_voice_started[i] = now
+	_voice_end[i] = now + stream.get_length() / pitch_scale
+	if enabled:
+		var p := _voices[i]
+		p.stop()
+		p.stream = stream
+		p.bus = bus
+		p.volume_db = gain + float(TRIM.get(sound, 0.0))
+		p.pitch_scale = pitch_scale
+		p.play()
+	return i
+
+
+## A take of `sound`: round-robin over its VARIANTS, never the same one twice in a row.
 func _pick_variant(sound: StringName) -> StringName:
 	var n := int(VARIANTS.get(sound, 1))
-	var k := randi() % n if n > 1 else 0
+	if n <= 1:
+		return sound
+	var k := randi() % n
+	if k == int(_last_take.get(sound, -1)):
+		k = (k + 1 + randi() % (n - 1)) % n
+	_last_take[sound] = k
 	return sound if k == 0 else StringName("%s_%d" % [sound, k + 1])
+
+
+## Extra gain for streams of the same DENSITY_SOUNDS sound (records this start).
+func _density_db(sound: StringName, now: float) -> float:
+	if not DENSITY_SOUNDS.has(sound):
+		return 0.0
+	var kept := PackedFloat64Array()
+	for t: float in _recent_starts.get(sound, PackedFloat64Array()):
+		if now - t < DENSITY_WINDOW:
+			kept.append(t)
+	var db := maxf(DENSITY_MAX_DB, DENSITY_STEP_DB * maxf(0.0, kept.size() - 1.0))
+	kept.append(now)
+	_recent_starts[sound] = kept
+	return db
+
+
+func _voice_busy(i: int, now: float) -> bool:
+	return _voice_end[i] > now
 
 
 ## A voice for `sound`: restart its oldest copy if it's at its cap, else a free
 ## voice, else steal the oldest voice of the same or lower priority. -1 = drop.
-func _pick_voice(sound: StringName, prio: int) -> int:
+func _pick_voice(sound: StringName, prio: int, now: float = -1.0) -> int:
+	if now < 0.0:
+		now = _now()
 	var cap := int(_rule(sound, 1, DEFAULT_MAX_COPIES))
 	var copies := 0
 	var oldest_copy := -1
 	for i in _voices.size():
-		if _voices[i].playing and _voice_sound[i] == sound:
+		if _voice_busy(i, now) and _voice_sound[i] == sound:
 			copies += 1
 			if oldest_copy < 0 or _voice_started[i] < _voice_started[oldest_copy]:
 				oldest_copy = i
 	if copies >= cap:
 		return oldest_copy
 	for i in _voices.size():
-		if not _voices[i].playing:
+		if not _voice_busy(i, now):
 			return i
 	var best := -1
 	for i in _voices.size():
@@ -451,6 +761,37 @@ func _pick_voice(sound: StringName, prio: int) -> int:
 				or (_voice_prio[i] == _voice_prio[best] and _voice_started[i] < _voice_started[best]):
 			best = i
 	return best
+
+
+## How many voices play `sound` right now (all voices if sound is empty). Tests.
+func _count_voices(sound: StringName = &"") -> int:
+	var now := _now()
+	var n := 0
+	for i in _voices.size():
+		if _voice_busy(i, now) and (sound == &"" or _voice_sound[i] == sound):
+			n += 1
+	return n
+
+
+## Forgets every voice / rate limit (tests reset the mixer with this).
+func _reset_mixer() -> void:
+	for i in _voices.size():
+		_voice_end[i] = -1.0
+		_voice_sound[i] = &""
+		if enabled:
+			_voices[i].stop()
+	_last_played.clear()
+	_recent_starts.clear()
+	_last_take.clear()
+
+
+## Plays `sound` unless a near-duplicate (DUPLICATES) just started.
+func _play_unique(sound: StringName, volume_db: float = 0.0) -> void:
+	var now := _now()
+	for other: StringName in DUPLICATES.get(sound, []):
+		if now - float(_last_played.get(other, -100.0)) < DUPLICATE_SEC:
+			return
+	play(sound, volume_db)
 
 
 func _get_stream(dir: String, sound: StringName) -> AudioStream:
@@ -470,6 +811,20 @@ func _setup_buses() -> void:
 			var idx := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(idx, bus)
 			AudioServer.set_bus_send(idx, &"Master")
+	for spec: Array in WORLD_BUSES:
+		if AudioServer.get_bus_index(spec[0]) >= 0:
+			continue
+		AudioServer.add_bus()
+		var idx := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, spec[0])
+		AudioServer.set_bus_send(idx, BUS_SFX)
+		var pan := AudioEffectPanner.new()
+		pan.pan = spec[1]
+		AudioServer.add_bus_effect(idx, pan)
+		if float(spec[2]) > 0.0:
+			var lp := AudioEffectLowPassFilter.new()
+			lp.cutoff_hz = spec[2]
+			AudioServer.add_bus_effect(idx, lp)
 	var music := AudioServer.get_bus_index(BUS_MUSIC)
 	if AudioServer.get_bus_effect_count(music) == 0:
 		_duck_fx = AudioEffectAmplify.new()
@@ -484,14 +839,75 @@ func _setup_buses() -> void:
 		AudioServer.add_bus_effect(master, limiter)
 
 
-func _set_muffle(on: bool) -> void:
+func _set_muffle(hz: float) -> void:
 	if not enabled or _muffle_fx == null:
 		return
 	if _muffle_tween:
 		_muffle_tween.kill()
 	_muffle_tween = _tween()
-	_muffle_tween.tween_property(_muffle_fx, "cutoff_hz", MUFFLE_HZ if on else OPEN_HZ, 0.25 if on else 0.5) \
-		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT if on else Tween.EASE_IN)
+	var closing := hz < _muffle_fx.cutoff_hz
+	_muffle_tween.tween_property(_muffle_fx, "cutoff_hz", hz, 0.25 if closing else 0.5) \
+		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT if closing else Tween.EASE_IN)
+
+
+## Music duck = the held duck (fanfares, blasts) or the combat heat, whichever is
+## deeper, smoothed in real time (fast attack, slow release: no pumping).
+func _update_duck(now: float) -> void:
+	var dt := clampf(now - _last_tick, 0.0, 0.1) if _last_tick >= 0.0 else 0.0
+	_last_tick = now
+	_heat = maxf(0.0, _heat - dt * HEAT_DECAY)
+	var target := minf(_duck_hold_db if now < _duck_until else 0.0, COMBAT_DUCK_DB * _heat)
+	var tau := DUCK_ATTACK if target < _duck_db else DUCK_RELEASE
+	_duck_db += (target - _duck_db) * (1.0 - exp(-dt / tau))
+	if enabled and _duck_fx != null:
+		_duck_fx.volume_db = _duck_db
+
+
+func _add_heat(amount: float) -> void:
+	_heat = clampf(_heat + amount, 0.0, 1.0)
+
+
+## [gain_db, bus] for a world sound at `pos` (see HEAR_*). No position or no
+## camera = [0, SFX].
+func _placement(pos: Vector2) -> Array:
+	if pos == Vector2.ZERO or not pos.is_finite():
+		return [0.0, BUS_SFX]
+	var rel := _screen_offset(pos)
+	var r := rel.length()
+	if r > HEAR_MAX:
+		return [-INF, BUS_SFX]
+	var db := 0.0
+	if r > HEAR_EDGE:
+		db = HEAR_EDGE_DB - (r - HEAR_EDGE) * HEAR_DB_PER_SCREEN
+	elif r > HEAR_FULL:
+		db = HEAR_EDGE_DB * (r - HEAR_FULL) / (HEAR_EDGE - HEAR_FULL)
+	var far := r > HEAR_FAR
+	var bus := &"SFX_FAR" if far else BUS_SFX
+	if rel.x < -PAN_X:
+		bus = &"SFX_FAR_L" if far else &"SFX_L"
+	elif rel.x > PAN_X:
+		bus = &"SFX_FAR_R" if far else &"SFX_R"
+	return [db, bus]
+
+
+## Where `pos` is relative to the camera centre, in half-screen widths (circular:
+## both axes use the half width). Vector2.ZERO without a camera.
+func _screen_offset(pos: Vector2) -> Vector2:
+	var vp := get_viewport()
+	var cam := vp.get_camera_2d() if vp else null
+	if cam == null or not is_instance_valid(cam) or not cam.is_inside_tree():
+		return Vector2.ZERO
+	return (pos - cam.get_screen_center_position()) / _hear_half_width(cam)
+
+
+## Half the visible width in world pixels (the unit of HEAR_*).
+func _hear_half_width(cam: Camera2D = null) -> float:
+	var vp := get_viewport()
+	if cam == null:
+		cam = vp.get_camera_2d() if vp else null
+	var w := vp.get_visible_rect().size.x if vp else 1920.0
+	var zoom := cam.zoom.x if cam else 1.0
+	return maxf(1.0, w / (2.0 * maxf(zoom, 0.01)))
 
 
 ## A tween that runs while paused and ignores slow-motion / hit-stop.
@@ -511,14 +927,30 @@ func _music_later(delay: float, track: StringName, pitch: float = 1.0) -> void:
 			play_music(track, pitch))
 
 
+## The phase music after a delay (decided when it fires), unless the music changed meanwhile.
+func _phase_music_later(delay: float) -> void:
+	var epoch := _music_epoch
+	_later(delay, func() -> void:
+		if _music_epoch == epoch:
+			play_music(_phase_track(), _phase_pitch()))
+
+
 func _phase_track() -> StringName:
 	if _boss_active:
 		return &"boss"
-	return &"night" if TimeManager.is_night() else &"day"
+	if TimeManager.is_night():
+		return &"siege" if _siege else &"night"
+	return &"day"
 
 
 func _phase_pitch() -> float:
-	return BLOOD_MOON_PITCH if TimeManager.is_night() and GameState.is_blood_moon() and not _boss_active else 1.0
+	return BLOOD_MOON_PITCH if TimeManager.is_night() and GameState.is_blood_moon() and not _boss_active \
+		and not _siege else 1.0
+
+
+## Seconds to wait so a v0.7 stinger doesn't land on top of the dusk gong / dawn chime.
+func _calm_delay(since: float, quiet_for: float = 1.4) -> float:
+	return clampf(quiet_for - (_now() - since), 0.0, quiet_for)
 
 
 # --- Lookups (also used by tests) -----------------------------------------------------------
@@ -591,6 +1023,34 @@ func _perk_rarity(id: StringName) -> StringName:
 	return StringName(str(PerkCatalog.get_perk(id).get("rarity", "common")))
 
 
+## GUN_SOUNDS entry for a weapon id; unknown ids are guessed by keyword, then by
+## team (blue = raider blaster, red = pistol).
+func _gun_entry(weapon_id: StringName, team: int = 0) -> Array:
+	if GUN_SOUNDS.has(weapon_id):
+		return GUN_SOUNDS[weapon_id]
+	var s := String(weapon_id).to_lower()
+	for pair: Array in GUN_KEYWORDS:
+		if s.contains(String(pair[0])):
+			return GUN_SOUNDS[pair[1]]
+	return GUN_SOUNDS[&"raider_gun" if team == GameConfig.Team.BLUE else &"pistol"]
+
+
+func _explosion_sound(radius: float) -> StringName:
+	if radius < EXPLOSION_SMALL_RADIUS:
+		return &"explosion_small"
+	return &"explosion_big" if radius >= EXPLOSION_BIG_RADIUS else &"explosion"
+
+
+## The site node (BuildSite, group build_site) with this id, for its position.
+func _site_position(site_id: String) -> Vector2:
+	if not is_inside_tree():
+		return Vector2.ZERO
+	for node in get_tree().get_nodes_in_group(&"build_site"):
+		if String(node.name) == site_id and node is Node2D:
+			return (node as Node2D).global_position
+	return Vector2.ZERO
+
+
 # --- Reactions -------------------------------------------------------------------------------
 
 func _on_node_added(node: Node) -> void:
@@ -605,6 +1065,8 @@ func _on_node_added(node: Node) -> void:
 func _on_day_started(_day: int) -> void:
 	_boss_active = false
 	_results_mode = false
+	_siege = false
+	_day_at = _now()
 	if not TimeManager.resuming:
 		play(&"day")
 	play_music(&"day")
@@ -613,19 +1075,46 @@ func _on_day_started(_day: int) -> void:
 func _on_night_started(_day: int) -> void:
 	_boss_active = false
 	_results_mode = false
+	_siege = false
+	_night_at = _now()
 	var blood := GameState.is_blood_moon()
 	if not TimeManager.resuming:
 		play(&"blood_moon" if blood else &"night")
 	play_music(&"night", BLOOD_MOON_PITCH if blood else 1.0)
 
 
+## Hits are sorted out at the end of the physics step: a bullet hit (a
+## bullet_impact on flesh/wood came with it) already has its impact sound, so the
+## melee punch isn't stacked on top (only crits keep their ring).
 func _on_player_hit_landed(target: Node, _damage: int, crit: bool) -> void:
-	if crit:
-		play(&"crit")
-	elif is_instance_valid(target) and target.is_in_group("blue_house"):
-		play(&"house_hit")
-	else:
-		play(&"hit")
+	_hits_pending.append([target, crit])
+	_queue_hit_flush()
+
+
+func _queue_hit_flush() -> void:
+	if not _hits_flush_queued:
+		_hits_flush_queued = true
+		_flush_hits.call_deferred()
+
+
+func _flush_hits() -> void:
+	var bullet := _bullet_hit_seen
+	_bullet_hit_seen = false
+	_hits_flush_queued = false
+	var hits := _hits_pending
+	_hits_pending = []
+	for h: Array in hits:
+		var target: Node = h[0] if is_instance_valid(h[0]) else null
+		var crit: bool = h[1]
+		if bullet:
+			if crit:
+				play(&"crit", -3.0)
+		elif crit:
+			play(&"crit")
+		elif target != null and target.is_in_group("blue_house"):
+			play(&"house_hit")
+		else:
+			play(&"hit")
 
 
 func _on_combo_changed(count: int) -> void:
@@ -654,6 +1143,7 @@ func _on_house_destroyed(_team: int) -> void:
 
 func _on_game_over(_reason: String) -> void:
 	_boss_active = false
+	_siege = false
 	_results_mode = true
 	_game_over_at = _now()
 	_mult_mark = 1.0
@@ -728,15 +1218,19 @@ func _on_medal_unlocked(medal_id: StringName) -> void:
 	var start := maxf(now, _medal_free_at)
 	_medal_free_at = start + 0.9  # several at once: one after another
 	play_later(_medal_sound(medal_id), start - now)
-	_later(maxf(0.01, start - now), func() -> void: duck(-8.0, 1.2))
+	if enabled:
+		_later(maxf(0.01, start - now), func() -> void: duck(-8.0, 1.2))
 
 
 func _on_enemy_knocked_out(_enemy: Node, _pos: Vector2, kind: StringName) -> void:
 	match kind:
 		&"boss":
 			play(&"explosion", -2.0, 0.85)
-		&"minion":
-			play(&"ko", -3.0, 1.25)
+		&"minion", &"raider":
+			play(&"ko", -3.0, 1.25 if kind == &"minion" else 1.15)
+		&"goblin":
+			play(&"ko", -1.0, 1.4)
+			play(&"poof", -4.0, 1.2)
 		_:
 			play(&"ko")
 			play(&"splat", -5.0)
@@ -821,7 +1315,7 @@ func _on_boss_defeated() -> void:
 	_boss_active = false
 	tape_stop(0.8)
 	play(&"boss_defeated")
-	_music_later(5.2, _phase_track(), _phase_pitch())
+	_phase_music_later(5.2)
 
 
 func _on_game_results_ready(results: Dictionary) -> void:
@@ -831,3 +1325,202 @@ func _on_game_results_ready(results: Dictionary) -> void:
 	var delay := maxf(0.3, 2.7 - since) if since < 6.0 else 0.3
 	play_later(&"highscore" if new_best else &"results", delay)
 	_music_later(delay + (3.4 if new_best else 2.6), &"menu")
+
+
+# --- v0.7 reactions: guns ---------------------------------------------------------------------
+
+func _on_gun_fired(weapon_id: StringName, world_position: Vector2, team: int) -> void:
+	var e := _gun_entry(weapon_id, team)
+	var sound: StringName = e[0]
+	var place := _placement(world_position)
+	var gain := float(place[0])
+	if gain <= DROP_DB:
+		return
+	if _start(sound, float(e[1]) + gain, 1.0, float(e[2]), place[1]) >= 0 and gain > -10.0:
+		_add_heat(float(e[3]))
+	if sound == &"gun_shotgun":
+		play_at_later(&"shotgun_pump", 0.34, world_position, -1.0, 1.0, 0.03)
+	elif sound == &"gun_minigun":
+		_minigun_shots += 1
+		_minigun_last = _now()
+		_minigun_pos = world_position
+
+
+func _on_bullet_impact(world_position: Vector2, surface: StringName) -> void:
+	if surface == &"flesh" or surface == &"wood":
+		_bullet_hit_seen = true
+		_queue_hit_flush()
+	var e: Array = IMPACT_SOUNDS.get(surface, IMPACT_SOUNDS[&"ground"])
+	play_at(e[0], world_position, e[1], 1.0, 0.08)
+
+
+func _on_explosion(world_position: Vector2, radius: float, _team: int) -> void:
+	var place := _placement(world_position)
+	var gain := maxf(float(place[0]), ALERT_FLOOR_DB - 4.0)  # a blast is always heard a bit
+	var pitch := clampf(1.15 - (radius - 60.0) / 600.0, 0.85, 1.15)
+	_start(_explosion_sound(radius), gain, pitch, 0.04, place[1])
+	if radius >= EXPLOSION_SMALL_RADIUS:
+		play_at_later(&"debris", 0.22, world_position, -3.0)
+	if gain > -8.0:
+		duck(-5.0, 0.35)
+		_add_heat(0.35)
+
+
+## Low-ammo ticks for the last rounds and a PING when the magazine runs dry.
+func _on_ammo_changed(weapon_id: StringName, in_magazine: int, magazine_size: int, reloading: bool) -> void:
+	var fired := weapon_id == _ammo_weapon and in_magazine == _ammo_left - 1 and not reloading
+	_ammo_weapon = weapon_id
+	_ammo_left = in_magazine
+	if not fired or magazine_size < 2:
+		return
+	var low := clampi(floori(magazine_size / 4.0), 2, 8)
+	if in_magazine == 0:
+		play(&"mag_empty")
+	elif in_magazine <= low:
+		play(&"ammo_low", 0.0, 1.0 + 0.25 * (1.0 - float(in_magazine) / low), 0.0)
+
+
+func _on_reload_started(weapon_id: StringName, seconds: float) -> void:
+	_reload_epoch += 1
+	var epoch := _reload_epoch
+	seconds = maxf(seconds, 0.2)
+	match RELOAD_KINDS.get(weapon_id, &"mag"):
+		&"shells":
+			var shells := clampi(roundi(seconds / 0.3), 2, 5)
+			for i in shells:
+				_reload_later(epoch, seconds * (0.12 + 0.7 * i / maxf(1.0, shells - 1.0)), &"reload_shell", 1.0 + 0.03 * i)
+		&"tube":
+			play(&"reload_start", -2.0, 0.8)
+			_reload_later(epoch, seconds * 0.45, &"reload_heavy")
+		&"belt":
+			play(&"reload_start", -1.0, 0.85)
+			_reload_later(epoch, seconds * 0.35, &"reload_belt")
+		_:
+			play(&"reload_start")
+			_reload_later(epoch, seconds * 0.55, &"reload_mag")
+
+
+func _on_reload_finished(weapon_id: StringName) -> void:
+	_reload_epoch += 1
+	match RELOAD_KINDS.get(weapon_id, &"mag"):
+		&"shells":
+			play(&"shotgun_pump")
+		&"tube":
+			play(&"reload_end", 0.0, 0.8)
+		&"belt":
+			play(&"reload_end", 0.0, 0.85)
+			play_later(&"minigun_spin", 0.12, -6.0, 1.2)
+		_:
+			play(&"reload_end")
+
+
+## A reload step that's skipped if the reload ended / the gun was swapped meanwhile.
+func _reload_later(epoch: int, delay: float, sound: StringName, pitch: float = 1.0) -> void:
+	if not enabled:
+		return
+	_later(maxf(0.01, delay), func() -> void:
+		if _reload_epoch == epoch:
+			play(sound, 0.0, pitch, 0.03))
+
+
+# --- v0.7 reactions: raid waves ---------------------------------------------------------------
+
+func _on_wave_started(_wave: int, _total: int, _enemy_count: int) -> void:
+	_siege = true
+	var d := _calm_delay(_night_at)  # let the dusk gong ring first
+	play_later(&"wave_start", d)
+	play_later(&"wave_horn", d + 0.1, -1.0)  # G2's wave_horn cue may beat it: one horn either way
+	duck(-8.0, 2.4 + d)
+	if not _boss_active and _current_track != &"siege":
+		play_music(&"siege", 1.0, 1.0)
+
+
+func _on_wave_cleared(wave: int, total: int) -> void:
+	if wave < total:  # the last one gets the big fanfare (all_waves_cleared)
+		play(&"wave_clear")
+		duck(-6.0, 0.9)
+
+
+func _on_all_waves_cleared(_night: int, _bonus: int) -> void:
+	_siege = false
+	play(&"waves_victory")
+	duck(-12.0, 2.6)
+	_phase_music_later(siege_return_sec)
+
+
+# --- v0.7 reactions: the village ---------------------------------------------------------------
+
+func _on_village_level_changed(_level: int, upgraded: bool) -> void:
+	if upgraded:
+		play(&"village_level_up")
+		duck(-12.0, 3.0)
+
+
+func _on_building_upgraded(site_id: String, _level: int) -> void:
+	play_at(&"building_upgrade", _site_position(site_id), 0.0, 1.0, 0.0, ALERT_FLOOR_DB)
+
+
+## Buildings taking a beating (clubs, blasts): a woody thunk, unless a bullet
+## impact on wood just sounded.
+func _on_building_health_changed(site_id: String, current: int, _maximum: int) -> void:
+	var before := int(_site_hp.get(site_id, current))
+	_site_hp[site_id] = current
+	if current < before and current > 0 and _now() - float(_last_played.get(&"impact_wood", -100.0)) > 0.08:
+		play_at(&"impact_wood", _site_position(site_id), -2.0, 0.8, 0.08)
+
+
+func _on_building_wrecked(site_id: String) -> void:
+	play_at(&"building_wreck", _site_position(site_id), 0.0, 1.0, 0.04, ALERT_FLOOR_DB)
+	duck(-5.0, 0.8)
+
+
+func _on_building_repaired(site_id: String) -> void:
+	_site_hp.erase(site_id)
+	play_later(&"building_repair", _calm_delay(_day_at, 1.6) + randf_range(0.0, 0.2), -2.0)
+
+
+func _on_blue_village_level_changed(level: int) -> void:
+	var grew := _blue_level >= 1 and level > _blue_level and not TimeManager.resuming
+	_blue_level = level
+	if grew:
+		play_later(&"blue_grow", _calm_delay(_day_at, 2.2), -2.0)
+
+
+# --- v0.7 reactions: fun events ---------------------------------------------------------------
+
+func _on_fun_event_started(kind: StringName, _world_position: Vector2) -> void:
+	if not String(kind).contains("range"):  # the range has its own whistle (range_start cue)
+		_play_unique(&"fun_alert")
+
+
+func _on_fun_event_ended(kind: StringName, success: bool) -> void:
+	var after_buzzer := 0.5 if String(kind).contains("range") else 0.0
+	play_later(&"fun_win" if success else &"fun_fail", after_buzzer)
+
+
+# --- v0.7 reactions: sound cues (Events.sfx_cue) -----------------------------------------------
+
+func _on_sfx_cue(kind: StringName, world_position: Vector2) -> void:
+	var e: Array = CUE_SOUNDS.get(kind, [])
+	if e.is_empty():
+		if not _unknown_cues.has(kind):
+			_unknown_cues[kind] = true
+			print("Audio: no sound for sfx_cue '%s' (add it to CUE_SOUNDS)" % kind)
+		return
+	var sound: StringName = e[0]
+	match kind:
+		&"weapon_swap":
+			_reload_epoch += 1  # a swap cancels the reload sounds still to come
+		&"ui_buy", &"ui_upgrade":
+			_play_unique(sound, e[1])
+			return
+		&"village_upgrade":  # the level-up fanfare (village_level_changed) covers it
+			duck(-6.0, 1.4)
+			_play_unique(sound, e[1])
+			return
+		&"wave_horn", &"range_start", &"range_end":
+			duck(-6.0, 1.4)
+	if bool(e[2]):
+		play_at(sound, world_position, e[1], 1.0, 0.06, ALERT_FLOOR_DB if ALERT_CUES.has(kind) else -INF)
+	else:
+		play(sound, e[1])
