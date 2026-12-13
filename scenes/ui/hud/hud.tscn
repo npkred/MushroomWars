@@ -378,6 +378,14 @@ layout_mode = 2
 text = "SETTINGS"
 script = ExtResource("16_bouncy")
 
+[node name="SkipTutorialButton" type="Button" parent="PausePanel/VBox"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+text = "SKIP TUTORIAL"
+script = ExtResource("16_bouncy")
+
 [node name="SaveQuitButton" type="Button" parent="PausePanel/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 74)

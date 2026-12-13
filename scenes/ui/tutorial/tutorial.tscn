@@ -2,5 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/ui/tutorial/tutorial.gd" id="1_script"]
 
-[node name="Tutorial" type="Node"]
+[node name="Tutorial" type="CanvasLayer"]
+process_mode = 3
+layer = 6
 script = ExtResource("1_script")

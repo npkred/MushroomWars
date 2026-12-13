@@ -4,6 +4,10 @@ extends Control
 ## fades. Thick double outline (ink + colour), a drop shadow and, for the loud
 ## styles, a jagged comic "POW" burst behind the words. A new callout pushes
 ## the old one out quickly. The Arcade already rate-limits them.
+## v0.9 [ONB] calmer: while a menu is open (or anything paused the game) only the loud
+## styles (ko, troll, epic) show, smaller and see-through; during a tutorial step at most
+## GameConfig.ONB_CALLOUT_TUTORIAL_MAX are on screen and they drop below the tutorial's
+## bubble when it sits at the top.
 
 const TITLE_FONT := preload("res://assets/fonts/LilitaOne-Regular.woff2")
 const INK := Color(0.06, 0.03, 0.02)
@@ -17,23 +21,42 @@ const STYLES := {
 	&"epic": {"size": 120, "fill": Color(1.0, 0.86, 0.22), "accent": Color(0.48, 0.12, 0.78), "burst": Color(0.62, 0.3, 1.0), "hold": 1.05},
 }
 const SLAM_SEC := 0.14
+## v0.9 [ONB] styles that still show (calmly) while a menu is open.
+const LOUD_STYLES: Array[StringName] = [&"ko", &"troll", &"epic"]
 const OUT_SEC := 0.28
 const CENTER := Vector2(960, 315)
 
 ## Each callout: {text, style, age, pos, tilt, out_age (-1 = not leaving), burst: PackedVector2Array}
 var _callouts: Array = []
+## v0.9 [ONB] a menu is open (menu_visibility_changed).
+var _menu_open: bool = false
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Events.menu_visibility_changed.connect(func(open: bool) -> void: _menu_open = open)
+
+
+## Calm mode: a menu is open or the game is paused (perk cards, pause menu).
+func is_calm() -> bool:
+	return _menu_open or (is_inside_tree() and get_tree().paused)
 
 
 func show_callout(text: String, style: StringName) -> void:
+	var calm := is_calm()
+	if calm and not style in LOUD_STYLES:
+		return
+	var tutorial := get_tree().get_first_node_in_group("tutorial") if is_inside_tree() else null
+	var guided: bool = tutorial != null and tutorial.has_method("is_active") and tutorial.is_active()
 	for c in _callouts:
 		if c.out_age < 0.0:
 			c.out_age = 0.0
 	var cfg: Dictionary = STYLES.get(style, STYLES[&"crit"])
 	var center := Vector2(size.x / 2.0, CENTER.y) if size.x > 0.0 else CENTER
+	if guided:
+		var below: float = tutorial.get_top_bubble_bottom()
+		if below > 0.0:
+			center.y = maxf(center.y, below + float(cfg.size) * 0.8)
 	var jitter := Vector2(randf_range(-150.0, 150.0), randf_range(-25.0, 25.0))
 	if style == &"epic":
 		jitter *= 0.3
@@ -41,9 +64,10 @@ func show_callout(text: String, style: StringName) -> void:
 	var tilt := randf_range(0.06, 0.16) * (1.0 if randf() < 0.5 else -1.0)
 	_callouts.append({
 		"text": text, "style": style, "age": 0.0, "pos": center + jitter, "tilt": tilt,
-		"out_age": -1.0, "width": w, "burst": _make_burst(w, float(cfg.size)),
+		"out_age": -1.0, "width": w, "burst": _make_burst(w, float(cfg.size)), "calm": calm,
 	})
-	while _callouts.size() > 3:
+	var cap := GameConfig.ONB_CALLOUT_TUTORIAL_MAX if guided else 3
+	while _callouts.size() > cap:
 		_callouts.pop_front()
 
 
@@ -106,6 +130,9 @@ func _draw_callout(c: Dictionary) -> void:
 		s *= 1.0 + 0.25 * o
 		alpha *= 1.0 - o
 		pos.y -= 50.0 * o
+	if c.get("calm", false):
+		s *= GameConfig.ONB_CALLOUT_MENU_SCALE
+		alpha *= GameConfig.ONB_CALLOUT_MENU_ALPHA
 	draw_set_transform(pos, tilt, Vector2(s, s))
 	var size_px: int = cfg.size
 	if cfg.burst != null:

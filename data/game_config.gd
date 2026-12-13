@@ -1042,6 +1042,45 @@ const _V09_VS_SECTION := true
 
 # --- v0.9 [ONB] tutorial + HUD reveal: add below ---
 const _V09_ONB_SECTION := true
+## Guided first day (Main/Tutorial). On day 1 the clock never drops below this many
+## seconds left until the farm + shop steps are done ("the day waits for you").
+const ONB_DAY_HOLD_SEC := 25.0
+## ...but at most this long in total (can't afford anything?), then the day goes on.
+const ONB_DAY_HOLD_MAX_SEC := 150.0
+## The "night is coming" step starts this many seconds before dusk.
+const ONB_DUSK_WARN_SEC := 14.0
+## A finished step shows "NICE!" this long before the next one shows.
+const ONB_STEP_GAP_SEC := 1.4
+## After the first dawn: wait for the banner + night report before the Town Hall step.
+const ONB_DAWN_DELAY_SEC := 4.0
+## Info-only steps (the last one) close by themselves after this (or on a click).
+const ONB_INFO_STEP_SEC := 8.0
+## World px to walk for the first step.
+const ONB_WALK_DISTANCE := 170.0
+## First-time hints: seconds on screen, quiet time after a world loads, and how
+## close to an empty lot you must be for the "build here" hint.
+const ONB_HINT_SEC := 7.5
+const ONB_HINT_START_DELAY_SEC := 5.0
+const ONB_LOT_HINT_DISTANCE := 150.0
+## HUD clutter limits: the same toast text again within this many seconds only bumps
+## the one on screen; at most ONB_TOAST_MAX toasts at once (the rest wait in a queue of
+## ONB_TOAST_QUEUE_MAX); "X is under attack!" at most once per this many seconds overall.
+const ONB_TOAST_DEDUPE_SEC := 4.0
+const ONB_TOAST_MAX := 3
+const ONB_TOAST_QUEUE_MAX := 4
+const ONB_ATTACK_ALERT_GLOBAL_SEC := 3.0
+## A message stays at least this long before the next one replaces it (queue of 3).
+const ONB_MESSAGE_MIN_SEC := 1.4
+const ONB_MESSAGE_QUEUE_MAX := 3
+## Big banners queue (one at a time); more than this waiting drops the oldest.
+const ONB_BANNER_QUEUE_MAX := 3
+## Callouts while a menu is open: smaller, see-through, and only ko/troll/epic ones.
+const ONB_CALLOUT_MENU_SCALE := 0.55
+const ONB_CALLOUT_MENU_ALPHA := 0.55
+## During a tutorial step: at most this many callouts on screen.
+const ONB_CALLOUT_TUTORIAL_MAX := 1
+## HUD part pop-in time.
+const ONB_REVEAL_POP_SEC := 0.5
 
 # --- v0.9 [PAD] controller, Steam Deck, Steam: add below ---
 const _V09_PAD_SECTION := true
