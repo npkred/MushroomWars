@@ -1,0 +1,128 @@
+class_name MedalCatalog
+extends RefCounted
+## Every medal (v0.6). Medals are global: they survive new games and live in
+## user://medals.json (see scripts/autoload/medals.gd), not in the save.
+##
+## Fields (one medal per line: tools/make_medal_art.py reads tier + icon from here):
+##   id      StringName, never rename (key in medals.json)
+##   name    shown on the toast and the medals screen
+##   desc    how to get it
+##   tier    &"bronze", &"silver", &"gold", &"platinum"
+##   icon    picture embossed on the badge: assets/sprites/ui/medals/<tier>_<icon>.png
+##   stat    lifetime counter in Medals.stats that unlocks it (see medals.gd)
+##   target  unlock when stats[stat] >= target. 0 + "dynamic" = computed (get_target)
+##   secret  true = shows "???" until unlocked; `hint` is shown instead of desc
+##
+## Medals with a stat + target > 1 get a progress bar on the medals screen.
+
+const TIERS: Array[StringName] = [&"bronze", &"silver", &"gold", &"platinum"]
+
+## Display info per tier. points = "medal points" shown on the medals screen.
+const TIER_INFO := {
+	&"bronze": {"name": "BRONZE", "color": Color(0.9, 0.58, 0.32), "dark": Color(0.36, 0.18, 0.08), "points": 5},
+	&"silver": {"name": "SILVER", "color": Color(0.84, 0.88, 0.95), "dark": Color(0.26, 0.3, 0.38), "points": 10},
+	&"gold": {"name": "GOLD", "color": Color(1.0, 0.8, 0.25), "dark": Color(0.42, 0.26, 0.02), "points": 25},
+	&"platinum": {"name": "PLATINUM", "color": Color(0.7, 0.95, 1.0), "dark": Color(0.14, 0.26, 0.4), "points": 50},
+}
+
+const ICON_DIR := "res://assets/sprites/ui/medals/"
+
+const MEDALS: Array[Dictionary] = [
+	# --- Farm ------------------------------------------------------------------
+	{"id": &"first_harvest", "name": "Green Thumb", "desc": "Harvest your first flower.", "tier": &"bronze", "icon": &"flower", "stat": "flowers", "target": 1},
+	{"id": &"flowers_100", "name": "Flower Power", "desc": "Harvest 100 flowers.", "tier": &"silver", "icon": &"flower", "stat": "flowers", "target": 100},
+	{"id": &"flowers_1000", "name": "Petal to the Metal", "desc": "Harvest 1,000 flowers.", "tier": &"gold", "icon": &"flower", "stat": "flowers", "target": 1000},
+	{"id": &"golden_10", "name": "Midas Shroom", "desc": "Harvest 10 golden flowers.", "tier": &"silver", "icon": &"sun", "stat": "golden", "target": 10},
+	{"id": &"wood_100", "name": "Lumbershroom", "desc": "Chop 100 wood.", "tier": &"bronze", "icon": &"tree", "stat": "wood", "target": 100},
+	{"id": &"coins_1000", "name": "Scrooge McShroom", "desc": "Hold 1,000 coins at once.", "tier": &"silver", "icon": &"coins", "stat": "most_coins", "target": 1000},
+	{"id": &"sweep", "name": "Overachiever", "desc": "Finish every daily goal in one day.", "tier": &"bronze", "icon": &"check", "stat": "sweeps", "target": 1},
+	# --- Fight -----------------------------------------------------------------
+	{"id": &"first_ko", "name": "BONK!", "desc": "Knock out an enemy.", "tier": &"bronze", "icon": &"boom", "stat": "kos", "target": 1},
+	{"id": &"kos_25", "name": "Bruiser", "desc": "Knock out 25 enemies.", "tier": &"silver", "icon": &"boom", "stat": "kos", "target": 25},
+	{"id": &"kos_100", "name": "Shroom Destroyer", "desc": "Knock out 100 enemies.", "tier": &"gold", "icon": &"boom", "stat": "kos", "target": 100},
+	{"id": &"combo_10", "name": "Combo Starter", "desc": "Land a 10-hit combo.", "tier": &"bronze", "icon": &"bolt", "stat": "best_combo", "target": 10},
+	{"id": &"combo_25", "name": "Combo Breaker", "desc": "Land a 25-hit combo.", "tier": &"silver", "icon": &"bolt", "stat": "best_combo", "target": 25},
+	{"id": &"combo_50", "name": "C-C-C-COMBO!", "desc": "Land a 50-hit combo.", "tier": &"gold", "icon": &"bolt", "stat": "best_combo", "target": 50},
+	{"id": &"dodge_25", "name": "Can't Touch This", "desc": "Dodge 25 attacks with a roll.", "tier": &"silver", "icon": &"dodge", "stat": "dodges", "target": 25},
+	{"id": &"raid", "name": "Home Wrecker", "desc": "Flatten the neighbor's house.", "tier": &"silver", "icon": &"house", "stat": "raids", "target": 1},
+	{"id": &"boss", "name": "MEGA BRUISED", "desc": "Defeat MEGA BLUE under a blood moon.", "tier": &"gold", "icon": &"crown", "stat": "bosses", "target": 1},
+	{"id": &"flawless", "name": "Flawless Night", "desc": "Not a scratch on you or your house all night.", "tier": &"gold", "icon": &"shield", "stat": "flawless_nights", "target": 1},
+	{"id": &"all_weapons", "name": "Armed to the Caps", "desc": "Own every weapon in one game.", "tier": &"silver", "icon": &"sword", "stat": "weapon_kinds", "target": 0, "dynamic": "weapons"},
+	# --- Survive ---------------------------------------------------------------
+	{"id": &"night_3", "name": "Night Owl", "desc": "Survive 3 nights in one game.", "tier": &"bronze", "icon": &"moon", "stat": "best_night", "target": 3},
+	{"id": &"night_5", "name": "Insomniac", "desc": "Survive 5 nights in one game.", "tier": &"silver", "icon": &"moon", "stat": "best_night", "target": 5},
+	{"id": &"night_10", "name": "Unflattenable", "desc": "Survive 10 nights in one game.", "tier": &"gold", "icon": &"moon", "stat": "best_night", "target": 10},
+	{"id": &"night_20", "name": "Eternal Spore", "desc": "Survive 20 nights in one game.", "tier": &"platinum", "icon": &"moon", "stat": "best_night", "target": 20},
+	{"id": &"blood_moon", "name": "Once in a Blood Moon", "desc": "Survive a blood moon night.", "tier": &"silver", "icon": &"bloodmoon", "stat": "blood_moons", "target": 1},
+	# --- Arcade ----------------------------------------------------------------
+	{"id": &"level_5", "name": "Getting Spore-ious", "desc": "Reach level 5.", "tier": &"bronze", "icon": &"star", "stat": "best_level", "target": 5},
+	{"id": &"level_10", "name": "Spore Lord", "desc": "Reach level 10.", "tier": &"silver", "icon": &"star", "stat": "best_level", "target": 10},
+	{"id": &"level_20", "name": "Mycelium Master", "desc": "Reach level 20.", "tier": &"gold", "icon": &"star", "stat": "best_level", "target": 20},
+	{"id": &"perks_5", "name": "Perk Hoarder", "desc": "Hold 5 perks in one game.", "tier": &"silver", "icon": &"cards", "stat": "best_perks", "target": 5},
+	{"id": &"score_10k", "name": "High Roller", "desc": "Score 10,000 points in one game.", "tier": &"gold", "icon": &"trophy", "stat": "best_score", "target": 10000},
+	{"id": &"score_50k", "name": "Arcade Legend", "desc": "Score 50,000 points in one game.", "tier": &"platinum", "icon": &"trophy", "stat": "best_score", "target": 50000},
+	# --- Village ---------------------------------------------------------------
+	{"id": &"helpers_3", "name": "Middle Management", "desc": "Have 3 helpers working for you.", "tier": &"bronze", "icon": &"mushroom", "stat": "most_helpers", "target": 3},
+	{"id": &"build_all", "name": "Town Planner", "desc": "Build every kind of village building.", "tier": &"gold", "icon": &"hammer", "stat": "building_kinds", "target": 0, "dynamic": "buildings"},
+	# --- Secret (troll) ----------------------------------------------------------
+	{"id": &"trolled", "name": "Problem?", "desc": "Get knocked out. Happens to the best of us.", "tier": &"bronze", "icon": &"troll", "stat": "knocked_out", "target": 1, "secret": true, "hint": "Everybody falls down sometimes."},
+	{"id": &"u_mad", "name": "U Mad?", "desc": "Get knocked out 10 times.", "tier": &"silver", "icon": &"rage", "stat": "knocked_out", "target": 10, "secret": true, "hint": "Fall down. A lot."},
+	{"id": &"rage_quit", "name": "Rage Quit", "desc": "Quit to the title in the middle of a night.", "tier": &"bronze", "icon": &"door", "stat": "rage_quits", "target": 1, "secret": true, "hint": "Sometimes the best move is leaving."},
+	{"id": &"logo_masher", "name": "Button Masher", "desc": "Poke the title logo 10 times.", "tier": &"bronze", "icon": &"cursor", "stat": "logo_pokes", "target": 10, "secret": true, "hint": "Some letters like being poked."},
+	{"id": &"any_percent", "name": "Speedrun Any%", "desc": "Lose your house before night 3.", "tier": &"bronze", "icon": &"hourglass", "stat": "early_losses", "target": 1, "secret": true, "hint": "Losing fast is still fast."},
+	{"id": &"thief", "name": "Five-Finger Discount", "desc": "Steal 50 of the neighbor's flowers.", "tier": &"silver", "icon": &"sack", "stat": "stolen", "target": 50, "secret": true, "hint": "His flowers look tasty at night."},
+	{"id": &"pacifist", "name": "Conscientious Objector", "desc": "Survive a night without landing a single hit.", "tier": &"bronze", "icon": &"heart", "stat": "pacifist_nights", "target": 1, "secret": true, "hint": "Violence is optional. Sometimes."},
+	{"id": &"window_shopper", "name": "Just Looking", "desc": "Visit the shopkeeper 25 times.", "tier": &"bronze", "icon": &"eye", "stat": "shop_visits", "target": 25, "secret": true, "hint": "Browse. Browse a lot."},
+	# --- The big one -------------------------------------------------------------
+	{"id": &"completionist", "name": "Fungus Maximus", "desc": "Unlock every other medal.", "tier": &"platinum", "icon": &"gem"},
+]
+
+static var _by_id: Dictionary = {}
+## path -> Texture2D (kept alive: a texture loaded inside a draw call and then
+## dropped would be freed before it is rendered).
+static var _icons: Dictionary = {}
+
+
+static func all() -> Array[Dictionary]:
+	return MEDALS
+
+
+static func get_medal(id: StringName) -> Dictionary:
+	if _by_id.is_empty():
+		for medal in MEDALS:
+			_by_id[medal.id] = medal
+	return _by_id.get(StringName(id), {})
+
+
+static func size() -> int:
+	return MEDALS.size()
+
+
+## Unlock threshold for a medal (0 = event only / no counter).
+static func get_target(medal: Dictionary) -> int:
+	match String(medal.get("dynamic", "")):
+		"weapons":
+			return WeaponCatalog.all().size()
+		"buildings":
+			return BuildingCatalog.all().size()
+	return int(medal.get("target", 0))
+
+
+static func tier_color(tier: StringName) -> Color:
+	return TIER_INFO.get(tier, TIER_INFO[&"bronze"]).color
+
+
+static func tier_name(tier: StringName) -> String:
+	return TIER_INFO.get(tier, TIER_INFO[&"bronze"]).name
+
+
+static func tier_points(tier: StringName) -> int:
+	return int(TIER_INFO.get(tier, TIER_INFO[&"bronze"]).points)
+
+
+## The badge picture, or null if the art tool has not made it (MedalBadge then draws one).
+static func get_icon(medal: Dictionary) -> Texture2D:
+	var path := "%s%s_%s.png" % [ICON_DIR, medal.get("tier", &"bronze"), medal.get("icon", &"star")]
+	if not _icons.has(path):
+		_icons[path] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _icons[path]

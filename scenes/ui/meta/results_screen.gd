@@ -1,0 +1,553 @@
+class_name ResultsScreen
+extends Control
+## Game-over results: GAME OVER slams in (with a troll stamp from the neighbor),
+## then the run is tallied row by row with ticking numbers, the SCORE counts up,
+## a NEW HIGH SCORE ribbon + confetti if you beat it, the medals you earned this
+## run pop in, and the buttons appear: PLAY AGAIN (last save), NEW GAME, TITLE.
+## Any key / click during the tally skips to the end.
+##
+## Built in code by MetaOverlay. `results` keys (all optional, tolerant):
+##   score, high_score, new_high_score, level, day, nights_survived, kos,
+##   best_combo, perks (int or Array of ids), fallback (true = built locally).
+
+const MAIN_SCENE := "res://scenes/main/main.tscn"
+const TITLE_SCENE := "res://scenes/ui/title_screen/title_screen.tscn"
+const TAUNTS := ["PROBLEM?", "U MAD?", "OWNED!", "TROLOLOL", "GET REKT", "NICE TRY"]
+const ICONS := {
+	"day": "res://assets/sprites/ui/medals/bronze_check.png",
+	"nights_survived": "res://assets/sprites/ui/medals/silver_moon.png",
+	"kos": "res://assets/sprites/ui/medals/silver_boom.png",
+	"best_combo": "res://assets/sprites/ui/medals/gold_bolt.png",
+	"level": "res://assets/sprites/ui/medals/gold_star.png",
+	"perks": "res://assets/sprites/ui/medals/silver_cards.png",
+	"score": "res://assets/sprites/ui/medals/gold_trophy.png",
+}
+const ROWS := [
+	["day", "Day reached"],
+	["nights_survived", "Nights survived"],
+	["kos", "Knockouts"],
+	["best_combo", "Best combo"],
+	["level", "Level"],
+	["perks", "Perks"],
+]
+
+var results: Dictionary = {}
+var reason: String = ""
+var run_medals: Array = []
+## True while the numbers are still counting (input skips it).
+var tallying: bool = false
+
+var _t: float = 0.0
+var _rays_alpha: float = 0.0
+var _dim: ColorRect
+var _title: Label
+var _reason_label: Label
+var _stamp: Label
+var _panel: PanelContainer
+var _row_nodes: Array = []  # [HBox, value Label, key]
+var _score_row: Control
+var _score_label: Label
+var _high_label: Label
+var _ribbon: Control
+var _high_box: PanelContainer
+var _medal_box: HFlowContainer
+var _medal_hint: Label
+var _close_box: VBoxContainer
+var _buttons: HBoxContainer
+var _play_again: BouncyButton
+var _tween: Tween
+var _confetti: CPUParticles2D
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_build()
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _title:
+		_title.rotation = sin(_t * 2.2) * 0.025
+	if _ribbon and _ribbon.visible:
+		_ribbon.position = _high_box.global_position - global_position + Vector2((_high_box.size.x - _ribbon.size.x) / 2.0, -46)
+		_ribbon.rotation = -0.07 + sin(_t * 5.0) * 0.03
+		var s := 1.0 + 0.04 * sin(_t * 8.0)
+		_ribbon.scale = Vector2(s, s)
+	queue_redraw()
+
+
+## Shows the screen and starts the tally.
+func show_results(data: Dictionary, game_over_reason: String, medals: Array) -> void:
+	results = data
+	reason = game_over_reason
+	run_medals = medals
+	show()
+	_fill()
+	_play_intro()
+
+
+## Real results arrived after a fallback: use them (re-tally if still counting).
+func update_results(data: Dictionary) -> void:
+	results = data
+	_fill()
+	if tallying:
+		_play_intro()
+	else:
+		_finish_values()
+
+
+static func read_int(data: Dictionary, key: String) -> int:
+	var v: Variant = data.get(key, 0)
+	match typeof(v):
+		TYPE_INT, TYPE_FLOAT:
+			return int(v)
+		TYPE_STRING, TYPE_STRING_NAME:
+			return int(String(v)) if String(v).is_valid_int() else 0
+		TYPE_ARRAY:
+			return (v as Array).size()
+		TYPE_BOOL:
+			return 1 if v else 0
+	return 0
+
+
+func _input(event: InputEvent) -> void:
+	if not visible or not tallying:
+		return
+	var skip: bool = (event is InputEventKey and event.pressed and not event.echo) \
+		or (event is InputEventMouseButton and event.pressed) \
+		or (event is InputEventJoypadButton and event.pressed)
+	if skip:
+		finish_now()
+		get_viewport().set_input_as_handled()
+
+
+# --- Build ------------------------------------------------------------------------
+
+func _build() -> void:
+	_dim = ColorRect.new()
+	_dim.color = Color(0.03, 0.01, 0.02, 0.0)
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_dim)
+	# Confetti falls behind the panel (in front of the dimmed game).
+	_confetti = _make_confetti()
+	add_child(_confetti)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(center)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 14)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(column)
+
+	var title_holder := Control.new()
+	title_holder.custom_minimum_size = Vector2(1200, 150)
+	title_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(title_holder)
+	_title = MetaStyle.label("GAME OVER", 136, Color(1, 0.3, 0.28), true, 26)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
+	_title.add_theme_constant_override("shadow_offset_y", 10)
+	_title.size = Vector2(1200, 160)
+	_title.pivot_offset = Vector2(600, 90)
+	title_holder.add_child(_title)
+	_stamp = MetaStyle.label("PROBLEM?", 46, Color(0.55, 0.75, 1.0), true, 12)
+	_stamp.position = Vector2(930, 100)
+	_stamp.rotation = -0.22
+	_stamp.pivot_offset = Vector2(100, 30)
+	title_holder.add_child(_stamp)
+
+	_reason_label = MetaStyle.label("", 28, MetaStyle.CREAM, false, 7)
+	_reason_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_reason_label.custom_minimum_size = Vector2(1200, 40)
+	column.add_child(_reason_label)
+
+	_panel = PanelContainer.new()
+	_panel.add_theme_stylebox_override("panel", MetaStyle.panel_box(Color(0.05, 0.03, 0.02), Color(0.14, 0.1, 0.08, 0.97), 28, 6))
+	_panel.custom_minimum_size = Vector2(1240, 0)
+	column.add_child(_panel)
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 34)
+	_panel.add_child(hbox)
+
+	var rows := VBoxContainer.new()
+	rows.custom_minimum_size = Vector2(640, 0)
+	rows.add_theme_constant_override("separation", 4)
+	hbox.add_child(rows)
+	for row in ROWS:
+		var made := _make_row(row[0], row[1], 32, MetaStyle.CREAM)
+		rows.add_child(made[0])
+		_row_nodes.append([made[0], made[1], row[0]])
+	var sep := HSeparator.new()
+	sep.add_theme_constant_override("separation", 10)
+	rows.add_child(sep)
+	var score_made := _make_row("score", "SCORE", 54, MetaStyle.GOLD, true)
+	_score_row = score_made[0]
+	_score_label = score_made[1]
+	rows.add_child(_score_row)
+
+	var right := VBoxContainer.new()
+	right.custom_minimum_size = Vector2(500, 0)
+	right.add_theme_constant_override("separation", 12)
+	hbox.add_child(right)
+	var high_box := PanelContainer.new()
+	_high_box = high_box
+	high_box.add_theme_stylebox_override("panel", MetaStyle.panel_box(MetaStyle.GOLD.darkened(0.2), Color(0.22, 0.14, 0.06, 0.95), 20, 4))
+	right.add_child(high_box)
+	var high_v := VBoxContainer.new()
+	high_v.add_theme_constant_override("separation", 0)
+	high_box.add_child(high_v)
+	var hl := MetaStyle.label("HIGH SCORE", 26, MetaStyle.GOLD, true, 7)
+	hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	high_v.add_child(hl)
+	_high_label = MetaStyle.label("0", 50, Color.WHITE, true, 10)
+	_high_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	high_v.add_child(_high_label)
+
+	var medals_title := MetaStyle.label("MEDALS THIS RUN", 26, MetaStyle.CREAM, true, 7)
+	right.add_child(medals_title)
+	_medal_box = HFlowContainer.new()
+	_medal_box.add_theme_constant_override("h_separation", 6)
+	_medal_box.add_theme_constant_override("v_separation", 6)
+	_medal_box.custom_minimum_size = Vector2(500, 76)
+	right.add_child(_medal_box)
+	_medal_hint = MetaStyle.label("", 22, Color(1, 0.94, 0.84, 0.75), false, 5)
+	_medal_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_medal_hint.custom_minimum_size = Vector2(500, 0)
+	right.add_child(_medal_hint)
+	_close_box = VBoxContainer.new()
+	_close_box.add_theme_constant_override("separation", 4)
+	right.add_child(_close_box)
+
+
+	_buttons = HBoxContainer.new()
+	_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	_buttons.add_theme_constant_override("separation", 26)
+	column.add_child(_buttons)
+	_play_again = MetaStyle.make_button("PLAY AGAIN", MetaStyle.GREEN, 46, Vector2(420, 104))
+	MetaStyle.style_button(_play_again, MetaStyle.GREEN, 46, 22, 16)
+	_play_again.breathe = true
+	_play_again.name = "PlayAgainButton"
+	_play_again.pressed.connect(_on_play_again)
+	_buttons.add_child(_play_again)
+	var new_game := MetaStyle.make_button("NEW GAME", MetaStyle.YELLOW, 34, Vector2(280, 88))
+	new_game.name = "NewGameButton"
+	new_game.pressed.connect(_on_new_game)
+	_buttons.add_child(new_game)
+	var title := MetaStyle.make_button("TITLE", MetaStyle.RED, 34, Vector2(220, 88))
+	title.name = "TitleButton"
+	title.pressed.connect(_on_title)
+	_buttons.add_child(title)
+
+	# NEW HIGH SCORE ribbon: floats over the high score box (outside the containers).
+	_ribbon = _make_ribbon()
+	add_child(_ribbon)
+
+
+func _make_row(key: String, text: String, font_size: int, color: Color, big: bool = false) -> Array:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	row.custom_minimum_size = Vector2(0, 76 if big else 50)
+	var icon_path: String = ICONS.get(key, "")
+	var icon := TextureRect.new()
+	icon.custom_minimum_size = Vector2(68, 68) if big else Vector2(46, 46)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if icon_path != "" and ResourceLoader.exists(icon_path):
+		icon.texture = load(icon_path)
+	row.add_child(icon)
+	var name_label := MetaStyle.label(text, font_size, color, big, -1)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(name_label)
+	var value := MetaStyle.label("0", font_size + (6 if big else 4), Color.WHITE if not big else MetaStyle.GOLD, true, -1)
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	value.custom_minimum_size = Vector2(220, 0)
+	value.pivot_offset = Vector2(220, 30)
+	row.add_child(value)
+	return [row, value]
+
+
+func _make_ribbon() -> Control:
+	var ribbon := Control.new()
+	ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ribbon.custom_minimum_size = Vector2(0, 0)
+	ribbon.size = Vector2(440, 70)
+	ribbon.pivot_offset = Vector2(220, 35)
+	ribbon.draw.connect(func() -> void:
+		var r := Rect2(Vector2.ZERO, ribbon.size)
+		var tails := PackedVector2Array([Vector2(-26, 12), Vector2(20, 12), Vector2(20, 64), Vector2(-26, 64), Vector2(-8, 38)])
+		ribbon.draw_colored_polygon(tails, Color(0.7, 0.08, 0.1))
+		var tails_r := PackedVector2Array([Vector2(r.size.x + 26, 12), Vector2(r.size.x - 20, 12), Vector2(r.size.x - 20, 64), Vector2(r.size.x + 26, 64), Vector2(r.size.x + 8, 38)])
+		ribbon.draw_colored_polygon(tails_r, Color(0.7, 0.08, 0.1))
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.95, 0.16, 0.18)
+		sb.border_color = MetaStyle.INK
+		sb.set_border_width_all(4)
+		sb.set_corner_radius_all(10)
+		sb.anti_aliasing = true
+		ribbon.draw_style_box(sb, r)
+		var fs := 40
+		var text := "NEW HIGH SCORE!"
+		var w := MetaStyle.TITLE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var pos := Vector2((r.size.x - w) / 2.0, r.size.y / 2.0 + fs * 0.36)
+		ribbon.draw_string_outline(MetaStyle.TITLE_FONT, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 10, MetaStyle.INK)
+		ribbon.draw_string(MetaStyle.TITLE_FONT, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 0.95, 0.5)))
+	ribbon.hide()
+	return ribbon
+
+
+func _make_confetti() -> CPUParticles2D:
+	var p := CPUParticles2D.new()
+	p.texture = Fx.TEX_PETAL
+	p.amount = 140
+	p.lifetime = 3.2
+	p.one_shot = true
+	p.explosiveness = 0.85
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(900, 10)
+	p.position = Vector2(960, -20)
+	p.direction = Vector2(0, 1)
+	p.spread = 30.0
+	p.gravity = Vector2(0, 260)
+	p.initial_velocity_min = 80.0
+	p.initial_velocity_max = 380.0
+	p.angular_velocity_min = -400.0
+	p.angular_velocity_max = 400.0
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.1
+	var hues := Gradient.new()
+	hues.colors = PackedColorArray([Color(1, 0.3, 0.3), Color(1, 0.85, 0.2), Color(0.4, 0.9, 0.4), Color(0.35, 0.6, 1), Color(0.9, 0.45, 1)])
+	hues.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
+	p.color_initial_ramp = hues
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.7, 1.0])
+	fade.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1, 1, 1, 0)])
+	p.color_ramp = fade
+	p.emitting = false
+	return p
+
+
+# --- Fill + animate -----------------------------------------------------------------
+
+func _fill() -> void:
+	_reason_label.text = reason
+	var save := SaveManager.peek_save()
+	_play_again.subtitle = ("Retry from day %d" % int(save.day)) if not save.is_empty() else "Fresh start"
+	_stamp.text = TAUNTS[absi(read_int(results, "day")) % TAUNTS.size()]
+	_high_label.text = MetaStyle.thousands(read_int(results, "high_score"))
+	for child in _medal_box.get_children():
+		child.queue_free()
+	for id in run_medals:
+		var badge := MedalBadge.new()
+		badge.custom_minimum_size = Vector2(72, 72)
+		badge.pivot_offset = Vector2(36, 36)
+		badge.setup(MedalCatalog.get_medal(id), false)
+		badge.tooltip_text = String(MedalCatalog.get_medal(id).get("name", id))
+		badge.mouse_filter = Control.MOUSE_FILTER_PASS
+		_medal_box.add_child(badge)
+	var count_text := "Medals: %d / %d" % [Medals.get_unlocked_count(), MedalCatalog.size()]
+	_medal_hint.text = (count_text if not run_medals.is_empty() else "None this time. U mad?   " + count_text)
+	_fill_so_close()
+
+
+## The medals you almost have: the "one more game" hook.
+func _fill_so_close() -> void:
+	for child in _close_box.get_children():
+		child.queue_free()
+	var closest := Medals.get_closest(2)
+	if closest.is_empty():
+		return
+	_close_box.add_child(MetaStyle.label("SO CLOSE!", 24, Color(1, 0.55, 0.85), true, 7))
+	for id in closest:
+		var medal := MedalCatalog.get_medal(id)
+		var p := Medals.get_progress(id)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var badge := MedalBadge.new()
+		badge.custom_minimum_size = Vector2(48, 48)
+		badge.setup(medal, true)
+		row.add_child(badge)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 0)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(v)
+		var nl := MetaStyle.label("%s  -  %s" % [medal.name, medal.desc], 18, MetaStyle.CREAM, false, 5)
+		nl.clip_text = true
+		nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		nl.custom_minimum_size = Vector2(300, 0)
+		v.add_child(nl)
+		var bar := ProgressBar.new()
+		bar.custom_minimum_size = Vector2(0, 14)
+		bar.max_value = p.y
+		bar.value = p.x
+		bar.show_percentage = false
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = MedalCatalog.tier_color(medal.tier)
+		fill.set_corner_radius_all(6)
+		bar.add_theme_stylebox_override("fill", fill)
+		var bg := StyleBoxFlat.new()
+		bg.bg_color = Color(0, 0, 0, 0.5)
+		bg.set_corner_radius_all(6)
+		bar.add_theme_stylebox_override("background", bg)
+		v.add_child(bar)
+		row.add_child(MetaStyle.label("%s/%s" % [MetaStyle.thousands(p.x), MetaStyle.thousands(p.y)], 20, Color.WHITE, true, 5))
+		_close_box.add_child(row)
+
+
+func _play_intro() -> void:
+	if _tween:
+		_tween.kill()
+	tallying = true
+	_ribbon.hide()
+	_buttons.modulate.a = 0.0
+	_buttons.visible = true
+	for b in _buttons.get_children():
+		(b as Control).focus_mode = Control.FOCUS_NONE
+	for row in _row_nodes:
+		row[0].modulate.a = 0.0
+		row[1].text = "0"
+	_score_row.modulate.a = 0.0
+	_score_label.text = "0"
+	for badge in _medal_box.get_children():
+		badge.scale = Vector2.ZERO
+	_title.scale = Vector2(3, 3)
+	_title.modulate.a = 0.0
+	_stamp.modulate.a = 0.0
+	_stamp.scale = Vector2(3, 3)
+	_panel.modulate.a = 0.0
+	_reason_label.modulate.a = 0.0
+
+	_tween = create_tween()
+	_tween.tween_property(_dim, "color:a", 0.74, 0.35)
+	_tween.parallel().tween_property(self, "_rays_alpha", 1.0, 0.8)
+	_tween.parallel().tween_property(_title, "modulate:a", 1.0, 0.12)
+	_tween.parallel().tween_property(_title, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_reason_label, "modulate:a", 1.0, 0.25)
+	_tween.tween_property(_stamp, "modulate:a", 1.0, 0.05)
+	_tween.parallel().tween_property(_stamp, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	_tween.tween_callback(func() -> void: Audio.play(&"hit", 0.0, 0.7))
+	_tween.tween_property(_panel, "modulate:a", 1.0, 0.25)
+	for row in _row_nodes:
+		var target := read_int(results, row[2])
+		_tween.tween_property(row[0], "modulate:a", 1.0, 0.12)
+		_tween.tween_method(_count.bind(row[1], target), 0.0, 1.0, 0.18 + minf(0.5, target * 0.03))
+		_tween.tween_callback(_bump.bind(row[1]))
+	_tween.tween_property(_score_row, "modulate:a", 1.0, 0.15)
+	_tween.tween_method(_count.bind(_score_label, read_int(results, "score")), 0.0, 1.0, 1.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_tween.tween_callback(_bump.bind(_score_label))
+	_tween.tween_callback(_maybe_high_score)
+	for badge in _medal_box.get_children():
+		_tween.tween_property(badge, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_tween.tween_callback(func() -> void: Audio.play(&"star", 0.0, 1.2))
+	_tween.tween_callback(_show_buttons)
+
+
+func _count(progress: float, label: Label, target: int) -> void:
+	var value := roundi(target * progress)
+	var text := MetaStyle.thousands(value)
+	if label.text != text:
+		label.text = text
+		Audio.play(&"coin", -9.0, 0.9 + progress * 0.6, 0.0)
+
+
+func _bump(label: Label) -> void:
+	label.pivot_offset = Vector2(label.size.x, label.size.y / 2.0)
+	var tw := create_tween()
+	tw.tween_property(label, "scale", Vector2(1.35, 1.35), 0.07)
+	tw.tween_property(label, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _maybe_high_score() -> void:
+	if not bool(results.get("new_high_score", false)):
+		return
+	_ribbon.show()
+	_ribbon.scale = Vector2(3, 3)
+	var tw := create_tween()
+	tw.tween_property(_ribbon, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_confetti.position = Vector2(get_viewport_rect().size.x / 2.0, -20)
+	_confetti.emission_rect_extents = Vector2(get_viewport_rect().size.x / 2.0, 10)
+	_confetti.restart()
+	_confetti.emitting = true
+	Audio.play(&"sweep")
+	Fx.shake(0.3)
+
+
+func _show_buttons() -> void:
+	tallying = false
+	var tw := create_tween()
+	tw.tween_property(_buttons, "modulate:a", 1.0, 0.2)
+	for b in _buttons.get_children():
+		(b as Control).focus_mode = Control.FOCUS_ALL
+	_play_again.grab_focus()
+
+
+## Skip the tally: everything at its final value.
+func finish_now() -> void:
+	if _tween:
+		_tween.kill()
+	_dim.color.a = 0.74
+	_rays_alpha = 1.0
+	for node: CanvasItem in [_title, _reason_label, _stamp, _panel, _score_row]:
+		node.modulate.a = 1.0
+	_title.scale = Vector2.ONE
+	_stamp.scale = Vector2.ONE
+	_finish_values()
+	_maybe_high_score()
+	_show_buttons()
+
+
+func _finish_values() -> void:
+	for row in _row_nodes:
+		row[0].modulate.a = 1.0
+		row[1].text = MetaStyle.thousands(read_int(results, row[2]))
+	_score_label.text = MetaStyle.thousands(read_int(results, "score"))
+	for badge in _medal_box.get_children():
+		badge.scale = Vector2.ONE
+
+
+func _draw() -> void:
+	if _rays_alpha <= 0.0:
+		return
+	# Slowly turning sunburst behind everything (Miniclip results vibe).
+	var c := Vector2(size.x / 2.0, size.y * 0.38)
+	var r := size.length()
+	var n := 18
+	for i in n:
+		var a0 := _t * 0.12 + TAU * i / n
+		var a1 := a0 + TAU / n * 0.5
+		var pts := PackedVector2Array([c, c + Vector2.from_angle(a0) * r, c + Vector2.from_angle(a1) * r])
+		draw_colored_polygon(pts, Color(1, 0.55, 0.3, 0.06 * _rays_alpha))
+
+
+# --- Buttons -----------------------------------------------------------------------
+
+func _on_play_again() -> void:
+	get_tree().paused = false
+	TimeManager.reset()
+	if SaveManager.has_save() and SaveManager.load_game():
+		get_tree().change_scene_to_file(MAIN_SCENE)
+	else:
+		_on_new_game()
+
+
+func _on_new_game() -> void:
+	get_tree().paused = false
+	GameState.reset()
+	Progress.reset()
+	Arcade.reset()
+	TimeManager.reset()
+	SaveManager.clear_pending()
+	get_tree().change_scene_to_file(MAIN_SCENE)
+
+
+func _on_title() -> void:
+	get_tree().paused = false
+	TimeManager.stop()
+	get_tree().change_scene_to_file(TITLE_SCENE)
