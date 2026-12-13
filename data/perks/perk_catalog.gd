@@ -1,28 +1,120 @@
 class_name PerkCatalog
 extends RefCounted
 ## Level-up perks (v0.6). On every level-up the Arcade offers a few of these as
-## cards; the one you pick stays for the rest of the run (saved).
+## cards (weighted by rarity, maxed ones skipped); the one you pick stays for
+## the rest of the run (saved in the "arcade" part of the save).
 ##
 ## Fields:
 ##   id        StringName, never rename (save key)
 ##   name      card title
-##   text      card description
+##   text      card description (per stack)
 ##   rarity    &"common", &"rare", &"epic", &"legendary"
 ##   max       how many times it can be picked (stacks)
+##   icon      what the card draws (scenes/ui/arcade/perk_icon.gd: ICONS)
 ##   mods      {stat: [add, mult]} applied per stack through Arcade.modify()
-##             (stats: see Arcade.STATS). Perks with special effects can have
-##             empty mods and be checked with Arcade.perk_count(id).
+##             Game stats: see Arcade.STATS (GameState applies them).
+##             Arcade stats: see Arcade.ARCADE_STATS (score_gain, xp_gain,
+##             mult_gain: the Arcade applies them itself).
+##   special   true = it also DOES something; the effect lives in
+##             data/perks/perk_effects.gd (PerkEffects), keyed by the id and
+##             scaled by Arcade.perk_count(id). Numbers: GameConfig [B1 ARCADE].
 ##
-## Stream B1 owns this file and fills it out; these are examples.
+## Ids used by tests: thicc_stem, angry_spores, zoomies (keep their effects).
+
+const RARITIES: Array[StringName] = [&"common", &"rare", &"epic", &"legendary"]
 
 const PERKS: Array[Dictionary] = [
+	# --- Common ---------------------------------------------------------------
 	{"id": &"thicc_stem", "name": "Thicc Stem", "text": "+25 max HP", "rarity": &"common", "max": 5,
-		"mods": {&"max_hp": [25.0, 1.0]}},
+		"icon": &"heart", "mods": {&"max_hp": [25.0, 1.0]}},
 	{"id": &"angry_spores", "name": "Angry Spores", "text": "+15% damage", "rarity": &"common", "max": 5,
-		"mods": {&"damage": [0.0, 1.15]}},
+		"icon": &"fist", "mods": {&"damage": [0.0, 1.15]}},
 	{"id": &"zoomies", "name": "Zoomies", "text": "+12% move speed", "rarity": &"common", "max": 3,
-		"mods": {&"move_speed": [0.0, 1.12]}},
+		"icon": &"boot", "mods": {&"move_speed": [0.0, 1.12]}},
+	{"id": &"eagle_eye", "name": "Eagle Eye", "text": "+6% critical hit chance", "rarity": &"common", "max": 5,
+		"icon": &"crosshair", "mods": {&"crit_chance": [0.06, 1.0]}},
+	{"id": &"quick_hands", "name": "Quick Hands", "text": "Attack 10% faster", "rarity": &"common", "max": 4,
+		"icon": &"clock", "mods": {&"attack_cooldown": [0.0, 0.9]}},
+	{"id": &"bouncy_cap", "name": "Bouncy Cap", "text": "+35% knockback: send them flying", "rarity": &"common", "max": 3,
+		"icon": &"spring", "mods": {&"knockback": [0.0, 1.35]}},
+	{"id": &"spore_mist", "name": "Spore Mist", "text": "Your plants grow 15% faster", "rarity": &"common", "max": 4,
+		"icon": &"sprout", "mods": {&"growth": [0.0, 1.15]}},
+	{"id": &"sticky_fingers", "name": "Sticky Fingers", "text": "Pick-ups fly to you from 60 px further", "rarity": &"common", "max": 3,
+		"icon": &"magnet", "mods": {&"magnet_radius": [60.0, 1.0]}},
+	{"id": &"roll_model", "name": "Roll Model", "text": "Dodge roll recharges 20% faster", "rarity": &"common", "max": 3,
+		"icon": &"roll", "mods": {&"dodge_cooldown": [0.0, 0.8]}},
+	{"id": &"spiky_cap", "name": "Spiky Cap", "text": "Enemies that hit you take 60% of your damage back", "rarity": &"common", "max": 3,
+		"icon": &"spikes", "mods": {}, "special": true},
+	{"id": &"snack_break", "name": "Snack Break", "text": "Every knock-out heals you 8 HP", "rarity": &"common", "max": 4,
+		"icon": &"drumstick", "mods": {}, "special": true},
+	{"id": &"haggler", "name": "Haggler", "text": "+15% coins when you sell flowers", "rarity": &"common", "max": 4,
+		"icon": &"coin", "mods": {}, "special": true},
+	{"id": &"lumberjack", "name": "Lumberjack", "text": "+1 extra wood every time you get wood", "rarity": &"common", "max": 3,
+		"icon": &"axe", "mods": {}, "special": true},
+	{"id": &"hype_man", "name": "Hype Man", "text": "Your multiplier waits 2 s longer and drains 35% slower", "rarity": &"common", "max": 3,
+		"icon": &"megaphone", "mods": {}, "special": true},
+	{"id": &"big_brain", "name": "Big Brain", "text": "+20% XP from everything", "rarity": &"common", "max": 4,
+		"icon": &"brain", "mods": {&"xp_gain": [0.0, 1.2]}},
+
+	# --- Rare ----------------------------------------------------------------
+	{"id": &"haymaker", "name": "Haymaker", "text": "Critical hits do +50% more damage", "rarity": &"rare", "max": 3,
+		"icon": &"impact", "mods": {&"crit_damage": [0.5, 1.0]}},
+	{"id": &"golden_thumb", "name": "Golden Thumb", "text": "+7% chance your flowers bloom golden", "rarity": &"rare", "max": 3,
+		"icon": &"flower_gold", "mods": {&"golden_chance": [0.07, 1.0]}},
+	{"id": &"green_thumb", "name": "Green Thumb", "text": "+1 flower from every harvest", "rarity": &"rare", "max": 3,
+		"icon": &"flower", "mods": {}, "special": true},
+	{"id": &"vampire_cap", "name": "Vampire Cap", "text": "Heal 8% of the damage you deal", "rarity": &"rare", "max": 3,
+		"icon": &"fang", "mods": {}, "special": true},
+	{"id": &"cha_ching", "name": "Cha-Ching Crits", "text": "Every critical hit drops 2 coins", "rarity": &"rare", "max": 3,
+		"icon": &"coins", "mods": {}, "special": true},
+	{"id": &"tank_mode", "name": "Tank Mode", "text": "+60 max HP, but 8% slower", "rarity": &"rare", "max": 2,
+		"icon": &"shield", "mods": {&"max_hp": [60.0, 1.0], &"move_speed": [0.0, 0.92]}},
+	{"id": &"adrenaline", "name": "Adrenaline", "text": "Dodging an attack: +40% damage and speed for 3 s", "rarity": &"rare", "max": 2,
+		"icon": &"bolt_red", "mods": {}, "special": true},
+	{"id": &"piggy_bank", "name": "Piggy Bank", "text": "Every dawn: +10% interest on your coins (max 25)", "rarity": &"rare", "max": 3,
+		"icon": &"piggy", "mods": {}, "special": true},
+	{"id": &"rolling_thunder", "name": "Rolling Thunder", "text": "Rolling through enemies hits them (70% damage)", "rarity": &"rare", "max": 3,
+		"icon": &"tornado", "mods": {}, "special": true},
+	{"id": &"show_off", "name": "Show Off", "text": "+20% score from everything", "rarity": &"rare", "max": 3,
+		"icon": &"star", "mods": {&"score_gain": [0.0, 1.2]}},
+	{"id": &"plot_armor", "name": "Plot Armor", "text": "Getting hurt only costs 25% of your multiplier", "rarity": &"rare", "max": 1,
+		"icon": &"armor", "mods": {}, "special": true},
+	{"id": &"combo_crazy", "name": "Combo Crazy", "text": "Your multiplier builds 30% faster", "rarity": &"rare", "max": 3,
+		"icon": &"flame", "mods": {&"mult_gain": [0.0, 1.3]}},
+
+	# --- Epic ----------------------------------------------------------------
+	{"id": &"kaboom_spores", "name": "Kaboom Spores", "text": "Knock-outs EXPLODE: blast and fling enemies nearby", "rarity": &"epic", "max": 3,
+		"icon": &"bomb", "mods": {}, "special": true},
+	{"id": &"zap_cap", "name": "Zap Cap", "text": "Hits chain a spark to another enemy (40% damage)", "rarity": &"epic", "max": 3,
+		"icon": &"bolt", "mods": {}, "special": true},
+	{"id": &"sprinkler_hat", "name": "Sprinkler Hat", "text": "Waters thirsty plants around you, all by itself", "rarity": &"epic", "max": 2,
+		"icon": &"drop", "mods": {}, "special": true},
+	{"id": &"glass_cannon", "name": "Glass Cannon", "text": "+50% damage, but -30% max HP", "rarity": &"epic", "max": 1,
+		"icon": &"diamond", "mods": {&"damage": [0.0, 1.5], &"max_hp": [0.0, 0.7]}},
+	{"id": &"berserker", "name": "Berserker", "text": "Below 40% HP: +40% damage, attack 25% faster", "rarity": &"epic", "max": 1,
+		"icon": &"rage", "mods": {}, "special": true},
+	{"id": &"lucky_clover", "name": "Lucky Clover", "text": "Level-ups offer 1 more card. +3% crits", "rarity": &"epic", "max": 1,
+		"icon": &"clover", "mods": {&"crit_chance": [0.03, 1.0]}, "special": true},
+	{"id": &"clout", "name": "Clout", "text": "Your multiplier never drops below x1.5", "rarity": &"epic", "max": 2,
+		"icon": &"sunglasses", "mods": {}, "special": true},
+
+	# --- Legendary -------------------------------------------------------------
+	{"id": &"rage_quit", "name": "Rage Quit", "text": "Getting knocked out NUKES enemies around you. Keep your multiplier", "rarity": &"legendary", "max": 1,
+		"icon": &"skull", "mods": {}, "special": true},
+	{"id": &"mushroom_royalty", "name": "Mushroom Royalty", "text": "+20% damage, speed and max HP, +5% crits, +25% score", "rarity": &"legendary", "max": 1,
+		"icon": &"crown", "mods": {&"damage": [0.0, 1.2], &"move_speed": [0.0, 1.2], &"max_hp": [0.0, 1.2],
+			&"crit_chance": [0.05, 1.0], &"score_gain": [0.0, 1.25]}},
+	{"id": &"spore_lord", "name": "Spore Lord", "text": "15% of your hits set off a spore blast", "rarity": &"legendary", "max": 1,
+		"icon": &"mushroom_cloud", "mods": {}, "special": true},
 ]
+
+## Card colors per rarity (border/glow, dark fill).
+const RARITY_COLORS := {
+	&"common": Color(0.78, 0.86, 0.8),
+	&"rare": Color(0.3, 0.68, 1.0),
+	&"epic": Color(0.78, 0.38, 1.0),
+	&"legendary": Color(1.0, 0.72, 0.15),
+}
 
 
 static func get_perk(id: StringName) -> Dictionary:
@@ -34,3 +126,7 @@ static func get_perk(id: StringName) -> Dictionary:
 
 static func all() -> Array[Dictionary]:
 	return PERKS
+
+
+static func get_rarity_color(rarity: StringName) -> Color:
+	return RARITY_COLORS.get(rarity, Color.WHITE)
