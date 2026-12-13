@@ -18,6 +18,8 @@ This is the memory of the project; write in it every session, even a single line
 - Lesson: pending `get_tree().create_timer()` waits and static texture caches show
   up as "ObjectDB instances leaked" at exit. Use `Fx.node_timer()`; drop caches on exit.
 - Lesson: parallel test runs share `user://` and clobber each other. Run checks alone.
+- Polish after review: boss intro waits for the blood-moon banner; screenshots
+  re-shot for v0.6 and stored as JPEG (72 MB -> 13 MB).
 - Next: volume sliders, delete unused v0.5 art, balance pass on perks and the boss.
 
 ## 2026-12-13: v0.5.0 "make it beautiful, fun and addictive"

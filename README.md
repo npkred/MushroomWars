@@ -42,8 +42,13 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | **Crits and combos** | **Night report** |
 | ![combo](docs/screenshots/16_crits_combo.jpg) | ![report](docs/screenshots/17_night_report.jpg) |
 
-*These screenshots are from v0.5. The v0.6 look (pre-rendered art, terrain, arcade UI,
-boss) can be captured with the scripts in `tests/shots/` (see the header of each file).*
+| **MEGA BLUE: dodge the shockwave** | **Level up: pick a perk** |
+| ![mega blue](docs/screenshots/18_mega_blue_shockwave.jpg) | ![perk cards](docs/screenshots/19_perk_cards.jpg) |
+| **Medals** | **The whole valley by day** |
+| ![medals](docs/screenshots/20_medals.jpg) | ![wide day](docs/screenshots/21_wide_day.jpg) |
+
+*Screenshots are from v0.6.0. More (per feature) come from the scripts in `tests/shots/`
+(see the header of each file).*
 
 ---
 

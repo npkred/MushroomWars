@@ -31,6 +31,8 @@ versions follow `application/config/version` in `project.godot`.
 - Hit-stop and slow-mo share one time-scale owner, so time can't get stuck slowed. `Fx.afterimage()` keeps sprite-sheet frames.
 - Neighbor KOs sound through `enemy_knocked_out` (no more double KO sound).
 - Esc doesn't pause while perk cards are up; the old game-over panel stays hidden when the results screen is there.
+- On a blood-moon nightfall the boss bar and the "MEGA BLUE!" callout wait for the night banner (`GameConfig.BOSS_INTRO_UI_DELAY_SEC`), so the intro no longer piles up.
+- README screenshots are JPEGs (13 MB instead of 72 MB) and show v0.6.
 ### Fixed
 - "ObjectDB instances leaked" warning at exit: respawn waits (player, neighbor, helpers) use `Fx.node_timer()` instead of `get_tree().create_timer()`, `CharacterLook` drops its frame cache when the last look leaves the tree, and `Terrain` drops its cached mask image.
 
