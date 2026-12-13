@@ -9,6 +9,8 @@ extends Node
 ##   * TimeManager (phase + time left)
 ##   * Progress  (daily goals, records)
 ##   * Arcade    (score, XP, level, perks). Medals live in their own file.
+##   * the run   (v9: grudge level, strikes, nights to win, won/endless, legacy snapshot;
+##                GameState.run_to_save_dict()). Legacy points live in user://legacy.json.
 ##   * every node in the "saveable" group. Such a node needs:
 ##       - a unique `save_id: String` property
 ##       - save_data() -> Dictionary
@@ -44,6 +46,7 @@ func save_game() -> bool:
 		"time": TimeManager.to_save_dict(),
 		"progress": Progress.to_save_dict(),
 		"arcade": Arcade.to_save_dict(),
+		"run": GameState.run_to_save_dict(),
 		"nodes": nodes,
 	}
 	var file := FileAccess.open(GameConfig.SAVE_PATH, FileAccess.WRITE)
@@ -67,6 +70,7 @@ func load_game() -> bool:
 		return false
 	var data: Dictionary = _migrate(parsed)
 	GameState.from_save_dict(data.get("game_state", {}))
+	GameState.run_from_save_dict(data.get("run", {}))
 	TimeManager.from_save_dict(data.get("time", {}))
 	Progress.from_save_dict(data.get("progress", {}))
 	Arcade.from_save_dict(data.get("arcade", {}))
@@ -76,21 +80,50 @@ func load_game() -> bool:
 
 
 ## A quick look at the save for the title screen, without loading it:
-## {day, coins, nights_survived, best_combo}. Empty if there is no (valid) save.
+## {day, coins, nights_survived, best_combo, grudge, nights, won}. Empty if there is no
+## (valid) save. (v9: the run's grudge level, nights to win and whether it is won.)
 func peek_save() -> Dictionary:
 	if not has_save():
 		return {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(GameConfig.SAVE_PATH))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return {}
+	parsed = _migrate(parsed)
 	var gs: Dictionary = parsed.get("game_state", {})
 	var records: Dictionary = parsed.get("progress", {}).get("records", {})
+	var run: Dictionary = parsed.get("run", {})
 	return {
 		"day": int(gs.get("day_number", 1)),
 		"coins": int(gs.get("coins", 0)),
 		"nights_survived": int(records.get("nights_survived", 0)),
 		"best_combo": int(records.get("best_combo", 0)),
+		"grudge": int(run.get("grudge", 0)),
+		"nights": int(run.get("nights", GameConfig.RUN_NIGHTS)),
+		"won": bool(run.get("won", false)),
 	}
+
+
+## v0.9 RUN: copies `keys` of the current run (GameState.run_to_save_dict(); all of them
+## when empty) into the existing save file, leaving everything else as it was. Main/Run
+## calls it when legacy points are paid (a win, a game over) so reloading the last dawn
+## save can't pay the same run twice. Returns false when there is no (valid) save.
+func patch_run(keys: Array = []) -> bool:
+	if not has_save():
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(GameConfig.SAVE_PATH))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return false
+	var data: Dictionary = _migrate(parsed)
+	var run: Dictionary = data.get("run", {})
+	var now := GameState.run_to_save_dict()
+	for key in (now.keys() if keys.is_empty() else keys):
+		run[key] = now.get(key)
+	data["run"] = run
+	var file := FileAccess.open(GameConfig.SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(JSON.stringify(data, "\t"))
+	return true
 
 
 func apply_pending_node_data() -> void:
@@ -158,7 +191,20 @@ func _migrate(data: Dictionary) -> Dictionary:
 		# v8 added villager jobs (game_state.villager_jobs). Old saves get an even
 		# split of every villager (GameState.from_save_dict); nothing to convert.
 		data["version"] = 8
-	# Next format change: add "if version < 9:" here.
+	if version < 9:
+		# v9 (v0.9 RUN) added the run: grudge level, strikes, nights to win, won/endless,
+		# the legacy unlocks it started with. Old saves = a grudge-0 run without legacy
+		# bonuses or strikes; the Final Night is RUN_NIGHTS, or a little after the day
+		# reached when the save is already that far (RUN_MIGRATION_MIN_NIGHTS_LEFT).
+		var gs9: Dictionary = data.get("game_state", {})
+		var day := maxi(1, int(gs9.get("day_number", 1)))
+		data["run"] = {
+			"grudge": 0, "strikes": 0, "strike_nights": [], "won": false, "won_by": "", "endless": false,
+			"nights": maxi(GameConfig.RUN_NIGHTS, day - 1 + GameConfig.RUN_MIGRATION_MIN_NIGHTS_LEFT),
+			"legacy": [], "bosses": 0, "legacy_paid": 0,
+		}
+		data["version"] = 9
+	# Next format change: add "if version < 10:" here.
 	if version > GameConfig.SAVE_VERSION:
 		push_warning("Save is from a newer version of the game (%d)." % version)
 	return data

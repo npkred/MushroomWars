@@ -149,12 +149,24 @@ script = ExtResource("8_bouncy")
 breathe = true
 hover_scale = 1.06
 
-[node name="NewGameButton" type="Button" parent="Menu"]
+[node name="SubRow" type="HBoxContainer" parent="Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(340, 56)
 layout_mode = 2
-size_flags_horizontal = 4
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="NewGameButton" type="Button" parent="Menu/SubRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 56)
+layout_mode = 2
 text = "NEW GAME"
+script = ExtResource("8_bouncy")
+
+[node name="LegacyButton" type="Button" parent="Menu/SubRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 56)
+layout_mode = 2
+text = "LEGACY"
 script = ExtResource("8_bouncy")
 
 [node name="Row" type="HBoxContainer" parent="Menu"]

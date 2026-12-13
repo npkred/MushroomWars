@@ -93,6 +93,16 @@ const MEDALS: Array[Dictionary] = [
 	{"id": &"friendly_fire", "name": "Not That One!", "desc": "Shoot the friendly cut-out at the Target Range.", "tier": &"bronze", "icon": &"target", "stat": "range_oops", "target": 1, "secret": true, "hint": "Read the targets before you shoot."},
 	# --- The big one -------------------------------------------------------------
 	{"id": &"completionist", "name": "Fungus Maximus", "desc": "Unlock every other medal.", "tier": &"platinum", "icon": &"gem"},
+	# --- v0.9 RUN: win the feud, grudge levels, legacy (bumped by Main/Run and Legacy) ---
+	{"id": &"feud_won", "name": "Moving Day", "desc": "Win the feud: he moves out.", "tier": &"gold", "icon": &"trophy", "stat": "feud_wins", "target": 1},
+	{"id": &"final_night", "name": "Last Shroom Standing", "desc": "See the dawn after the Final Night with your Town Hall standing.", "tier": &"gold", "icon": &"moon", "stat": "final_nights", "target": 1},
+	{"id": &"three_strikes", "name": "Three Strikes", "desc": "Win by flattening his house on 3 different nights.", "tier": &"silver", "icon": &"house", "stat": "strike_wins", "target": 1},
+	{"id": &"wins_5", "name": "Serial Evictor", "desc": "Win the feud 5 times.", "tier": &"gold", "icon": &"castle", "stat": "feud_wins", "target": 5},
+	{"id": &"grudge_3", "name": "Holding a Grudge", "desc": "Win the feud at grudge level 3 or higher.", "tier": &"silver", "icon": &"rage", "stat": "best_grudge_won", "target": 3},
+	{"id": &"grudge_6", "name": "Bad Blood", "desc": "Win the feud at grudge level 6 or higher.", "tier": &"gold", "icon": &"crown", "stat": "best_grudge_won", "target": 6},
+	{"id": &"grudge_10", "name": "Feud for Life", "desc": "Win the feud at grudge level 10.", "tier": &"platinum", "icon": &"trophy", "stat": "best_grudge_won", "target": 10},
+	{"id": &"legacy_5", "name": "Family Heirlooms", "desc": "Own 5 legacy unlocks.", "tier": &"silver", "icon": &"coins", "stat": "legacy_unlocks", "target": 5},
+	{"id": &"so_close", "name": "So Close!", "desc": "Lose your Town Hall on the Final Night.", "tier": &"bronze", "icon": &"hourglass", "stat": "final_night_losses", "target": 1, "secret": true, "hint": "Fall at the very last hurdle."},
 ]
 
 static var _by_id: Dictionary = {}

@@ -271,6 +271,9 @@ const CUE_SOUNDS := {
 	&"neighbor_lunge": [&"swing", -1.0, true], &"neighbor_bomb_throw": [&"swing", -4.0, true],
 	&"neighbor_rage": [&"boss_roar", -5.0, true],
 	# v0.9 [RUN] cues (existing sounds only): add below
+	&"run_strike": [&"stamp", 0.0, false], &"run_victory": [&"waves_victory", 0.0, false],
+	&"run_final_night": [&"callout_epic", -2.0, false], &"run_firework": [&"explosion_small", -12.0, true],
+	&"legacy_unlock": [&"highscore", -4.0, false],
 	# v0.9 [VS] cues (existing sounds only): add below
 	# v0.9 [ONB] cues (existing sounds only): add below
 	# v0.9 [PAD] cues (existing sounds only): add below

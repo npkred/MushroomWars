@@ -1,18 +1,33 @@
 class_name ResultsScreen
 extends Control
-## Game-over results: GAME OVER slams in (with a troll stamp from the neighbor),
-## then the run is tallied row by row with ticking numbers, the SCORE counts up,
+## Game-over results: GAME OVER slams in (with a stamp from the neighbor: a feud
+## line), then the run is tallied row by row with ticking numbers, the SCORE counts up,
 ## a NEW HIGH SCORE ribbon + confetti if you beat it, the medals you earned this
-## run pop in, and the buttons appear: PLAY AGAIN (last save), NEW GAME, TITLE.
-## Any key / click during the tally skips to the end.
+## run pop in, the LEGACY points it paid, and the buttons appear: PLAY AGAIN (last
+## save), NEW GAME (the title's new-run panel), TITLE.
+## Any key / click / pad button during the tally skips to the end.
+## v0.9 RUN: the VICTORY variant ("victory": true): "HE MOVED OUT!", confetti at once,
+## strikes, legacy points + the grudge level it unlocked, KEEP PLAYING (endless) / NEW
+## RUN / TITLE.
 ##
 ## Built in code by MetaOverlay. `results` keys (all optional, tolerant):
 ##   score, high_score, new_high_score, level, day, nights_survived, kos,
-##   best_combo, perks (int or Array of ids), fallback (true = built locally).
+##   best_combo, perks (int or Array of ids), fallback (true = built locally);
+##   v0.9: victory, won_by ("final_night"/"strikes"), strikes, grudge, run_nights,
+##   endless (lost after a win), legacy_points, legacy_total, legacy_breakdown,
+##   grudge_unlocked (-1 = none), session_mode.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const TITLE_SCENE := "res://scenes/ui/title_screen/title_screen.tscn"
-const TAUNTS := ["PROBLEM?", "U MAD?", "OWNED!", "TROLOLOL", "GET REKT", "NICE TRY"]
+## The neighbor's parting shot when your Town Hall falls (v0.9: feud lines, no memes).
+const TAUNTS := ["GET OFF MY LAWN!", "SOD OFF!", "HOME WRECKED!", "MY LAWN NOW!", "BETTER LUCK NEXT HARVEST",
+	"NICE TRY, NEIGHBOR", "SPLAT!"]
+## Victory stamps by how you won.
+const WIN_STAMPS := {"final_night": "FEUD WON!", "strikes": "3 STRIKES!"}
+const WIN_REASONS := {
+	"final_night": "You saw the dawn after the Final Night. He packed his bags!",
+	"strikes": "You flattened his house on three different nights. He packed his bags!",
+}
 const ICONS := {
 	"day": "res://assets/sprites/ui/medals/bronze_check.png",
 	"nights_survived": "res://assets/sprites/ui/medals/silver_moon.png",
@@ -21,15 +36,21 @@ const ICONS := {
 	"level": "res://assets/sprites/ui/medals/gold_star.png",
 	"perks": "res://assets/sprites/ui/medals/silver_cards.png",
 	"score": "res://assets/sprites/ui/medals/gold_trophy.png",
+	"strikes": "res://assets/sprites/ui/medals/silver_house.png",
 }
 const ROWS := [
 	["day", "Day reached"],
 	["nights_survived", "Nights survived"],
+	["strikes", "Strikes"],
 	["kos", "Knockouts"],
 	["best_combo", "Best combo"],
 	["level", "Level"],
 	["perks", "Perks"],
 ]
+## Rows the victory variant leaves out.
+const VICTORY_HIDDEN_ROWS := ["day"]
+const LOSS_TITLE_COLOR := Color(1, 0.3, 0.28)
+const WIN_TITLE_COLOR := Color(1, 0.84, 0.25)
 
 var results: Dictionary = {}
 var reason: String = ""
@@ -57,6 +78,14 @@ var _buttons: HBoxContainer
 var _play_again: BouncyButton
 var _tween: Tween
 var _confetti: CPUParticles2D
+## v0.9 RUN
+var _keep_playing: BouncyButton
+var _new_game: BouncyButton
+var _legacy_box: PanelContainer
+var _legacy_points: Label
+var _legacy_lines: Label
+var _grudge_ribbon: Label
+var _victory: bool = false
 
 
 func _ready() -> void:
@@ -148,14 +177,14 @@ func _build() -> void:
 	title_holder.custom_minimum_size = Vector2(1200, 150)
 	title_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(title_holder)
-	_title = MetaStyle.label("GAME OVER", 136, Color(1, 0.3, 0.28), true, 26)
+	_title = MetaStyle.label("GAME OVER", 136, LOSS_TITLE_COLOR, true, 26)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
 	_title.add_theme_constant_override("shadow_offset_y", 10)
 	_title.size = Vector2(1200, 160)
 	_title.pivot_offset = Vector2(600, 90)
 	title_holder.add_child(_title)
-	_stamp = MetaStyle.label("PROBLEM?", 46, Color(0.55, 0.75, 1.0), true, 12)
+	_stamp = MetaStyle.label(TAUNTS[0], 46, Color(0.55, 0.75, 1.0), true, 12)
 	_stamp.position = Vector2(930, 100)
 	_stamp.rotation = -0.22
 	_stamp.pivot_offset = Vector2(100, 30)
@@ -194,10 +223,15 @@ func _build() -> void:
 	right.custom_minimum_size = Vector2(500, 0)
 	right.add_theme_constant_override("separation", 12)
 	hbox.add_child(right)
+	# v0.9 RUN: the high score and the legacy points side by side.
+	var top_row := HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 12)
+	right.add_child(top_row)
 	var high_box := PanelContainer.new()
 	_high_box = high_box
 	high_box.add_theme_stylebox_override("panel", MetaStyle.panel_box(MetaStyle.GOLD.darkened(0.2), Color(0.22, 0.14, 0.06, 0.95), 20, 4))
-	right.add_child(high_box)
+	high_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_row.add_child(high_box)
 	var high_v := VBoxContainer.new()
 	high_v.add_theme_constant_override("separation", 0)
 	high_box.add_child(high_v)
@@ -207,6 +241,7 @@ func _build() -> void:
 	_high_label = MetaStyle.label("0", 50, Color.WHITE, true, 10)
 	_high_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	high_v.add_child(_high_label)
+	_build_legacy_box(top_row)
 
 	var medals_title := MetaStyle.label("MEDALS THIS RUN", 26, MetaStyle.CREAM, true, 7)
 	right.add_child(medals_title)
@@ -228,16 +263,24 @@ func _build() -> void:
 	_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	_buttons.add_theme_constant_override("separation", 26)
 	column.add_child(_buttons)
+	# v0.9 RUN: the victory's first button (hidden after a loss).
+	_keep_playing = MetaStyle.make_button("KEEP PLAYING", MetaStyle.GREEN, 42, Vector2(440, 104))
+	MetaStyle.style_button(_keep_playing, MetaStyle.GREEN, 42, 22, 16)
+	_keep_playing.breathe = true
+	_keep_playing.name = "KeepPlayingButton"
+	_keep_playing.subtitle = "Endless nights, same village"
+	_keep_playing.pressed.connect(_on_keep_playing)
+	_buttons.add_child(_keep_playing)
 	_play_again = MetaStyle.make_button("PLAY AGAIN", MetaStyle.GREEN, 46, Vector2(420, 104))
 	MetaStyle.style_button(_play_again, MetaStyle.GREEN, 46, 22, 16)
 	_play_again.breathe = true
 	_play_again.name = "PlayAgainButton"
 	_play_again.pressed.connect(_on_play_again)
 	_buttons.add_child(_play_again)
-	var new_game := MetaStyle.make_button("NEW GAME", MetaStyle.YELLOW, 34, Vector2(280, 88))
-	new_game.name = "NewGameButton"
-	new_game.pressed.connect(_on_new_game)
-	_buttons.add_child(new_game)
+	_new_game = MetaStyle.make_button("NEW GAME", MetaStyle.YELLOW, 34, Vector2(280, 88))
+	_new_game.name = "NewGameButton"
+	_new_game.pressed.connect(_on_new_game)
+	_buttons.add_child(_new_game)
 	var title := MetaStyle.make_button("TITLE", MetaStyle.RED, 34, Vector2(220, 88))
 	title.name = "TitleButton"
 	title.pressed.connect(_on_title)
@@ -246,6 +289,37 @@ func _build() -> void:
 	# NEW HIGH SCORE ribbon: floats over the high score box (outside the containers).
 	_ribbon = _make_ribbon()
 	add_child(_ribbon)
+
+
+## v0.9 RUN: what the run paid in legacy points (+ the grudge level a win unlocked).
+func _build_legacy_box(parent: Control) -> void:
+	_legacy_box = PanelContainer.new()
+	_legacy_box.name = "LegacyBox"
+	var sb := MetaStyle.panel_box(MetaStyle.PURPLE.darkened(0.25), Color(0.16, 0.08, 0.22, 0.95), 20, 4)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 12
+	_legacy_box.add_theme_stylebox_override("panel", sb)
+	_legacy_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_legacy_box.mouse_filter = Control.MOUSE_FILTER_PASS
+	parent.add_child(_legacy_box)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", -4)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	_legacy_box.add_child(v)
+	_legacy_points = MetaStyle.label("+0", 44, Color(0.86, 0.7, 1.0), true, 10)
+	_legacy_points.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_legacy_points)
+	var cap := MetaStyle.label("LEGACY POINTS", 20, Color(0.86, 0.7, 1.0), true, 6)
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(cap)
+	_legacy_lines = MetaStyle.label("", 17, MetaStyle.CREAM, false, 5)
+	_legacy_lines.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_legacy_lines)
+	_grudge_ribbon = MetaStyle.label("", 19, MetaStyle.GOLD, true, 6)
+	_grudge_ribbon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_grudge_ribbon)
 
 
 func _make_row(key: String, text: String, font_size: int, color: Color, big: bool = false) -> Array:
@@ -337,10 +411,12 @@ func _make_confetti() -> CPUParticles2D:
 # --- Fill + animate -----------------------------------------------------------------
 
 func _fill() -> void:
+	_victory = bool(results.get("victory", false))
 	_reason_label.text = reason
 	var save := SaveManager.peek_save()
 	_play_again.subtitle = ("Retry from day %d" % int(save.day)) if not save.is_empty() else "Fresh start"
 	_stamp.text = TAUNTS[absi(read_int(results, "day")) % TAUNTS.size()]
+	_fill_run()
 	_high_label.text = MetaStyle.thousands(read_int(results, "high_score"))
 	for child in _medal_box.get_children():
 		child.queue_free()
@@ -353,8 +429,63 @@ func _fill() -> void:
 		badge.mouse_filter = Control.MOUSE_FILTER_PASS
 		_medal_box.add_child(badge)
 	var count_text := "Medals: %d / %d" % [Medals.get_unlocked_count(), MedalCatalog.size()]
-	_medal_hint.text = (count_text if not run_medals.is_empty() else "None this time. U mad?   " + count_text)
+	_medal_hint.text = (count_text if not run_medals.is_empty() else "None this time. Next run!   " + count_text)
 	_fill_so_close()
+
+
+## v0.9 RUN: victory or loss look, the strikes row, the legacy box, the buttons.
+func _fill_run() -> void:
+	var won_by := String(results.get("won_by", "final_night"))
+	var grudge := read_int(results, "grudge")
+	if _victory:
+		_title.text = "HE MOVED OUT!"
+		_title.add_theme_font_size_override("font_size", 116)
+		_title.add_theme_color_override("font_color", WIN_TITLE_COLOR)
+		_stamp.text = WIN_STAMPS.get(won_by, "FEUD WON!")
+		_stamp.add_theme_color_override("font_color", Color(0.55, 1.0, 0.5))
+		var text: String = WIN_REASONS.get(won_by, WIN_REASONS.final_night)
+		if grudge > 0:
+			text += "  (Grudge %d)" % grudge
+		_reason_label.text = text if reason == "" else reason
+	else:
+		_title.text = "GAME OVER"
+		_title.add_theme_font_size_override("font_size", 136)
+		_title.add_theme_color_override("font_color", LOSS_TITLE_COLOR)
+		_stamp.add_theme_color_override("font_color", Color(0.55, 0.75, 1.0))
+		if bool(results.get("endless", false)):
+			_reason_label.text = (reason + "  " if reason != "" else "") + "(Endless: the feud was already won.)"
+	for row in _row_nodes:
+		var key: String = row[2]
+		var shown := true
+		if _victory and key in VICTORY_HIDDEN_ROWS:
+			shown = false
+		elif key == "strikes" and not results.has("strikes"):
+			shown = false
+		(row[0] as Control).visible = shown
+	# Legacy points this run paid (none in a fallback without a payout).
+	var pts := read_int(results, "legacy_points")
+	var unlocked := read_int(results, "grudge_unlocked") if results.has("grudge_unlocked") else -1
+	_legacy_box.visible = pts > 0 or unlocked > 0
+	_legacy_points.text = "+%s" % MetaStyle.thousands(pts)
+	# The breakdown (nights, KOs, strikes, win...) as the box's tooltip.
+	var lines: PackedStringArray = []
+	var breakdown: Variant = results.get("legacy_breakdown", [])
+	if breakdown is Array:
+		for part in breakdown:
+			if part is Array and (part as Array).size() >= 2:
+				lines.append("%s  +%d" % [str(part[0]), int(part[1])])
+	_legacy_box.tooltip_text = "\n".join(lines)
+	_legacy_lines.text = ("Total to spend: %s" % MetaStyle.thousands(read_int(results, "legacy_total"))) \
+		if results.has("legacy_total") else ""
+	_grudge_ribbon.visible = unlocked > 0
+	_grudge_ribbon.text = "GRUDGE %d UNLOCKED!" % unlocked
+	# The victory needs the room for its medals; "so close" is the loss's hook.
+	_close_box.visible = not _victory
+	# Buttons: KEEP PLAYING / NEW RUN / TITLE after a win.
+	_keep_playing.visible = _victory
+	_play_again.visible = not _victory
+	_new_game.text = "NEW RUN" if _victory else "NEW GAME"
+	_new_game.subtitle = "Pick a grudge"
 
 
 ## The medals you almost have: the "one more game" hook.
@@ -423,6 +554,7 @@ func _play_intro() -> void:
 	_stamp.scale = Vector2(3, 3)
 	_panel.modulate.a = 0.0
 	_reason_label.modulate.a = 0.0
+	_legacy_box.modulate.a = 0.0
 
 	_tween = create_tween()
 	_tween.tween_property(_dim, "color:a", 0.74, 0.35)
@@ -433,9 +565,13 @@ func _play_intro() -> void:
 	_tween.tween_property(_stamp, "modulate:a", 1.0, 0.05)
 	_tween.parallel().tween_property(_stamp, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 	_tween.tween_callback(func() -> void: Audio.play(&"hit", 0.0, 0.7))
+	if _victory:
+		_tween.tween_callback(_victory_burst)
 	_tween.tween_property(_panel, "modulate:a", 1.0, 0.25)
 	for i in _row_nodes.size():
 		var row: Array = _row_nodes[i]
+		if not (row[0] as Control).visible:
+			continue
 		var target := read_int(results, row[2])
 		_tween.tween_property(row[0], "modulate:a", 1.0, 0.12)
 		_tween.tween_method(_count.bind(row[1], target), 0.0, 1.0, 0.18 + minf(0.5, target * 0.03))
@@ -449,6 +585,10 @@ func _play_intro() -> void:
 	for badge in _medal_box.get_children():
 		_tween.tween_property(badge, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_tween.tween_callback(func() -> void: Audio.play(&"star", 0.0, 1.2))
+	if _legacy_box.visible:
+		_tween.tween_property(_legacy_box, "modulate:a", 1.0, 0.2)
+		_tween.tween_callback(_bump.bind(_legacy_points))
+		_tween.tween_callback(func() -> void: Audio.play(&"highscore", -4.0))
 	_tween.tween_callback(_show_buttons)
 
 
@@ -474,12 +614,22 @@ func _maybe_high_score() -> void:
 	_ribbon.scale = Vector2(3, 3)
 	var tw := create_tween()
 	tw.tween_property(_ribbon, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_rain_confetti()
+	Audio.play(&"sweep")
+	Fx.shake(0.3)
+
+
+func _rain_confetti() -> void:
 	_confetti.position = Vector2(get_viewport_rect().size.x / 2.0, -20)
 	_confetti.emission_rect_extents = Vector2(get_viewport_rect().size.x / 2.0, 10)
 	_confetti.restart()
 	_confetti.emitting = true
+
+
+## v0.9 RUN: the victory rains confetti right away.
+func _victory_burst() -> void:
+	_rain_confetti()
 	Audio.play(&"sweep")
-	Fx.shake(0.3)
 
 
 func _show_buttons() -> void:
@@ -488,7 +638,10 @@ func _show_buttons() -> void:
 	tw.tween_property(_buttons, "modulate:a", 1.0, 0.2)
 	for b in _buttons.get_children():
 		(b as Control).focus_mode = Control.FOCUS_ALL
-	_play_again.grab_focus()
+	if _victory:
+		_keep_playing.grab_focus()
+	else:
+		_play_again.grab_focus()
 
 
 ## Skip the tally: everything at its final value.
@@ -497,7 +650,7 @@ func finish_now() -> void:
 		_tween.kill()
 	_dim.color.a = 0.74
 	_rays_alpha = 1.0
-	for node: CanvasItem in [_title, _reason_label, _stamp, _panel, _score_row]:
+	for node: CanvasItem in [_title, _reason_label, _stamp, _panel, _score_row, _legacy_box]:
 		node.modulate.a = 1.0
 	_title.scale = Vector2.ONE
 	_stamp.scale = Vector2.ONE
@@ -510,6 +663,7 @@ func _finish_values() -> void:
 	for row in _row_nodes:
 		row[0].modulate.a = 1.0
 		row[1].text = MetaStyle.thousands(read_int(results, row[2]))
+	_legacy_box.modulate.a = 1.0
 	_score_label.text = MetaStyle.thousands(read_int(results, "score"))
 	for badge in _medal_box.get_children():
 		badge.scale = Vector2.ONE
@@ -537,11 +691,12 @@ func _on_play_again() -> void:
 	if SaveManager.has_save() and SaveManager.load_game():
 		get_tree().change_scene_to_file(MAIN_SCENE)
 	else:
-		_on_new_game()
+		_restart_fresh()
 
 
-func _on_new_game() -> void:
-	get_tree().paused = false
+## No save to retry from: a fresh run with the same grudge level and legacy bonuses.
+func _restart_fresh() -> void:
+	GameState.prepare_run(GameState.run_grudge, Legacy.get_run_unlocks())
 	GameState.reset()
 	Progress.reset()
 	Arcade.reset()
@@ -550,7 +705,31 @@ func _on_new_game() -> void:
 	get_tree().change_scene_to_file(MAIN_SCENE)
 
 
-func _on_title() -> void:
+## v0.9 RUN: NEW GAME / NEW RUN goes to the title's new-run panel (grudge, mode, bonuses).
+func _on_new_game() -> void:
 	get_tree().paused = false
+	if _victory:
+		SaveManager.save_game()
+	Legacy.open_new_run_panel = true
 	TimeManager.stop()
 	get_tree().change_scene_to_file(TITLE_SCENE)
+
+
+func _on_title() -> void:
+	get_tree().paused = false
+	if _victory:
+		# The won run stays CONTINUE-able (as an endless run).
+		GameState.start_endless()
+		SaveManager.save_game()
+	TimeManager.stop()
+	get_tree().change_scene_to_file(TITLE_SCENE)
+
+
+## v0.9 RUN: the feud is won, the game goes on (endless): more nights, the badge says
+## ENDLESS, a later game over shows the normal results again.
+func _on_keep_playing() -> void:
+	GameState.start_endless()
+	get_tree().paused = false
+	SaveManager.save_game()
+	hide()
+	_confetti.emitting = false

@@ -4,6 +4,10 @@ extends Control
 ## and QUIT, plus a records plaque (high score, best level, best day from the
 ## Arcade's records file; medal count). Golden-hour sky, the two rivals glaring
 ## at each other, fireflies and sparkles. Plays the menu theme.
+## v0.9 RUN: PLAY without a save and NEW GAME open the NEW RUN panel (grudge level,
+## SOLO / CO-OP / VERSUS, legacy bonuses, START); LEGACY opens the legacy unlocks; the
+## results screen's NEW RUN comes back here with Legacy.open_new_run_panel set. A DEMO
+## ribbon in demo builds (OS feature "demo", or demo_override for shots/tests).
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const TERRAIN_SHADER := preload("res://assets/shaders/terrain.gdshader")
@@ -17,6 +21,7 @@ const HERO_TOP := 580.0
 
 @onready var play_button: BouncyButton = %PlayButton
 @onready var new_game_button: BouncyButton = %NewGameButton
+@onready var legacy_button: BouncyButton = %LegacyButton
 @onready var medals_button: BouncyButton = %MedalsButton
 @onready var how_to_button: BouncyButton = %HowToButton
 @onready var quit_button: BouncyButton = %QuitButton
@@ -41,6 +46,11 @@ var _vs: Label
 var _sky_mat: ShaderMaterial
 var _leaving: bool = false
 var _sticker: Control
+## v0.9 RUN: the open NEW RUN panel / LEGACY screen (tests read them).
+var new_run_panel: NewRunPanel
+var legacy_screen: LegacyScreen
+## Shots/tests: show the demo ribbon without the "demo" feature.
+static var demo_override: bool = false
 
 
 func _ready() -> void:
@@ -50,20 +60,19 @@ func _ready() -> void:
 	_build_backdrop()
 	_style_buttons()
 	has_save = SaveManager.has_save()
+	tagline.text = GameConfig.GAME_TAGLINE
 	if has_save:
 		play_button.text = "CONTINUE"
-		var info := SaveManager.peek_save()
-		play_button.subtitle = "Day %d  -  %d coins" % [int(info.get("day", 1)), int(info.get("coins", 0))]
+		play_button.subtitle = continue_text(SaveManager.peek_save())
 	else:
 		play_button.text = "PLAY"
-		play_button.subtitle = "Start a new game"
+		play_button.subtitle = "Start a new run"
 	new_game_button.visible = has_save
-	if not has_save:
-		# No NEW GAME row: nudge the menu down so it sits nicely above the plaque.
-		menu.offset_top += 36.0
-		menu.offset_bottom += 36.0
+	_refresh_legacy_button()
+	Events.legacy_changed.connect(_on_legacy_changed)
 	play_button.pressed.connect(_on_play)
 	new_game_button.pressed.connect(_on_new_game)
+	legacy_button.pressed.connect(open_legacy)
 	medals_button.pressed.connect(_open_medals)
 	how_to_button.pressed.connect(_open_how_to)
 	settings_button.pressed.connect(_open_settings)
@@ -72,9 +81,33 @@ func _ready() -> void:
 	version_label.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.0.0")
 	_build_records()
 	_add_new_sticker()
+	if OS.has_feature("demo") or demo_override:
+		_add_demo_ribbon()
 	play_button.grab_focus()
 	Audio.play_music(&"menu")
 	_intro()
+	if Legacy.open_new_run_panel:
+		Legacy.open_new_run_panel = false
+		open_new_run.call_deferred()
+
+
+## CONTINUE's second line: where the saved run stands (SaveManager.peek_save()).
+static func continue_text(info: Dictionary) -> String:
+	var day := int(info.get("day", 1))
+	var nights := int(info.get("nights", GameConfig.RUN_NIGHTS))
+	var text := ("Endless  -  day %d" % day) if bool(info.get("won", false)) else ("Night %d / %d" % [mini(day, nights), nights])
+	var grudge := int(info.get("grudge", 0))
+	if grudge > 0:
+		text += "  -  grudge %d" % grudge
+	return text + "  -  %d coins" % int(info.get("coins", 0))
+
+
+func _on_legacy_changed(_points: int) -> void:
+	_refresh_legacy_button()
+
+
+func _refresh_legacy_button() -> void:
+	legacy_button.text = "LEGACY  %d" % Legacy.points if Legacy.points > 0 else "LEGACY"
 
 
 func _process(delta: float) -> void:
@@ -96,6 +129,7 @@ func _process(delta: float) -> void:
 func _style_buttons() -> void:
 	MetaStyle.style_button(play_button, MetaStyle.GREEN, 78, 30, 26)
 	MetaStyle.style_button(new_game_button, MetaStyle.WOOD.lightened(0.15), 30, 18)
+	MetaStyle.style_button(legacy_button, MetaStyle.PURPLE.darkened(0.1), 30, 18)
 	MetaStyle.style_button(medals_button, MetaStyle.YELLOW, 34, 20)
 	MetaStyle.style_button(how_to_button, MetaStyle.BLUE, 34, 20)
 	MetaStyle.style_button(settings_button, MetaStyle.PURPLE, 34, 20)
@@ -238,7 +272,7 @@ func _record_block(row: HBoxContainer, tier: StringName, icon: StringName, capti
 ## Buttons pop in one after another (BouncyButton springs back from a small scale).
 func _intro() -> void:
 	var i := 0
-	for item: Control in [play_button, new_game_button, medals_button, how_to_button, settings_button, quit_button, records_panel]:
+	for item: Control in [play_button, new_game_button, legacy_button, medals_button, how_to_button, settings_button, quit_button, records_panel]:
 		if not item.visible:
 			continue
 		item.modulate.a = 0.0
@@ -266,7 +300,7 @@ func _open_how_to() -> void:
 	popups.add_child(screen)
 
 
-## A spinning "NEW!" starburst next to the logo: what v0.7 added.
+## A spinning "NEW!" starburst next to the logo: what the version added (v0.9: the run).
 func _add_new_sticker() -> void:
 	var sticker := Control.new()
 	sticker.name = "NewSticker"
@@ -286,7 +320,7 @@ func _add_new_sticker() -> void:
 			inner.append(p * 0.9)
 		sticker.draw_colored_polygon(inner, MetaStyle.YELLOW)
 		sticker.draw_circle(Vector2.ZERO, 62.0, MetaStyle.GOLD.lightened(0.2))
-		for row in [["NEW!", -18.0, 40, MetaStyle.RED], ["GUNS +", 14.0, 24, MetaStyle.INK], ["TOWNS", 40.0, 24, MetaStyle.INK]]:
+		for row in [["NEW!", -18.0, 40, MetaStyle.RED], ["WIN THE", 14.0, 24, MetaStyle.INK], ["FEUD!", 40.0, 24, MetaStyle.INK]]:
 			var fs: int = row[2]
 			if row[0] == "NEW!":
 				sticker.draw_string_outline(MetaStyle.TITLE_FONT, Vector2(-90, row[1]), row[0], HORIZONTAL_ALIGNMENT_CENTER, 180, fs, 8, MetaStyle.INK)
@@ -301,11 +335,32 @@ func _open_settings() -> void:
 	popups.add_child(screen)
 
 
+## v0.9 RUN: a diagonal DEMO ribbon across the top-left corner.
+func _add_demo_ribbon() -> void:
+	var ribbon := Control.new()
+	ribbon.name = "DemoRibbon"
+	ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ribbon.position = Vector2(0, 0)
+	add_child(ribbon)
+	move_child(ribbon, popups.get_index())
+	ribbon.draw.connect(func() -> void:
+		ribbon.draw_set_transform(Vector2(150, 150), -PI / 4.0, Vector2.ONE)
+		var r := Rect2(Vector2(-300, -38), Vector2(600, 76))
+		ribbon.draw_rect(r.grow(5), MetaStyle.INK)
+		ribbon.draw_rect(r, MetaStyle.RED)
+		ribbon.draw_rect(Rect2(r.position + Vector2(0, 8), Vector2(r.size.x, 4)), Color(1, 1, 1, 0.35))
+		ribbon.draw_rect(Rect2(r.position + Vector2(0, r.size.y - 12), Vector2(r.size.x, 4)), Color(1, 1, 1, 0.35))
+		var fs := 46
+		ribbon.draw_string_outline(MetaStyle.TITLE_FONT, Vector2(-300, 17), "DEMO", HORIZONTAL_ALIGNMENT_CENTER, 600, fs, 10, MetaStyle.INK)
+		ribbon.draw_string(MetaStyle.TITLE_FONT, Vector2(-300, 17), "DEMO", HORIZONTAL_ALIGNMENT_CENTER, 600, fs, Color(1, 0.97, 0.85))
+		ribbon.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
+
+
 func _on_play() -> void:
 	if _leaving:
 		return
 	if not has_save:
-		_on_new_game()
+		open_new_run(play_button)
 		return
 	TimeManager.reset()
 	if SaveManager.load_game():
@@ -313,6 +368,41 @@ func _on_play() -> void:
 
 
 func _on_new_game() -> void:
+	open_new_run(new_game_button)
+
+
+## v0.9 RUN: the NEW RUN panel (grudge, players, legacy bonuses); START starts the game.
+func open_new_run(back_focus: Control = null) -> void:
+	if _leaving or new_run_panel != null:
+		return
+	if back_focus == null:
+		back_focus = new_game_button if has_save else play_button
+	new_run_panel = NewRunPanel.create()
+	new_run_panel.started.connect(start_new_run)
+	new_run_panel.closed.connect(func() -> void:
+		new_run_panel = null
+		if is_instance_valid(back_focus) and back_focus.is_visible_in_tree():
+			back_focus.grab_focus())
+	popups.add_child(new_run_panel)
+	UiKit.cue(&"ui_open")
+
+
+## v0.9 RUN: the LEGACY screen (spend legacy points on unlocks).
+func open_legacy() -> void:
+	if _leaving or legacy_screen != null:
+		return
+	legacy_screen = LegacyScreen.create()
+	legacy_screen.closed.connect(func() -> void:
+		legacy_screen = null
+		_refresh_legacy_button()
+		legacy_button.grab_focus())
+	popups.add_child(legacy_screen)
+	UiKit.cue(&"ui_open")
+
+
+## A fresh run from the setup the NEW RUN panel gave GameState.prepare_run().
+func start_new_run() -> void:
+	new_run_panel = null
 	if _leaving:
 		return
 	GameState.reset()
