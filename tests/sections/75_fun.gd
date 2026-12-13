@@ -119,7 +119,7 @@ func run(t) -> void:
 	Combat.try_hit(gob, 9999, player, false, Vector2.INF, 0.0, true)
 	t.check(kos.has(&"goblin") and gs.coins == coins0 + gs.get_goblin_hit_coins() + gs.get_goblin_jackpot(), "caught: KO kind goblin + jackpot")
 	t.check(ended.has([&"loot_goblin", true]), "fun_event_ended(loot_goblin, true)")
-	await t.wait_frames(4)
+	await t.wait_sec(0.2)  # he leaves after 0.05 s (frames can be quicker than that)
 	t.check(not is_instance_valid(gob), "the caught goblin is gone (his ragdoll flies)")
 	var gob2 = fun.spawn_goblin(player.global_position + Vector2(-320, 0))
 	gob2.time_left = 0.0

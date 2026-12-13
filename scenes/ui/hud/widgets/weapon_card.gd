@@ -42,8 +42,8 @@ func refresh() -> void:
 	queue_redraw()
 
 
-## Weapons on keys 1-6. The player (G1) can define them with get_weapon_slots();
-## otherwise: owned weapons in catalog order (the same order Q cycles through).
+## Weapons on keys 1-6. The player can define them with get_weapon_slots();
+## otherwise: owned guns in key order, plus the non-gun weapon you hold.
 func get_slot_weapons() -> Array[WeaponData]:
 	var out: Array[WeaponData] = []
 	var player := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
@@ -51,9 +51,13 @@ func get_slot_weapons() -> Array[WeaponData]:
 	if player and player.has_method("get_weapon_slots"):
 		ids = player.get_weapon_slots()
 	else:
-		for w in WeaponCatalog.all():
-			if GameState.owns_weapon(w.id):
-				ids.append(w.id)
+		# Owned guns in key order (1-6), then the melee/bow weapon in your hand.
+		for id in WeaponCatalog.SLOTS:
+			if GameState.owns_weapon(id):
+				ids.append(id)
+		var held := GameState.equipped_weapon
+		if held != &"" and not ids.has(held) and ids.size() < 6:
+			ids.append(held)
 	for id in ids:
 		var w: WeaponData = id if id is WeaponData else WeaponCatalog.get_by_id(id)
 		if w and out.size() < 6:
@@ -218,8 +222,10 @@ func _draw_hotbar() -> void:
 			var a := get_ammo(w.id)
 			if a.x == 0:
 				UiKit.draw_pill(self, Vector2(r.get_center().x, r.end.y - 6), "EMPTY", 11, UiKit.DENY, Color.WHITE, Vector2(5, 1))
-		# Key number badge.
+		# Key number badge: the real key (guns sit on fixed keys 1-6, see
+		# WeaponCatalog.SLOTS); weapons off the hotbar keys show "Q".
+		var key := WeaponCatalog.get_slot_of(w.id)
 		var kc := Vector2(r.position.x + 8, r.position.y + 6)
 		draw_circle(kc, 12.0, UiKit.INK)
 		draw_circle(kc, 10.0, UiKit.GOLD if on else Color(0.85, 0.8, 0.72))
-		UiKit.text(self, UiKit.TITLE_FONT, kc + Vector2(-12, 6), str(i + 1), 16, UiKit.INK, 0, HORIZONTAL_ALIGNMENT_CENTER, 24)
+		UiKit.text(self, UiKit.TITLE_FONT, kc + Vector2(-12, 6), str(key) if key > 0 else "Q", 16, UiKit.INK, 0, HORIZONTAL_ALIGNMENT_CENTER, 24)

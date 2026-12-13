@@ -143,7 +143,16 @@ func run(t) -> void:
 	gs.equip_weapon(&"shotgun")
 	await t.wait_frames(1)
 	t.check(card.weapon != null and card.weapon.id == &"shotgun", "the weapon card follows the equipped gun")
-	t.check(card.slots.size() == gs.owned_weapons.size() and card.slots.size() <= 6, "the hotbar shows the owned weapons (max 6)")
+	var want_slots: Array = []
+	for id in WeaponCatalog.SLOTS:
+		if gs.owns_weapon(id):
+			want_slots.append(id)
+	t.check(card.slots.map(func(w): return w.id) == want_slots and card.slots.size() <= 6, "the hotbar shows the owned guns in key order (max 6)")
+	gs.equip_weapon(&"fists")
+	await t.wait_frames(1)
+	t.check(card.slots.size() == want_slots.size() + 1 and card.slots[-1].id == &"fists", "plus the melee weapon in your hand")
+	gs.equip_weapon(&"shotgun")
+	await t.wait_frames(1)
 	events.ammo_changed.emit(&"shotgun", 2, 6, false)
 	t.check(card.get_ammo(&"shotgun") == Vector2i(2, 6), "ammo_changed updates the ammo count")
 	events.reload_started.emit(&"shotgun", 1.5)

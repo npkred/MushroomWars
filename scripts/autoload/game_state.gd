@@ -327,6 +327,8 @@ func get_equipped_weapon() -> WeaponData:
 ## Damage of a weapon including the Mushroom Muscles upgrade.
 ## (v0.6: every stat below also goes through Arcade.modify() = perks + buffs.)
 func get_weapon_damage(weapon: WeaponData) -> int:
+	if weapon.kind == WeaponData.Kind.GUN:
+		return get_gun_damage(weapon)  # per pellet; strength scales guns in %
 	return roundi(Arcade.modify(weapon.damage + get_upgrade_value(&"player_strength"), &"damage"))
 
 ## Seconds between attacks with `weapon` (attack-speed perks/buffs shrink it).

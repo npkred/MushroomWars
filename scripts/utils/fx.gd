@@ -242,8 +242,9 @@ static func float_text(parent: Node, world_pos: Vector2, text: String, color: Co
 	if not is_instance_valid(parent):
 		return
 	var label := _world_label(parent, text, 30, color, 9)
-	label.scale = Vector2(0.25, 0.25)
+	# Position first: set_global_position places the scaled transform's origin.
 	label.global_position = world_pos + Vector2(0, -72) - label.size / 2.0
+	label.scale = Vector2(0.25, 0.25)
 	var tween := label.create_tween()
 	tween.tween_property(label, "scale", Vector2(0.58, 0.58), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(label, "scale", Vector2(0.5, 0.5), 0.08)
