@@ -153,8 +153,8 @@ func _build_content(b: VBoxContainer) -> void:
 	_build_view.add_child(stage_panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
 	stage_panel.add_child(scroll)
+	keep_focus_visible(scroll, 64.0)
 	var pad := MarginContainer.new()
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for side in ["left", "right", "top", "bottom"]:
@@ -360,7 +360,7 @@ func _refresh_build() -> void:
 	title_label.text = "BUILD A DEFENSE" if kind == &"defense" else "BUILD IN YOUR VILLAGE"
 	_lot_label.text = "%s LOT  -  TOWN HALL LV %d" % ["DEFENSE" if kind == &"defense" else "VILLAGE", GameState.village_level]
 	_lot_hint.text = "Defenses guard your village against the night waves." if kind == &"defense" \
-			else "Huts bring a mushroom helper. Chop trees for wood (E on a tree)."
+			else Controls.fill_prompt("Huts bring a mushroom helper. Chop trees for wood ([E] on a tree).")
 	var ids := get_offered_ids()
 	_empty_box.visible = ids.is_empty()
 	_stage_panel.visible = not ids.is_empty()

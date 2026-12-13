@@ -31,6 +31,8 @@ var wood_chip: ResourceChip
 var flowers_chip: ResourceChip
 
 var _backdrop: Control
+## v0.9 PAD: scroll areas that keep the focused card in view: [ScrollContainer, margin].
+var _focus_scrolls: Array = []
 var _paused_by_me: bool = false
 var _t: float = 0.0
 var _focus_before: Control
@@ -216,12 +218,55 @@ func _build_frame() -> void:
 	root.resized.connect(_center_panel)
 
 
+## v0.9 PAD: `scroll` follows the keyboard / pad focus like follow_focus, but keeps
+## `margin` px around the focused control in view (card tags and section titles).
+func keep_focus_visible(scroll: ScrollContainer, margin: float = 64.0) -> void:
+	scroll.follow_focus = false
+	_focus_scrolls.append([scroll, margin])
+	var vp := get_viewport()
+	if vp and not vp.gui_focus_changed.is_connected(_on_gui_focus_changed):
+		vp.gui_focus_changed.connect(_on_gui_focus_changed)
+
+
+func _on_gui_focus_changed(control: Control) -> void:
+	if not visible or control == null:
+		return
+	for entry: Array in _focus_scrolls:
+		var sc: ScrollContainer = entry[0]
+		if not is_instance_valid(sc) or not sc.is_ancestor_of(control):
+			continue
+		var m: float = entry[1]
+		var view := sc.get_global_rect()
+		var r := control.get_global_rect()
+		if sc.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
+			var top := r.position.y - view.position.y - m
+			var bottom := r.end.y - view.position.y + m
+			if top < 0.0:
+				sc.scroll_vertical += floori(top)
+			elif bottom > view.size.y:
+				sc.scroll_vertical += ceili(minf(bottom - view.size.y, top))
+		if sc.horizontal_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
+			var left := r.position.x - view.position.x - m
+			var right := r.end.x - view.position.x + m
+			if left < 0.0:
+				sc.scroll_horizontal += floori(left)
+			elif right > view.size.x:
+				sc.scroll_horizontal += ceili(minf(right - view.size.x, left))
+
+
 ## Keeps the panel in the middle of the canvas (taller on 16:10, wider on 21:9).
 func _center_panel() -> void:
 	if panel == null or root == null:
 		return
 	var area := root.size if root.size.x > 0.0 else panel_rect.end + panel_rect.position
-	panel.position = ((area - panel_rect.size) / 2.0).floor().max(Vector2.ZERO)
+	var pos := ((area - panel_rect.size) / 2.0).floor().max(Vector2.ZERO)
+	# Offsets, not position / size: those store the CURRENT size, and while the menu is
+	# hidden its minimum can be a stale, too-tall one. With the offsets the panel keeps
+	# the designed rect and only grows while its content really needs more.
+	panel.offset_left = pos.x
+	panel.offset_top = pos.y
+	panel.offset_right = pos.x + panel_rect.size.x
+	panel.offset_bottom = pos.y + panel_rect.size.y
 
 
 func _make_chip(icon: Texture2D, gain: Color) -> ResourceChip:

@@ -67,7 +67,9 @@ Player 2's pad (VS stream) keeps the lead's layout: same buttons, LB = `special`
   pad-only / keys-only items; `GameMenu.prompt_bar(items)` helper.
 - `GameMenu` (shop / build / town): panel centred on any canvas shape (16:10 = taller),
   B closes, LB/RB/Q/E -> `_tab_step()`, focus released on close, footers = PromptBar.
-  Scroll containers `follow_focus`. Shop: Y sells all flowers (pad), Tab still cycles.
+  `keep_focus_visible(scroll, margin)`: the card scrolls (shop, build) follow the focus
+  with a margin so card tags / section titles stay in view (town list: `follow_focus`).
+  Shop: Y sells all flowers (pad), Tab still cycles.
 - Settings panel: GAME / CONTROLS tabs (LB / RB, click, or Q / E), content in a scroll
   that fits the screen (`_fit_scroll`). `_pad_rows()` builds the CONTROLS page: AIM
   ASSIST + VIBRATION toggles, the pad layout legend (glyphs), KEYBOARD rebinding grid
@@ -114,6 +116,9 @@ Add to the table in `docs/ARCHITECTURE.md` (lead).
 - Screens must give something focus when they open (or rely on the focus rescue) and
   release it when they close (`GameMenu.close()` does), else A presses a hidden button.
 - `Controls.is_fresh_press(event)` before acting on `InputEventJoypadMotion` presses.
+- `GameMenu._center_panel()` writes the panel's OFFSETS: `panel.position = ...` would bake
+  the hidden menu's stale (too tall) minimum size into the panel (the shop footer fell
+  off the screen that way).
 - Tests drive pads with `Input.parse_input_event()` + a couple of frames (headless
   dispatches it to nodes on the next frame).
 
@@ -141,3 +146,15 @@ Add to the table in `docs/ARCHITECTURE.md` (lead).
 - CHANGELOG / DEVLOG / ARCHITECTURE / CLAUDE.md lines are the lead's (suggested
   CLAUDE.md gotcha: "Pads reach ui_* directions only via Controls._tick_nav; hint texts
   go through Controls.fill_prompt()").
+
+## Steam Deck pass (1280x800) — what is left for other streams
+Shots: `tests/shots/v09_pad.gd -- <outdir> 1280x800` (16 screens). PAD's screens (shop,
+build, town, pause, settings, medals, perk cards) fit at 1280x800 and read fine in the
+shots (16 canvas px = about 10.7 px on the Deck; Valve asks for about 9 px). Not PAD's files:
+- HUD (ONB): the bottom controls hint ("WASD move  Mouse aim ...") and the weapon panel
+  sub-lines ("Space / click to swing", "R reload  1-6 / Q swap") are keyboard-only and
+  about 8-9 px on the Deck: bigger font + `Controls.fill_prompt()` / `PromptBar`.
+- Title (RUN): the bottom controls hint is keyboard-only (pad focus / A / B work).
+- Results (RUN): pad works (PLAY AGAIN focused); the "SO CLOSE!" rows are small on the Deck.
+- How to play (ONB): keyboard legend only; a pad legend via `ButtonGlyph` (device 1)
+  when `Controls.using_pad()`.

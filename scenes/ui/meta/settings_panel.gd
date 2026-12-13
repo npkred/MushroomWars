@@ -491,7 +491,8 @@ func _fit_scroll() -> void:
 		if child != scroll and child is Control and (child as Control).visible:
 			fixed += (child as Control).get_combined_minimum_size().y
 	fixed += _frame_column.get_theme_constant("separation") * (_frame_column.get_child_count() - 1)
-	var screen_h := size.y if size.y > 0.0 else 1080.0
+	# Never taller than the 1080 design height (a 16:10 canvas is taller: more air).
+	var screen_h := minf(size.y, 1080.0) if size.y > 0.0 else 1080.0
 	# Panel margins (30 + 34) and some air above and below.
 	var room := screen_h - fixed - 64.0 - SCREEN_MARGIN * 2.0
 	scroll.custom_minimum_size = Vector2(0, clampf(need, 240.0, maxf(240.0, room)))
@@ -581,6 +582,9 @@ func _style_key_button(b: Button, waiting: bool) -> void:
 	b.add_theme_font_size_override("font_size", 24)
 	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
 		b.add_theme_color_override(c, MetaStyle.INK)
+	# Dark letters on a light cap: no theme outline / shadow (they turn the letters into blobs).
+	b.add_theme_constant_override("outline_size", 0)
+	b.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 
 
 ## Waits for a key for `action` slot `slot` (the button shows "PRESS A KEY").
