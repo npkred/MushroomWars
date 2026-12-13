@@ -4,8 +4,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/overworld_ground.png" id="2_ground"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/house_red.png" id="3_red"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/house_blue.png" id="4_blue"]
-[ext_resource type="Texture2D" path="res://assets/sprites/characters/red_mushroom.png" id="5_hero"]
-[ext_resource type="Texture2D" path="res://assets/sprites/characters/blue_mushroom.png" id="6_villain"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/hd/portrait_player.png" id="5_hero"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/hd/portrait_neighbor.png" id="6_villain"]
 [ext_resource type="Script" path="res://scenes/ui/title_screen/title_logo.gd" id="7_logo"]
 [ext_resource type="Script" path="res://scenes/ui/meta/bouncy_button.gd" id="8_bouncy"]
 
@@ -83,24 +83,24 @@ texture = ExtResource("4_blue")
 [node name="Hero" type="TextureRect" parent="Scene"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 680.0
-offset_top = 926.0
-offset_right = 736.0
-offset_bottom = 990.0
-pivot_offset = Vector2(28, 64)
-scale = Vector2(2.4, 2.4)
+offset_left = 468.0
+offset_top = 570.0
+offset_right = 948.0
+offset_bottom = 1002.0
+pivot_offset = Vector2(240, 420)
+scale = Vector2(0.56, 0.56)
 mouse_filter = 2
 texture = ExtResource("5_hero")
 
 [node name="Villain" type="TextureRect" parent="Scene"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 1260.0
-offset_top = 926.0
-offset_right = 1318.0
-offset_bottom = 990.0
-pivot_offset = Vector2(29, 64)
-scale = Vector2(-2.4, 2.4)
+offset_left = 1049.0
+offset_top = 570.0
+offset_right = 1529.0
+offset_bottom = 1002.0
+pivot_offset = Vector2(240, 420)
+scale = Vector2(-0.56, 0.56)
 mouse_filter = 2
 texture = ExtResource("6_villain")
 

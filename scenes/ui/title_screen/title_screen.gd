@@ -13,6 +13,8 @@ const VIGNETTE_SHADER := preload("res://assets/shaders/vignette.gdshader")
 const TWINKLE := preload("res://assets/sprites/fx/twinkle.png")
 ## Warm evening light over the ground and buildings.
 const GOLDEN_HOUR := Color(0.96, 0.84, 0.72)
+## Top edge of the rival portraits (their feet sit at y 990).
+const HERO_TOP := 570.0
 
 @onready var play_button: BouncyButton = %PlayButton
 @onready var new_game_button: BouncyButton = %NewGameButton
@@ -75,9 +77,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	# The two rivals bounce, the hero a little eager, the villain smug.
-	hero.position.y = 926.0 - absf(sin(_t * 4.2)) * 16.0
+	hero.position.y = HERO_TOP - absf(sin(_t * 4.2)) * 16.0
 	hero.rotation = sin(_t * 4.2) * 0.06
-	villain.position.y = 926.0 - absf(sin(_t * 3.1 + 1.0)) * 10.0
+	villain.position.y = HERO_TOP - absf(sin(_t * 3.1 + 1.0)) * 10.0
 	villain.rotation = -sin(_t * 3.1 + 1.0) * 0.05
 	var pulse := 1.0 + 0.08 * absf(sin(_t * 3.4))
 	_vs.scale = Vector2(pulse, pulse)
