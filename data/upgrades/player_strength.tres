@@ -10,5 +10,5 @@ description = "+5 damage with every weapon (fists, sword and bow), per level."
 category = 2
 max_level = 5
 base_cost = 15
-cost_multiplier = 1.6
+cost_multiplier = 1.4
 value_per_level = 5

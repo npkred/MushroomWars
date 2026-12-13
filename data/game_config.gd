@@ -13,37 +13,38 @@ enum Team { RED, BLUE }
 enum HelperJob { NONE, FARMER, WOODCUTTER, GUARD, MINION }
 
 # --- Day / night ----------------------------------------------------------------
-const DAY_LENGTH_SEC := 120.0
-const NIGHT_LENGTH_SEC := 75.0
+## v0.7: shorter days and nights (were 120 / 75 s), so the loop comes round faster.
+const DAY_LENGTH_SEC := 70.0
+const NIGHT_LENGTH_SEC := 50.0
 ## Seconds of colour fade at dusk and dawn.
-const TWILIGHT_SEC := 8.0
+const TWILIGHT_SEC := 6.0
 ## World tints per time of day: see GRADE_*_TINT (A4 world section).
 
 # --- Economy --------------------------------------------------------------------
-const START_COINS := 10
+const START_COINS := 60
 ## Cost of ONE seed (one planting spot).
 const SEED_COST := 1
-const FLOWER_SELL_PRICE := 3
+const FLOWER_SELL_PRICE := 5
 ## Flowers from harvesting one spot (Bigger Harvest adds a chance of more).
 const FLOWERS_PER_SPOT := 2
 ## Coins for flattening the neighbor's house during a night raid.
-const RAID_REWARD_COINS := 25
+const RAID_REWARD_COINS := 60
 ## Coins for knocking out the neighbor.
-const NEIGHBOR_KO_REWARD_COINS := 5
+const NEIGHBOR_KO_REWARD_COINS := 12
 
 # --- Farming --------------------------------------------------------------------
 ## Seconds per growth stage (seeded -> sprout -> growing -> budding -> bloom).
-const GROWTH_STAGE_SEC := 10.0
+const GROWTH_STAGE_SEC := 5.0
 const GROWS_AT_NIGHT := false
 ## One watering lasts this many seconds of growth. A plant needs
-## 4 x GROWTH_STAGE_SEC = 40 s of growth, so about 2 waterings.
-const WATER_LASTS_SEC := 20.0
+## 4 x GROWTH_STAGE_SEC = 20 s of growth, so about 2 waterings.
+const WATER_LASTS_SEC := 10.0
 
 # --- Player (red mushroom) ------------------------------------------------------
 const PLAYER_MAX_HP := 100
 const PLAYER_SPEED := 240.0
 ## Weapon damage / speed / reach live in data/weapons/*.tres.
-const PLAYER_RESPAWN_SEC := 4.0
+const PLAYER_RESPAWN_SEC := 3.0
 
 # --- Houses ---------------------------------------------------------------------
 const HOUSE_BASE_HP := 200
@@ -62,7 +63,7 @@ const NEIGHBOR_ATTACK_COOLDOWN := 0.9
 const NEIGHBOR_ATTACK_RANGE := 55.0
 ## Neighbor stops marching and chases you when you get this close.
 const NEIGHBOR_AGGRO_RANGE := 200.0
-const NEIGHBOR_RESPAWN_SEC := 12.0
+const NEIGHBOR_RESPAWN_SEC := 9.0
 ## How often (s) the neighbor checks his farm for work during the day.
 const NEIGHBOR_FARM_THINK_SEC := 1.5
 ## Time (s) he spends planting / watering / harvesting one spot.
@@ -74,8 +75,8 @@ const DOOR_FADE_SEC := 0.25
 ## Light inside rooms (instead of the night tint).
 const INTERIOR_TINT := Color(1.0, 0.96, 0.88)
 ## Coins in the neighbor's chest, looted once per night.
-const CHEST_LOOT_BASE := 10
-const CHEST_LOOT_PER_NIGHT := 5
+const CHEST_LOOT_BASE := 25
+const CHEST_LOOT_PER_NIGHT := 10
 
 # --- Farming feel ----------------------------------------------------------------
 ## Seconds the player is busy doing a farm/chop action (shows the tool animation).
@@ -89,8 +90,8 @@ const INTERACT_REPEAT_SEC := 0.12
 const SPOT_DETAILS_RANGE := 260.0
 
 # --- Trees / wood -----------------------------------------------------------------
-const CHOPS_PER_TREE := 4
-const WOOD_PER_TREE := 4
+const CHOPS_PER_TREE := 3
+const WOOD_PER_TREE := 6
 ## Felled trees grow back at dawn after this many days.
 const TREE_REGROW_DAYS := 1
 
@@ -101,7 +102,7 @@ const HELPER_WORK_SEC := 1.2
 ## Seconds between a woodcutter's chops.
 const HELPER_CHOP_SEC := 1.0
 ## Seconds before a knocked-out helper comes back home.
-const HELPER_RESPAWN_SEC := 20.0
+const HELPER_RESPAWN_SEC := 12.0
 const HELPER_WORKER_HP := 40
 const GUARD_HP := 70
 const GUARD_DAMAGE := 8
@@ -116,7 +117,7 @@ const MINION_BASE_DAMAGE := 3
 const MINION_DAMAGE_PER_NIGHT := 1
 const MINION_ATTACK_COOLDOWN := 1.1
 const MINION_AGGRO_RANGE := 160.0
-const MINION_KO_REWARD_COINS := 3
+const MINION_KO_REWARD_COINS := 6
 ## He hires one helper for each one you have (decided at dawn), and at least
 ## one every NEIGHBOR_HIRE_EVERY_DAYS days anyway, up to NEIGHBOR_MAX_HELPERS.
 const NEIGHBOR_HIRE_EVERY_DAYS := 3
@@ -165,17 +166,17 @@ const COMBO_COINS := 2
 # --- Golden flowers (v0.5) ----------------------------------------------------------
 ## Chance that one of YOUR plants blooms golden. Harvesting it pays extra coins.
 const GOLDEN_FLOWER_CHANCE := 0.12
-const GOLDEN_FLOWER_COINS := 15
+const GOLDEN_FLOWER_COINS := 25
 
 # --- Daily goals & night report (v0.5) ------------------------------------------------
 ## Goals offered each morning (definitions: data/goals/goal_catalog.gd).
 const GOALS_PER_DAY := 3
 ## Extra coins for finishing ALL of a day's goals.
-const GOAL_SWEEP_BONUS := 15
-const GOAL_SWEEP_BONUS_PER_DAY := 5
+const GOAL_SWEEP_BONUS := 30
+const GOAL_SWEEP_BONUS_PER_DAY := 10
 ## Coins per star in the dawn night report (stars: survived / house held / fought back).
-const NIGHT_STAR_COINS := 5
-const NIGHT_STAR_COINS_PER_NIGHT := 2
+const NIGHT_STAR_COINS := 10
+const NIGHT_STAR_COINS_PER_NIGHT := 4
 ## "House held" star: the house lost less than this fraction of its max HP.
 const NIGHT_STAR_MAX_HOUSE_LOSS := 0.4
 
@@ -189,7 +190,7 @@ const BLOOD_MOON_REWARD_MULT := 2
 # --- Saving ---------------------------------------------------------------------
 const SAVE_PATH := "user://savegame.json"
 ## Bump when the save format changes; handle the old one in SaveManager._migrate().
-const SAVE_VERSION := 6
+const SAVE_VERSION := 7
 
 
 # =============================================================================
@@ -203,8 +204,8 @@ const MIN_ATTACK_COOLDOWN := 0.12
 ## Pickups within this many px fly to the player (perks can grow it).
 const MAGNET_RADIUS := 90.0
 ## XP needed for level 2; each level needs XP_GROWTH times more.
-const XP_BASE := 100
-const XP_GROWTH := 1.35
+const XP_BASE := 60
+const XP_GROWTH := 1.25
 
 # --- v0.6 [B1 ARCADE] score, multiplier, XP sources, perks: add below ---
 const _B1_ARCADE_SECTION := true
@@ -222,7 +223,7 @@ const SCORE_DODGE := 60
 const SCORE_PER_DAMAGE := 5
 const SCORE_CRIT_MULT := 2
 ## Knock-outs by kind (enemy_knocked_out kind). Not your KO (guards...) = SCORE_ASSIST_FRACTION.
-const SCORE_KO := {&"neighbor": 1000, &"minion": 400, &"boss": 10000}
+const SCORE_KO := {&"neighbor": 1000, &"minion": 400, &"boss": 10000, &"raider": 350, &"goblin": 800}
 const SCORE_ASSIST_FRACTION := 0.25
 ## A KO counts as yours if you (or one of your perks) hit it this recently.
 const KO_CREDIT_SEC := 4.0
@@ -253,7 +254,7 @@ const XP_GOLDEN := 25
 const XP_DODGE := 6
 const XP_HIT := 2
 const XP_CRIT_BONUS := 2
-const XP_KO := {&"neighbor": 40, &"minion": 20, &"boss": 300}
+const XP_KO := {&"neighbor": 40, &"minion": 20, &"boss": 300, &"raider": 15, &"goblin": 30}
 const XP_RAID := 80
 const XP_GOAL := 30
 const XP_SWEEP := 75
@@ -272,7 +273,7 @@ const MULT_DECAY_HIGH_BONUS := 0.12
 const MULT_HURT_KEEP := 0.5
 const MULT_PER_HIT := 0.1
 const MULT_PER_CRIT := 0.25
-const MULT_PER_KO := {&"neighbor": 1.0, &"minion": 0.5, &"boss": 3.0}
+const MULT_PER_KO := {&"neighbor": 1.0, &"minion": 0.5, &"boss": 3.0, &"raider": 0.4, &"goblin": 1.0}
 const MULT_PER_MULTI_KO := 0.5
 const MULT_PER_COMBO_MILESTONE := 0.4
 const MULT_PER_RAID := 1.5
@@ -497,3 +498,46 @@ const GRADE_INDOORS := Vector4(1.06, 1.04, 0.35, 0.85)
 # --- v0.6 [B4 AUDIO] add below ---
 const _B4_AUDIO_SECTION := true
 
+
+# =============================================================================
+# v0.7 "Mushroom villages at war" (second swarm). Shared core numbers first,
+# then one section per stream: add your numbers ONLY below your own marker.
+# See docs/swarm/BRIEF_v07.md.
+# =============================================================================
+
+# --- v0.7 [CORE] village level (Town Hall), building levels, guns, teams ---
+## Your house is the Town Hall. Upgrading it raises the VILLAGE LEVEL (1..max),
+## which unlocks lots, buildings and guns. Cost to reach level 2, 3, 4, 5:
+const VILLAGE_MAX_LEVEL := 5
+const VILLAGE_LEVEL_COINS: Array[int] = [120, 300, 600, 1000]
+const VILLAGE_LEVEL_WOOD: Array[int] = [25, 60, 100, 160]
+## Extra Town Hall max HP per village level above 1.
+const TOWN_HALL_HP_PER_LEVEL := 120
+## Village buildings have HP too (BuildingData.max_hp + hp_per_level). Wrecked
+## buildings stop working until dawn, when they are repaired for free.
+const BUILDING_DAWN_REPAIR := true
+## Fallback gun numbers (WeaponData holds the real ones).
+const BULLET_DEFAULT_SPEED := 1400.0
+## Bullets fly at "hand height" above the feet line they collide at (visual only).
+const BULLET_DRAW_HEIGHT := 26.0
+
+# --- v0.7 [G1 GUNS] player guns, ammo, aiming, recoil: add below ---
+const _G1_GUNS_SECTION := true
+
+# --- v0.7 [G2 WAVES] night raid waves, raiders, enemy guns: add below ---
+const _G2_WAVES_SECTION := true
+
+# --- v0.7 [V1 VILLAGE] villages, villagers, buildings, blue village: add below ---
+const _V1_VILLAGE_SECTION := true
+
+# --- v0.7 [V2 DEFENSES] turrets, walls, mortars: add below ---
+const _V2_DEFENSES_SECTION := true
+
+# --- v0.7 [U1 UI] shop, build/town menus, HUD, pause/settings, title: add below ---
+const _U1_UI_SECTION := true
+
+# --- v0.7 [F1 FUN] supply drops, loot goblin, target range, goals, medals: add below ---
+const _F1_FUN_SECTION := true
+
+# --- v0.7 [S1 AUDIO] add below ---
+const _S1_AUDIO_SECTION := true

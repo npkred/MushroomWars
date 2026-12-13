@@ -5,9 +5,11 @@ extends Resource
 ##
 ## MELEE  = hits everything in a circle in front of you (fists, sword).
 ## RANGED = fires an arrow that flies `reach` pixels (bow).
+## GUN    = fires `pellets` Bullets (scenes/combat/bullet) that fly `reach` px,
+##          from a magazine that needs reloading (v0.7).
 ## Damage gets + the "Mushroom Muscles" upgrade (GameState.get_weapon_damage).
 
-enum Kind { MELEE, RANGED }
+enum Kind { MELEE, RANGED, GUN }
 
 ## Unique id used in code and in save files. Never rename after release!
 @export var id: StringName
@@ -27,3 +29,30 @@ enum Kind { MELEE, RANGED }
 @export var held_texture: Texture2D
 ## Shown in the HUD and the shop.
 @export var icon: Texture2D
+
+# --- v0.7 guns (kind GUN) ---------------------------------------------------------
+## Shop tab / grouping: &"melee", &"ranged", &"gun", &"heavy".
+@export var category: StringName = &"melee"
+## Village level (Town Hall) needed before the shop sells it.
+@export var unlock_village_level: int = 1
+## Shots before a reload (0 = never reloads).
+@export var magazine: int = 0
+@export var reload_sec: float = 1.0
+## Hold the attack button to keep firing.
+@export var automatic: bool = false
+## Bullets per shot (shotgun > 1), spread over spread_deg (total cone).
+@export var pellets: int = 1
+@export var spread_deg: float = 0.0
+## Enemies one bullet passes through before it stops (0 = stops at the first).
+@export var pierce: int = 0
+## > 0: the bullet explodes on impact (rocket): Combat.blast radius in px.
+@export var explosion_radius: float = 0.0
+## Push on YOU per shot (px/s, backwards) and screen shake per shot (0..1).
+@export var recoil: float = 0.0
+@export var shake: float = 0.0
+## Seconds of spin-up before an automatic gun fires (minigun).
+@export var spin_up_sec: float = 0.0
+## Move speed while it's in your hand (heavy guns slow you down).
+@export var move_speed_mult: float = 1.0
+## Bullet look: &"bullet", &"pellet", &"slug", &"rocket" (G1 draws them).
+@export var bullet_kind: StringName = &"bullet"

@@ -20,6 +20,10 @@ var owned_weapons: Array[StringName] = [WeaponCatalog.STARTING_WEAPON]
 var equipped_weapon: StringName = WeaponCatalog.STARTING_WEAPON
 ## Build site id (String) -> building id (StringName) standing there.
 var village: Dictionary = {}
+## v0.7: Town Hall level = village level (1..GameConfig.VILLAGE_MAX_LEVEL).
+var village_level: int = 1
+## v0.7: build site id (String) -> building level (int). Missing = level 1.
+var building_levels: Dictionary = {}
 var is_game_over: bool = false
 ## Debug/tests: >= 0 replaces the crit / golden flower chance (0 = never, 1 = always).
 var crit_chance_override: float = -1.0
@@ -36,6 +40,8 @@ func reset() -> void:
 	flowers = 0
 	wood = 0
 	village = {}
+	village_level = 1
+	building_levels = {}
 	day_number = 1
 	upgrade_levels = {}
 	owned_weapons = [WeaponCatalog.STARTING_WEAPON]
@@ -50,6 +56,7 @@ func emit_all() -> void:
 	Events.flowers_changed.emit(flowers)
 	Events.wood_changed.emit(wood)
 	Events.weapon_equipped.emit(equipped_weapon)
+	Events.village_level_changed.emit(village_level, false)
 
 
 # --- Coins & flowers -----------------------------------------------------------
@@ -108,6 +115,8 @@ func get_build_problem(building_id: StringName) -> String:
 		return "Unknown building"
 	if data.max_count > 0 and count_buildings(building_id) >= data.max_count:
 		return "You already have one"
+	if data.unlock_village_level > village_level:
+		return "Needs Town Hall Lv %d" % data.unlock_village_level
 	if coins < data.coin_cost:
 		return "Not enough coins"
 	if wood < data.wood_cost:
@@ -127,6 +136,95 @@ func build(site_id: String, building_id: StringName) -> bool:
 	Events.wood_changed.emit(wood)
 	village[site_id] = building_id
 	Events.building_built.emit(site_id, building_id)
+	return true
+
+
+## Level of the building on `site_id` (0 = nothing built there).
+func get_building_level(site_id: String) -> int:
+	return int(building_levels.get(site_id, 1)) if village.has(site_id) else 0
+
+
+## Coins (x) and wood (y) to raise the building on `site_id` one level.
+## (0, 0) when there is nothing to upgrade.
+func get_building_upgrade_cost(site_id: String) -> Vector2i:
+	var data := get_building_at(site_id)
+	var level := get_building_level(site_id)
+	if data == null or level >= data.max_level:
+		return Vector2i.ZERO
+	var i := level - 1
+	var coins_needed: int = data.level_coin_costs[i] if i < data.level_coin_costs.size() else 0
+	var wood_needed: int = data.level_wood_costs[i] if i < data.level_wood_costs.size() else 0
+	return Vector2i(coins_needed, wood_needed)
+
+
+## Why the building on `site_id` can't be upgraded right now ("" = it can).
+func get_building_upgrade_problem(site_id: String) -> String:
+	var data := get_building_at(site_id)
+	if data == null:
+		return "Nothing built here"
+	var level := get_building_level(site_id)
+	if level >= data.max_level:
+		return "Max level"
+	# A building can't outgrow the Town Hall.
+	if level + 1 > village_level:
+		return "Needs Town Hall Lv %d" % (level + 1)
+	var cost := get_building_upgrade_cost(site_id)
+	if coins < cost.x:
+		return "Not enough coins"
+	if wood < cost.y:
+		return "Not enough wood"
+	return ""
+
+
+func upgrade_building(site_id: String) -> bool:
+	if get_building_upgrade_problem(site_id) != "":
+		return false
+	var cost := get_building_upgrade_cost(site_id)
+	coins -= cost.x
+	wood -= cost.y
+	Events.coins_changed.emit(coins)
+	Events.wood_changed.emit(wood)
+	building_levels[site_id] = get_building_level(site_id) + 1
+	Events.building_upgraded.emit(site_id, building_levels[site_id])
+	return true
+
+
+# --- Village level (Town Hall) -------------------------------------------------
+
+func is_village_maxed() -> bool:
+	return village_level >= GameConfig.VILLAGE_MAX_LEVEL
+
+
+## Coins (x) and wood (y) for the next Town Hall level ((0, 0) when maxed).
+func get_village_upgrade_cost() -> Vector2i:
+	if is_village_maxed():
+		return Vector2i.ZERO
+	var i := village_level - 1
+	return Vector2i(GameConfig.VILLAGE_LEVEL_COINS[i], GameConfig.VILLAGE_LEVEL_WOOD[i])
+
+
+## Why the Town Hall can't be upgraded right now ("" = it can).
+func get_village_upgrade_problem() -> String:
+	if is_village_maxed():
+		return "Max level"
+	var cost := get_village_upgrade_cost()
+	if coins < cost.x:
+		return "Not enough coins"
+	if wood < cost.y:
+		return "Not enough wood"
+	return ""
+
+
+func upgrade_village() -> bool:
+	if get_village_upgrade_problem() != "":
+		return false
+	var cost := get_village_upgrade_cost()
+	coins -= cost.x
+	wood -= cost.y
+	Events.coins_changed.emit(coins)
+	Events.wood_changed.emit(wood)
+	village_level += 1
+	Events.village_level_changed.emit(village_level, true)
 	return true
 
 
@@ -181,9 +279,19 @@ func owns_weapon(id: StringName) -> bool:
 	return owned_weapons.has(id)
 
 
+## Why the shop won't sell weapon `id` yet ("" = it can be bought, money aside).
+func get_weapon_lock_problem(id: StringName) -> String:
+	var data := WeaponCatalog.get_by_id(id)
+	if data == null:
+		return "Unknown weapon"
+	if data.unlock_village_level > village_level:
+		return "Needs Town Hall Lv %d" % data.unlock_village_level
+	return ""
+
+
 func buy_weapon(id: StringName) -> bool:
 	var data := WeaponCatalog.get_by_id(id)
-	if data == null or owns_weapon(id) or not try_spend(data.cost):
+	if data == null or owns_weapon(id) or get_weapon_lock_problem(id) != "" or not try_spend(data.cost):
 		return false
 	owned_weapons.append(id)
 	Events.weapon_purchased.emit(id)
@@ -299,8 +407,10 @@ func _enemy_damage_multiplier() -> float:
 func get_player_speed() -> float:
 	return Arcade.modify(GameConfig.PLAYER_SPEED + get_upgrade_value(&"player_boots"), &"move_speed")
 
+## Your house = the Town Hall: it grows with the village level.
 func get_red_house_max_hp() -> int:
-	return GameConfig.HOUSE_BASE_HP + int(get_upgrade_value(&"house_walls"))
+	return GameConfig.HOUSE_BASE_HP + int(get_upgrade_value(&"house_walls")) \
+		+ GameConfig.TOWN_HALL_HP_PER_LEVEL * (village_level - 1)
 
 func get_thorns_damage() -> int:
 	return int(get_upgrade_value(&"house_thorns"))
@@ -365,6 +475,33 @@ func get_boss_reward() -> int:
 func get_blue_house_max_hp() -> int:
 	return GameConfig.BLUE_HOUSE_BASE_HP + GameConfig.BLUE_HOUSE_HP_PER_DAY * (day_number - 1)
 
+## v0.7 core: guns. Shots per magazine and seconds per reload (perks/buffs can
+## change them through the &"magazine" and &"reload" stats).
+func get_magazine_size(weapon: WeaponData) -> int:
+	return maxi(1, roundi(Arcade.modify(weapon.magazine, &"magazine"))) if weapon.magazine > 0 else 0
+
+func get_reload_sec(weapon: WeaponData) -> float:
+	return maxf(0.1, Arcade.modify(weapon.reload_sec, &"reload"))
+
+## Max HP of the village building on `site_id` (0 = nothing built).
+func get_building_max_hp(site_id: String) -> int:
+	var data := get_building_at(site_id)
+	if data == null:
+		return 0
+	return data.max_hp + data.hp_per_level * (get_building_level(site_id) - 1)
+
+# --- v0.7 [G1 GUNS] derived stats: add below ---
+
+# --- v0.7 [G2 WAVES] derived stats: add below ---
+
+# --- v0.7 [V1 VILLAGE] derived stats: add below ---
+
+# --- v0.7 [V2 DEFENSES] derived stats: add below ---
+
+# --- v0.7 [F1 FUN] derived stats: add below ---
+
+# --- v0.7 end of derived stats ---
+
 
 # --- Save / load --------------------------------------------------------------
 
@@ -377,6 +514,8 @@ func to_save_dict() -> Dictionary:
 		"flowers": flowers,
 		"wood": wood,
 		"village": village.duplicate(),
+		"village_level": village_level,
+		"building_levels": building_levels.duplicate(),
 		"day_number": day_number,
 		"upgrade_levels": levels,
 		"owned_weapons": owned_weapons.map(func(w: StringName) -> String: return String(w)),
@@ -393,6 +532,12 @@ func from_save_dict(data: Dictionary) -> void:
 	for site_id in saved_village:
 		if BuildingCatalog.get_by_id(StringName(saved_village[site_id])):
 			village[String(site_id)] = StringName(saved_village[site_id])
+	village_level = clampi(int(data.get("village_level", 1)), 1, GameConfig.VILLAGE_MAX_LEVEL)
+	building_levels = {}
+	var saved_levels: Dictionary = data.get("building_levels", {})
+	for site_id in saved_levels:
+		if village.has(String(site_id)):
+			building_levels[String(site_id)] = maxi(1, int(saved_levels[site_id]))
 	day_number = int(data.get("day_number", 1))
 	upgrade_levels = {}
 	var levels: Dictionary = data.get("upgrade_levels", {})

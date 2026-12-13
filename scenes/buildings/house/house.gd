@@ -63,6 +63,7 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	Events.day_started.connect(_on_day_started)
 	Events.upgrade_purchased.connect(_on_upgrade_purchased)
+	Events.village_level_changed.connect(_on_village_level_changed)
 	_on_health_changed(health.current_health, health.max_health)
 	_quiet = false
 
@@ -222,6 +223,16 @@ func _on_upgrade_purchased(id: StringName, _level: int) -> void:
 		var gained := _get_max_hp() - health.max_health
 		health.setup(_get_max_hp(), health.current_health + gained)
 		Fx.pop(sprite, 0.08)
+
+
+## v0.7: the Town Hall (your house) grows with the village level.
+func _on_village_level_changed(_level: int, upgraded: bool) -> void:
+	if team != GameConfig.Team.RED or Engine.is_editor_hint():
+		return
+	var gained := _get_max_hp() - health.max_health
+	health.setup(_get_max_hp(), health.current_health + maxi(0, gained))
+	if upgraded:
+		Fx.pop(sprite, 0.12)
 
 
 # --- Save --------------------------------------------------------------------

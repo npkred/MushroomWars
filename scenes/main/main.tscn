@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/world/overworld.tscn" id="2_world"]
@@ -9,6 +9,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/arcade/arcade_overlay.tscn" id="7_arcade"]
 [ext_resource type="PackedScene" path="res://scenes/ui/meta/meta_overlay.tscn" id="8_meta"]
 [ext_resource type="PackedScene" path="res://scenes/mayhem/mayhem_director.tscn" id="9_mayhem"]
+[ext_resource type="PackedScene" path="res://scenes/waves/wave_director.tscn" id="10_waves"]
+[ext_resource type="PackedScene" path="res://scenes/fun/fun_director.tscn" id="11_fun"]
+[ext_resource type="PackedScene" path="res://scenes/ui/town_menu/town_menu.tscn" id="12_town"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_script")
@@ -25,6 +28,10 @@ script = ExtResource("6_screenfx")
 
 [node name="Mayhem" parent="." instance=ExtResource("9_mayhem")]
 
+[node name="Waves" parent="." instance=ExtResource("10_waves")]
+
+[node name="Fun" parent="." instance=ExtResource("11_fun")]
+
 [node name="ArcadeOverlay" parent="." instance=ExtResource("7_arcade")]
 
 [node name="MetaOverlay" parent="." instance=ExtResource("8_meta")]
@@ -32,6 +39,8 @@ script = ExtResource("6_screenfx")
 [node name="ShopMenu" parent="." instance=ExtResource("4_shop")]
 
 [node name="BuildMenu" parent="." instance=ExtResource("5_build")]
+
+[node name="TownMenu" parent="." instance=ExtResource("12_town")]
 
 [node name="DoorFade" type="CanvasLayer" parent="."]
 layer = 20

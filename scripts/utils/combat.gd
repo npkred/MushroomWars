@@ -9,6 +9,14 @@ extends RefCounted
 
 ## Physics layers a player attack can hit: enemy (3) + buildings (4).
 const ATTACK_MASK := 4 | 8
+## v0.7: physics layers a BLUE (enemy) bullet can hit: player + red helpers (2) + buildings (4).
+const ENEMY_ATTACK_MASK := 2 | 8
+## v0.7: things in this group can be hit by your side at ANY time (day too):
+## the loot goblin, practice targets, supply crates...
+const ANY_TIME_GROUP := &"any_time_target"
+## v0.7: groups the blue side may hurt (try_hit_red): you, your villagers,
+## the Town Hall, village buildings (BuildSite) and defenses.
+const RED_GROUPS: Array[StringName] = [&"player", &"red_helper", &"red_house", &"red_building", &"red_defense"]
 
 const HIT_STOP_SEC := 0.035
 const CRIT_HIT_STOP_SEC := 0.085
@@ -18,11 +26,13 @@ const CRIT_HIT_STOP_SEC := 0.085
 ## Rules: only the neighbor, his minions and his house can be hurt, and only at night.
 ## `from` = where the hit came from (knockback pushes away from it).
 ## `knockback` >= 0 replaces the usual push strength (GameState.get_knockback()).
-static func try_hit(body: Node, damage: int, attacker: Node, crit: bool = false, from: Vector2 = Vector2.INF, knockback: float = -1.0) -> bool:
+static func try_hit(body: Node, damage: int, attacker: Node, crit: bool = false, from: Vector2 = Vector2.INF, knockback: float = -1.0, quiet: bool = false) -> bool:
+	body = target_of(body)
 	if not can_hit(body, attacker):
 		return false
-	if not TimeManager.is_night():
-		Events.show_message.emit("No fighting in daylight! Wait for the night.")
+	if not TimeManager.is_night() and not body.is_in_group(ANY_TIME_GROUP):
+		if not quiet:
+			Events.show_message.emit("No fighting in daylight! Wait for the night.")
 		return false
 	_apply_hit(body, damage, attacker, crit, from, knockback)
 	Fx.shake(0.45 if crit else 0.22)
@@ -32,9 +42,56 @@ static func try_hit(body: Node, damage: int, attacker: Node, crit: bool = false,
 
 ## True if `body` is something the player's side may hurt (ignores day/night).
 static func can_hit(body: Node, attacker: Node) -> bool:
+	body = target_of(body)
 	if body == null or body == attacker or not body.has_method("take_damage"):
 		return false
-	return body.is_in_group("enemy") or body.is_in_group("blue_house")
+	return body.is_in_group("enemy") or body.is_in_group("blue_house") or body.is_in_group(ANY_TIME_GROUP)
+
+
+## v0.7: can_hit() AND allowed right now (night, or an any-time target).
+## Bullets use this to fly through things they may not hurt yet.
+static func can_hit_now(body: Node, attacker: Node) -> bool:
+	body = target_of(body)
+	return can_hit(body, attacker) and (TimeManager.is_night() or body.is_in_group(ANY_TIME_GROUP))
+
+
+## v0.7: the node that takes the damage for a collider. Some targets keep their
+## physics body in a child (BuildSite/Body): then the parent takes the hit.
+static func target_of(body: Node) -> Node:
+	if body == null or body.has_method("take_damage"):
+		return body
+	var parent := body.get_parent()
+	if parent != null and parent.has_method("take_damage"):
+		return parent
+	return body
+
+
+## v0.7: true if the blue side (raiders, enemy bullets, bombers) may hurt `body`.
+static func is_red_target(body: Node) -> bool:
+	body = target_of(body)
+	if body == null or not body.has_method("take_damage"):
+		return false
+	for group in RED_GROUPS:
+		if body.is_in_group(group):
+			return true
+	return false
+
+
+## v0.7: a hit from the BLUE side (enemy bullet, bomber blast...). No day/night
+## rule (raids only happen at night anyway), no hit-stop. The player's own
+## take_damage() handles dodge i-frames. Returns true if it hit.
+static func try_hit_red(body: Node, damage: int, attacker: Node, from: Vector2 = Vector2.INF, knockback: float = 160.0) -> bool:
+	body = target_of(body)
+	if body == attacker or not is_red_target(body):
+		return false
+	if body.has_method("is_knocked_out") and body.call("is_knocked_out"):
+		return false
+	var body_2d := body as Node2D
+	# (The player pushes itself away from the attacker in take_damage().)
+	if body_2d and body.has_method("apply_knockback") and from != Vector2.INF and not body.is_in_group("player"):
+		body.apply_knockback((body_2d.global_position - from).normalized() * knockback)
+	body.take_damage(damage, attacker)
+	return true
 
 
 ## Hits every enemy (not houses) within `radius` of `center`: damage, a push away
@@ -43,6 +100,7 @@ static func can_hit(body: Node, attacker: Node) -> bool:
 static func blast(center: Vector2, radius: float, damage: int, knockback: float, attacker: Node) -> int:
 	if not TimeManager.is_night():
 		return 0
+	# (v0.7: rockets also call this; any-time targets aren't blasted by day.)
 	var tree := Engine.get_main_loop() as SceneTree
 	var hits := 0
 	for node in tree.get_nodes_in_group("enemy"):

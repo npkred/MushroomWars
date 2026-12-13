@@ -238,7 +238,9 @@ func _perform_attack() -> void:
 	var damage := GameState.get_weapon_damage(weapon)
 	if crit:
 		damage = GameState.get_crit_damage(damage)
-	if weapon.kind == WeaponData.Kind.RANGED:
+	if weapon.kind == WeaponData.Kind.GUN:
+		_fire_gun(weapon, damage, crit)
+	elif weapon.kind == WeaponData.Kind.RANGED:
 		_shoot_arrow(weapon, damage, crit)
 	else:
 		_melee_attack(weapon, damage, crit)
@@ -273,6 +275,21 @@ func _shoot_arrow(weapon: WeaponData, damage: int, crit: bool) -> void:
 	var tween := create_tween()
 	tween.tween_property(weapon_sprite, "position:x", -6.0, 0.06)
 	tween.tween_property(weapon_sprite, "position:x", 0.0, 0.12)
+
+
+## v0.7 groundwork: a basic gun shot (G1 adds ammo, reloads, mouse aim, recoil,
+## muzzle flash...). Pellets spread evenly over spread_deg.
+func _fire_gun(weapon: WeaponData, damage: int, crit: bool) -> void:
+	var pellets := maxi(1, weapon.pellets)
+	for i in pellets:
+		var t := 0.0 if pellets == 1 else float(i) / float(pellets - 1) - 0.5
+		var dir := aim.rotated(deg_to_rad(weapon.spread_deg) * t)
+		Bullet.spawn(get_parent(), self, global_position + aim * 24.0, dir, damage, GameConfig.Team.RED, {
+			"speed": weapon.projectile_speed, "range": weapon.reach, "crit": crit,
+			"pierce": weapon.pierce, "explosion_radius": weapon.explosion_radius,
+			"kind": weapon.bullet_kind, "weapon_id": weapon.id,
+		})
+	Events.gun_fired.emit(weapon.id, global_position, GameConfig.Team.RED)
 
 
 ## Moves the player to a room (or outdoors when interior is null) and sets the

@@ -10,5 +10,5 @@ description = "Watering a plant also waters the thirsty plants around it. Bigger
 category = 1
 max_level = 2
 base_cost = 20
-cost_multiplier = 2.0
+cost_multiplier = 1.7
 value_per_level = 38.0

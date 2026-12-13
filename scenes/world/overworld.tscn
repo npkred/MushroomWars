@@ -176,6 +176,14 @@ position = Vector2(-960, 835)
 [node name="VillageSite6" parent="YSort" instance=ExtResource("16_site")]
 position = Vector2(-1200, 835)
 
+[node name="DefenseSite1" parent="YSort" instance=ExtResource("16_site")]
+position = Vector2(610, 700)
+lot_kind = &"defense"
+
+[node name="DefenseSite2" parent="YSort" instance=ExtResource("16_site")]
+position = Vector2(790, 720)
+lot_kind = &"defense"
+
 [node name="BlueCamp" parent="YSort" instance=ExtResource("17_camp")]
 
 [node name="ShopInterior" parent="YSort" instance=ExtResource("11_shop_in")]

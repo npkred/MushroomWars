@@ -7,6 +7,12 @@ const PATHS: Array[String] = [
 	"res://data/weapons/fists.tres",
 	"res://data/weapons/sword.tres",
 	"res://data/weapons/bow.tres",
+	"res://data/weapons/pistol.tres",
+	"res://data/weapons/shotgun.tres",
+	"res://data/weapons/smg.tres",
+	"res://data/weapons/rifle.tres",
+	"res://data/weapons/rocket.tres",
+	"res://data/weapons/minigun.tres",
 ]
 const STARTING_WEAPON := &"fists"
 

@@ -28,7 +28,7 @@ func run(t) -> void:
 
 	t.check(sm.save_game(), "save v6")
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameConfig.SAVE_PATH))
-	t.check(int(saved.version) == 6 and saved.has("arcade"), "save has arcade data")
+	t.check(int(saved.version) == GameConfig.SAVE_VERSION and saved.has("arcade"), "save has arcade data")
 	arcade.reset()
 	t.root.get_node("TimeManager").reset()
 	t.check(sm.load_game(), "load v6")

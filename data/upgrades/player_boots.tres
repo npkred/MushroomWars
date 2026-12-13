@@ -10,5 +10,5 @@ description = "Run faster. +30 movement speed per level."
 category = 2
 max_level = 3
 base_cost = 10
-cost_multiplier = 1.7
+cost_multiplier = 1.45
 value_per_level = 30

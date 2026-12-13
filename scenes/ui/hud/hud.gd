@@ -224,6 +224,8 @@ func _on_prompt_changed(text: String) -> void:
 
 ## "2 vs 1": your helpers against the neighbor's minions (hidden until either has one).
 func _update_helpers() -> void:
+	if not is_inside_tree():
+		return
 	var mine := get_tree().get_nodes_in_group("red_helper").size()
 	var his := get_tree().get_nodes_in_group("minion").size()
 	helpers_chip.visible = mine + his > 0
