@@ -36,7 +36,7 @@ const EXPLOSION_SEC := 1.2
 ## Blast radius the explosion art is drawn for (rocket: 130 px), and how much
 ## bigger than 0.5 (2x art) it's shown at that radius.
 const EXPLOSION_ART_RADIUS := 130.0
-const EXPLOSION_ART_SCALE := 1.25
+const EXPLOSION_ART_SCALE := 1.5
 
 ## Particle presets (like Fx.BURSTS): sprays go along `dir` (+ spread).
 const SPRAYS := {

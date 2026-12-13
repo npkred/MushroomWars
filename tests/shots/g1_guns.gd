@@ -45,11 +45,11 @@ func place(pos: Vector2, aim: Vector2 = Vector2.RIGHT) -> void:
 	player.camera.reset_smoothing()
 
 
-## The neighbor stands still at `pos` (full HP so he doesn't get KO'd).
+## The neighbor stands still at `pos` (lots of HP, healed: he must not get KO'd).
 func pin_neighbor(pos: Vector2) -> void:
 	neighbor.global_position = pos
 	neighbor._knockback = Vector2.ZERO
-	neighbor.health.current_health = neighbor.health.max_health
+	neighbor.health.setup(5000)
 
 
 func equip(id: StringName) -> void:
@@ -162,7 +162,7 @@ func _run() -> void:
 	place(spot)
 	pin_neighbor(target)
 	await wait(0.3)
-	await fire_shot("g1_04_shotgun", 0.0, 0.05, false)
+	await fire_shot("g1_04_shotgun", 0.0, 0.1, false)
 	await wait(0.9)
 
 	# 3) SMG spray (casings piling up).
@@ -200,7 +200,7 @@ func _run() -> void:
 	await equip(&"shotgun")
 	place(spot + Vector2(100, -60), Vector2(-0.7, 0.7))
 	await wait(0.3)
-	await fire_shot("g1_15_shotgun_down", 0.0, 0.03, false)
+	await fire_shot("g1_15_shotgun_down", 0.0, 0.07, false)
 	await wait(0.6)
 
 	# 7) Rocket: in flight, then the explosion (fireball, mushroom cloud, scorch).
@@ -210,11 +210,11 @@ func _run() -> void:
 	await wait(0.3)
 	await fire_shot("g1_08_rocket_flight", 0.0, 0.12, false)
 	await events.explosion
-	await wait(0.08)
+	await wait(0.17)
 	await freeze()
 	await shot("g1_09_explosion_fireball")
 	await resume()
-	await wait(0.55)
+	await wait(0.2)
 	await freeze()
 	await shot("g1_10_explosion_cloud")
 	await resume()

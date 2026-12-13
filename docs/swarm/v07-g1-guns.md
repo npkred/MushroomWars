@@ -53,6 +53,10 @@ pre-rendered by a new deterministic tool, `tools/render_guns.py`.
   centre line misses, two side lines `GUN_BULLET_RADIUS` (10 px; BLUE bullets
   `GUN_ENEMY_BULLET_RADIUS` 5 px) either side still catch a character (never a
   building). Opts key `"radius"` overrides it.
+- **Other shooters** (guards, militia, turrets) fire RED bullets too: `bullet.gd`
+  never touches `shooter` directly (`_source()` = null once the shooter is freed)
+  and only the player's own shots shake / hit-stop (`_hit_feel()`); muzzle flash,
+  recoil, kick and ammo live in `player.gd`, so they only happen for your shots.
 
 ## Looks
 
