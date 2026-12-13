@@ -33,6 +33,14 @@ func _mark_peak(_a = null, _b = null, _c = null) -> void:
 	_peak[0] = true
 
 
+var _blast_near := Vector2.INF
+
+
+func _mark_blast(pos: Vector2, _radius: float, _team: int) -> void:
+	if pos.distance_to(_blast_near) < 260.0:
+		_peak[0] = true
+
+
 ## Waits for `sig` (any arguments), then `after` seconds more.
 func wait_signal(sig: Signal, max_sec: float, after: float) -> void:
 	_peak[0] = false
@@ -118,22 +126,19 @@ func _shot_shop() -> void:
 func _shot_wave() -> void:
 	await equip(&"minigun")
 	place(Vector2(760, 800), Vector2.RIGHT, 1.8)
-	calm_neighbor(Vector2(1500, 380), MARCH)
+	await calm_neighbor(Vector2(1500, 380), MARCH)
 	tm.time_left = 0.5
 	await wait_until(func() -> bool: return tm.is_night(), 12.0)
 	tm.time_left = 48.0
-	waves.enabled_override = 1
-	waves.timing_scale = 0.12
-	waves.start_night(gs.day_number)
+	# A raid party right in front of the turrets (no wave banners over the shot).
+	await wait(2.5)
 	set_hud("full")
-	var t := 0.0
-	while waves.get_alive().size() < 6 and t < 10.0:
-		await wait(0.2)
-		t += 0.2
-	await wait(1.0)
+	var party := raiders_near(Vector2(1180, 760), [&"grunt", &"grunt", &"gunner", &"shield", &"grunt", &"bomber", &"grunt"],
+		Vector2(90, 70), false)
+	await wait(0.8)
 	Input.action_press(&"attack")
-	for i in 30:
-		var alive: Array = waves.get_alive()
+	for i in 24:
+		var alive: Array = party.filter(func(r) -> bool: return is_instance_valid(r))
 		if not alive.is_empty():
 			alive.sort_custom(func(a, b) -> bool: return a.global_position.distance_to(player.global_position) < b.global_position.distance_to(player.global_position))
 			player.aim = (alive[0].global_position + Vector2(0, -20) - player.global_position).normalized()
@@ -141,8 +146,6 @@ func _shot_wave() -> void:
 		await wait(0.05)
 	await snap("night_wave")
 	Input.action_release(&"attack")
-	waves.enabled_override = 0
-	waves._stop()
 	clear_raiders()
 	await wait(0.6)
 
@@ -154,8 +157,14 @@ func _shot_rocket() -> void:
 	raiders_near(crowd, [&"grunt", &"grunt", &"shield", &"gunner", &"grunt", &"bomber"], Vector2(60, 45), true)
 	place(Vector2(1300, 775), Vector2.RIGHT, 2.0)
 	await wait(0.5)
+	# Only this rocket's blast counts (turrets and mortars boom elsewhere).
+	_blast_near = crowd
+	_peak[0] = false
+	events.explosion.connect(_mark_blast)
 	fire_at(crowd)
-	await wait_signal(events.explosion, 3.0, 0.1)
+	await wait_until(func() -> bool: return _peak[0], 3.0)
+	events.explosion.disconnect(_mark_blast)
+	await wait(0.1)
 	await snap("rocket_blast")
 	await wait(1.5)
 	clear_raiders()
@@ -164,8 +173,8 @@ func _shot_rocket() -> void:
 func _shot_spore_bomb() -> void:
 	await equip(&"shotgun")
 	place(Vector2(1360, 800), Vector2.RIGHT, 2.0)
-	calm_neighbor(Vector2(1640, 770), MARCH)
-	neighbor.health.setup(gs.get_neighbor_max_hp())
+	await calm_neighbor(Vector2(1640, 770), MARCH)
+	neighbor.health.setup(4000)
 	await wait(0.2)
 	var duel = neighbor.get_node_or_null("Duel")
 	if duel:
@@ -185,7 +194,7 @@ func _shot_spore_bomb() -> void:
 func _shot_ko() -> void:
 	await equip(&"sword")
 	place(Vector2(1380, 790), Vector2.RIGHT, 2.0)
-	calm_neighbor(Vector2(1440, 790), CHASE)
+	await calm_neighbor(Vector2(1440, 790), CHASE)
 	await wait(0.4)
 	neighbor.health.current_health = 3
 	gs.crit_chance_override = 1.0

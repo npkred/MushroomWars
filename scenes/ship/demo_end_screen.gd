@@ -88,7 +88,8 @@ func _value_text(key: String) -> String:
 		"village_level":
 			return "Lv %d" % int(stats.get(key, 1))
 		"best_combo":
-			return "%dx" % int(stats.get(key, 0))
+			var combo := int(stats.get(key, 0))
+			return "%dx" % combo if combo > 0 else "-"
 	return MetaStyle.thousands(int(stats.get(key, 0)))
 
 

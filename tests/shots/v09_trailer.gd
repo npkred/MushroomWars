@@ -18,6 +18,7 @@ extends SceneTree
 const TITLE_LOGO := "res://scenes/ui/title_screen/title_logo.gd"
 const CHASE := 3
 const MARCH := 1
+const KNOCKED_OUT := 5
 
 var out_dir := "user://trailer"
 var gs: Node
@@ -135,6 +136,10 @@ func build(site_id: String, building: StringName, level: int = 1) -> void:
 
 
 func calm_neighbor(pos: Vector2, state: int = 0) -> void:
+	# Knocked out earlier (turrets, militia, a beat)? Wait until he's back on his feet.
+	if neighbor.state == KNOCKED_OUT or not neighbor.visible:
+		await wait_until(func() -> bool: return neighbor.visible and neighbor.state != KNOCKED_OUT,
+			GameConfig.NEIGHBOR_RESPAWN_SEC + 2.0)
 	neighbor.global_position = pos
 	neighbor._knockback = Vector2.ZERO
 	neighbor.state = state
@@ -326,7 +331,7 @@ func finish() -> void:
 ## The two rivals glare at each other in front of their houses; the logo drops in.
 func _title_card() -> void:
 	place(Vector2(640, 830), Vector2.RIGHT, 1.6)
-	calm_neighbor(Vector2(820, 836))
+	await calm_neighbor(Vector2(820, 836))
 	neighbor.set_physics_process(false)
 	neighbor.sprite.flip_h = true
 	await wait(0.3)
@@ -409,7 +414,7 @@ func _day_shop() -> void:
 func _dusk() -> void:
 	await equip(&"rifle")
 	place(Vector2(700, 810), Vector2.RIGHT, 1.6)
-	calm_neighbor(Vector2(1500, 380), MARCH)
+	await calm_neighbor(Vector2(1500, 380), MARCH)
 	tm.time_left = GameConfig.TWILIGHT_SEC + 0.6
 	await wait(0.2)
 	await beat("dusk", "full")
@@ -470,8 +475,8 @@ func _duel_bomb() -> void:
 	await equip(&"shotgun")
 	# The open meadow east of his house: nothing tall to hide behind.
 	place(Vector2(1360, 800), Vector2.RIGHT, 2.0)
-	calm_neighbor(Vector2(1660, 770), MARCH)
-	neighbor.health.setup(gs.get_neighbor_max_hp())
+	await calm_neighbor(Vector2(1660, 770), MARCH)
+	neighbor.health.setup(4000)  # survives the turrets and the two answers below
 	var duel = neighbor.get_node_or_null("Duel")
 	var thrown := [false]
 	var on_tactic := func(kind: StringName, _p: Vector2) -> void:
@@ -503,8 +508,8 @@ func _duel_bomb() -> void:
 ## A critical sword hit sends him flying (slow-mo, flash, coins).
 func _ko_launch() -> void:
 	await equip(&"sword")
-	place(Vector2(820, 770), Vector2.RIGHT, 2.0)
-	calm_neighbor(Vector2(880, 770), CHASE)
+	place(Vector2(1380, 790), Vector2.RIGHT, 2.0)
+	await calm_neighbor(Vector2(1440, 790), CHASE)
 	await wait(0.4)
 	await beat("ko_launch")
 	await wait(0.4)
