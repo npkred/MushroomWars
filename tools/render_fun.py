@@ -9,7 +9,7 @@ goblin, the Target Range and the new medal badges.
 
 It reuses the shared v0.6 renderers so everything is lit by the same sun:
   * tools/render_characters.py (A1): the LOOT GOBLIN is one more character
-    (golden cap, bandit mask, loot sack, original sneaky rage-comic grin), same
+    (golden cap, bandit mask, loot sack, sly grin with a gold tooth), same
     11-frame layout as every CharacterLook sheet (160 x 144 frames, feet at
     (80, 140)): assets/sprites/characters/hd/goblin.png
   * tools/render_buildings.py (A2): ray-marched SDF props (crate, parachute,
@@ -70,96 +70,83 @@ rc.CHARACTERS["goblin"] = dict(cap=(238, 182, 36), spots=(255, 242, 176), stem=(
 
 
 def _mask_band(f):
-    """The bandit mask: a dark band over the eyes, tied at the back (tails at the sides)."""
-    top = rc.bez((-0.8, 0.6), (-0.35, 0.7), (0.35, 0.72), (0.8, 0.62), n=60)
-    right = rc.bez((0.8, 0.62), (0.98, 0.6), (0.98, 0.18), (0.8, 0.14), n=24)
-    bot = rc.bez((0.8, 0.14), (0.45, 0.1), (0.2, 0.2), (0.02, 0.1), n=40)
-    bot2 = rc.bez((0.02, 0.1), (-0.2, 0.2), (-0.45, 0.1), (-0.8, 0.12), n=40)
-    left = rc.bez((-0.8, 0.12), (-0.98, 0.16), (-0.98, 0.58), (-0.8, 0.6), n=24)
+    """The bandit mask: a dark band around the eyes, tied at the back (tails at the sides)."""
+    top = rc.bez((-0.9, 0.52), (-0.35, 0.64), (0.35, 0.66), (0.9, 0.54), n=60)
+    right = rc.bez((0.9, 0.54), (1.04, 0.5), (1.04, -0.08), (0.9, -0.12), n=24)
+    bot = rc.bez((0.9, -0.12), (0.5, -0.18), (0.2, -0.04), (0.02, -0.12), n=40)
+    bot2 = rc.bez((0.02, -0.12), (-0.2, -0.04), (-0.5, -0.18), (-0.9, -0.14), n=40)
+    left = rc.bez((-0.9, -0.14), (-1.04, -0.1), (-1.04, 0.48), (-0.9, 0.52), n=24)
     band = np.concatenate([top, right, bot, bot2, left])
     f.poly(band, C_MASK, spec=90)
-    f.stroke(np.concatenate([band, band[:1]]), 0.035, 0.035, color=C_MASK_EDGE, caps=False)
+    f.stroke(np.concatenate([band, band[:1]]), 0.04, 0.04, color=C_MASK_EDGE, caps=False)
 
 
-def _sneaky_eye(f, cx, cy, w, h, look=0.55, lid=0.35):
-    """White almond eye on the mask, heavy lid, pupil glancing sideways."""
-    upper = rc.bez((cx - w, cy - h * 0.1), (cx - w * 0.4, cy + h * (1.0 - lid)), (cx + w * 0.5, cy + h * (1.0 - lid)),
-                   (cx + w, cy + h * 0.15))
-    lower = rc.bez((cx + w, cy + h * 0.15), (cx + w * 0.4, cy - h * 0.85), (cx - w * 0.4, cy - h * 0.8), (cx - w, cy - h * 0.1))
-    f.poly(np.concatenate([upper, lower]), C_WHITE, spec=120)
-    px, py = cx + w * look, cy - h * 0.05
-    f.dot((px, py), h * 0.55, (34, 20, 12, 255), spec=90)
-    f.dot((px - h * 0.18, py + h * 0.2), h * 0.17, (255, 255, 255, 255), spec=255)
-    # the lid line sits on the mask: draw it as a darker crease
-    f.stroke(upper, 0.03, 0.03, wmid=0.05, color=C_MASK_EDGE)
-
-
-def _arc_eye(f, cx, cy, w, up=True):
+def _arc_eye(f, cx, cy, w=0.2, up=True):
     """^ ^ happy squeezed eye (white on the mask)."""
     s = 1.0 if up else -1.0
-    pts = rc.bez((cx - w, cy - 0.03 * s), (cx - w * 0.45, cy + 0.11 * s), (cx + w * 0.45, cy + 0.11 * s), (cx + w, cy - 0.03 * s))
-    f.stroke(pts, 0.04, 0.04, wmid=0.065, color=C_WHITE, spec=120)
+    pts = rc.bez((cx - w, cy - 0.04 * s), (cx - w * 0.45, cy + 0.16 * s), (cx + w * 0.45, cy + 0.16 * s),
+                 (cx + w, cy - 0.04 * s))
+    f.stroke(pts, 0.06, 0.06, wmid=0.1, color=C_WHITE, spec=120)
 
 
-def _x_eye_w(f, cx, cy, s=0.1):
-    f.stroke(np.array([(cx - s, cy + s), (cx + s, cy - s)]), 0.05, 0.05, color=C_WHITE, spec=120)
-    f.stroke(np.array([(cx - s, cy - s), (cx + s, cy + s)]), 0.05, 0.05, color=C_WHITE, spec=120)
+def _x_eye_w(f, cx, cy, s=0.14):
+    f.stroke(np.array([(cx - s, cy + s), (cx + s, cy - s)]), 0.08, 0.08, color=C_WHITE, spec=120)
+    f.stroke(np.array([(cx - s, cy - s), (cx + s, cy + s)]), 0.08, 0.08, color=C_WHITE, spec=120)
 
 
-def _squeeze_eye_w(f, cx, cy, sgn, s=0.1):
-    tip = (cx - sgn * s * 0.7, cy)
-    f.stroke(np.array([(cx + sgn * s, cy + s * 0.7), tip, (cx + sgn * s, cy - s * 0.6)]), 0.04, 0.04, wmid=0.06,
+def _squeeze_eye_w(f, cx, cy, sgn, s=0.17):
+    tip = (cx - sgn * s * 0.75, cy)
+    f.stroke(np.array([(cx + sgn * s, cy + s * 0.72), tip, (cx + sgn * s, cy - s * 0.62)]), 0.06, 0.06, wmid=0.1,
              color=C_WHITE, spec=120)
 
 
 def paint_goblin_face(expr):
+    """v0.9 style: big white eyes peeking out of the mask, a sly lopsided grin
+    with a gold tooth (A1's face parts in tools/render_characters.py)."""
     f = rc.FaceCanvas()
-    le, re = (-0.36, 0.36), (0.36, 0.38)
-    waggle = 0.08 if expr == "smug_b" else 0.0
+    le, re = rc.LE, rc.RE
+    wag = 0.08 if expr == "smug_b" else 0.0
     if expr in ("smug", "smug_b"):
+        rc.cheeks(f, amount=150)
+        _mask_band(f)
+        # Sly: lids half down, pupils glancing at the loot.
+        rc.eye(f, le, 0.24, 0.28, look=(0.7, -0.2), pupil=0.56, upper=(0.3, 0.05, 0.0), lid_w=0.11)
+        rc.eye(f, re, 0.23, 0.28, look=(0.7, -0.2), pupil=0.56, upper=(0.0 - wag, 0.3 - wag, 0.0), lid_w=0.11)
         # Mischievous brows over the mask: one cocked way up.
-        rc._brow(f, rc.bez((-0.6, 0.66), (-0.48, 0.78), (-0.3, 0.8), (-0.12, 0.72)), 0.085)
-        rc._brow(f, rc.bez((0.12, 0.72 + waggle), (0.26, 0.9 + waggle * 1.5), (0.46, 0.9 + waggle * 1.5), (0.62, 0.7 + waggle)), 0.09)
-        _mask_band(f)
-        _sneaky_eye(f, le[0], le[1], 0.17, 0.12, look=0.6)
-        _sneaky_eye(f, re[0], re[1], 0.17, 0.13, look=0.64, lid=0.26)
-        rc._crescent_grin(f, (-0.66, 0.0), (0.74, 0.1), -0.14, -0.78, n_teeth=10, gold=(0.56, 0.66))
-        rc._cheek_creases(f, (-0.66, 0.0), (0.74, 0.1))
-        rc._chin(f, -0.82)
-        f.blush_spot((-0.6, -0.06), 0.15, 0.1, 140)
-        f.blush_spot((0.64, 0.0), 0.13, 0.1, 140)
+        rc.brow(f, (-0.14, 0.7), (-0.68, 0.76), arch=0.04, w=0.15)
+        rc.brow(f, (0.14, 0.76 + wag), (0.7, 0.9 + wag * 1.5), arch=0.1, w=0.15)
+        rc.smirk(f, (0.08, -0.44), 0.58, lift=0.15 + wag * 0.3, open_=0.18, teeth=0.6, n_teeth=5, gold=3, lw=0.055)
     elif expr == "laugh":
-        rc._brow(f, rc.bez((-0.6, 0.7), (-0.46, 0.84), (-0.3, 0.86), (-0.12, 0.76)), 0.085)
-        rc._brow(f, rc.bez((0.12, 0.76), (0.3, 0.88), (0.46, 0.86), (0.62, 0.72)), 0.085)
+        rc.cheeks(f, amount=220)
         _mask_band(f)
-        _arc_eye(f, le[0], le[1], 0.14)
-        _arc_eye(f, re[0], re[1], 0.14)
-        rc._yell_mouth(f, sharp=False, wide=1.05)
-        # a gold tooth in the upper row
-        f.poly(np.array([(0.18, 0.09), (0.3, 0.1), (0.29, -0.03), (0.19, -0.04)]), rc.C_GOLD, spec=255)
-        f.blush_spot((-0.6, -0.04), 0.2, 0.14, 220)
-        f.blush_spot((0.64, 0.02), 0.18, 0.14, 220)
+        _arc_eye(f, le[0], le[1] - 0.02)
+        _arc_eye(f, re[0], re[1] - 0.02, 0.18)
+        rc.brow(f, (-0.16, 0.72), (-0.66, 0.8), arch=0.08, w=0.14)
+        rc.brow(f, (0.16, 0.74), (0.68, 0.82), arch=0.08, w=0.14)
+        rc.laugh(f, (0.05, -0.42), 0.62, 0.46, lw=0.055, gold=2)
         # tears of joy
-        for x, s in ((-0.62, -1), (0.62, 1)):
-            f.dot((x, 0.12), 0.05, rc.C_SWEAT, spec=255, ry=0.07)
+        for x in (-0.86, 0.86):
+            f.dot((x, -0.08), 0.05, rc.C_SWEAT, spec=255, ry=0.07)
     elif expr == "pain":
-        rc._brow(f, rc.bez((-0.6, 0.62), (-0.44, 0.66), (-0.26, 0.76), (-0.1, 0.86)), 0.085)
-        rc._brow(f, rc.bez((0.1, 0.86), (0.26, 0.76), (0.44, 0.68), (0.6, 0.64)), 0.085)
         _mask_band(f)
         _squeeze_eye_w(f, le[0], le[1], -1)
-        _squeeze_eye_w(f, re[0], re[1], 1)
-        rc._grimace(f)
-        rc._sweat(f, -0.74, 0.74)
+        _squeeze_eye_w(f, re[0], re[1], 1, 0.15)
+        rc.brow(f, (-0.12, 0.82), (-0.66, 0.62), arch=0.03, w=0.14)
+        rc.brow(f, (0.12, 0.84), (0.68, 0.64), arch=0.03, w=0.14)
+        rc.o_mouth(f, (0.05, -0.46), 0.15, 0.19, lw=0.055)
+        rc._sweat(f, -0.86, 0.78)
     elif expr == "ko":
         _mask_band(f)
         _x_eye_w(f, le[0], le[1])
-        _x_eye_w(f, re[0], re[1])
-        rc._ko_mouth(f)
+        _x_eye_w(f, re[0], re[1], 0.12)
+        rc.wavy_mouth(f, (0.05, -0.44), 0.5, amp=0.04, lw=0.065)
     else:  # roll
         _mask_band(f)
         _squeeze_eye_w(f, le[0], le[1], -1)
-        _squeeze_eye_w(f, re[0], re[1], 1)
-        rc._crescent_grin(f, (-0.6, 0.0), (0.66, 0.08), -0.14, -0.66, n_teeth=9, gold=(0.56, 0.66))
+        _squeeze_eye_w(f, re[0], re[1], 1, 0.15)
+        rc.brow(f, (-0.12, 0.66), (-0.66, 0.74), arch=0.0, w=0.14)
+        rc.brow(f, (0.12, 0.68), (0.68, 0.76), arch=0.0, w=0.14)
+        rc.smirk(f, (0.06, -0.42), 0.54, lift=0.1, open_=0.14, teeth=0.75, n_teeth=5, gold=3, lw=0.055)
     return f.finish()
 
 
@@ -177,9 +164,9 @@ rc.paint_face = _paint_face
 _orig_make_pose = rc.make_pose
 
 
-def _goblin_pose(name, boss=False):
+def _goblin_pose(name, boss=False, villager=False):
     """Sneaky thief poses on top of the shared rig."""
-    p = _orig_make_pose(name, boss)
+    p = _orig_make_pose(name, boss, villager)
     arm = rc._arm
     if name in ("idle_a", "idle_b"):
         # Hunched, rubbing his hands: "hehehe".
@@ -842,14 +829,18 @@ def _medal_icons():
         for x, y, r in ((150, 120, 30), (300, 90, 26), (390, 170, 24)):
             d.ellipse([x - r, y - r, x + r, y + r], fill=200)
         d.rounded_rectangle([110, 206, 402, 470], radius=90, fill=225)        # face
-        d.rounded_rectangle([100, 236, 412, 312], radius=36, fill=80)         # bandit mask
-        d.ellipse([160, 252, 230, 296], fill=255)
-        d.ellipse([282, 252, 352, 296], fill=255)
-        d.ellipse([196, 262, 222, 288], fill=60)
-        d.ellipse([318, 262, 344, 288], fill=60)
-        d.chord([150, 300, 362, 440], 0, 180, fill=0)                        # grin
-        d.chord([166, 300, 346, 410], 0, 180, fill=255)
-        d.rectangle([272, 352, 300, 386], fill=170)                           # gold tooth
+        d.rounded_rectangle([96, 226, 416, 330], radius=44, fill=80)          # bandit mask
+        for x0 in (142, 274):                                                 # big eyes + shine
+            d.ellipse([x0, 236, x0 + 96, 320], fill=255)
+            d.ellipse([x0 + 40, 258, x0 + 86, 310], fill=30)
+            d.ellipse([x0 + 46, 264, x0 + 62, 280], fill=255)
+        d.rectangle([142, 236, 238, 262], fill=80)                            # sly lids
+        d.rectangle([274, 236, 370, 256], fill=80)
+        d.line([(146, 212), (236, 222)], fill=30, width=24)                   # brows, one cocked
+        d.line([(278, 214), (366, 186)], fill=30, width=24)
+        d.polygon([(186, 372), (352, 344), (326, 414), (232, 422)], fill=0)   # lopsided grin
+        d.polygon([(196, 374), (344, 350), (338, 372), (202, 392)], fill=255)
+        d.polygon([(292, 358), (320, 354), (318, 378), (292, 382)], fill=170)  # gold tooth
 
     def icon_target(d):
         for i, v in enumerate((255, 120, 255, 120, 255)):

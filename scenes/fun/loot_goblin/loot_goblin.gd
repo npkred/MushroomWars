@@ -36,7 +36,7 @@ var _sparkle: float = 0.0
 var _after: float = 0.0
 var _taunt: float = 4.0
 
-const TAUNTS: Array[String] = ["HEHEHE", "CATCH ME!", "TOO SLOW!", "MY COINS!", "NYAH NYAH", "LOL"]
+const TAUNTS: Array[String] = ["HEHEHE", "CATCH ME!", "TOO SLOW!", "MY COINS!", "NYAH NYAH", "MINE NOW!"]
 
 
 func _ready() -> void:
@@ -242,8 +242,8 @@ func escape() -> void:
 	collision_layer = 0
 	look.force_pose(CharacterLook.Pose.WINDUP, 2.0)
 	Events.sfx_cue.emit(&"goblin_laugh", global_position)
-	Fx.float_text(get_parent(), global_position + Vector2(0, 4), "LOL BYE!", Color(1.0, 0.86, 0.35))
-	Events.callout.emit(["LOL BYE!", "TOO SLOW!", "U MAD?"].pick_random(), &"troll")
+	Fx.float_text(get_parent(), global_position + Vector2(0, 4), "SO LONG!", Color(1.0, 0.86, 0.35))
+	Events.callout.emit(["SO LONG!", "TOO SLOW!", "BYE-BYE!"].pick_random(), &"troll")
 	await Fx.node_timer(self, 1.0)
 	if not is_inside_tree():
 		return

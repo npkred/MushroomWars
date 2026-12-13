@@ -261,40 +261,35 @@ def _face(d, level=255):
 
 
 def icon_troll(d):
+    """'Faceplant' (medal id trolled; the icon id stays): a knocked-out mushroom face,
+    X eyes, a wobbly mouth with the tongue out and a bump on the head."""
     _face(d)
-    # big crescent grin (recessed) with teeth
-    grin, gd = _canvas()
-    gd.chord([90, 150, 422, 430], 10, 170, fill=255)
-    gd.ellipse([120, 100, 392, 330], fill=0)
-    g = np.array(grin) > 0
-    arr = np.array(d._image)
-    arr[g] = 80
-    teeth = np.zeros_like(g)
-    yy, xx = np.mgrid[0:M, 0:M]
-    for tx in range(120, 400, 34):
-        teeth |= (np.abs(xx - tx) < 13) & g & (yy < 380)
-    arr[teeth] = 210
-    d._image.paste(Image.fromarray(arr))
-    # squinting eyes + arched brows (grooves)
-    d.arc([110, 150, 220, 230], 200, 340, fill=0, width=16)
-    d.arc([292, 150, 402, 230], 200, 340, fill=0, width=16)
-    d.arc([96, 70, 236, 180], 210, 320, fill=0, width=14)
-    d.arc([276, 70, 416, 180], 220, 330, fill=0, width=14)
-    d.arc([60, 230, 160, 330], 120, 200, fill=0, width=10)
-    d.arc([352, 230, 452, 330], 340, 60, fill=0, width=10)
+    for cx in (178, 334):                                        # X eyes
+        d.line([(cx - 44, 166), (cx + 44, 254)], fill=0, width=30)
+        d.line([(cx - 44, 254), (cx + 44, 166)], fill=0, width=30)
+    pts = [(150 + k * 5.3, 350 + 16 * math.sin(k / 40 * math.pi * 3)) for k in range(41)]
+    d.line(pts, fill=0, width=20, joint="curve")                 # wobbly mouth
+    d.chord([262, 330, 336, 430], 0, 180, fill=150)               # tongue
+    d.line([(299, 352), (299, 400)], fill=90, width=8)
+    d.ellipse([300, 10, 420, 110], fill=235)                     # bump
+    d.ellipse([330, 30, 370, 64], fill=255)
 
 
 def icon_rage(d):
-    _face(d)
-    d.line([(110, 140), (220, 200)], fill=0, width=22)
-    d.line([(402, 140), (292, 200)], fill=0, width=22)
-    d.ellipse([140, 200, 200, 250], fill=150)
-    d.ellipse([312, 200, 372, 250], fill=150)
-    d.rounded_rectangle([130, 290, 382, 420], radius=50, fill=70)
-    for tx in range(160, 360, 40):
-        d.rectangle([tx, 296, tx + 28, 330], fill=215)
-    d.arc([60, 30, 180, 120], 180, 300, fill=0, width=10)  # vein
-    d.arc([380, 330, 460, 420], 280, 400, fill=0, width=10)
+    """'Seeing Stars' (medal id u_mad; the icon id stays): a dizzy face, spiral eyes,
+    little stars circling the head."""
+    _face(d, 225)
+    for cx, cy in ((178, 220), (334, 220)):                      # spiral eyes
+        pts = []
+        for k in range(90):
+            a = k / 89 * 2.3 * 2 * math.pi
+            r = 6 + 54 * k / 89
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+        d.line(pts, fill=0, width=14, joint="curve")
+    d.ellipse([222, 320, 290, 400], fill=60)                     # little "o" mouth
+    d.ellipse([238, 336, 274, 384], fill=140)
+    for x, y, r in ((90, 70, 52), (256, 28, 40), (422, 70, 52)):  # circling stars
+        d.polygon(_star_points(5, r, r * 0.45, x, y + r * 0.2), fill=255)
 
 
 def icon_door(d):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the v0.7 night RAIDERS (blue rage-comic mushrooms with gear).
+"""Render the v0.7 night RAIDERS (angry blue mushrooms with gear).
 
     python3 tools/render_raiders.py                      # every sheet + props
     python3 tools/render_raiders.py --only raider_grunt  # one sheet
@@ -16,9 +16,10 @@ ray marcher) and adds GEAR to it as extra SDF parts with their own materials:
   raider_shield  crested helmet + big round shield            (blocks bullets)
   raider_shield_broken  the same raider after his shield broke (bare fists)
 
-Faces are original rage-comic grins painted with A1's brushes (never the
-Trollface): brute (unibrow + gap-toothed grin), sniper (smirk + stitched
-scar), maniac (mismatched wild eyes + huge grin), stoic (scarred squint).
+Faces use A1's v0.9 face parts (our own cartoon style: angry brows, gritted
+teeth): brute (unibrow + gap-toothed grimace + stubble), sniper (squint +
+stitched scar), maniac (mismatched wild eyes + wide teeth), stoic (flat heavy
+brows + scar over the eye).
 
 Output (2x art, shown at scale 0.5 x CharacterLook.display_scale in Godot):
   assets/sprites/characters/hd/raider_{grunt,gunner,bomber,shield,shield_broken}.png
@@ -334,7 +335,7 @@ class RaiderModel(rc.Model):
         head = self.head
         rx, ry, rz = self.head_r
         lenses = []
-        for fu, fv in ((-0.36, 0.33), (0.34, 0.35)):
+        for fu, fv in (rc.LE, rc.RE):
             lon = fu * rc.FACE_SPAN
             y = fv * ry * rc.FACE_V_SCALE
             lat = math.asin(max(-0.95, min(0.95, y / ry)))
@@ -501,74 +502,107 @@ class GearOnlyModel(RaiderModel):
 
 
 # =============================================================================
-# Faces (original rage-comic grins; rage/pain/ko reuse A1's generic ones)
+# Faces (v0.9 style, A1's face parts): every raider has angry brows and gritted
+# teeth. brute = unibrow + gap-toothed grimace + stubble, sniper = squint + scar
+# (under his goggles), maniac = mismatched wild eyes + wide teeth, stoic = flat
+# heavy brows + scar over the eye. pain / ko reuse A1's shared expressions.
 # =============================================================================
 
 _face_cache = {}
-RAGE_BASE = {"brute": "evil", "sniper": "minion", "maniac": "goofy", "stoic": "evil"}
+PAIN_BASE = {"brute": "minion", "sniper": "minion", "maniac": "goofy", "stoic": "hero"}
+C_SCAR = (150, 58, 60, 255)
 
 
 def _stubble(f, seed=5):
     rng = np.random.default_rng(seed)
-    for _ in range(38):
-        a = rng.uniform(-2.6, -0.5)
-        r = rng.uniform(0.6, 0.86)
-        f.dot((math.cos(a) * r * 0.75, math.sin(a) * r * 0.95 - 0.05), 0.011, rc.C_INK)
+    for _ in range(46):
+        a = rng.uniform(-2.7, -0.45)
+        r = rng.uniform(0.7, 0.95)
+        f.dot((math.cos(a) * r * 0.8, math.sin(a) * r * 0.9 - 0.12), 0.016, (92, 72, 70, 255), spec=40)
+
+
+def _scar_cheek(f):
+    scar = rc.bez((-0.86, 0.02), (-0.78, -0.12), (-0.7, -0.26), (-0.62, -0.42))
+    f.stroke(scar, 0.04, 0.03, color=C_SCAR)
+    for t in (8, 20, 32, 44):
+        p = scar[t]
+        f.stroke(np.array([p + (-0.06, -0.025), p + (0.06, 0.025)]), 0.024, 0.024)
+
+
+def _scar_eye(f):
+    x, y = rc.RE
+    f.stroke(np.array([(x - 0.1, y + 0.56), (x + 0.0, y + 0.2), (x + 0.08, y - 0.3)]), 0.045, 0.03, color=C_SCAR)
+
+
+def _unibrow(f, wag=0.0, drop=0.0):
+    """One heavy brow, dipping hard over the nose."""
+    pts = np.concatenate([rc.bez((-0.74, 0.74 + wag), (-0.46, 0.66 + wag * 0.6), (-0.2, 0.5 - drop), (0.0, 0.44 - drop)),
+                          rc.bez((0.0, 0.44 - drop), (0.2, 0.5 - drop), (0.46, 0.7 + wag), (0.74, 0.8 + wag * 1.5))[1:]])
+    f.stroke(pts, 0.13, 0.13, wmid=0.2)
+
+
+def _accessories(f, style):
+    if style == "brute":
+        _stubble(f)
+    elif style == "sniper":
+        _scar_cheek(f)
+    elif style == "stoic":
+        _scar_eye(f)
 
 
 def paint_raider_face(style, expr):
-    if expr in ("rage", "pain", "ko"):
-        return rc.paint_face(RAGE_BASE[style], expr)
     f = rc.FaceCanvas()
-    waggle = 0.07 if expr == "smug_b" else 0.0
-    le, re = (-0.36, 0.33), (0.34, 0.35)
+    LE, RE = rc.LE, rc.RE
+    if expr in ("pain", "ko"):
+        rc._common(f, PAIN_BASE[style], expr)
+        _accessories(f, style)
+        return f.finish()
+    wag = 0.08 if expr == "smug_b" else 0.0
+    rage = expr == "rage"
     if style == "brute":
-        rc._eye_squint(f, le[0], le[1] - 0.02, 0.13, 0.06, look=(0.5, 0.2), pupil=0.042, lid_w=0.085)
-        rc._eye_squint(f, re[0], re[1] - 0.02, 0.13, 0.065, look=(0.55, 0.2), pupil=0.042, lid_w=0.085)
-        # One heavy unibrow, dipping angrily over the nose.
-        rc._brow(f, rc.bez((-0.64, 0.6 + waggle), (-0.3, 0.5 + waggle * 0.5), (0.05, 0.4), (0.3, 0.5)), 0.13)
-        rc._brow(f, rc.bez((0.05, 0.41), (0.3, 0.5), (0.48, 0.6 + waggle * 1.5), (0.64, 0.64 + waggle * 1.5)), 0.13)
-        rc._crescent_grin(f, (-0.7, 0.04), (0.74, 0.14), -0.1, -0.82, n_teeth=8, gap=(0.32, 0.43))
-        rc._cheek_creases(f, (-0.7, 0.04), (0.74, 0.14))
-        rc._nose(f, y=0.15, w=0.055)
-        rc._chin(f, -0.82, 0.045)
-        _stubble(f)
+        rc.cheeks(f, amount=150 if not rage else 230)
+        if rage:
+            rc._angry_eyes(f, size=0.92, pupil=0.5)
+        else:
+            rc.eye(f, LE, 0.22, 0.26, look=(0.5, 0.0), pupil=0.5, upper=(0.4, 0.0, 0.0), lid_w=0.12)
+            rc.eye(f, RE, 0.21, 0.26, look=(0.5, 0.0), pupil=0.5, upper=(0.0, 0.4, 0.0), lid_w=0.12)
+        _unibrow(f, wag, drop=0.06 if rage else 0.0)
+        if rage:
+            rc.yell(f, (0.05, -0.46), 0.58, 0.42, lw=0.055, n_teeth=5)
+            rc._vein(f)
+        else:
+            rc.gritted(f, (0.05, -0.44), 0.56, 0.24, curve=-0.04, n_teeth=5, lw=0.055, gap=2)
     elif style == "sniper":
-        rc._eye_squint(f, le[0], le[1], 0.15, 0.06, look=(0.5, 0.2), pupil=0.045, lid_w=0.08)
-        rc._eye_squint(f, re[0], re[1], 0.15, 0.07, look=(0.5, 0.2), pupil=0.045, lid_w=0.08)
-        rc._brow(f, rc.bez((-0.6, 0.56), (-0.46, 0.6), (-0.3, 0.58), (-0.12, 0.52)), 0.09)
-        rc._brow(f, rc.bez((0.12, 0.6 + waggle), (0.26, 0.82 + waggle * 1.5), (0.46, 0.84 + waggle * 1.5), (0.6, 0.66)), 0.09)
-        rc._crescent_grin(f, (-0.46, -0.08), (0.76, 0.2), -0.16, -0.66, teeth="sharp", n_teeth=7)
-        rc._cheek_creases(f, (-0.46, -0.08), (0.76, 0.2), w=0.04, lift=1.2)
-        rc._nose(f, y=0.13)
-        # Stitched scar across the left cheek.
-        scar = rc.bez((-0.74, 0.16), (-0.64, 0.02), (-0.56, -0.14), (-0.5, -0.3))
-        f.stroke(scar, 0.03, 0.02, color=(120, 40, 44, 255))
-        for t in (8, 20, 32, 44):
-            p = scar[t]
-            f.stroke(np.array([p + (-0.05, -0.02), p + (0.05, 0.02)]), 0.02, 0.02)
+        rc.eye(f, LE, 0.24, 0.26, look=(0.6, 0.0), pupil=0.5, upper=(0.25, -0.05, 0.0), lid_w=0.12)
+        rc.eye(f, RE, 0.24, 0.3, look=(0.6, 0.0), pupil=0.5, upper=(0.0, 0.3, 0.0), lid_w=0.12)
+        rc._angry_brows(f, w=0.15, drop=0.04 if rage else -0.04 - wag)
+        if rage:
+            rc.yell(f, (0.06, -0.46), 0.52, 0.38, lw=0.055)
+        else:
+            rc.smirk(f, (0.07, -0.44), 0.5, lift=0.12, open_=0.14, teeth=0.75, n_teeth=4, lw=0.055, dimple=False)
     elif style == "maniac":
-        rc._round_eye(f, le[0] - 0.02, le[1] + 0.03, 0.17, 0.19, look=(0.15, 0.05), pupil=0.035)
-        rc._round_eye(f, re[0] + 0.02, re[1] + 0.01, 0.12, 0.12, look=(0.5, 0.45), pupil=0.03)
-        rc._brow(f, rc.bez((-0.6, 0.66 + waggle), (-0.5, 0.8 + waggle), (-0.3, 0.82 + waggle), (-0.16, 0.72 + waggle)), 0.07)
-        rc._brow(f, rc.bez((0.16, 0.6), (0.28, 0.66 + waggle), (0.42, 0.64 + waggle), (0.56, 0.54)), 0.08)
-        rc._crescent_grin(f, (-0.76, 0.1), (0.8, 0.2), -0.1, -0.88, n_teeth=11, gap=(0.6, 0.67))
-        rc._cheek_creases(f, (-0.76, 0.1), (0.8, 0.2), w=0.04, lift=1.3)
-        rc._nose(f, y=0.16)
-        f.blush_spot((-0.62, 0.0), 0.16, 0.1, 170)
-        f.blush_spot((0.64, 0.06), 0.14, 0.1, 170)
-        rc._sweat(f, x=0.72, y=0.66)
+        rc.cheeks(f, amount=190)
+        rc.eye(f, (LE[0] - 0.02, LE[1] + 0.04), 0.3, 0.37, look=(0.1, 0.05), pupil=0.32)
+        rc.eye(f, (RE[0] + 0.02, RE[1] + 0.0), 0.2, 0.22, look=(0.5, 0.45), pupil=0.34)
+        rc.brow(f, (-0.14, 0.62 + wag), (-0.7, 0.9 + wag), arch=0.06, w=0.14)
+        rc.brow(f, (0.12, 0.44), (0.64, 0.6 + wag), arch=-0.02, w=0.15)
+        if rage:
+            rc.yell(f, (0.05, -0.46), 0.62, 0.44, lw=0.055, n_teeth=6)
+        else:
+            rc.gritted(f, (0.05, -0.44), 0.66, 0.26, curve=0.05, n_teeth=6, lw=0.055)
+        rc._sweat(f, 0.82, 0.64)
     elif style == "stoic":
-        rc._eye_squint(f, le[0], le[1], 0.15, 0.05, look=(0.55, 0.1), lid_drop=0.025, pupil=0.04, lid_w=0.095)
-        rc._eye_squint(f, re[0], re[1], 0.15, 0.055, look=(0.55, 0.1), lid_drop=0.025, pupil=0.04, lid_w=0.095)
-        rc._brow(f, rc.bez((-0.62, 0.5), (-0.46, 0.5), (-0.3, 0.46), (-0.1, 0.42)), 0.11)
-        rc._brow(f, rc.bez((0.1, 0.44), (0.28, 0.5 + waggle), (0.46, 0.52 + waggle), (0.62, 0.52)), 0.11)
-        # Scar over the right eye.
-        f.stroke(np.array([(0.24, 0.66), (0.33, 0.42), (0.4, 0.16)]), 0.035, 0.02, color=(120, 40, 44, 255))
-        rc._crescent_grin(f, (-0.6, 0.02), (0.68, 0.12), -0.14, -0.62, n_teeth=9, bite=0.5)
-        rc._cheek_creases(f, (-0.6, 0.02), (0.68, 0.12), w=0.045)
-        rc._nose(f, y=0.14, w=0.05)
-        rc._chin(f, -0.72, 0.045)
+        rc.eye(f, LE, 0.24, 0.24, look=(0.55, 0.0), pupil=0.55, upper=(0.15, 0.0, 0.0), lid_w=0.13)
+        rc.eye(f, RE, 0.23, 0.24, look=(0.55, 0.0), pupil=0.55, upper=(0.0, 0.15, 0.0), lid_w=0.13)
+        if rage:
+            rc._angry_brows(f, w=0.18, drop=0.06)
+            rc.gritted(f, (0.05, -0.44), 0.56, 0.28, curve=-0.05, n_teeth=5, lw=0.055)
+            rc._vein(f)
+        else:
+            rc.brow(f, (-0.12, 0.42), (-0.7, 0.5), arch=0.0, w=0.18)
+            rc.brow(f, (0.12, 0.44 + wag * 0.4), (0.72, 0.52 + wag), arch=0.0, w=0.18)
+            rc.gritted(f, (0.05, -0.44), 0.46, 0.18, curve=0.0, n_teeth=4, lw=0.055)
+    _accessories(f, style)
     return f.finish()
 
 

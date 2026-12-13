@@ -5,7 +5,7 @@ Pre-rendered "3D" look like the rest of v0.6: analytic shapes (ellipsoids,
 spheres, lathed stems) with real normals, lit by the shared key light (upper
 left, a bit in front), a cool sky fill, a subtle back-right rim, Blinn specular,
 ambient occlusion, procedural surface texture (cap pores, stem fibres), a thin
-near-black outline and bold black rage-comic faces on the stems.
+near-black outline and cartoon faces on the stems (the v0.9 character style).
 
 Drawn at 2x (shown at scale 0.5 in game), supersampled 3x for clean edges.
 Deterministic (fixed seeds). Run:  python3 tools/render_mayhem.py
@@ -131,7 +131,8 @@ def stem_albedo(cv, u, t, base, seed):
 
 
 def draw_face(img, cx, cy, scale, mood):
-    """Bold ink rage-comic face, drawn on a supersampled layer (coords in 2x px)."""
+    """v0.9 cartoon face (same style as the characters: big white eyes with a pupil
+    and a shine, thick brows, a small mouth), on a supersampled layer (2x px coords)."""
     s = SS * 4
     W, H = img.size
     layer = Image.new("RGBA", (W * s // SS, H * s // SS), (0, 0, 0, 0))
@@ -141,33 +142,69 @@ def draw_face(img, cx, cy, scale, mood):
     def P(x, y):
         return ((cx + x * scale) * s // SS, (cy + y * scale) * s // SS)
 
-    lw = max(2, int(2.6 * k))
+    def box(x0, y0, x1, y1):
+        (a, b), (c, e) = P(x0, y0), P(x1, y1)
+        return [a, b, c, e]
+
+    lw = max(2, int(1.7 * k))
     ink = INK + (255,)
-    if mood in ("rage", "smug", "happy"):
+    clear = (0, 0, 0, 0)
+    white = (253, 250, 242, 255)
+    mouth_c = (110, 26, 30, 255)
+    tongue_c = (236, 110, 120, 255)
+    if mood not in ("rage", "smug", "happy"):
+        return
+    # Eyes: white, ink rim, a big pupil glancing right, a shine.
+    look = 1.2 if mood != "smug" else 1.8
+    for ex in (-7.0, 7.0):
+        ey = -6.0
+        eye_l = Image.new("RGBA", layer.size, clear)
+        de = ImageDraw.Draw(eye_l)
+        de.ellipse(box(ex - 5.6, ey - 6.6, ex + 5.6, ey + 6.6), fill=ink)
+        de.ellipse(box(ex - 4.2, ey - 5.2, ex + 4.2, ey + 5.2), fill=white)
+        px, py = ex + look, ey + (0.6 if mood != "happy" else -0.4)
+        de.ellipse(box(px - 2.9, py - 3.2, px + 2.9, py + 3.2), fill=(24, 15, 12, 255))
+        de.ellipse(box(px - 2.1, py - 2.4, px - 0.5, py - 0.8), fill=(255, 255, 255, 255))
+        # Lids: cut the top of the eye off (angry: slanting down to the nose; smug: flat and heavy).
         if mood == "rage":
-            d.line([P(-13, -12), P(-3, -7)], fill=ink, width=lw + 2)
-            d.line([P(13, -12), P(3, -7)], fill=ink, width=lw + 2)
-            d.line([P(-11, -5), P(-4, -4)], fill=ink, width=lw)
-            d.line([P(11, -5), P(4, -4)], fill=ink, width=lw)
+            inner = 1.0 if ex < 0 else -1.0
+            lid = [P(ex - 7 * inner, ey - 8), P(ex - 7 * inner, ey - 4.5), P(ex + 7 * inner, ey - 0.5), P(ex + 7 * inner, ey - 8)]
+            de.polygon(lid, fill=clear)
+            de.line([P(ex - 5.4 * inner, ey - 4.3), P(ex + 5.4 * inner, ey - 0.8)], fill=ink, width=lw + 1)
         elif mood == "smug":
-            d.arc([P(-15, -16), P(-3, -6)], 200, 330, fill=ink, width=lw)
-            d.arc([P(3, -16), P(15, -6)], 210, 340, fill=ink, width=lw)
-            d.arc([P(-12, -8), P(-4, -2)], 200, 340, fill=ink, width=lw)
-            d.arc([P(4, -8), P(12, -2)], 200, 340, fill=ink, width=lw)
-        else:
-            d.arc([P(-12, -9), P(-4, -3)], 190, 350, fill=ink, width=lw)
-            d.arc([P(4, -9), P(12, -3)], 190, 350, fill=ink, width=lw)
-        # Huge crescent grin full of teeth.
-        top, bot = (-1, 13) if mood != "rage" else (-1, 15)
-        d.chord([P(-15, top - 6), P(15, bot)], 10, 170, fill=ink)
-        d.chord([P(-12, top - 3), P(12, bot - 4)], 15, 165, fill=(250, 246, 235, 255))
-        for i in range(-3, 4):
-            x = i * 3.4
-            d.line([P(x, top + 1), P(x * 0.9, bot - 4)], fill=ink, width=max(1, lw // 2))
-        d.line([P(-12, top + 5.5), P(12, top + 5.5)], fill=ink, width=max(1, lw // 2))
-        # Cheek creases.
-        d.arc([P(-20, -4), P(-10, 10)], 120, 220, fill=ink, width=max(1, lw - 1))
-        d.arc([P(10, -4), P(20, 10)], 320, 60, fill=ink, width=max(1, lw - 1))
+            de.rectangle(box(ex - 7, ey - 8, ex + 7, ey - 1.2), fill=clear)
+            de.line([P(ex - 5.6, ey - 1.2), P(ex + 5.6, ey - 1.2)], fill=ink, width=lw + 1)
+        layer.alpha_composite(eye_l)
+    # Brows.
+    bw = lw + max(1, lw // 2)
+    if mood == "rage":
+        d.line([P(-14, -15), P(-2.5, -9.5)], fill=ink, width=bw + 1)
+        d.line([P(14, -15), P(2.5, -9.5)], fill=ink, width=bw + 1)
+    elif mood == "smug":
+        d.line([P(-13, -11), P(-2.5, -10)], fill=ink, width=bw)
+        d.arc(box(2, -20, 15, -9), 200, 340, fill=ink, width=bw)
+    else:
+        d.arc(box(-14, -19, -1, -11), 200, 340, fill=ink, width=bw)
+        d.arc(box(1, -19, 14, -11), 200, 340, fill=ink, width=bw)
+    # Mouth.
+    if mood == "rage":
+        d.rounded_rectangle(box(-7.5, 4, 8.5, 11), radius=int(2.6 * k), fill=ink)
+        d.rounded_rectangle(box(-6.2, 5.2, 7.2, 9.8), radius=int(1.8 * k), fill=white)
+        d.line([P(-6, 7.5), P(7, 7.5)], fill=ink, width=max(1, lw // 2))
+        for x in (-3.4, -0.2, 3.0):
+            d.line([P(x, 5.4), P(x, 9.6)], fill=ink, width=max(1, lw // 2))
+    elif mood == "smug":
+        pts = [P(-6, 6.5), P(-1, 8.2), P(4, 7.4), P(8.5, 3.8)]
+        d.line(pts, fill=ink, width=lw + 1, joint="curve")
+        d.line([P(8.5, 3.8), P(10, 2.6)], fill=ink, width=max(1, lw - 1))
+    else:
+        d.chord(box(-7, 0.5, 8, 14), 0, 180, fill=ink)
+        d.chord(box(-5.6, 1.8, 6.6, 12.6), 0, 180, fill=mouth_c)
+        d.ellipse(box(-2.6, 7.8, 4.6, 12.4), fill=tongue_c)
+        d.rectangle(box(-5.4, 7.0, 6.4, 7.0 + 2.2), fill=white)
+    # Rosy cheeks.
+    for x in (-12.5, 12.5):
+        d.ellipse(box(x - 3.2, 1, x + 3.2, 4.6), fill=(238, 94, 82, 90))
     layer = layer.resize(img.size, Image.LANCZOS)
     img.alpha_composite(layer)
 

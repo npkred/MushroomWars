@@ -1,7 +1,7 @@
 class_name CharacterLook
 extends Node
 ## Gives a mushroom character its pre-rendered look (v0.6): picks the sprite
-## sheet frame, and with it the troll face, by POLLING the parent character every
+## sheet frame, and with it the face (expression), by POLLING the parent character every
 ## physics frame. Character scripts need no changes.
 ##
 ## Add as a child of the character (next to its Sprite2D and HealthComponent).
@@ -25,8 +25,9 @@ enum Pose { IDLE, WALK, WINDUP, STRIKE, HURT, KO, ROLL }
 
 const SHEET_DIR := "res://assets/sprites/characters/hd/"
 ## Characters with a sheet. "boss_mega_blue" is the 2.2x blood-moon boss (B3).
+## "buddy" (v0.9) is co-op player 2: the hero's body, a yellow-orange cap, his own face.
 const CHARACTERS: Array[StringName] = [&"player", &"neighbor", &"helper_red", &"helper_blue",
-	&"shopkeeper", &"boss_mega_blue"]
+	&"shopkeeper", &"boss_mega_blue", &"buddy"]
 const BOSS := &"boss_mega_blue"
 ## Frame size and feet (anchor) inside a frame, in sheet pixels (2x).
 const FRAME_SIZE := Vector2(160, 144)
@@ -56,7 +57,7 @@ const ROLL_PIVOT_ROW := 68.0
 const PLAYER_ROLL_OFFSET := 32.0
 
 ## Which sheet. Empty = automatic: Player -> player, Neighbor -> neighbor,
-## Helper -> helper_red / helper_blue by its team.
+## Helper -> helper_red / helper_blue by its team, Buddy (co-op player 2) -> buddy.
 @export var character: StringName = &""
 ## The sprite to drive. Empty = the sibling "Sprite2D".
 @export var sprite: Sprite2D
@@ -187,6 +188,8 @@ func _resolve_character() -> StringName:
 			return &"neighbor"
 		&"Helper":
 			return &"helper_blue" if int(_body.get("team")) == GameConfig.Team.BLUE else &"helper_red"
+		&"Buddy":
+			return &"buddy"
 	return &"player"
 
 
