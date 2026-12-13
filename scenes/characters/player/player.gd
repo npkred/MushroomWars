@@ -31,6 +31,13 @@ extends CharacterBody2D
 ## in-world reload bar / lock-on marker are the GunCursor and GunOverlay children.
 ## API for other streams: refill_ammo(), get_ammo(id), is_reloading(),
 ## get_reload_progress(), reload(), select_slot(n), has_gun_out(), is_menu_open().
+##
+## v0.9 PAD (gamepad, via Controls): the right stick aims (twin-stick; is_stick_aiming())
+## with its own narrower aim assist (PAD_AIM_ASSIST_*), keeping the stick's direction
+## PAD_AIM_HOLD_SEC after you let go; the camera leans that way. LB = previous weapon
+## (RB = next, like Q). An analog trigger only attacks / dodges once per squeeze
+## (Controls.is_fresh_press()). Aim assist follows the settings option (Controls.aim_assist).
+## Interaction prompts name the button of the device in use (Controls.fill_prompt()).
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var health: HealthComponent = $HealthComponent
@@ -101,6 +108,10 @@ var _fire_buffer: float = 0.0
 var _trigger_block: bool = false
 var _menu_open: bool = false
 var _mouse_aim_left: float = 0.0
+## v0.9 PAD: right-stick aim (direction, how far the stick is pushed, time left to keep it).
+var _stick_dir: Vector2 = Vector2.RIGHT
+var _stick_amount: float = 0.0
+var _stick_aim_left: float = 0.0
 var _assist_target: Node2D = null
 ## Minigun barrels: 0 = still, 1 = spun up (fires).
 var _spin: float = 0.0
@@ -232,6 +243,9 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _knocked_out or GameState.is_game_over or frozen:
 		return
+	# v0.9 PAD: an analog trigger sends a stream of events while held; one press each squeeze.
+	if event is InputEventJoypadMotion and not Controls.is_fresh_press(event):
+		return
 	if event.is_action_pressed("attack"):
 		if _menu_open or (event is InputEventMouseButton and is_mouse_over_ui()):
 			return
@@ -242,6 +256,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		dodge()
 	elif event.is_action_pressed("switch_weapon"):
 		GameState.cycle_weapon()
+	elif InputMap.has_action(&"weapon_prev") and event.is_action_pressed(&"weapon_prev"):
+		cycle_weapon_back()
 	elif event.is_action_pressed("interact") and is_instance_valid(_current_interactable) and _busy <= 0.0:
 		_do_interact()
 	else:
@@ -454,7 +470,7 @@ func _update_interact_prompt() -> void:
 			best.set_highlighted(true)
 	var text := ""
 	if best and best.has_method("get_interact_prompt"):
-		text = best.get_interact_prompt()
+		text = Controls.fill_prompt(best.get_interact_prompt())
 	if text != _last_prompt:
 		_last_prompt = text
 		Events.interact_prompt_changed.emit(text)
@@ -644,6 +660,22 @@ func is_menu_open() -> bool:
 ## Aiming with the mouse (it moved or clicked in the last GUN_MOUSE_AIM_SEC).
 func is_mouse_aiming() -> bool:
 	return _mouse_aim_left > 0.0 and not _menu_open
+
+
+## v0.9 PAD: aiming with the right stick (or just let go of it: PAD_AIM_HOLD_SEC).
+func is_stick_aiming() -> bool:
+	return _stick_aim_left > 0.0 and not _menu_open
+
+
+## v0.9 PAD: the weapon before the one in hand (LB), in the same order Q / RB cycle.
+func cycle_weapon_back() -> void:
+	var owned: Array[StringName] = []
+	for data in WeaponCatalog.all():
+		if GameState.owns_weapon(data.id):
+			owned.append(data.id)
+	if owned.size() > 1:
+		var i := owned.find(GameState.equipped_weapon)
+		GameState.equip_weapon(owned[(i - 1 + owned.size()) % owned.size()])
 
 
 ## Where shots start visually: the gun pivot (bullet height above the feet).
@@ -841,6 +873,15 @@ func _tick_guns(delta: float) -> void:
 
 func _update_aim(input: Vector2, delta: float) -> void:
 	_mouse_aim_left = maxf(0.0, _mouse_aim_left - delta)
+	_stick_aim_left = maxf(0.0, _stick_aim_left - delta)
+	var stick := Controls.get_aim(1)
+	_stick_amount = stick.length()
+	if _stick_amount > 0.0:
+		# v0.9 PAD: the right stick wins over an old mouse aim.
+		_stick_dir = stick / _stick_amount
+		_stick_aim_left = GameConfig.PAD_AIM_HOLD_SEC
+		_mouse_aim_left = 0.0
+	var assist := aim_assist and Controls.aim_assist
 	if is_mouse_aiming():
 		var to := get_global_mouse_position() - get_aim_origin()
 		if to.length() > 4.0:
@@ -848,20 +889,27 @@ func _update_aim(input: Vector2, delta: float) -> void:
 		if absf(aim.x) > 0.05:
 			sprite.flip_h = aim.x < 0.0
 		_assist_target = null
+	elif is_stick_aiming():
+		aim = _stick_dir
+		if absf(aim.x) > 0.05:
+			sprite.flip_h = aim.x < 0.0
+		_assist_target = _find_assist_target(GameConfig.PAD_AIM_ASSIST_DEG, GameConfig.PAD_AIM_ASSIST_RANGE) \
+			if _gun and assist else null
 	else:
 		if input.length() > 0.1:
 			aim = input.normalized()
 			if absf(input.x) > 0.1:
 				sprite.flip_h = input.x < 0
-		_assist_target = _find_assist_target() if _gun and aim_assist else null
+		_assist_target = _find_assist_target() if _gun and assist else null
 	_aim_weapon()
 
 
 ## Keyboard aim assist: the best hittable target inside the cone around `aim`
-## (close and centred wins).
-func _find_assist_target() -> Node2D:
-	var reach := _gun.reach * GameConfig.GUN_AIM_ASSIST_RANGE
-	var cos_max := cos(deg_to_rad(GameConfig.GUN_AIM_ASSIST_DEG))
+## (close and centred wins). v0.9 PAD: the right stick passes its own cone and reach.
+func _find_assist_target(cone_deg: float = GameConfig.GUN_AIM_ASSIST_DEG,
+		range_mult: float = GameConfig.GUN_AIM_ASSIST_RANGE) -> Node2D:
+	var reach := _gun.reach * range_mult
+	var cos_max := cos(deg_to_rad(cone_deg))
 	var best: Node2D = null
 	var best_score := INF
 	for group in [&"enemy", Combat.ANY_TIME_GROUP]:
@@ -1066,6 +1114,8 @@ func _update_camera_feel(delta: float) -> void:
 		var vp := get_viewport()
 		var rel := vp.get_mouse_position() - vp.get_visible_rect().size * 0.5
 		lead = (rel / camera.zoom * GameConfig.GUN_CAMERA_LEAD).limit_length(GameConfig.GUN_CAMERA_LEAD_MAX)
+	elif _gun and is_stick_aiming() and not frozen and not _knocked_out:
+		lead = _stick_dir * GameConfig.PAD_CAMERA_LEAD * maxf(_stick_amount, 0.5)
 	_lead = _lead.lerp(lead, minf(1.0, 5.0 * delta))
 	var extra := _kick + _lead
 	if extra.length_squared() > 0.0025:

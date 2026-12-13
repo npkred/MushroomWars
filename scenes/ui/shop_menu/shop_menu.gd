@@ -4,6 +4,8 @@ extends GameMenu
 ## owned/equipped states and a juicy buy (coins fly from your wallet, stamp,
 ## sparkles, card bounce). A sell-flowers box, the shopkeeper with a speech
 ## bubble, keyboard (Q/E tabs, arrows, Enter) + mouse + Esc.
+## v0.9 PAD: LB / RB tabs, D-pad / stick pick, A buy, Y sell all flowers, B close; the
+## footer shows the buttons of the device in use.
 ## Opens on Events.open_shop_requested. Pauses the game while open.
 ## Cards come from WeaponCatalog / UpgradeCatalog, so new entries show up by
 ## themselves (unknown upgrades get a generic icon and "Lv N" texts).
@@ -175,6 +177,7 @@ func _build_content(b: VBoxContainer) -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	stage.add_child(scroll)
+	keep_focus_visible(scroll, 24.0)
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -223,7 +226,9 @@ func _build_content(b: VBoxContainer) -> void:
 	var fill := Control.new()
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(fill)
-	var hints := GameMenu.hint_label("[Q] [E] tabs     [Arrows] pick     [Enter] buy / equip     [Esc] close")
+	var hints := GameMenu.prompt_bar([[[&"ui_tab_prev", &"ui_tab_next"], "tabs"], [&"ui_nav", "pick"],
+		[&"ui_accept", "buy / equip"], [&"ui_select", "sell flowers", &"pad"], [&"ui_cancel", "close"]])
+	hints.name = "Prompts"
 	foot.add_child(hints)
 
 
@@ -509,7 +514,7 @@ func _weapon_action(card: ItemCard, id: StringName) -> void:
 		return
 	var lock := GameState.get_weapon_lock_problem(id)
 	if lock != "":
-		_deny(card, lock.to_upper(), "That one needs a Town Hall Lv %d. Press T to grow your village!" % w.unlock_village_level)
+		_deny(card, lock.to_upper(), Controls.fill_prompt("That one needs a Town Hall Lv %d. Press T to grow your village!" % w.unlock_village_level))
 		return
 	if GameState.coins < w.cost:
 		_deny(card, "NEED %d MORE" % (w.cost - GameState.coins), "Come back with %d more coins, friend." % (w.cost - GameState.coins))
@@ -618,20 +623,23 @@ func _on_sell_pressed() -> void:
 	Events.show_message.emit("Sold flowers for %d coins!" % earned)
 
 
+## Q / E and LB / RB come through _tab_step(); Tab here; Y (pad) sells all flowers.
 func _menu_input(event: InputEvent) -> void:
-	var dir := 0
-	if event is InputEventKey and event.pressed and not event.echo:
-		match (event as InputEventKey).physical_keycode:
-			KEY_Q:
-				dir = -1
-			KEY_E:
-				dir = 1
-			KEY_TAB:
-				dir = -1 if (event as InputEventKey).shift_pressed else 1
-	if dir != 0:
-		var i := TABS.map(func(t: Dictionary) -> StringName: return t.id).find(tab)
-		select_tab(TABS[(i + dir + TABS.size()) % TABS.size()].id)
+	if event is InputEventKey and event.pressed and not event.echo \
+			and (event as InputEventKey).physical_keycode == KEY_TAB:
+		_tab_step(-1 if (event as InputEventKey).shift_pressed else 1)
 		get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadButton and event.is_action_pressed(&"ui_select"):
+		if sell_button and GameState.flowers > 0:
+			sell_button.button_down.emit()
+			_on_sell_pressed()
+		get_viewport().set_input_as_handled()
+
+
+func _tab_step(step: int) -> bool:
+	var i := TABS.map(func(t: Dictionary) -> StringName: return t.id).find(tab)
+	select_tab(TABS[(i + step + TABS.size()) % TABS.size()].id)
+	return true
 
 
 func _process(delta: float) -> void:

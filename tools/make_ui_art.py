@@ -16,6 +16,10 @@ Icons (all square, transparent):
   tab_guns, tab_melee, tab_hero, tab_farm, tab_town,
   up_* (one per shop upgrade: walls, thorns, fertilizer, harvest, quality,
   fields, watering, muscles, boots)
+  v0.9 [PAD] button glyphs (GLYPHS, Controls.glyph()): pad_a/b/x/y, pad_lb/rb,
+  pad_lt/rt, pad_start, pad_back, pad_dpad, pad_lstick, pad_rstick,
+  key_cap (blank keycap, used as a nine-patch behind key names), mouse_left/right,
+  tab_pad (gamepad icon for the settings CONTROLS tab).
 """
 import math
 import os
@@ -450,9 +454,206 @@ ICONS = {
 }
 
 
+# --- v0.9 [PAD] button glyphs -----------------------------------------------------------
+# Xbox-style names (the Steam Deck has the same A/B/X/Y layout). Letters use the
+# game's title font (LilitaOne, read straight from the .woff2), so they match the UI.
+
+FONT_PATH = os.path.join(ROOT, "assets/fonts/LilitaOne-Regular.woff2")
+PAD_DARK = "#3b3f4a"
+PAD_FACE = {"a": "#4cc04a", "b": "#e8453c", "x": "#3d8ef0", "y": "#f5c021"}
+
+
+def _text_mask(ic, text, cx, cy, size):
+    """Mask of `text` centred on (cx, cy) in design units, `size` = cap height-ish."""
+    from PIL import ImageFont
+    font = ImageFont.truetype(FONT_PATH, int(ic.p(size)))
+    img = Image.new("L", (ic.n, ic.n), 0)
+    d = ImageDraw.Draw(img)
+    box = d.textbbox((0, 0), text, font=font)
+    w, h = box[2] - box[0], box[3] - box[1]
+    d.text((ic.p(cx) - w / 2.0 - box[0], ic.p(cy) - h / 2.0 - box[1]), text, font=font, fill=255)
+    return np.asarray(img, dtype=np.float64) / 255.0
+
+
+def _letter(ic, text, cx=50, cy=50, size=46, color="#ffffff"):
+    m = _text_mask(ic, text, cx, cy, size)
+    # A thin ink rim around the letter keeps it readable on any face colour.
+    rim = ndimage.grey_dilation(m, footprint=_disk(max(1, int(ic.p(1.6)))))
+    ic.add(rim, "#16100c", bevel=0.8, gloss=0.0, flat=True)
+    ic.add(m, color, bevel=1.4, gloss=0.35)
+
+
+def _face_button(key, size=96):
+    ic = Icon(size)
+    ic.part(_ellipse(50, 52, 44, 44), "#1d1a1f", bevel=3, gloss=0.2)
+    ic.part(_ellipse(50, 49, 40, 40), PAD_FACE[key], bevel=9, gloss=0.6)
+    ic.highlight(_ellipse(38, 30, 18, 9), 0.4, 2.0)
+    _letter(ic, key.upper(), 50, 50, 50)
+    return ic
+
+
+def _bumper(text, size=96):
+    ic = Icon(size)
+    ic.part(_rect(4, 24, 96, 80, 22), "#1d1a1f", bevel=3, gloss=0.2)
+    ic.part(_rect(8, 22, 92, 74, 20), PAD_DARK, bevel=7, gloss=0.5)
+    ic.highlight(_rect(18, 27, 82, 34, 3), 0.3, 1.5)
+    _letter(ic, text, 50, 49, 40)
+    return ic
+
+
+def _trigger(text, size=96):
+    ic = Icon(size)
+    ic.part(_rect(14, 6, 86, 94, 26), "#1d1a1f", bevel=3, gloss=0.2)
+    ic.part(_rect(18, 4, 82, 88, 24), PAD_DARK, bevel=8, gloss=0.5)
+    ic.highlight(_rect(27, 10, 73, 18, 4), 0.3, 1.5)
+    _letter(ic, text, 50, 50, 40)
+    return ic
+
+
+def _round_dark(size=96):
+    ic = Icon(size)
+    ic.part(_ellipse(50, 52, 44, 44), "#1d1a1f", bevel=3, gloss=0.2)
+    ic.part(_ellipse(50, 49, 40, 40), PAD_DARK, bevel=9, gloss=0.55)
+    ic.highlight(_ellipse(38, 30, 18, 9), 0.3, 2.0)
+    return ic
+
+
+def pad_a(size=96):
+    return _face_button("a", size)
+
+
+def pad_b(size=96):
+    return _face_button("b", size)
+
+
+def pad_x(size=96):
+    return _face_button("x", size)
+
+
+def pad_y(size=96):
+    return _face_button("y", size)
+
+
+def pad_lb(size=96):
+    return _bumper("LB", size)
+
+
+def pad_rb(size=96):
+    return _bumper("RB", size)
+
+
+def pad_lt(size=96):
+    return _trigger("LT", size)
+
+
+def pad_rt(size=96):
+    return _trigger("RT", size)
+
+
+def pad_start(size=96):
+    """Menu button (three lines)."""
+    ic = _round_dark(size)
+    for y in (36, 49, 62):
+        ic.part(_rect(31, y - 4, 69, y + 4, 4), "#f4f1ea", bevel=1.5, gloss=0.3)
+    return ic
+
+
+def pad_back(size=96):
+    """View button (two overlapping windows)."""
+    ic = _round_dark(size)
+    ic.part(_rect(27, 30, 59, 56, 5), "#f4f1ea", bevel=1.5, gloss=0.3)
+    ic.part(_rect(33, 36, 53, 50, 2), PAD_DARK, bevel=1.0, gloss=0.2)
+    ic.part(_rect(41, 42, 73, 68, 5), "#f4f1ea", bevel=1.5, gloss=0.3)
+    return ic
+
+
+def pad_dpad(size=96):
+    ic = Icon(size)
+    ic.part(_rect(33, 6, 67, 94, 8), "#1d1a1f", bevel=3, gloss=0.2)
+    ic.part(_rect(6, 33, 94, 67, 8), "#1d1a1f", bevel=3, gloss=0.2)
+    ic.part(_rect(36, 9, 64, 91, 6), PAD_DARK, bevel=5, gloss=0.5)
+    ic.part(_rect(9, 36, 91, 64, 6), PAD_DARK, bevel=5, gloss=0.5)
+    for pts in ([(50, 14), (41, 26), (59, 26)], [(50, 86), (41, 74), (59, 74)],
+                [(14, 50), (26, 41), (26, 59)], [(86, 50), (74, 41), (74, 59)]):
+        ic.part(_poly(pts), "#f4f1ea", bevel=1.0, gloss=0.2)
+    return ic
+
+
+def _stick(text, size=96):
+    ic = Icon(size)
+    ic.part(_ellipse(50, 54, 44, 40), "#1d1a1f", bevel=3, gloss=0.2)
+    ic.part(_ellipse(50, 50, 40, 38), "#2a2d35", bevel=6, gloss=0.4)
+    ic.part(_ellipse(50, 47, 29, 28), PAD_DARK, bevel=9, gloss=0.6)
+    ic.highlight(_ellipse(42, 34, 13, 6), 0.35, 1.5)
+    _letter(ic, text, 50, 48, 38)
+    return ic
+
+
+def pad_lstick(size=96):
+    return _stick("L", size)
+
+
+def pad_rstick(size=96):
+    return _stick("R", size)
+
+
+def key_cap(size=96):
+    """A blank light keycap; Godot draws the key name on top (nine-patch)."""
+    ic = Icon(size)
+    ic.part(_rect(4, 8, 96, 96, 18), "#8a8172", bevel=3, gloss=0.2)
+    ic.part(_rect(4, 4, 96, 88, 18), "#f2ece0", bevel=6, gloss=0.35)
+    ic.highlight(_rect(14, 10, 86, 18, 4), 0.25, 1.5)
+    return ic
+
+
+def _mouse(button_left, size=96):
+    ic = Icon(size)
+    ic.part(_ellipse(50, 52, 32, 44), "#f2ece0", bevel=10, gloss=0.4)
+    left, right = (_poly([(18, 14), (49, 6), (49, 46), (18, 46)]), _poly([(51, 6), (82, 14), (82, 46), (51, 46)]))
+    mask = ic.mask(_ellipse(50, 52, 32, 44)) * ic.mask(left if button_left else right)
+    ic.add(mask, "#f0b22a", bevel=4, gloss=0.5)
+    ic.part(_rect(48.6, 8, 51.4, 46, 1), "#8a8172", bevel=0.5, gloss=0.0, flat=True)
+    ic.part(_rect(18, 45, 82, 48, 1), "#8a8172", bevel=0.5, gloss=0.0, flat=True)
+    return ic
+
+
+def mouse_left(size=96):
+    return _mouse(True, size)
+
+
+def mouse_right(size=96):
+    return _mouse(False, size)
+
+
+def tab_pad(size=96):
+    """A gamepad (settings CONTROLS tab)."""
+    ic = Icon(size)
+    body = lambda d, i: (d.rounded_rectangle([i.p(10), i.p(26), i.p(90), i.p(66)], radius=i.p(18), fill=255),
+                         d.ellipse([i.p(6), i.p(38), i.p(42), i.p(86)], fill=255),
+                         d.ellipse([i.p(58), i.p(38), i.p(94), i.p(86)], fill=255))
+    ic.part(body, "#5b6070", bevel=9, gloss=0.5)
+    ic.part(_ellipse(30, 48, 9, 9), "#2a2d35", bevel=3, gloss=0.4)
+    ic.part(_rect(62, 41, 66, 55, 1), "#f4f1ea", bevel=1, gloss=0.2)
+    ic.part(_rect(57, 46, 71, 50, 1), "#f4f1ea", bevel=1, gloss=0.2)
+    for (x, y, c) in ((79, 42, "#f5c021"), (86, 50, "#e8453c"), (72, 50, "#3d8ef0"), (79, 58, "#4cc04a")):
+        ic.part(_ellipse(x, y, 4.2, 4.2), c, bevel=1.5, gloss=0.6)
+    ic.highlight(_rect(22, 30, 78, 36, 3), 0.3, 1.5)
+    return ic
+
+
+GLYPHS = {
+    "tab_pad": tab_pad,
+    "pad_a": pad_a, "pad_b": pad_b, "pad_x": pad_x, "pad_y": pad_y,
+    "pad_lb": pad_lb, "pad_rb": pad_rb, "pad_lt": pad_lt, "pad_rt": pad_rt,
+    "pad_start": pad_start, "pad_back": pad_back, "pad_dpad": pad_dpad,
+    "pad_lstick": pad_lstick, "pad_rstick": pad_rstick,
+    "key_cap": key_cap, "mouse_left": mouse_left, "mouse_right": mouse_right,
+}
+
+
 def main():
     paths = []
-    for name, fn in ICONS.items():
+    for name, fn in {**ICONS, **GLYPHS}.items():
         paths.append(fn().save(name))
         print("wrote", os.path.relpath(paths[-1], ROOT))
     if "--sheet" in sys.argv:

@@ -4,6 +4,7 @@ extends Control
 ## scrolling grid of every medal. Locked medals are dark silhouettes (secret
 ## ones show "???" and a hint), counted medals show a progress bar.
 ## Used by the title screen and the pause menu. Esc / BACK closes it.
+## v0.9 PAD: card texts are >= 16 px (readable at 1280x800 on a Steam Deck); B / Esc closes.
 
 signal closed
 
@@ -219,10 +220,10 @@ func _make_card(medal: Dictionary) -> Control:
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_label.custom_minimum_size = Vector2(208, 0)
 	text.add_child(name_label)
-	var tier_label := MetaStyle.label(MedalCatalog.tier_name(medal.tier) + ("  -  SECRET" if secret else ""), 15,
+	var tier_label := MetaStyle.label(MedalCatalog.tier_name(medal.tier) + ("  -  SECRET" if secret else ""), 16,
 			tier_col if unlocked else tier_col.darkened(0.35), true, 4)
 	text.add_child(tier_label)
-	var desc := MetaStyle.label(String(medal.get("hint", "Secret medal")) if hidden else String(medal.desc), 17,
+	var desc := MetaStyle.label(String(medal.get("hint", "Secret medal")) if hidden else String(medal.desc), 18,
 			Color(1, 0.95, 0.86, 0.92 if unlocked else 0.6), false, 4)
 	desc.name = "DescLabel"
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -254,10 +255,10 @@ func _make_card(medal: Dictionary) -> Control:
 		bg.set_corner_radius_all(6)
 		bar.add_theme_stylebox_override("background", bg)
 		bar_row.add_child(bar)
-		var amount := MetaStyle.label("%s/%s" % [MetaStyle.thousands(progress.x), MetaStyle.thousands(progress.y)], 15, MetaStyle.CREAM, false, 4)
+		var amount := MetaStyle.label("%s/%s" % [MetaStyle.thousands(progress.x), MetaStyle.thousands(progress.y)], 16, MetaStyle.CREAM, false, 4)
 		bar_row.add_child(amount)
 	elif unlocked:
 		var when := int(Medals.unlocked.get(String(medal.id), 0))
-		var got := MetaStyle.label("UNLOCKED" + (("  " + Time.get_date_string_from_unix_time(when)) if when > 0 else ""), 14, Color(0.6, 1, 0.5), true, 4)
+		var got := MetaStyle.label("UNLOCKED" + (("  " + Time.get_date_string_from_unix_time(when)) if when > 0 else ""), 16, Color(0.6, 1, 0.5), true, 4)
 		text.add_child(got)
 	return card

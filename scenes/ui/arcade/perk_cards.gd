@@ -5,6 +5,9 @@ extends Control
 ## Space in a fight never picks a card by accident). Then
 ## Arcade.choose_perk(id), the cards fly off and the game resumes.
 ## Only unpauses what it paused itself; waits while a menu has the game paused.
+## v0.9 PAD: with a gamepad the D-pad / left stick moves the highlight (ui_left/right) and
+## A takes the highlighted card (the first press only highlights, like the keyboard, so
+## mashing A in a fight never picks); the hint line shows the pad's buttons.
 
 signal closed
 
@@ -148,9 +151,30 @@ func _input(event: InputEvent) -> void:
 		if number >= 0 and number < _cards.size():
 			_highlight = number
 			_choose(number)
+	_pad_input(event)
 	# The game is paused under the cards: nothing else gets keys (no pause menu).
 	if event is InputEventKey or event.is_action("pause"):
 		get_viewport().set_input_as_handled()
+
+
+## Pad: D-pad / stick (sent as ui_left/right by Controls) and A (ui_accept).
+func _pad_input(event: InputEvent) -> void:
+	if not (event is InputEventJoypadButton or event is InputEventAction):
+		return
+	if event.is_action("ui_left") or event.is_action("ui_right") or event.is_action("ui_accept") \
+			or event.is_action("ui_up") or event.is_action("ui_down") or event.is_action("ui_cancel"):
+		get_viewport().set_input_as_handled()
+	if not event.is_pressed() or _chosen >= 0 or _lock > 0.0:
+		return
+	if event.is_action_pressed("ui_left"):
+		_move_highlight(-1)
+	elif event.is_action_pressed("ui_right"):
+		_move_highlight(1)
+	elif event.is_action_pressed("ui_accept"):
+		if _keyboard_used and _highlight >= 0:
+			_choose(_highlight)
+		else:
+			_move_highlight(1)
 
 
 func _move_highlight(step: int) -> void:
@@ -233,10 +257,35 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	var sub := "LEVEL %d  -  PICK A PERK" % _level
 	_centered(BODY_FONT, Vector2(size.x / 2.0, 238), sub, 30, Color(1, 0.95, 0.85, a), 8, a)
-	var keys := "Press 1 / 2 / 3%s  or click a card" % (" / 4" if _cards.size() > 3 else "")
-	_centered(BODY_FONT, Vector2(size.x / 2.0, CARD_TOP + CARD_HEIGHT + 52), keys, 22, Color(1, 1, 1, 0.75 * a), 6, a)
+	if Controls.using_pad():
+		_draw_pad_hint(Vector2(size.x / 2.0, CARD_TOP + CARD_HEIGHT + 44), a)
+	else:
+		var keys := "Press 1 / 2 / 3%s  or click a card" % (" / 4" if _cards.size() > 3 else "")
+		_centered(BODY_FONT, Vector2(size.x / 2.0, CARD_TOP + CARD_HEIGHT + 52), keys, 26, Color(1, 1, 1, 0.8 * a), 7, a)
 	if Arcade.pending_perks > 0 and _chosen < 0:
 		_draw_more_sticker(Vector2(size.x / 2.0 + w / 2.0 + 96.0, 128), Arcade.pending_perks, a)
+
+
+## "[D-pad] pick   [A] take it" with the pad's glyphs, centred on `c`.
+func _draw_pad_hint(c: Vector2, a: float) -> void:
+	var parts := [[&"ui_nav", "pick"], [&"ui_accept", "take it"]]
+	var gh := 44.0
+	var fs := 26
+	var widths: Array[float] = []
+	var total := 0.0
+	for p in parts:
+		var w: float = ButtonGlyph.glyph_size(p[0], gh).x + 8.0 + BODY_FONT.get_string_size(p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		widths.append(w)
+		total += w
+	total += 40.0 * (parts.size() - 1)
+	var x := c.x - total / 2.0
+	for i in parts.size():
+		var gs := ButtonGlyph.glyph_size(parts[i][0], gh)
+		ButtonGlyph.draw_glyph(self, parts[i][0], Rect2(Vector2(x, c.y - gh / 2.0), gs), 1, 0, Color(1, 1, 1, a))
+		var tp := Vector2(x + gs.x + 8.0, c.y + fs * 0.35)
+		draw_string_outline(BODY_FONT, tp, parts[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 7, Color(INK, a))
+		draw_string(BODY_FONT, tp, parts[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, 0.85 * a))
+		x += widths[i] + 40.0
 
 
 ## A tilted gold "+2 MORE!" sticker next to the title: more cards are queued.

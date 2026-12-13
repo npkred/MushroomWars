@@ -1229,6 +1229,44 @@ const ONB_REVEAL_POP_SEC := 0.5
 
 # --- v0.9 [PAD] controller, Steam Deck, Steam: add below ---
 const _V09_PAD_SECTION := true
+## Steam (Platform, only when GodotSteam is installed). 0 = Steam off (itch.io, editor,
+## tests). Put the real App ID here before a Steam build (docs/STEAM.md).
+const STEAM_APP_ID := 0
+## Steam leaderboard that gets the best score of every run (Platform.submit_score()).
+const STEAM_LEADERBOARD := "high_score"
+## Rich presence ("Day 4 - farming") is refreshed this often (s).
+const STEAM_PRESENCE_SEC := 5.0
+## Menus with a pad: the left stick counts as a direction past this, and a held
+## direction (stick or D-pad) repeats like a key: first after DELAY, then every SEC.
+const PAD_NAV_DEADZONE := 0.5
+const PAD_NAV_REPEAT_DELAY := 0.38
+const PAD_NAV_REPEAT_SEC := 0.11
+## Right-stick aim: after the stick is let go you keep aiming that way this long, then
+## the aim follows your walk direction again (like keyboard play).
+const PAD_AIM_HOLD_SEC := 0.45
+## Aim assist while aiming with the right stick: a narrower cone than the walk-direction
+## assist (GUN_AIM_ASSIST_DEG) but the full reach of the gun.
+const PAD_AIM_ASSIST_DEG := 14.0
+const PAD_AIM_ASSIST_RANGE := 1.0
+## The camera leans this far (px) toward the right stick (the mouse uses GUN_CAMERA_LEAD).
+const PAD_CAMERA_LEAD := 40.0
+## The pad reticle sits this far (px) along your aim when no target is locked.
+const PAD_RETICLE_DIST := 118.0
+## Rumble [weak motor, strong motor, seconds] (Controls; scaled, off in settings).
+const RUMBLE_HURT := [0.35, 0.55, 0.2]
+## Extra strong-motor strength per point of damage you take (capped at 1).
+const RUMBLE_HURT_PER_DAMAGE := 0.012
+const RUMBLE_HIT := [0.18, 0.0, 0.05]
+const RUMBLE_CRIT := [0.32, 0.18, 0.09]
+const RUMBLE_KO := [0.45, 0.35, 0.16]
+const RUMBLE_KNOCKED_OUT := [0.8, 0.95, 0.45]
+const RUMBLE_SLAM := [0.6, 0.85, 0.3]
+## Explosions: full strength on top of you, nothing past this distance (px).
+const RUMBLE_BOOM := [0.5, 0.9, 0.28]
+const RUMBLE_BOOM_RANGE := 700.0
+## Your own gun shots rumble by recoil: weak = recoil / this (heavy guns also the strong motor).
+const RUMBLE_SHOT_RECOIL := 650.0
+const RUMBLE_SHOT_SEC := 0.07
 
 # --- v0.9 [SHIP] demo, playtest log, release: add below ---
 const _V09_SHIP_SECTION := true
