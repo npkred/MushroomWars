@@ -133,7 +133,7 @@ upcoming" and the launch visibility rounds); track them weekly in Steamworks.
 |--|--|--|
 | `clip_night_raid` | a rocket into a crowd of raiders | ~20 s |
 | `clip_day_to_night` | cosy farm -> "Night falls..." -> minigun | ~22 s |
-| `clip_blood_moon` | MEGA BLUE slam | ~14 s |
+| `clip_boss_fight` | a crit sends him flying, then MEGA BLUE | ~16 s |
 | Next ideas | co-op/versus split screen (after VS), the loot goblin chase, a tesla shroom chain, "his house vs. my rocket launcher" | 15-25 s |
 - Rules: the hook in the first second, big readable text (the cut adds it), game sound on,
   no long logo intro, loop-friendly ending, title + "Wishlist on Steam" on screen.

@@ -46,20 +46,20 @@ INK = "0x140A06"
 # (beat, in sec, length sec, caption). The cold open has no music: the rocket's boom
 # lands, then the logo hits with the music.
 TRAILER = [
-    ("night_rocket", 0.35, 2.6, ""),
+    ("night_rocket", 0.35, 2.5, ""),
     ("title_card", 0.25, 3.9, ""),
     ("day_village", 0.3, 4.0, "Grow a mushroom village"),
     ("day_farm", 0.35, 3.6, "Farm by day"),
     ("day_build", 0.3, 3.0, "Build defenses"),
     ("day_shop", 0.4, 2.2, "Buy bigger guns"),
-    ("dusk", 0.0, 3.0, "Then night falls..."),
-    ("night_minigun", 0.0, 4.2, "Hold the line"),
-    ("duel_bomb", 0.3, 3.9, "Your neighbor fights dirty"),
-    ("ko_launch", 0.3, 2.5, "So do you"),
-    ("raid", 0.0, 3.2, "Raid his house"),
-    ("mega_blue", 0.4, 5.2, "Survive the blood moon"),
-    ("victory", 0.2, 3.6, ""),
-    ("end_card", 0.2, 5.2, ""),
+    ("dusk", 4.0, 4.2, "Then night falls..."),
+    ("night_minigun", 2.0, 4.2, "Hold the line"),
+    ("duel_bomb", 0.2, 3.8, "Your neighbor fights dirty"),
+    ("ko_launch", 0.3, 2.4, "So do you"),
+    ("raid", 0.0, 2.4, "Raid his house"),
+    ("mega_blue", 0.3, 5.3, "Survive the blood moon"),
+    ("victory", 0.1, 2.6, ""),
+    ("end_card", 0.2, 5.0, ""),
 ]
 # (first index, last index, music file, volume): which TRAILER segments each loop covers.
 TRAILER_MUSIC = [
@@ -73,13 +73,13 @@ TRAILER_MUSIC = [
 # 0.5 = centre, 1 = right edge of the 1920 frame) for the 1200 px wide crop.
 CLIPS = {
     "night_raid": {
-        "music": [(0, 4, "siege", 0.9)],
+        "music": [(0, 5, "siege", 0.9)],
         "segments": [
-            ("night_rocket", 0.35, 2.6, "One rocket.", 0.6),
-            ("night_minigun", 0.0, 4.0, "One minigun.", 0.6),
-            ("duel_bomb", 0.3, 3.9, "He throws bombs...", 0.55),
-            ("ko_launch", 0.3, 2.5, "...you throw HIM", 0.55),
-            ("raid", 0.0, 3.2, "Then raid his house", 0.6),
+            ("night_rocket", 0.35, 2.5, "One rocket.", 0.6),
+            ("night_minigun", 2.0, 4.0, "One minigun.", 0.6),
+            ("duel_bomb", 0.2, 3.8, "He throws bombs...", 0.55),
+            ("ko_launch", 0.3, 2.4, "...you throw HIM", 0.55),
+            ("raid", 0.0, 2.4, "Then raid his house", 0.6),
             ("end_card", 0.6, 3.4, "", 0.5),
         ],
     },
@@ -90,16 +90,18 @@ CLIPS = {
             ("day_farm", 0.35, 3.4, "Golden flowers pay extra", 0.5),
             ("day_build", 0.3, 3.0, "Build defenses", 0.5),
             ("day_shop", 0.4, 2.0, "Buy guns", 0.5),
-            ("dusk", 0.0, 3.0, "Night falls...", 0.5),
-            ("night_minigun", 0.0, 4.0, "Defend your village", 0.6),
+            ("dusk", 4.0, 4.2, "Night falls...", 0.5),
+            ("night_minigun", 2.0, 4.0, "Defend your village", 0.6),
             ("end_card", 0.6, 3.4, "", 0.5),
         ],
     },
-    "blood_moon": {
-        "music": [(0, 2, "boss", 0.9)],
+    "boss_fight": {
+        "music": [(0, 1, "siege", 0.9), (2, 4, "boss", 0.9)],
         "segments": [
-            ("mega_blue", 0.2, 6.5, "Blood moon: MEGA BLUE", 0.55),
-            ("victory", 0.2, 3.8, "Knock him out", 0.5),
+            ("ko_launch", 0.3, 2.4, "Knock him out...", 0.55),
+            ("raid", 0.0, 2.4, "...wreck his house...", 0.6),
+            ("mega_blue", 0.2, 5.5, "...and he comes back HUGE", 0.6),
+            ("victory", 0.1, 2.6, "MEGA BLUE", 0.55),
             ("end_card", 0.6, 3.6, "", 0.5),
         ],
     },
@@ -107,8 +109,8 @@ CLIPS = {
 
 # Store GIFs: (name, beat, in, length).
 GIFS = [
-    ("rocket", "night_rocket", 0.35, 2.6),
-    ("ko_launch", "ko_launch", 0.3, 2.4),
+    ("rocket", "night_rocket", 0.35, 2.5),
+    ("ko_launch", "ko_launch", 0.3, 2.3),
     ("village", "day_village", 0.6, 3.4),
 ]
 
