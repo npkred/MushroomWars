@@ -427,7 +427,7 @@ in other worktrees.
   `NightGlow` instead divides out the night `CanvasModulate`.
 - Waits owned by a node: `await Fx.node_timer(self, sec)` (pauses with the game, freed with
   the node), not `get_tree().create_timer()`.
-- `Fx.float_text()` sets `global_position` BEFORE `scale` (Godot 4.5 places the scaled
+- `Fx.float_text()` sets `global_position` BEFORE `scale` (Godot 4.5+ places the scaled
   transform's origin); do the same in any world label you scale.
 - v0.7 guns: the muzzle light and one PointLight2D per explosion (0.5 s) are the only new
   lights; defenses glow with unshaded/additive sprites + `NightGlow`, no lights. Casings are

@@ -3,6 +3,14 @@
 Short dated notes: what you did, what you learned, what's next. Newest on top.
 This is the memory of the project; write in it every session, even a single line.
 
+## 2026-12-13: v0.7.1, Godot 4.7
+- The owner opened the project in Godot 4.7.2, which re-saved `project.godot`; a merge then left
+  conflict markers in the `attack` action and the Project Manager showed "Missing Project".
+  Removed the markers (Space, J, left mouse), moved the project to 4.7 for good (decision 0016),
+  re-imported with 4.7.2 (no asset changes) and ran the full gate on 4.7.2: passes.
+- Lesson: a conflict in `project.godot` makes Godot treat the folder as no project at all.
+  After a merge, search it for `<<<<<<<` before opening the editor.
+
 ## 2026-12-13: v0.7.0 "Mushroom villages at war", the second swarm
 - Goal: faster progression, shorter days/nights, more to do, better menus, villages
   instead of a lone mushroom, base building + fighting, guns. Built like v0.6: a lead

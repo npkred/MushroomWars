@@ -8,6 +8,13 @@ cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
 LOG="$(mktemp)"
 
+echo "== Looking for leftover merge-conflict markers"
+# A conflict left in project.godot makes Godot list the folder as "Missing Project".
+if git grep --untracked -nE '^(<<<<<<<|>>>>>>>)( |$)|^=======$' -- project.godot '*.gd' '*.tscn' '*.tres' '*.cfg' '*.gdshader' '*.import' 2>/dev/null; then
+	echo "FAILED: merge-conflict markers in the files above (fix them before opening Godot)"
+	exit 1
+fi
+
 echo "== Importing assets"
 "$GODOT" --headless --path . --import >/dev/null 2>&1 || true
 

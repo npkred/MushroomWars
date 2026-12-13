@@ -4,7 +4,7 @@ Read this first in every new session. It exists so nothing important is forgotte
 between sessions, builds or compiles.
 
 ## What this is
-"Mushroom Wars", a Godot 4.5 GDScript 2D game. The player (red mushroom) farms flowers
+"Mushroom Wars", a Godot 4.7 GDScript 2D game (moved up from 4.5 in v0.7.1, decision 0016). The player (red mushroom) farms flowers
 by day, sells them at the shop, buys house/farm/player upgrades, and fights the
 evil blue mushroom neighbor at night (defend own house + raid his).
 Original concept art: `reference/mushroomgamesketchup.mp4` (1920x1080, 5 frames
@@ -51,6 +51,7 @@ showing the overworld and the flower-growing animation).
   Town Hall = village level 1-5 (gates guns/buildings/lots/levels), villagers + tax, building
   levels + HP, defenses on `DefenseSite*` lots, blue village grows, supply drops, loot goblin,
   Target Range (`Main/Fun`), town menu + new shop/build/HUD/settings. Save format v7.
+- v0.7.1: engine moved to Godot 4.7.2 (decision 0016); `project.godot` conflict fix.
 - Art is rendered by the Python tools in `tools/` (`docs/ART_AND_ASSETS.md`, decision 0014);
   hand-made OpenToonz art can replace any file (`docs/OPENTOONZ_PIPELINE.md`).
 - Next up: see `docs/ROADMAP.md` (v0.7.x: balance pass from real play, small polish).
@@ -125,4 +126,6 @@ showing the overworld and the flower-growing animation).
 - `gun_fired` comes from the muzzle, not the feet: `Combat.is_player_shot(tree, pos)` tells the player's shots apart.
 - Gameplay sounds are named cues (`Events.sfx_cue`, `gun_fired`); a new cue needs a `CUE_SOUNDS`/`GUN_SOUNDS` row in audio.gd.
 - `WaveDirector` / `FunDirector` are off while `Arcade.paused` (tests) unless `enabled_override` / their `*_override`s are set.
+- Engine is Godot 4.7.2: test with that binary. A Git conflict in `project.godot` makes Godot show "Missing
+  Project"; `tools/run_checks.sh` fails on leftover conflict markers.
 - Raiders leave with `vanish()` or a KO (both emit `gone` for the WaveDirector), never a bare `queue_free()`.

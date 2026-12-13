@@ -3,6 +3,13 @@
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/),
 versions follow `application/config/version` in `project.godot`.
 
+## [0.7.1] - 2026-12-13
+### Changed
+- **Engine: Godot 4.7** (4.7.2 stable). `project.godot` is in the 4.7 format (saved by the 4.7 editor: `config/features` "4.7", `[animation]` compatibility key, one input event per line). The full gate passes on 4.7.2 and a re-import changes no asset files (decision 0016). Open the project with 4.7.2 or newer.
+### Fixed
+- `project.godot` had Git merge-conflict markers in the `attack` input action after a merge, so Godot listed the project as "Missing Project" and could not open it. The action keeps Space, J and the left mouse button.
+- `tools/run_checks.sh` now fails first if a merge left conflict markers in `project.godot`, scripts, scenes or resources.
+
 ## [0.7.0] - 2026-12-13
 "Mushroom villages at war." Built by a contract-first groundwork commit + 7 parallel streams (G1 guns, G2 waves, V1 village, V2 defenses, U1 UI, F1 fun, S1 audio; notes in `docs/swarm/v07-*.md`, decisions 0013 and 0015).
 ### Added

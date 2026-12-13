@@ -33,7 +33,7 @@ They have mouse aim, reloads, recoil and screen shake. By day, catch **supply dr
 the **loot goblin** and beat your record at the **Target Range**. The shop,
 build menu and new Town Hall menu are card-based and pause the game.
 
-Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
+Built with **Godot 4.7** (GDScript, GL Compatibility renderer).
 
 | **v0.7: your village by day** | **The Town Hall and its defenses** |
 |---|---|
@@ -77,7 +77,7 @@ rest from v0.6.0. More (per feature) come from the scripts in `tests/shots/` (se
 
 ## Quick start
 
-1. Install [Godot 4.5](https://godotengine.org/download) (the standard build, not .NET).
+1. Install [Godot 4.7](https://godotengine.org/download) (4.7.2 or newer, the standard build, not .NET).
 2. Open Godot, click **Import**, and select this folder's `project.godot`.
 3. Press **F5** (Run Project).
 

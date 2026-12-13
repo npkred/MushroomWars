@@ -1,5 +1,5 @@
 # 0001. Godot 4.5 + GDScript, GL Compatibility renderer
-Date: 2026-12-11    Status: accepted
+Date: 2026-12-11    Status: accepted (engine version replaced by 0016: Godot 4.7)
 ## Context
 A small 2D hand-drawn game that should run on most PCs, and maybe the web later.
 ## Decision
