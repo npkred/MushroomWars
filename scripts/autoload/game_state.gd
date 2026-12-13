@@ -925,6 +925,40 @@ func get_villager_work_speed() -> float:
 	return 1.0 + GameConfig.VILLAGER_WORK_SPEED_PER_LEVEL * maxi(0, village_level - 1)
 
 
+# --- v0.9 [CORE] session mode (lead groundwork) ------------------------------------
+## Who plays this session: &"solo", &"coop" (player 2 = a second red mushroom) or
+## &"versus" (player 2 = the blue neighbor). NOT saved: chosen when a game starts
+## (new-run panel) or by a player joining; reset() keeps it.
+const SESSION_MODES: Array[StringName] = [&"solo", &"coop", &"versus"]
+var session_mode: StringName = &"solo"
+
+
+func set_session_mode(mode: StringName) -> void:
+	if not mode in SESSION_MODES:
+		push_warning("Unknown session mode %s" % mode)
+		return
+	if mode == session_mode:
+		return
+	session_mode = mode
+	Events.session_mode_changed.emit(mode)
+
+
+func is_two_player() -> bool:
+	return session_mode != &"solo"
+
+
+# --- v0.9 [ID] derived stats: add below ---
+
+# --- v0.9 [RUN] run goal, legacy, grudge (vars and derived stats): add below ---
+
+# --- v0.9 [VS] local co-op / versus (vars and derived stats): add below ---
+
+# --- v0.9 [ONB] (vars and derived stats): add below ---
+
+# --- v0.9 [PAD] (vars and derived stats): add below ---
+
+# --- v0.9 [SHIP] (vars and derived stats): add below ---
+
 # --- v0.7 end of derived stats ---
 
 

@@ -270,6 +270,11 @@ const CUE_SOUNDS := {
 	&"neighbor_dodge": [&"dodge", -1.0, true], &"neighbor_lunge_windup": [&"boss_windup", -7.0, true],
 	&"neighbor_lunge": [&"swing", -1.0, true], &"neighbor_bomb_throw": [&"swing", -4.0, true],
 	&"neighbor_rage": [&"boss_roar", -5.0, true],
+	# v0.9 [RUN] cues (existing sounds only): add below
+	# v0.9 [VS] cues (existing sounds only): add below
+	# v0.9 [ONB] cues (existing sounds only): add below
+	# v0.9 [PAD] cues (existing sounds only): add below
+	# v0.9 [SHIP] cues (existing sounds only): add below
 }
 ## Cue -> how far away it may still be heard (an alert: ALERT_FLOOR_DB at worst,
 ## never dropped). Danger and loot you should walk to.

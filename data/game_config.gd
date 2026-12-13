@@ -1008,3 +1008,43 @@ const VILLAGER_WORK_LINE_CHANCE := 0.12
 ## New villagers join the job with fewer people (farm first on a tie); this share of
 ## newcomers stays free instead (0 = everybody works).
 const VILLAGER_NEWCOMER_FREE_SHARE := 0.0
+
+# --- v0.9 [CORE] identity + local players (lead groundwork) -----------------------------
+const _V09_CORE_SECTION := true
+## The game's name in ONE place (title logo, credits, store art, demo screen). A working
+## title: to rename, change these + `config/name` in project.godot. User data lives in
+## project.godot `custom_user_dir_name` ("ShroomFeud"), so a rename never loses saves.
+const GAME_TITLE := "Shroom Feud"
+const GAME_TITLE_TOP := "SHROOM"
+const GAME_TITLE_BOTTOM := "FEUD"
+const GAME_TAGLINE := "Farm by day. Raid your neighbor by night."
+## Store page (demo WISHLIST button, title screen). "" = not public yet: buttons hide.
+const STORE_URL := ""
+## Godot's old per-name user folders (before custom_user_dir_name). Boot copies their
+## files (save, medals, records, settings) into the new folder once.
+const OLD_USER_DIR_NAMES: Array[String] = ["Mushroom Wars"]
+## Local players (Controls, GameState.session_mode).
+const MAX_LOCAL_PLAYERS := 2
+## Gamepad sticks: movement deadzone (InputMap) and the right-stick aim deadzone.
+const PAD_MOVE_DEADZONE := 0.2
+const PAD_AIM_DEADZONE := 0.35
+## Triggers count as pressed past this.
+const PAD_TRIGGER_PRESS := 0.5
+
+# --- v0.9 [ID] identity art (faces, logo, icon, store art): add below ---
+const _V09_ID_SECTION := true
+
+# --- v0.9 [RUN] run goal, legacy unlocks, grudge levels: add below ---
+const _V09_RUN_SECTION := true
+
+# --- v0.9 [VS] local co-op / versus: add below ---
+const _V09_VS_SECTION := true
+
+# --- v0.9 [ONB] tutorial + HUD reveal: add below ---
+const _V09_ONB_SECTION := true
+
+# --- v0.9 [PAD] controller, Steam Deck, Steam: add below ---
+const _V09_PAD_SECTION := true
+
+# --- v0.9 [SHIP] demo, playtest log, release: add below ---
+const _V09_SHIP_SECTION := true

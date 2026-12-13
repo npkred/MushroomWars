@@ -176,3 +176,25 @@ signal neighbor_tactic(kind: StringName, world_position: Vector2)
 # --- v0.8 [JOBS] signals: add below ---
 ## How many villagers farm / chop wood by day changed (the rest are free).
 signal villager_jobs_changed(farmers: int, woodcutters: int)
+
+# --- v0.9 [CORE] signals (lead groundwork) ---
+## GameState.session_mode changed (&"solo", &"coop", &"versus").
+signal session_mode_changed(mode: StringName)
+## A local player joined (player 2 pressed START on a free pad) or left.
+signal local_player_joined(player: int, device: int)
+signal local_player_left(player: int)
+## The last input of a player came from a gamepad (true) or keyboard/mouse (false):
+## swap button prompts (Controls.prompt()).
+signal input_device_changed(player: int, is_pad: bool)
+
+# --- v0.9 [ID] signals: add below ---
+
+# --- v0.9 [RUN] signals: add below ---
+
+# --- v0.9 [VS] signals: add below ---
+
+# --- v0.9 [ONB] signals: add below ---
+
+# --- v0.9 [PAD] signals: add below ---
+
+# --- v0.9 [SHIP] signals: add below ---

@@ -122,7 +122,7 @@ anchor_right = 1.0
 offset_top = 318.0
 offset_bottom = 374.0
 grow_horizontal = 2
-text = "Farm by day.  Fight by night.  Troll forever."
+text = "Farm by day.  Raid your neighbor by night."
 label_settings = SubResource("LabelSettings_tag")
 horizontal_alignment = 1
 

@@ -113,6 +113,7 @@ func _build() -> void:
 	for row in ROWS:
 		column.add_child(_slider_row(row[0], row[1]))
 	column.add_child(_difficulty_row())
+	_v09_rows(column)
 
 	var toggles := HBoxContainer.new()
 	toggles.add_theme_constant_override("separation", 22)
@@ -288,3 +289,25 @@ func _sync_difficulty() -> void:
 	if difficulty_label:
 		difficulty_label.text = "%s:  %s" % [GameState.get_difficulty_name(), GameState.get_difficulty_description()]
 		difficulty_label.add_theme_color_override("font_color", DIFFICULTY_COLORS[current].lightened(0.45))
+
+
+# --- v0.9 extra rows: each stream fills ONLY its own function below -------------------------
+func _v09_rows(column: VBoxContainer) -> void:
+	_pad_rows(column)
+	_onb_rows(column)
+	_loc_rows(column)
+
+
+# --- v0.9 [PAD] controls rows: fill below ---
+func _pad_rows(_column: VBoxContainer) -> void:
+	pass
+
+
+# --- v0.9 [ONB] tutorial rows: fill below ---
+func _onb_rows(_column: VBoxContainer) -> void:
+	pass
+
+
+# --- v0.9 [LOC] language row (lead, after the merge) ---
+func _loc_rows(_column: VBoxContainer) -> void:
+	pass

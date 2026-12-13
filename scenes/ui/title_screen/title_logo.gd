@@ -1,7 +1,7 @@
 class_name TitleLogo
 extends Control
-## "MUSHROOM WARS" drawn letter by letter: each letter bobs on a wave, MUSHROOM
-## in red, WARS in blue, thick ink outline, a glossy rim and a drop shadow.
+## The game title (GameConfig.GAME_TITLE_TOP / _BOTTOM) drawn letter by letter: each
+## letter bobs on a wave, the top word in red, the bottom word in blue, thick ink outline, a glossy rim and a drop shadow.
 ## The letters drop in one after another when the screen opens.
 ## Click it and the letters jump (poked: a secret medal counts the pokes).
 
@@ -12,8 +12,8 @@ const INK := Color(0.07, 0.04, 0.03)
 const RED := Color(0.94, 0.27, 0.3)
 const BLUE := Color(0.33, 0.5, 1.0)
 
-@export var text_top: String = "MUSHROOM"
-@export var text_bottom: String = "WARS"
+@export var text_top: String = GameConfig.GAME_TITLE_TOP
+@export var text_bottom: String = GameConfig.GAME_TITLE_BOTTOM
 @export var font_size: int = 150
 @export var wave_height: float = 9.0
 

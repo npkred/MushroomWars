@@ -14,15 +14,18 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Mushroom Wars"
-config/description="Farm flowers by day, fight your evil blue neighbor by night."
+config/name="Shroom Feud"
+config/description="Farm by day. Raid your neighbor by night."
 config/version="0.8.0"
 run/main_scene="res://scenes/ui/title_screen/title_screen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="ShroomFeud"
 
 [autoload]
 
+Boot="*res://scripts/autoload/boot.gd"
 Events="*res://scripts/autoload/events.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 TimeManager="*res://scripts/autoload/time_manager.gd"
@@ -32,6 +35,10 @@ Progress="*res://scripts/autoload/progress.gd"
 Arcade="*res://scripts/autoload/arcade.gd"
 Medals="*res://scripts/autoload/medals.gd"
 Audio="*res://scripts/autoload/audio.gd"
+Controls="*res://scripts/autoload/controls.gd"
+Legacy="*res://scripts/autoload/legacy.gd"
+Platform="*res://scripts/autoload/platform.gd"
+Playtest="*res://scripts/autoload/playtest.gd"
 
 [debug]
 
