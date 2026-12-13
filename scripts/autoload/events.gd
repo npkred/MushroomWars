@@ -162,3 +162,7 @@ signal menu_visibility_changed(menu_open: bool)
 ## Generic sound/effect cue for v0.7 streams (like mayhem_cue). Kinds are listed
 ## in docs/swarm/BRIEF_v07.md; audio.gd maps them to sounds.
 signal sfx_cue(kind: StringName, world_position: Vector2)
+
+# --- v0.8 [DUEL] signals: add below ---
+
+# --- v0.8 [JOBS] signals: add below ---

@@ -705,6 +705,10 @@ func get_range_round_sec(level: int = 1) -> float:
 func get_range_coins(score: int) -> int:
 	return clampi(roundi(score * GameConfig.RANGE_COINS_PER_POINT), 0, GameConfig.RANGE_COINS_MAX)
 
+# --- v0.8 [DUEL] difficulty + tougher neighbor (vars and derived stats): add below ---
+
+# --- v0.8 [JOBS] villager jobs (vars and derived stats): add below ---
+
 # --- v0.7 end of derived stats ---
 
 

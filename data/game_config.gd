@@ -879,3 +879,14 @@ const RANGE_COINS_MAX := 90
 
 # --- v0.7 [S1 AUDIO] add below ---
 const _S1_AUDIO_SECTION := true
+
+
+# =============================================================================
+# v0.8: two streams, each adds its numbers ONLY below its own marker line.
+# =============================================================================
+
+# --- v0.8 [DUEL] tougher neighbor, difficulty setting: add below ---
+const _V08_DUEL_SECTION := true
+
+# --- v0.8 [JOBS] villagers help you work: add below ---
+const _V08_JOBS_SECTION := true
