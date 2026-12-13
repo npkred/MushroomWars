@@ -42,3 +42,24 @@ extends Resource
 ## Optional scene added on top of the site when built (turrets, target range...).
 ## Its root may implement setup(site: BuildSite) and set_level(level: int).
 @export_file("*.tscn") var scene_path: String = ""
+
+# --- v0.7 [V1 VILLAGE] per-level jobs and perks (index = level - 1; a level past
+# the end of an array uses its last entry; empty = the default) ---------------------
+## Helpers a job hut sends out per level (default 1 when the building has a job).
+@export var workers_per_level: Array[int] = []
+## Work speed per level (1.0 = normal; farm / chop actions take 1/speed as long).
+@export var work_speed_per_level: Array[float] = []
+## Gun its fighters carry per level (guards, Armory militia): an id from
+## GameConfig.VILLAGER_GUNS, or &"" = melee (spear).
+@export var gun_per_level: Array[StringName] = []
+## Armory: villagers armed as night militia per level.
+@export var militia_per_level: Array[int] = []
+## Coins it pays at dawn (with the villagers' tax) per level.
+@export var dawn_income_per_level: Array[int] = []
+
+
+## Value of a per-level array for `level` (1-based); `fallback` when it is empty.
+static func at_level(values: Array, level: int, fallback: Variant) -> Variant:
+	if values.is_empty():
+		return fallback
+	return values[clampi(level - 1, 0, values.size() - 1)]

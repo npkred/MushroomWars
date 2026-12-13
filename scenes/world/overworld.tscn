@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/terrain/terrain_mask.png" id="1_mask"]
 [ext_resource type="PackedScene" path="res://scenes/farm/farm_plot/farm_plot.tscn" id="2_plot"]
@@ -27,6 +27,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/terrain/cobble.png" id="28_cobble"]
 [ext_resource type="Texture2D" path="res://assets/sprites/terrain/soil.png" id="29_soil"]
 [ext_resource type="Texture2D" path="res://assets/sprites/terrain/cloud_noise.png" id="30_noise"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/town_hall/town_hall_board.tscn" id="31_board"]
+[ext_resource type="Script" path="res://scenes/village/red_village/red_village.gd" id="32_village"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_terrain"]
 shader = ExtResource("25_terrain_shader")
@@ -114,7 +116,7 @@ texture = ExtResource("6_blue")
 
 [node name="RedHouseDoor" parent="YSort" instance=ExtResource("10_door")]
 position = Vector2(462, 848)
-prompt = "[E] Go inside"
+prompt = "[E] Enter the Town Hall"
 interior = NodePath("../RedHouseInterior")
 
 [node name="BlueHouseDoor" parent="YSort" instance=ExtResource("10_door")]
@@ -183,6 +185,30 @@ lot_kind = &"defense"
 [node name="DefenseSite2" parent="YSort" instance=ExtResource("16_site")]
 position = Vector2(790, 720)
 lot_kind = &"defense"
+
+[node name="VillageSite7" parent="YSort" instance=ExtResource("16_site")]
+position = Vector2(-1080, 540)
+unlock_level = 2
+
+[node name="VillageSite8" parent="YSort" instance=ExtResource("16_site")]
+position = Vector2(-840, 540)
+unlock_level = 3
+
+[node name="DefenseSite3" parent="YSort" instance=ExtResource("16_site")]
+position = Vector2(578, 592)
+lot_kind = &"defense"
+unlock_level = 2
+
+[node name="DefenseSite4" parent="YSort" instance=ExtResource("16_site")]
+position = Vector2(285, 625)
+lot_kind = &"defense"
+unlock_level = 4
+
+[node name="TownHallBoard" parent="YSort" instance=ExtResource("31_board")]
+position = Vector2(612, 846)
+
+[node name="RedVillage" type="Node2D" parent="YSort"]
+script = ExtResource("32_village")
 
 [node name="BlueCamp" parent="YSort" instance=ExtResource("17_camp")]
 

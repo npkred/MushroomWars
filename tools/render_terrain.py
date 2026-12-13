@@ -248,6 +248,8 @@ def render_mask():
             add(blob(px, py + 6, 46, 24, 2.0, 1.4))
         elif name == "TownSign":
             add(blob(px, py + 2, 34, 14, 2.0, 1.1))
+        elif name == "TownHallBoard":
+            add(blob(px, py + 2, 30, 12, 2.0, 1.1))
     # Little worn footpaths: each door straight down to the road.
     for name in ("RedHouseDoor", "BlueHouseDoor", "Shop"):
         if name in nodes:

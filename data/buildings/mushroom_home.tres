@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/building_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/hd/mushroom_home.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"mushroom_home"
+display_name = "Mushroom Home"
+description = "A cosy home: two villagers move in, wander the village, chat and pay a little tax every dawn. Each level adds two more."
+coin_cost = 30
+wood_cost = 10
+job = 0
+max_count = 0
+texture = ExtResource("2_tex")
+footprint = Vector2(70, 24)
+category = &"home"
+lot_kind = &"village"
+unlock_village_level = 1
+max_level = 3
+level_coin_costs = Array[int]([60, 150])
+level_wood_costs = Array[int]([15, 35])
+max_hp = 110
+hp_per_level = 50
+housing = 2
