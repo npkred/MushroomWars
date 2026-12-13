@@ -145,3 +145,37 @@ static func _apply_hit(body: Node, damage: int, attacker: Node, crit: bool, from
 		Fx.burst(fx_parent, body_2d.global_position + height + lift, &"crit" if crit else &"hit")
 		Fx.damage_number(fx_parent, body_2d.global_position + lift, damage, crit)
 	Events.player_hit_landed.emit(body, damage, crit)
+
+
+## v0.7 [V2 DEFENSES]: a hit from one of your defenses (Tesla zap, barricade
+## spikes and thorns). Same rules as try_hit() (night only, unless any-time;
+## enemies / blue house; never a knocked-out body) and the same sparks, damage
+## number and push, but no screen shake, no hit-stop and no player_hit_landed:
+## a defense working on its own across the field is not your hit (no score combo,
+## no lifesteal); KOs still pay out through enemy_knocked_out as usual.
+static func try_hit_defense(body: Node, damage: int, attacker: Node, from: Vector2 = Vector2.INF, knockback: float = 0.0) -> bool:
+	body = target_of(body)
+	if not can_hit_now(body, attacker):
+		return false
+	if body.has_method("is_knocked_out") and body.call("is_knocked_out"):
+		return false
+	var body_2d := body as Node2D
+	var push := Vector2.ZERO
+	if body_2d:
+		var origin := from
+		if origin == Vector2.INF:
+			origin = (attacker as Node2D).global_position if attacker is Node2D else body_2d.global_position
+		push = (body_2d.global_position - origin).normalized()
+		if body.has_method("note_hit"):
+			body.note_hit(push, knockback)
+	body.take_damage(damage, attacker)
+	if body_2d:
+		if knockback > 0.0 and body.has_method("apply_knockback"):
+			body.apply_knockback(push * knockback)
+		var fx_parent := body_2d.get_parent()
+		var lift := Vector2.ZERO
+		if body.has_method("get_extra_height"):
+			lift = Vector2(0, -float(body.call("get_extra_height")))
+		Fx.burst(fx_parent, body_2d.global_position + Vector2(0, -26) + lift, &"hit", Color(0.75, 0.95, 1.0), 0.7)
+		Fx.damage_number(fx_parent, body_2d.global_position + lift, damage, false, Color(0.75, 0.95, 1.0))
+	return true
