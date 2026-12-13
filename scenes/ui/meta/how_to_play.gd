@@ -19,20 +19,24 @@ const STEPS := [
 	{"title": "FARM BY DAY", "color": Color(1, 0.85, 0.35), "art": "farm",
 		"text": "Plant seeds, water them, harvest the flowers and sell them at the shop for coins."},
 	{"title": "FIGHT BY NIGHT", "color": Color(0.55, 0.7, 1.0), "art": "fight",
-		"text": "The blue neighbor attacks your house. Bonk him, roll through his swings and raid HIS house."},
-	{"title": "GET STRONGER", "color": Color(0.5, 1.0, 0.5), "art": "upgrade",
-		"text": "Buy upgrades, weapons and village helpers. Survive as many nights as you can!"},
+		"text": "Raiders come in waves. Aim with the mouse, click to shoot, R to reload. Then raid HIS house!"},
+	{"title": "GROW YOUR TOWN", "color": Color(0.5, 1.0, 0.5), "art": "upgrade",
+		"text": "Press T for the Town Hall. Each level unlocks new guns, buildings and lots. Build huts and defenses!"},
 	{"title": "ARCADE MAYHEM", "color": Color(1, 0.55, 0.85), "art": "arcade",
 		"text": "Combos multiply your score. Level up, pick a perk card, chase medals and the high score."},
 ]
 const KEYS := [
 	[["W", "A", "S", "D"], "Move"],
-	[["E"], "Interact (hold)"],
+	[["MOUSE"], "Aim"],
+	[["CLICK"], "Shoot"],
 	[["SPACE"], "Attack"],
-	[["SHIFT"], "Dodge roll"],
-	[["Q"], "Swap weapon"],
+	[["R"], "Reload"],
+	[["1-6"], "Weapons"],
+	[["Q"], "Next weapon"],
+	[["SHIFT"], "Roll"],
+	[["E"], "Interact"],
+	[["T"], "Town Hall"],
 	[["ESC"], "Pause"],
-	[["F5"], "Save"],
 	[["M"], "Mute"],
 ]
 
@@ -98,7 +102,7 @@ func _build() -> void:
 	for i in STEPS.size():
 		steps.add_child(_make_step(i, STEPS[i]))
 
-	var lose := MetaStyle.label("If your house gets flattened, it's GAME OVER. Every dawn the game saves.", 26, Color(1, 0.6, 0.55), false, 6)
+	var lose := MetaStyle.label("If your Town Hall gets flattened, it's GAME OVER. Every dawn the game saves.", 26, Color(1, 0.6, 0.55), false, 6)
 	lose.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(lose)
 
@@ -209,8 +213,16 @@ func _draw_art(art: Control, kind: String) -> void:
 			art.draw_texture_rect(MOON, Rect2(Vector2(20, 14), Vector2(54, 54)), false)
 			_sprite(art, RED_SHROOM, Vector2(110, s.y * 0.84 - bob), 1.6)
 			_sprite(art, BLUE_SHROOM, Vector2(240, s.y * 0.84 - absf(sin(_t * 4.0 + 1.6)) * 8.0), -1.6)
+			var gun := WeaponCatalog.get_by_id(&"pistol")
+			if gun and gun.held_texture:
+				var gs := gun.held_texture.get_size() * (70.0 / maxf(1.0, gun.held_texture.get_size().x))
+				art.draw_texture_rect(gun.held_texture, Rect2(Vector2(128, s.y * 0.84 - bob - 70), gs), false)
+			var shot := fmod(_t * 2.2, 1.0)
+			var bx := lerpf(205.0, 300.0, shot)
+			art.draw_line(Vector2(bx - 26, s.y * 0.84 - bob * 0.5 - 56), Vector2(bx, s.y * 0.84 - bob * 0.5 - 56), Color(1, 0.9, 0.4, 1.0 - shot), 5.0)
 			var pop := 1.0 + 0.25 * absf(sin(_t * 6.0))
-			_text(art, "BONK!", Vector2(118, 70), int(40 * pop), Color(1, 0.85, 0.3), -0.15)
+			_text(art, "BLAM!", Vector2(118, 70), int(40 * pop), Color(1, 0.85, 0.3), -0.15)
+			_text(art, "WAVE 2/3", Vector2(s.x - 128, s.y - 12), 24, Color(1, 0.5, 0.45))
 		"upgrade":
 			_sprite(art, RED_HOUSE, Vector2(s.x * 0.36, s.y * 0.86), 0.95)
 			var arrow_y := 40.0 - fmod(_t * 40.0, 40.0)

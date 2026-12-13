@@ -22,9 +22,32 @@ knock them out, coins fly into your counter, enemies drop **power-ups** at night
 waits at game over. Every sprite is **pre-rendered 3D** art, and every mushroom
 has a smug rage-comic "troll" face (original drawings, not the Trollface image).
 
+Since v0.7 it's **mushroom villages at war**: days (70 s) and nights (50 s) are
+shorter and the money comes faster. Your house is the **Town Hall** (5 levels).
+Each level unlocks new buildings, lots and guns. Build homes for **villagers**
+who pay tax, an **Armory** that arms them as a night militia, and **defenses**:
+Spore Turret, Spike Barricade, Puffball Mortar, Tesla Shroom. At night the blue
+village sends **raid waves** (grunts, gunners, bombers, shield bearers). Fight
+them with **six guns**: pistol, shotgun, SMG, rifle, rocket launcher, minigun.
+They have mouse aim, reloads, recoil and screen shake. By day, catch **supply drops**, chase
+the **loot goblin** and beat your record at the **Target Range**. The shop,
+build menu and new Town Hall menu are card-based and pause the game.
+
 Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 
-| Day: plant, water, harvest | The neighbor's farm |
+| **v0.7: your village by day** | **The Town Hall and its defenses** |
+|---|---|
+| ![village](docs/screenshots/22_v07_village_day.jpg) | ![town hall](docs/screenshots/23_v07_town_hall_defenses.jpg) |
+| **Night raid: the minigun** | **Rocket into the crowd** |
+| ![night raid](docs/screenshots/24_v07_night_raid_minigun.jpg) | ![rocket](docs/screenshots/25_v07_rocket.jpg) |
+| **The gun shop** | **The Town Hall menu** |
+| ![gun shop](docs/screenshots/26_v07_shop_guns.jpg) | ![town menu](docs/screenshots/27_v07_town_menu.jpg) |
+| **Build a defense** | **Loot goblin** |
+| ![build defense](docs/screenshots/28_v07_build_defense.jpg) | ![goblin](docs/screenshots/29_v07_loot_goblin.jpg) |
+
+Earlier versions:
+
+| **Day: plant, water, harvest** | **The neighbor's farm** |
 |---|---|
 | ![day](docs/screenshots/02_day_farming.jpg) | ![neighbor farm](docs/screenshots/02b_neighbor_farm.jpg) |
 | **Night: the neighbor attacks** | **Shop** |
@@ -47,8 +70,8 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | **Medals** | **The whole valley by day** |
 | ![medals](docs/screenshots/20_medals.jpg) | ![wide day](docs/screenshots/21_wide_day.jpg) |
 
-*Screenshots are from v0.6.0. More (per feature) come from the scripts in `tests/shots/`
-(see the header of each file).*
+*Screenshots 22-29 are from v0.7.0 (`tests/shots/v07_tour.gd`, `u1_ui.gd`, `f1_fun.gd`), the
+rest from v0.6.0. More (per feature) come from the scripts in `tests/shots/` (see the header of each file).*
 
 ---
 
@@ -64,10 +87,14 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 |-----|--------|
 | WASD / Arrow keys | Move |
 | E | Interact: plant, water, harvest, chop trees, build, buy fields, enter/leave buildings, talk to the shopkeeper, nap, loot, read sign, steal (night). **Hold E** to keep going |
-| Space / J | Attack with your weapon (night only) |
+| Space / J / left mouse | Attack: swing or shoot (night only; also the loot goblin and the Target Range by day). Hold to keep firing automatic guns |
+| Mouse | Aim guns (with a little aim assist); without the mouse you shoot where you face |
+| R | Reload (guns also reload by themselves when empty) |
+| 1-6 | Pick a gun: pistol, shotgun, SMG, rifle, rocket launcher, minigun (press again: back to the last weapon) |
+| Q | Cycle through all your weapons (fists / sword / bow / guns) |
+| T | Town Hall menu (village level, unlocks, upgrade buildings). E on a built building upgrades it |
 | Shift / K | Dodge roll (you can't be hit while rolling) |
 | M | Mute / unmute sound |
-| Q | Switch weapon (fists / sword / bow) |
 | F5 (in game) | Quick save |
 | F11 | Toggle fullscreen (the game starts fullscreen) |
 | Esc | Pause menu (medals, how to play, save & quit) / close shop, medals, how to play |
@@ -89,6 +116,8 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 | Add/edit a perk | [`data/perks/perk_catalog.gd`](data/perks/perk_catalog.gd) (+ `perk_effects.gd` for special ones) |
 | Add/edit a medal | [`data/medals/medal_catalog.gd`](data/medals/medal_catalog.gd), then `python3 tools/make_medal_art.py` |
 | Change score, XP, perk, power-up or boss numbers | [`data/game_config.gd`](data/game_config.gd) (v0.6 sections) + [`docs/BALANCING.md`](docs/BALANCING.md) |
+| Change guns, waves, village levels, defenses, supply drops | [`data/game_config.gd`](data/game_config.gd) (v0.7 sections), [`data/weapons/`](data/weapons/), [`data/buildings/`](data/buildings/) + [`docs/BALANCING.md`](docs/BALANCING.md) |
+| Add a gun / defense / raider kind / building level | [`docs/HOW_TO.md`](docs/HOW_TO.md) |
 | Replace or add art | [`docs/ART_AND_ASSETS.md`](docs/ART_AND_ASSETS.md) (rendered by the Python tools in [`tools/`](tools/)) |
 | Draw new art in OpenToonz | [`docs/OPENTOONZ_PIPELINE.md`](docs/OPENTOONZ_PIPELINE.md) |
 | Know how saving works | [`docs/SAVE_SYSTEM.md`](docs/SAVE_SYSTEM.md) |
@@ -104,7 +133,7 @@ MushroomWars/
 ├── project.godot          Godot project settings (autoloads, input map, window)
 ├── art_source/            Raw art: OpenToonz scenes + PNG exports (Godot ignores this folder)
 ├── assets/                Final art, audio, fonts used by the game
-│   ├── sprites/{characters,buildings,farm,environment,weapons,furniture,interiors,village,tools}/hd/   v0.6 rendered art (2x)
+│   ├── sprites/{characters,buildings,farm,environment,weapons,furniture,interiors,village,tools}/hd/   v0.6/v0.7 rendered art (2x)
 │   ├── sprites/{terrain,mayhem,ui/medals,ui/icons,fx}/
 │   ├── shaders/           terrain, overworld sky, grass, sway, vignette
 │   ├── audio/{music,sfx}/
@@ -126,7 +155,7 @@ MushroomWars/
 │   ├── components/        Reusable nodes (HealthComponent, CharacterLook, BodyAnimator, ShakeCamera, NightLight)
 │   └── utils/             Helpers (Fx juice, Combat hit rules)
 ├── tests/                 Smoke test, sections/ (one test file per system), shots/ (screenshot scripts)
-├── docs/                  All design + technical notes (Godot ignores this folder); docs/swarm/ = v0.6 build notes
+├── docs/                  All design + technical notes (Godot ignores this folder); docs/swarm/ = v0.6 + v0.7 build notes
 ├── reference/             Original sketch video + frames (Godot ignores this folder)
 └── tools/                 Art renderers, sound generator, sprite extraction, checks (Godot ignores this folder)
 ```

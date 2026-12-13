@@ -10,5 +10,5 @@ description = "Thorns hurt the neighbor every time he hits your house. +3 damage
 category = 0
 max_level = 3
 base_cost = 20
-cost_multiplier = 1.8
+cost_multiplier = 1.55
 value_per_level = 3

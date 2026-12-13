@@ -20,6 +20,10 @@ var owned_weapons: Array[StringName] = [WeaponCatalog.STARTING_WEAPON]
 var equipped_weapon: StringName = WeaponCatalog.STARTING_WEAPON
 ## Build site id (String) -> building id (StringName) standing there.
 var village: Dictionary = {}
+## v0.7: Town Hall level = village level (1..GameConfig.VILLAGE_MAX_LEVEL).
+var village_level: int = 1
+## v0.7: build site id (String) -> building level (int). Missing = level 1.
+var building_levels: Dictionary = {}
 var is_game_over: bool = false
 ## Debug/tests: >= 0 replaces the crit / golden flower chance (0 = never, 1 = always).
 var crit_chance_override: float = -1.0
@@ -36,6 +40,8 @@ func reset() -> void:
 	flowers = 0
 	wood = 0
 	village = {}
+	village_level = 1
+	building_levels = {}
 	day_number = 1
 	upgrade_levels = {}
 	owned_weapons = [WeaponCatalog.STARTING_WEAPON]
@@ -50,6 +56,7 @@ func emit_all() -> void:
 	Events.flowers_changed.emit(flowers)
 	Events.wood_changed.emit(wood)
 	Events.weapon_equipped.emit(equipped_weapon)
+	Events.village_level_changed.emit(village_level, false)
 
 
 # --- Coins & flowers -----------------------------------------------------------
@@ -108,6 +115,8 @@ func get_build_problem(building_id: StringName) -> String:
 		return "Unknown building"
 	if data.max_count > 0 and count_buildings(building_id) >= data.max_count:
 		return "You already have one"
+	if data.unlock_village_level > village_level:
+		return "Needs Town Hall Lv %d" % data.unlock_village_level
 	if coins < data.coin_cost:
 		return "Not enough coins"
 	if wood < data.wood_cost:
@@ -127,6 +136,95 @@ func build(site_id: String, building_id: StringName) -> bool:
 	Events.wood_changed.emit(wood)
 	village[site_id] = building_id
 	Events.building_built.emit(site_id, building_id)
+	return true
+
+
+## Level of the building on `site_id` (0 = nothing built there).
+func get_building_level(site_id: String) -> int:
+	return int(building_levels.get(site_id, 1)) if village.has(site_id) else 0
+
+
+## Coins (x) and wood (y) to raise the building on `site_id` one level.
+## (0, 0) when there is nothing to upgrade.
+func get_building_upgrade_cost(site_id: String) -> Vector2i:
+	var data := get_building_at(site_id)
+	var level := get_building_level(site_id)
+	if data == null or level >= data.max_level:
+		return Vector2i.ZERO
+	var i := level - 1
+	var coins_needed: int = data.level_coin_costs[i] if i < data.level_coin_costs.size() else 0
+	var wood_needed: int = data.level_wood_costs[i] if i < data.level_wood_costs.size() else 0
+	return Vector2i(coins_needed, wood_needed)
+
+
+## Why the building on `site_id` can't be upgraded right now ("" = it can).
+func get_building_upgrade_problem(site_id: String) -> String:
+	var data := get_building_at(site_id)
+	if data == null:
+		return "Nothing built here"
+	var level := get_building_level(site_id)
+	if level >= data.max_level:
+		return "Max level"
+	# A building can't outgrow the Town Hall.
+	if level + 1 > village_level:
+		return "Needs Town Hall Lv %d" % (level + 1)
+	var cost := get_building_upgrade_cost(site_id)
+	if coins < cost.x:
+		return "Not enough coins"
+	if wood < cost.y:
+		return "Not enough wood"
+	return ""
+
+
+func upgrade_building(site_id: String) -> bool:
+	if get_building_upgrade_problem(site_id) != "":
+		return false
+	var cost := get_building_upgrade_cost(site_id)
+	coins -= cost.x
+	wood -= cost.y
+	Events.coins_changed.emit(coins)
+	Events.wood_changed.emit(wood)
+	building_levels[site_id] = get_building_level(site_id) + 1
+	Events.building_upgraded.emit(site_id, building_levels[site_id])
+	return true
+
+
+# --- Village level (Town Hall) -------------------------------------------------
+
+func is_village_maxed() -> bool:
+	return village_level >= GameConfig.VILLAGE_MAX_LEVEL
+
+
+## Coins (x) and wood (y) for the next Town Hall level ((0, 0) when maxed).
+func get_village_upgrade_cost() -> Vector2i:
+	if is_village_maxed():
+		return Vector2i.ZERO
+	var i := village_level - 1
+	return Vector2i(GameConfig.VILLAGE_LEVEL_COINS[i], GameConfig.VILLAGE_LEVEL_WOOD[i])
+
+
+## Why the Town Hall can't be upgraded right now ("" = it can).
+func get_village_upgrade_problem() -> String:
+	if is_village_maxed():
+		return "Max level"
+	var cost := get_village_upgrade_cost()
+	if coins < cost.x:
+		return "Not enough coins"
+	if wood < cost.y:
+		return "Not enough wood"
+	return ""
+
+
+func upgrade_village() -> bool:
+	if get_village_upgrade_problem() != "":
+		return false
+	var cost := get_village_upgrade_cost()
+	coins -= cost.x
+	wood -= cost.y
+	Events.coins_changed.emit(coins)
+	Events.wood_changed.emit(wood)
+	village_level += 1
+	Events.village_level_changed.emit(village_level, true)
 	return true
 
 
@@ -181,9 +279,19 @@ func owns_weapon(id: StringName) -> bool:
 	return owned_weapons.has(id)
 
 
+## Why the shop won't sell weapon `id` yet ("" = it can be bought, money aside).
+func get_weapon_lock_problem(id: StringName) -> String:
+	var data := WeaponCatalog.get_by_id(id)
+	if data == null:
+		return "Unknown weapon"
+	if data.unlock_village_level > village_level:
+		return "Needs Town Hall Lv %d" % data.unlock_village_level
+	return ""
+
+
 func buy_weapon(id: StringName) -> bool:
 	var data := WeaponCatalog.get_by_id(id)
-	if data == null or owns_weapon(id) or not try_spend(data.cost):
+	if data == null or owns_weapon(id) or get_weapon_lock_problem(id) != "" or not try_spend(data.cost):
 		return false
 	owned_weapons.append(id)
 	Events.weapon_purchased.emit(id)
@@ -219,6 +327,8 @@ func get_equipped_weapon() -> WeaponData:
 ## Damage of a weapon including the Mushroom Muscles upgrade.
 ## (v0.6: every stat below also goes through Arcade.modify() = perks + buffs.)
 func get_weapon_damage(weapon: WeaponData) -> int:
+	if weapon.kind == WeaponData.Kind.GUN:
+		return get_gun_damage(weapon)  # per pellet; strength scales guns in %
 	return roundi(Arcade.modify(weapon.damage + get_upgrade_value(&"player_strength"), &"damage"))
 
 ## Seconds between attacks with `weapon` (attack-speed perks/buffs shrink it).
@@ -299,8 +409,10 @@ func _enemy_damage_multiplier() -> float:
 func get_player_speed() -> float:
 	return Arcade.modify(GameConfig.PLAYER_SPEED + get_upgrade_value(&"player_boots"), &"move_speed")
 
+## Your house = the Town Hall: it grows with the village level.
 func get_red_house_max_hp() -> int:
-	return GameConfig.HOUSE_BASE_HP + int(get_upgrade_value(&"house_walls"))
+	return GameConfig.HOUSE_BASE_HP + int(get_upgrade_value(&"house_walls")) \
+		+ GameConfig.TOWN_HALL_HP_PER_LEVEL * (village_level - 1)
 
 func get_thorns_damage() -> int:
 	return int(get_upgrade_value(&"house_thorns"))
@@ -365,6 +477,236 @@ func get_boss_reward() -> int:
 func get_blue_house_max_hp() -> int:
 	return GameConfig.BLUE_HOUSE_BASE_HP + GameConfig.BLUE_HOUSE_HP_PER_DAY * (day_number - 1)
 
+## v0.7 core: guns. Shots per magazine and seconds per reload (perks/buffs can
+## change them through the &"magazine" and &"reload" stats).
+func get_magazine_size(weapon: WeaponData) -> int:
+	return maxi(1, roundi(Arcade.modify(weapon.magazine, &"magazine"))) if weapon.magazine > 0 else 0
+
+func get_reload_sec(weapon: WeaponData) -> float:
+	return maxf(0.1, Arcade.modify(weapon.reload_sec, &"reload"))
+
+## Max HP of the village building on `site_id` (0 = nothing built).
+func get_building_max_hp(site_id: String) -> int:
+	var data := get_building_at(site_id)
+	if data == null:
+		return 0
+	return data.max_hp + data.hp_per_level * (get_building_level(site_id) - 1)
+
+# --- v0.7 [G1 GUNS] derived stats: add below ---
+
+## Damage of ONE bullet / pellet of `weapon` (a gun). Mushroom Muscles adds a
+## percentage per bullet (GUN_STRENGTH_PCT_PER_POINT), not +5 per pellet, so
+## every gun gains about the same DPS per level; perks/buffs (&"damage") on top.
+func get_gun_damage(weapon: WeaponData) -> int:
+	var strength := get_upgrade_value(&"player_strength")
+	var base := weapon.damage * (1.0 + strength * GameConfig.GUN_STRENGTH_PCT_PER_POINT)
+	return maxi(1, roundi(Arcade.modify(base, &"damage")))
+
+## Seconds between shots (attack-speed perks/buffs apply; guns have a lower floor).
+func get_gun_cooldown(weapon: WeaponData) -> float:
+	return maxf(GameConfig.GUN_MIN_COOLDOWN, Arcade.modify(weapon.cooldown, &"attack_cooldown"))
+
+## Push of one bullet of `weapon` (knockback perks apply). Explosions use it as blast power.
+func get_gun_knockback(weapon: WeaponData, crit: bool) -> float:
+	if weapon.knockback < 0.0:
+		return get_knockback(crit)
+	return Arcade.modify(weapon.knockback * (1.5 if crit else 1.0), &"knockback")
+
+## Your walking speed with `weapon` in hand (heavy guns slow you down).
+func get_move_speed_with(weapon: WeaponData) -> float:
+	return get_player_speed() * (weapon.move_speed_mult if weapon else 1.0)
+
+# --- v0.7 [G2 WAVES] derived stats: add below ---
+
+## Raid waves on night `night` (the night after day `night`).
+func get_wave_count(night: int) -> int:
+	return mini(GameConfig.WAVES_MAX, GameConfig.WAVES_BASE + maxi(0, night - 1) / GameConfig.WAVES_EVERY_NIGHTS)
+
+## Raiders in wave `wave` (1-based) of `night`; blue_level = the neighbor's village level.
+func get_wave_size(night: int, wave: int, blue_level: int = 1) -> int:
+	var size := GameConfig.WAVE_RAIDERS_BASE + GameConfig.WAVE_RAIDERS_PER_NIGHT * maxi(0, night - 1) \
+		+ GameConfig.WAVE_RAIDERS_PER_WAVE * maxi(0, wave - 1) \
+		+ GameConfig.WAVE_RAIDERS_PER_BLUE_LEVEL * maxi(0, blue_level - 1)
+	if is_blood_moon_night(night):
+		size *= GameConfig.WAVE_BLOOD_MOON_SIZE_MULT
+	return clampi(floori(size + 0.001), 1, GameConfig.WAVE_RAIDERS_MAX)
+
+## Coins for beating one wave / every wave of `night` (blood moon x2).
+func get_wave_clear_coins(night: int) -> int:
+	return (GameConfig.WAVE_CLEAR_COINS + GameConfig.WAVE_CLEAR_COINS_PER_NIGHT * maxi(0, night - 1)) \
+		* (GameConfig.BLOOD_MOON_REWARD_MULT if is_blood_moon_night(night) else 1)
+
+func get_all_waves_bonus(night: int) -> int:
+	return (GameConfig.ALL_WAVES_BONUS + GameConfig.ALL_WAVES_BONUS_PER_NIGHT * maxi(0, night - 1)) \
+		* (GameConfig.BLOOD_MOON_REWARD_MULT if is_blood_moon_night(night) else 1)
+
+## Raider stats tonight (kind: &"grunt", &"gunner", &"bomber", &"shield").
+func get_raider_max_hp(kind: StringName) -> int:
+	return roundi((int(GameConfig.RAIDER_HP.get(kind, 25)) \
+		+ int(GameConfig.RAIDER_HP_PER_NIGHT.get(kind, 5)) * (day_number - 1)) * _enemy_hp_multiplier())
+
+func get_raider_damage(kind: StringName) -> int:
+	return roundi((int(GameConfig.RAIDER_DAMAGE.get(kind, 6)) \
+		+ int(GameConfig.RAIDER_DAMAGE_PER_NIGHT.get(kind, 1)) * (day_number - 1)) * _enemy_damage_multiplier())
+
+func get_raider_ko_reward(kind: StringName) -> int:
+	return int(GameConfig.RAIDER_KO_COINS.get(kind, 4)) * get_reward_multiplier()
+
+## Bullets in one gunner burst tonight.
+func get_gunner_burst() -> int:
+	return mini(GameConfig.GUNNER_BURST_MAX, GameConfig.GUNNER_BURST + (day_number - 1) / GameConfig.GUNNER_BURST_EVERY_NIGHTS)
+
+## Hits a raider's shield takes before it breaks.
+func get_raider_shield_hits() -> int:
+	return GameConfig.RAIDER_SHIELD_HITS + GameConfig.RAIDER_SHIELD_HITS_PER_2_NIGHTS * ((day_number - 1) / 2)
+
+## A knocked-out bomber's dropped bomb (hurts the blue side).
+func get_dropped_bomb_damage() -> int:
+	return GameConfig.DROPPED_BOMB_DAMAGE + GameConfig.DROPPED_BOMB_DAMAGE_PER_NIGHT * (day_number - 1)
+
+## The neighbor carries a gun from NEIGHBOR_GUN_FROM_NIGHT on.
+func neighbor_has_gun() -> bool:
+	return day_number >= GameConfig.NEIGHBOR_GUN_FROM_NIGHT
+
+func get_neighbor_gun_damage() -> int:
+	return roundi((GameConfig.NEIGHBOR_GUN_DAMAGE + GameConfig.NEIGHBOR_GUN_DAMAGE_PER_NIGHT \
+		* maxi(0, day_number - GameConfig.NEIGHBOR_GUN_FROM_NIGHT)) * _enemy_damage_multiplier())
+
+# --- v0.7 [V1 VILLAGE] derived stats: add below ---
+## Beds in the Town Hall itself (grows with the village level).
+func get_town_hall_housing() -> int:
+	return GameConfig.TOWN_HALL_HOUSING[clampi(village_level - 1, 0, GameConfig.TOWN_HALL_HOUSING.size() - 1)]
+
+## Beds in your village: the Town Hall + every home (BuildingData.housing x its level).
+func get_population_capacity() -> int:
+	var beds := get_town_hall_housing()
+	for site_id in village:
+		var data := get_building_at(site_id)
+		if data and data.housing > 0:
+			beds += data.housing * get_building_level(site_id)
+	return beds
+
+## Villagers living in your village: every bed is taken (capped for performance).
+func get_population() -> int:
+	return mini(get_population_capacity(), GameConfig.VILLAGER_MAX)
+
+## Coins one villager pays at dawn.
+func get_tax_per_villager() -> int:
+	return GameConfig.TAX_PER_VILLAGER[clampi(village_level - 1, 0, GameConfig.TAX_PER_VILLAGER.size() - 1)]
+
+## Coins buildings pay at dawn (market stall Lv 2+...).
+func get_building_dawn_income() -> int:
+	var total := 0
+	for site_id in village:
+		var data := get_building_at(site_id)
+		if data:
+			total += int(BuildingData.at_level(data.dawn_income_per_level, get_building_level(site_id), 0))
+	return total
+
+## Everything paid at dawn: the villagers' tax + building income.
+func get_dawn_tax() -> int:
+	return get_population() * get_tax_per_villager() + get_building_dawn_income()
+
+## Helpers the job hut on `site_id` sends out (0 = no job / nothing built).
+func get_hut_workers(site_id: String) -> int:
+	var data := get_building_at(site_id)
+	if data == null or data.job == GameConfig.HelperJob.NONE:
+		return 0
+	return maxi(1, int(BuildingData.at_level(data.workers_per_level, get_building_level(site_id), 1)))
+
+## Work speed of the hut's helpers (1.0 = normal).
+func get_hut_work_speed(site_id: String) -> float:
+	var data := get_building_at(site_id)
+	if data == null:
+		return 1.0
+	return maxf(0.1, float(BuildingData.at_level(data.work_speed_per_level, get_building_level(site_id), 1.0)))
+
+## Gun of the fighters from the building on `site_id` (&"" = melee).
+func get_building_gun(site_id: String) -> StringName:
+	var data := get_building_at(site_id)
+	if data == null:
+		return &""
+	return StringName(BuildingData.at_level(data.gun_per_level, get_building_level(site_id), &""))
+
+## Villagers the Armories arm at night (never more than live in the village).
+func get_militia_count() -> int:
+	var total := 0
+	for site_id in village:
+		var data := get_building_at(site_id)
+		if data:
+			total += int(BuildingData.at_level(data.militia_per_level, get_building_level(site_id), 0))
+	return mini(total, get_population())
+
+## Numbers of a villager gun (GameConfig.VILLAGER_GUNS); {} for melee/unknown.
+func get_villager_gun(gun: StringName) -> Dictionary:
+	return GameConfig.VILLAGER_GUNS.get(gun, {})
+
+## The neighbor's own village level: up every BLUE_VILLAGE_LEVEL_EVERY_DAYS days,
+## at most one level behind yours.
+func get_blue_village_level() -> int:
+	var by_days := 1 + (day_number - 1) / GameConfig.BLUE_VILLAGE_LEVEL_EVERY_DAYS
+	return clampi(maxi(by_days, village_level - 1), 1, GameConfig.VILLAGE_MAX_LEVEL)
+
+## Minions he keeps: one per helper of yours / one every few days (like before),
+## plus one per blue village level above 1, capped by his village level.
+func get_blue_minion_target() -> int:
+	var level := get_blue_village_level()
+	var by_time := (day_number - 1) / GameConfig.NEIGHBOR_HIRE_EVERY_DAYS + (level - 1)
+	var cap: int = GameConfig.BLUE_MINION_CAP[clampi(level - 1, 0, GameConfig.BLUE_MINION_CAP.size() - 1)]
+	return mini(cap, maxi(get_helper_count(), by_time))
+
+## Unarmed blue villagers walking around his camp by day.
+func get_blue_villager_count() -> int:
+	return GameConfig.BLUE_VILLAGERS[clampi(get_blue_village_level() - 1, 0, GameConfig.BLUE_VILLAGERS.size() - 1)]
+
+# --- v0.7 [V2 DEFENSES] derived stats: add below ---
+## One number of a defense at a building level (GameConfig.DEFENSE_STATS; 0 if
+## unknown). Damage stats go through Arcade.modify(&"defense_damage") so perks
+## and buffs can boost every turret at once.
+func get_defense_stat(building_id: StringName, stat: StringName, level: int) -> float:
+	var table: Dictionary = GameConfig.DEFENSE_STATS.get(building_id, {})
+	if not table.has(stat):
+		return 0.0
+	var values = table[stat]
+	var value := float(values[clampi(level - 1, 0, values.size() - 1)]) if values is Array else float(values)
+	if stat in GameConfig.DEFENSE_DAMAGE_STATS and value > 0.0:
+		value = maxf(1.0, Arcade.modify(value, &"defense_damage"))
+	return value
+
+
+# --- v0.7 [F1 FUN] derived stats: add below ---
+
+## Coins / wood in a supply crate on `day`.
+func get_crate_coins(day: int = -1) -> int:
+	var d := day_number if day < 0 else day
+	return roundi(Arcade.modify(GameConfig.CRATE_COINS + GameConfig.CRATE_COINS_PER_DAY * (d - 1), &"crate_coins"))
+
+func get_crate_wood(day: int = -1) -> int:
+	var d := day_number if day < 0 else day
+	return GameConfig.CRATE_WOOD + GameConfig.CRATE_WOOD_PER_DAY * (d - 1)
+
+## The loot goblin: HP, coins per hit, jackpot for catching him.
+func get_goblin_hp(day: int = -1) -> int:
+	var d := day_number if day < 0 else day
+	return GameConfig.GOBLIN_HP + GameConfig.GOBLIN_HP_PER_DAY * (d - 1)
+
+func get_goblin_hit_coins(day: int = -1) -> int:
+	var d := day_number if day < 0 else day
+	return roundi(Arcade.modify(GameConfig.GOBLIN_HIT_COINS + GameConfig.GOBLIN_HIT_COINS_PER_DAY * (d - 1), &"goblin_coins"))
+
+func get_goblin_jackpot(day: int = -1) -> int:
+	var d := day_number if day < 0 else day
+	return roundi(Arcade.modify(GameConfig.GOBLIN_JACKPOT + GameConfig.GOBLIN_JACKPOT_PER_DAY * (d - 1), &"goblin_coins"))
+
+## Target Range: round length for a range of `level`; coins for a paid round's score.
+func get_range_round_sec(level: int = 1) -> float:
+	return GameConfig.RANGE_ROUND_SEC + GameConfig.RANGE_ROUND_SEC_PER_LEVEL * maxi(0, level - 1)
+
+func get_range_coins(score: int) -> int:
+	return clampi(roundi(score * GameConfig.RANGE_COINS_PER_POINT), 0, GameConfig.RANGE_COINS_MAX)
+
+# --- v0.7 end of derived stats ---
+
 
 # --- Save / load --------------------------------------------------------------
 
@@ -377,6 +719,8 @@ func to_save_dict() -> Dictionary:
 		"flowers": flowers,
 		"wood": wood,
 		"village": village.duplicate(),
+		"village_level": village_level,
+		"building_levels": building_levels.duplicate(),
 		"day_number": day_number,
 		"upgrade_levels": levels,
 		"owned_weapons": owned_weapons.map(func(w: StringName) -> String: return String(w)),
@@ -393,6 +737,12 @@ func from_save_dict(data: Dictionary) -> void:
 	for site_id in saved_village:
 		if BuildingCatalog.get_by_id(StringName(saved_village[site_id])):
 			village[String(site_id)] = StringName(saved_village[site_id])
+	village_level = clampi(int(data.get("village_level", 1)), 1, GameConfig.VILLAGE_MAX_LEVEL)
+	building_levels = {}
+	var saved_levels: Dictionary = data.get("building_levels", {})
+	for site_id in saved_levels:
+		if village.has(String(site_id)):
+			building_levels[String(site_id)] = maxi(1, int(saved_levels[site_id]))
 	day_number = int(data.get("day_number", 1))
 	upgrade_levels = {}
 	var levels: Dictionary = data.get("upgrade_levels", {})

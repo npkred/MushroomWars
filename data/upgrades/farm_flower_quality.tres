@@ -10,5 +10,5 @@ description = "The shop pays more. +1 coin per flower, per level."
 category = 1
 max_level = 4
 base_cost = 25
-cost_multiplier = 1.8
+cost_multiplier = 1.55
 value_per_level = 1

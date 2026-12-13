@@ -37,9 +37,10 @@ const PAUSE_TIPS := [
 @onready var enemy_house_bar: StatBar = %EnemyHouseBar
 @onready var combo: ComboCounter = %Combo
 @onready var night_report: NightReport = %NightReport
-@onready var weapon_icon: TextureRect = %WeaponIcon
-@onready var weapon_label: Label = %WeaponLabel
-@onready var weapon_hint: Label = %WeaponHint
+@onready var weapon_card: WeaponCard = %WeaponCard
+@onready var wave_badge: WaveBadge = %WaveBadge
+@onready var village_chip: ResourceChip = %VillageChip
+@onready var population_chip: ResourceChip = %PopulationChip
 @onready var prompt_panel: Control = %PromptPanel
 @onready var prompt_label: Label = %PromptLabel
 @onready var message_panel: Control = %MessagePanel
@@ -57,6 +58,9 @@ var _banner_tween: Tween
 ## Medals screen / how to play opened from the pause menu (null = none).
 var _popup_layer: CanvasLayer
 var _tip_index: int = -1
+## site_id -> last "under attack" alert time (msec), so alerts don't spam.
+var _attack_alerts := {}
+var _building_hp := {}
 
 
 func _ready() -> void:
@@ -72,9 +76,11 @@ func _ready() -> void:
 	Events.interact_prompt_changed.connect(_on_prompt_changed)
 	Events.show_message.connect(show_message)
 	Events.game_over.connect(_on_game_over)
-	Events.weapon_equipped.connect(_on_weapon_equipped)
-	Events.weapon_purchased.connect(_on_weapon_equipped)
-	Events.upgrade_purchased.connect(func(_id: StringName, _l: int) -> void: _on_weapon_equipped(&""))
+	Events.village_level_changed.connect(_on_village_level_changed)
+	Events.population_changed.connect(_on_population_changed)
+	Events.building_wrecked.connect(_on_building_wrecked)
+	Events.building_health_changed.connect(_on_building_health_changed)
+	Events.building_repaired.connect(func(id: String) -> void: _building_hp.erase(id))
 	Events.area_changed.connect(_on_area_changed)
 	Events.goals_changed.connect(_refresh_goals)
 	Events.goal_completed.connect(_on_goal_completed)
@@ -86,6 +92,7 @@ func _ready() -> void:
 	%SaveQuitButton.pressed.connect(_on_save_quit)
 	%MedalsButton.pressed.connect(_open_popup.bind(&"medals"))
 	%HowToButton.pressed.connect(_open_popup.bind(&"how_to"))
+	%SettingsButton.pressed.connect(_open_popup.bind(&"settings"))
 	%LoadButton.pressed.connect(_on_load_last_save)
 	%TitleButton.pressed.connect(_go_to_title)
 	_style_pause_menu()
@@ -175,7 +182,9 @@ func _pull_initial_state() -> void:
 	wood_chip.set_value(GameState.wood, false)
 	_update_helpers()
 	_refresh_goals()
-	_on_weapon_equipped(GameState.equipped_weapon)
+	weapon_card.refresh()
+	_on_village_level_changed(GameState.village_level, false)
+	population_chip.visible = false
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player:
 		player_bar.set_values(player.health.current_health, player.health.max_health)
@@ -200,14 +209,40 @@ func _on_goals_swept(bonus: int) -> void:
 	show_toast("ALL GOALS DONE!  +%d" % bonus, Color(1, 0.85, 0.3), true)
 
 
-func _on_weapon_equipped(_id: StringName) -> void:
-	var weapon := GameState.get_equipped_weapon()
-	weapon_icon.texture = weapon.icon
-	weapon_label.text = "%s  %d" % [weapon.display_name, GameState.get_weapon_damage(weapon)]
-	var hint := "Space attack  -  Shift roll"
-	if GameState.owned_weapons.size() > 1:
-		hint += "  -  Q swap"
-	weapon_hint.text = hint
+func _on_village_level_changed(level: int, upgraded: bool) -> void:
+	village_chip.set_text("LV %d" % level)
+	if upgraded:
+		village_chip.bump(village_chip.gain_color)
+		show_toast("TOWN HALL LV %d!" % level, Color(1, 0.85, 0.3), true)
+
+
+func _on_population_changed(team: int, count: int, capacity: int) -> void:
+	if team != GameConfig.Team.RED:
+		return
+	population_chip.visible = count > 0 or capacity > 0
+	population_chip.set_text("%d/%d" % [count, capacity] if capacity > 0 else str(count))
+
+
+func _building_name(site_id: String) -> String:
+	var data := GameState.get_building_at(site_id)
+	return data.display_name if data else "A building"
+
+
+func _on_building_wrecked(site_id: String) -> void:
+	show_toast("%s WRECKED!" % _building_name(site_id).to_upper(), Color(1, 0.4, 0.32), true)
+
+
+## "Guard Hut is under attack!" once in a while when a building loses HP.
+func _on_building_health_changed(site_id: String, current: int, _maximum: int) -> void:
+	var before: int = _building_hp.get(site_id, current)
+	_building_hp[site_id] = current
+	if current >= before or current <= 0:
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(_attack_alerts.get(site_id, -100000)) < int(GameConfig.U1_ATTACK_ALERT_SEC * 1000.0):
+		return
+	_attack_alerts[site_id] = now
+	show_toast("%s is under attack!" % _building_name(site_id), Color(1, 0.7, 0.35))
 
 
 func _on_area_changed(interior: Node) -> void:
@@ -224,6 +259,8 @@ func _on_prompt_changed(text: String) -> void:
 
 ## "2 vs 1": your helpers against the neighbor's minions (hidden until either has one).
 func _update_helpers() -> void:
+	if not is_inside_tree():
+		return
 	var mine := get_tree().get_nodes_in_group("red_helper").size()
 	var his := get_tree().get_nodes_in_group("minion").size()
 	helpers_chip.visible = mine + his > 0
@@ -266,6 +303,7 @@ func _toggle_pause() -> void:
 	get_tree().paused = pausing
 	pause_panel.visible = pausing
 	pause_dim.visible = pausing
+	Events.menu_visibility_changed.emit(pausing)
 	if pausing:
 		_refresh_pause_info()
 		pause_panel.pivot_offset = pause_panel.size / 2.0
@@ -282,6 +320,7 @@ func _style_pause_menu() -> void:
 	MetaStyle.style_button(%ResumeButton, MetaStyle.GREEN, 44, 22)
 	MetaStyle.style_button(%MedalsButton, MetaStyle.YELLOW, 32, 18)
 	MetaStyle.style_button(%HowToButton, MetaStyle.BLUE, 32, 18)
+	MetaStyle.style_button(%SettingsButton, MetaStyle.PURPLE, 32, 18)
 	MetaStyle.style_button(%SaveQuitButton, MetaStyle.RED, 28, 18)
 
 
@@ -303,8 +342,18 @@ func _open_popup(kind: StringName) -> void:
 	_popup_layer.layer = POPUP_LAYER
 	_popup_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_popup_layer)
-	var screen: Control = MedalsScreen.create() if kind == &"medals" else HowToPlay.create()
-	var back_to: Control = %MedalsButton if kind == &"medals" else %HowToButton
+	var screen: Control
+	var back_to: Control
+	match kind:
+		&"medals":
+			screen = MedalsScreen.create()
+			back_to = %MedalsButton
+		&"settings":
+			screen = SettingsPanel.create()
+			back_to = %SettingsButton
+		_:
+			screen = HowToPlay.create()
+			back_to = %HowToButton
 	screen.tree_exited.connect(func() -> void:
 		if is_instance_valid(_popup_layer):
 			_popup_layer.queue_free()

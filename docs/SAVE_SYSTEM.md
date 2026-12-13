@@ -21,13 +21,16 @@
 ## What's in it
 ```json
 {
-  "version": 6,
-  "saved_at": "2026-12-11T05:30:00",
+  "version": 7,
+  "saved_at": "2026-12-13T05:30:00",
   "game_state": { "coins": 40, "flowers": 0, "wood": 12, "day_number": 3,
-                  "village": { "VillageSite1": "farmhand_hut", "VillageSite4": "market_stall" },
+                  "village": { "VillageSite1": "farmhand_hut", "VillageSite4": "market_stall",
+                               "DefenseSite1": "spore_turret" },
+                  "village_level": 2,
+                  "building_levels": { "VillageSite1": 2 },
                   "upgrade_levels": { "house_walls": 2 },
-                  "owned_weapons": ["fists", "sword"], "equipped_weapon": "sword" },
-  "time": { "phase": 0, "time_left": 120.0 },
+                  "owned_weapons": ["fists", "sword", "pistol"], "equipped_weapon": "pistol" },
+  "time": { "phase": 0, "time_left": 70.0 },
   "progress": { "goals": [ { "kind": "water", "text": "Water 10 plants", "target": 10, "count": 3,
                               "reward": 6, "best": false, "night": false, "done": false }, ... ],
                 "swept": false,
@@ -40,7 +43,8 @@
     "farm_plot_1":    { "spots": [ { "stage": 3, "progress": 4.2, "water": 12.0, "golden": false }, ... 8 entries ] },
     "blue_farm_plot": { "spots": [ ... ] },
     "farm_plot_2": { "spots": [ ... ] },          (extra fields: farm_plot_2..5)
-    "tree_Tree4": { "chops": 0, "felled_on_day": 3 }
+    "tree_Tree4": { "chops": 0, "felled_on_day": 3 },
+    "fun": { "range_best": 340, "range_day": 3, "range_rounds_today": 1 }
   }
 }
 ```
@@ -52,6 +56,17 @@ saved either: they reset with the next phase anyway.
 Also not saved (v0.6): the multiplier (a loaded run starts at x1), timed buffs (power-ups),
 power-ups lying around, and MEGA BLUE's state (loading a blood-moon night brings him back
 fresh). Perk effects that depend on a condition (Berserker) are recomputed.
+Not saved (v0.7), rebuilt from `game_state` on load instead:
+- `village_level` and `building_levels` are saved; everything that follows from them is not:
+  villagers (`RedVillage` refills every bed), hut workers, militia, the blue village level
+  (`GameState.get_blue_village_level()` from the day and your level), his huts and villagers.
+- Building HP and wrecks: every lot loads at full HP (like a dawn repair).
+- Ammo: every gun loads with a full magazine.
+- Raid waves: loading a night save plans tonight's waves again from wave 1, spread over the
+  night time that is left. Raiders, bullets, casings are gone.
+- Supply crates and the loot goblin: a crate dropped before the save is gone; on a mid-day load
+  the day's events that are already past are marked done, so nothing fires twice.
+- Medals' new lifetime counters (gun KOs, waves, goblins, crates...) live in `user://medals.json`.
 
 ## Global files (v0.6, not in the save)
 Some things belong to the player, not to one run. They live in their own files next to
@@ -73,6 +88,7 @@ different worktrees clobber each other's save: run the checks alone.
 | Version | Change | Migration |
 |---------|--------|-----------|
 | 1 | v0.1.0 format | - |
+| 7 | `village_level` (Town Hall level, 1-5) and `building_levels` (site id -> level) in `game_state`; node `fun` (Target Range record: `range_best`, `range_day`, `range_rounds_today`; missing keys = defaults, so it needed no bump itself) | Adds `village_level: 1` and `building_levels: {}` (old villages start at Town Hall Lv 1 with every building at Lv 1) |
 | 6 | `arcade` (score, XP, level, perks, KOs, pending perk picks, high score at run start, best multiplier) | Adds an empty `arcade` (old runs start at level 1, score 0) |
 | 5 | `progress` (daily goals, records); `golden` per crop spot | Adds an empty `progress` (goals are rolled fresh); missing `golden` = false |
 | 4 | Village: `wood`, `village` (site -> building) in `game_state`; extra fields + trees as nodes | Adds `0` / `{}`; missing fields and trees load as new |
@@ -82,5 +98,7 @@ different worktrees clobber each other's save: run the checks alone.
 ## Changing the format safely
 1. Bump `GameConfig.SAVE_VERSION`.
 2. In `SaveManager._migrate()`, convert older dictionaries to the new shape.
-3. **Never rename** an upgrade, weapon or building `id`, a node `save_id`, or a
-   `Tree*` / `VillageSite*` node (their names are their save keys); old saves would lose that data.
+3. **Never rename** an upgrade, weapon (gun) or building `id`, a node `save_id`, or a
+   `Tree*` / `VillageSite*` / `DefenseSite*` node (their names are their save keys); old saves
+   would lose that data. `GameState.from_save_dict()` drops buildings whose id no longer exists
+   and levels of lots that have no building.

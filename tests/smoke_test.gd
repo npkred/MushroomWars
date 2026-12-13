@@ -76,7 +76,11 @@ func run_sections() -> void:
 		if f.ends_with(".gd"):
 			files.append(f)
 	files.sort()
+	# SMOKE_ONLY=75_fun (any part of a file name) runs just the matching sections.
+	var only := OS.get_environment("SMOKE_ONLY")
 	for f in files:
+		if only != "" and not f.contains(only):
+			continue
 		print("Section ", f.get_basename())
 		var section: Object = load("res://tests/sections/" + f).new()
 		await section.run(self)
@@ -84,7 +88,7 @@ func run_sections() -> void:
 
 func _run() -> void:
 	# Fail instead of hanging forever if something stalls.
-	create_timer(120.0).timeout.connect(func() -> void:
+	create_timer(420.0).timeout.connect(func() -> void:
 		print("TIMEOUT"); quit(1))
 	var gs: Node = root.get_node("GameState")
 	var tm: Node = root.get_node("TimeManager")

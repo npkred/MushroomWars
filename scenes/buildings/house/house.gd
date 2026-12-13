@@ -12,6 +12,9 @@ extends StaticBody2D
 ## pre-rendered HD version exists next to it in `hd/` (tools/render_buildings.py)
 ## it is used instead, with its ground shadow, night glow and damage looks:
 ## cracked / wrecked by HP ratio (GameConfig.HOUSE_*_BELOW) and a ruin when destroyed.
+## v0.7 (V1): your house is the TOWN HALL. From village level 2 on it shows
+## `house_red_lv<N>.png` (+ _dmg1/_dmg2; tools/render_village.py): flags and
+## bunting, then towers, a TOWN HALL sign and at Lv 5 a crown.
 
 ## Emitted with whoever hit the house (used by the neighbor to defend).
 signal damaged_by(attacker: Node)
@@ -63,6 +66,7 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	Events.day_started.connect(_on_day_started)
 	Events.upgrade_purchased.connect(_on_upgrade_purchased)
+	Events.village_level_changed.connect(_on_village_level_changed)
 	_on_health_changed(health.current_health, health.max_health)
 	_quiet = false
 
@@ -92,10 +96,18 @@ func _load_looks() -> void:
 	if base == null or hd == texture.resource_path:
 		_looks.append({"tex": texture, "glow": null, "shadow": null, "scale": 1.0})
 		return
+	var ruin_path := BuildingArt.variant(hd, "_ruin")
+	var level_hd := _level_art(hd)
+	if level_hd != hd:
+		hd = level_hd
+		base = BuildingArt.load_tex(hd)
 	var base_shadow := BuildingArt.load_tex(BuildingArt.variant(hd, "_shadow"))
 	for suffix in LOOK_SUFFIXES:
 		var path := BuildingArt.variant(hd, suffix)
 		var tex := BuildingArt.load_tex(path)
+		if tex == null and suffix == "_ruin":
+			path = ruin_path
+			tex = BuildingArt.load_tex(path)
 		var shadow := BuildingArt.load_tex(BuildingArt.variant(path, "_shadow"))
 		_looks.append({
 			"tex": tex if tex else base,
@@ -103,6 +115,27 @@ func _load_looks() -> void:
 			"shadow": shadow if shadow else base_shadow,
 			"scale": BuildingArt.SCALE,
 		})
+
+
+## v0.7: the Town Hall art for the village level (falls back to lower levels).
+func _level_art(hd: String) -> String:
+	if team != GameConfig.Team.RED or Engine.is_editor_hint():
+		return hd
+	for level in range(GameState.village_level, 1, -1):
+		var path := BuildingArt.variant(hd, "_lv%d" % level)
+		if ResourceLoader.exists(path):
+			return path
+	return hd
+
+
+## v0.7: the Town Hall's current art level (1 = the classic house).
+func get_art_level() -> int:
+	var tex: Texture2D = _looks[0].tex if not _looks.is_empty() else null
+	if tex == null:
+		return 1
+	var file := tex.resource_path.get_file().get_basename()
+	var i := file.find("_lv")
+	return int(file.substr(i + 3, 1)) if i >= 0 else 1
 
 
 func has_hd_art() -> bool:
@@ -222,6 +255,24 @@ func _on_upgrade_purchased(id: StringName, _level: int) -> void:
 		var gained := _get_max_hp() - health.max_health
 		health.setup(_get_max_hp(), health.current_health + gained)
 		Fx.pop(sprite, 0.08)
+
+
+## v0.7: the Town Hall (your house) grows with the village level.
+func _on_village_level_changed(_level: int, upgraded: bool) -> void:
+	if team != GameConfig.Team.RED or Engine.is_editor_hint():
+		return
+	var gained := _get_max_hp() - health.max_health
+	health.setup(_get_max_hp(), health.current_health + maxi(0, gained))
+	# New look for the new level (bigger, fancier Town Hall).
+	_apply_texture()
+	if upgraded:
+		Fx.pop(sprite, 0.12)
+		var top: float = _looks[0].tex.get_size().y * _looks[0].scale
+		Fx.burst(get_parent(), global_position + Vector2(0, -top * 0.6), &"confetti", Color.WHITE, 1.6)
+		Fx.burst(get_parent(), global_position + Vector2(0, -top * 0.8), &"sparkle", Color.WHITE, 1.4)
+		Fx.burst(get_parent(), global_position + Vector2(0, -10), &"build", Color.WHITE, 1.4)
+		Fx.float_text(get_parent(), global_position + Vector2(0, -top - 40), "Town Hall Lv %d!" % GameState.village_level, Color(1.0, 0.85, 0.3))
+		Fx.shake(0.3)
 
 
 # --- Save --------------------------------------------------------------------

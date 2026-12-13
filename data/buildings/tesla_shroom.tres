@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/building_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/defenses/tesla_shroom.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"tesla_shroom"
+display_name = "Tesla Shroom"
+description = "A crackling mushroom coil. Zaps the nearest raider and the bolt jumps on to the next ones."
+coin_cost = 260
+wood_cost = 40
+job = 0
+max_count = 0
+texture = ExtResource("2_tex")
+footprint = Vector2(56, 24)
+category = &"defense"
+lot_kind = &"defense"
+unlock_village_level = 4
+max_level = 3
+level_coin_costs = Array[int]([330, 480])
+level_wood_costs = Array[int]([50, 70])
+max_hp = 200
+hp_per_level = 100
+housing = 0
+scene_path = "res://scenes/village/defenses/tesla_shroom.tscn"

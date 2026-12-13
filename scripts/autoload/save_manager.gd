@@ -146,7 +146,15 @@ func _migrate(data: Dictionary) -> Dictionary:
 		# v6 added the Arcade layer (score, XP, level, perks). Old runs start at level 1.
 		data["arcade"] = data.get("arcade", {})
 		data["version"] = 6
-	# Next format change: add "if version < 7:" here.
+	if version < 7:
+		# v7 added the village level (Town Hall) and building levels. Old villages
+		# start at level 1 with every building at level 1.
+		var gs7: Dictionary = data.get("game_state", {})
+		gs7["village_level"] = gs7.get("village_level", 1)
+		gs7["building_levels"] = gs7.get("building_levels", {})
+		data["game_state"] = gs7
+		data["version"] = 7
+	# Next format change: add "if version < 8:" here.
 	if version > GameConfig.SAVE_VERSION:
 		push_warning("Save is from a newer version of the game (%d)." % version)
 	return data

@@ -39,6 +39,12 @@ var _last_house_hp: int = -1
 ## Ticks (msec) of the last boss counted: a boss KO may arrive both as
 ## enemy_knocked_out(kind boss) and boss_defeated; count it once.
 var _last_boss_msec: int = -100000
+## v0.7 F1: who fired last (msec): your gun / melee vs. your village's guns
+## (turrets, armed villagers). Decides "defense_kos" when the KO'd enemy has no
+## `last_attacker` property to ask.
+var _last_player_attack_msec: int = -100000
+var _last_defense_shot_msec: int = -100000
+const DEFENSE_KO_WINDOW_MSEC := 1200
 
 
 func _ready() -> void:
@@ -72,6 +78,13 @@ func _ready() -> void:
 	Events.weapon_purchased.connect(_on_weapon_purchased)
 	Events.open_shop_requested.connect(func() -> void: bump("shop_visits"))
 	Events.game_over.connect(func(_reason: String) -> void: flush())
+	# v0.7 F1: guns, waves, villages, fun
+	Events.gun_fired.connect(_on_gun_fired)
+	Events.wave_cleared.connect(func(_wave: int, _total: int) -> void: bump("waves"))
+	Events.all_waves_cleared.connect(func(_night: int, _bonus: int) -> void: bump("all_wave_nights"))
+	Events.village_level_changed.connect(func(level: int, _upgraded: bool) -> void: record_best("best_village", level))
+	Events.building_upgraded.connect(func(_site: String, _level: int) -> void: bump("building_upgrades"))
+	Events.fun_event_ended.connect(_on_fun_event_ended)
 
 
 func _process(delta: float) -> void:
@@ -265,12 +278,51 @@ func _on_progress_made(kind: StringName, amount: int) -> void:
 			bump("wood", amount)
 		&"steal":
 			bump("stolen", amount)
+		# v0.7 F1
+		&"crate":
+			bump("crates", amount)
+		&"goblin":
+			bump("goblins", amount)
+		&"gun_ko":
+			bump("gun_kos", amount)
+		&"range_score":
+			record_best("best_range", amount)
+		&"range_oops":
+			bump("range_oops", amount)
 
 
-func _on_enemy_knocked_out(_enemy: Node, _pos: Vector2, kind: StringName) -> void:
+func _on_enemy_knocked_out(enemy: Node, _pos: Vector2, kind: StringName) -> void:
 	bump("kos")
 	if kind == &"boss":
 		_count_boss()
+	if kind != &"goblin" and _ko_by_defense(enemy):
+		bump("defense_kos")
+
+
+## v0.7 F1: was this KO done by your turrets / armed villagers? Asks the enemy's
+## `last_attacker` (if its script keeps one), else: a village gun fired just
+## before and you didn't.
+func _ko_by_defense(enemy: Node) -> bool:
+	if is_instance_valid(enemy):
+		var who: Variant = enemy.get("last_attacker")
+		if typeof(who) == TYPE_OBJECT and is_instance_valid(who) and who is Node:
+			return who is DefenseBase or (who as Node).is_in_group("red_defense") or (who as Node).is_in_group("red_helper")
+	var now := Time.get_ticks_msec()
+	return now - _last_defense_shot_msec <= DEFENSE_KO_WINDOW_MSEC and now - _last_player_attack_msec > DEFENSE_KO_WINDOW_MSEC
+
+
+func _on_gun_fired(_weapon_id: StringName, from: Vector2, team: int) -> void:
+	if team != GameConfig.Team.RED:
+		return
+	if Combat.is_player_shot(get_tree(), from):
+		_last_player_attack_msec = Time.get_ticks_msec()
+	else:
+		_last_defense_shot_msec = Time.get_ticks_msec()
+
+
+func _on_fun_event_ended(kind: StringName, success: bool) -> void:
+	if kind == &"loot_goblin" and not success:
+		bump("goblin_escapes")
 
 
 func _count_boss() -> void:
@@ -297,9 +349,13 @@ func _on_player_hurt(_amount: int) -> void:
 		_night.hurt = true
 
 
-func _on_player_hit_landed(_target: Node, _damage: int, _crit: bool) -> void:
+func _on_player_hit_landed(target: Node, _damage: int, _crit: bool) -> void:
 	if not _night.is_empty():
 		_night.hits = int(_night.hits) + 1
+	# v0.7 F1: a melee hit right next to you is yours (for defense_kos).
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player and is_instance_valid(target) and target is Node2D and (target as Node2D).global_position.distance_to(player.global_position) < 110.0:
+		_last_player_attack_msec = Time.get_ticks_msec()
 
 
 func _on_house_health_changed(team: int, current: int, _maximum: int) -> void:
@@ -343,10 +399,14 @@ func _on_helper_hired(team: int, _job: int) -> void:
 
 func _on_weapon_purchased(_id: StringName) -> void:
 	var owned := 0
+	var guns := 0
 	for data in WeaponCatalog.all():
 		if GameState.owns_weapon(data.id):
 			owned += 1
+			if data.kind == WeaponData.Kind.GUN:
+				guns += 1
 	record_best("weapon_kinds", owned)
+	record_best("guns_owned", guns)
 
 
 # --- Disk ---------------------------------------------------------------------------

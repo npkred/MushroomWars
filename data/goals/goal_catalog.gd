@@ -10,13 +10,22 @@ extends RefCounted
 ##   reward, reward_per_day   coins = reward + reward_per_day * (day - 1)
 ##   best      true = counts the best single value (combo), not a running sum
 ##   from_day  first day the goal can show up (default 1)
-##   needs     optional condition: "minions" = the neighbor has helpers
+##   needs     optional condition: "minions" = the neighbor has helpers;
+##             v0.7 F1: "drops" = supply drops planned today, "goblin" = a loot
+##             goblin comes today, "range" = a Target Range is built, "gun" = you
+##             own a gun, "waves" = the raid-wave director is active,
+##             "village_up" = the Town Hall can still level up
 ##
 ## Progress kinds reported by the game:
 ##   plant, water (one per plant), harvest (flowers), sell (coins earned),
 ##   wood (from trees you fell), golden (golden flowers harvested),
 ##   neighbor_ko, minion_ko, raid_damage (damage to his house), crit,
 ##   combo (current combo), dodge (attacks avoided with a roll), steal (flowers)
+## v0.7 F1 kinds: crate (supply crates opened), goblin (loot goblin caught),
+##   range_score (a Target Range round, best), build (buildings built or
+##   upgraded), village_up (Town Hall upgrades), gun_hit / gun_ko (your hits /
+##   KOs with a gun, Progress works them out), wave (raid waves cleared),
+##   all_waves (every wave of a night cleared)
 
 const DAY_GOALS := [
 	{"kind": "plant", "text": "Plant %d seeds", "base": 8, "per_day": 2, "max": 32, "reward": 6, "reward_per_day": 2},
@@ -25,6 +34,12 @@ const DAY_GOALS := [
 	{"kind": "sell", "text": "Earn %d coins selling flowers", "base": 30, "per_day": 12, "max": 220, "reward": 8, "reward_per_day": 3},
 	{"kind": "wood", "text": "Chop %d wood", "base": 8, "per_day": 2, "max": 24, "reward": 8, "reward_per_day": 2, "from_day": 2},
 	{"kind": "golden", "text": "Harvest a golden flower", "base": 1, "per_day": 0, "max": 1, "reward": 12, "reward_per_day": 2, "from_day": 2},
+	# v0.7 F1 fun
+	{"kind": "crate", "text": "Open a supply crate", "base": 1, "per_day": 0, "max": 1, "reward": 10, "reward_per_day": 2, "needs": "drops"},
+	{"kind": "goblin", "text": "Catch the loot goblin", "base": 1, "per_day": 0, "max": 1, "reward": 20, "reward_per_day": 3, "needs": "goblin"},
+	{"kind": "range_score", "text": "Score %d at the Target Range", "base": 120, "per_day": 15, "max": 420, "reward": 12, "reward_per_day": 3, "best": true, "needs": "range"},
+	{"kind": "build", "text": "Build or upgrade %d buildings", "base": 1, "per_day": 0.25, "max": 3, "reward": 12, "reward_per_day": 3, "from_day": 2},
+	{"kind": "village_up", "text": "Upgrade your Town Hall", "base": 1, "per_day": 0, "max": 1, "reward": 25, "reward_per_day": 4, "from_day": 2, "needs": "village_up"},
 ]
 
 const NIGHT_GOALS := [
@@ -34,6 +49,11 @@ const NIGHT_GOALS := [
 	{"kind": "combo", "text": "Reach a %d-hit combo", "base": 5, "per_day": 1, "max": 15, "reward": 10, "reward_per_day": 2, "best": true},
 	{"kind": "dodge", "text": "Dodge %d attacks with a roll", "base": 2, "per_day": 0.34, "max": 6, "reward": 10, "reward_per_day": 2},
 	{"kind": "minion_ko", "text": "Knock out %d minions", "base": 2, "per_day": 0.34, "max": 6, "reward": 10, "reward_per_day": 2, "needs": "minions"},
+	# v0.7 F1 guns + waves
+	{"kind": "gun_hit", "text": "Land %d hits with guns", "base": 10, "per_day": 3, "max": 50, "reward": 10, "reward_per_day": 2, "needs": "gun"},
+	{"kind": "gun_ko", "text": "Knock out %d enemies with guns", "base": 2, "per_day": 0.5, "max": 10, "reward": 12, "reward_per_day": 3, "needs": "gun"},
+	{"kind": "wave", "text": "Clear %d raid waves", "base": 1, "per_day": 0.34, "max": 5, "reward": 12, "reward_per_day": 3, "needs": "waves"},
+	{"kind": "all_waves", "text": "Clear every raid wave tonight", "base": 1, "per_day": 0, "max": 1, "reward": 20, "reward_per_day": 4, "from_day": 2, "needs": "waves"},
 ]
 
 

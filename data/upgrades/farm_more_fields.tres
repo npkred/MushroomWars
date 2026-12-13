@@ -10,5 +10,5 @@ description = "Buy another field west of the shop: 8 more spots. You can also bu
 category = 1
 max_level = 4
 base_cost = 40
-cost_multiplier = 1.5
+cost_multiplier = 1.35
 value_per_level = 1.0

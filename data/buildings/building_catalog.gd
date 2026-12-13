@@ -7,7 +7,15 @@ const PATHS: Array[String] = [
 	"res://data/buildings/woodcutter_hut.tres",
 	"res://data/buildings/farmhand_hut.tres",
 	"res://data/buildings/guard_hut.tres",
+	"res://data/buildings/mushroom_home.tres",
+	"res://data/buildings/armory.tres",
 	"res://data/buildings/market_stall.tres",
+	"res://data/buildings/target_range.tres",
+	# v0.7 [V2 DEFENSES] (defense lots only)
+	"res://data/buildings/spore_turret.tres",
+	"res://data/buildings/barricade.tres",
+	"res://data/buildings/mortar.tres",
+	"res://data/buildings/tesla_shroom.tres",
 ]
 
 static var _cache: Array[BuildingData] = []

@@ -60,32 +60,66 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [x] Save format v6
 
 ## v0.6.x: polish leftovers
-- [ ] Settings menu: music/SFX volume sliders (the `Audio.set_volume()` API is ready)
+- [x] Settings menu: master/music/SFX volume sliders, mute, fullscreen (v0.7, Esc > Settings)
 - [ ] Delete the old art that v0.6 replaced (list in `docs/ART_AND_ASSETS.md`) and the dead `Helper.TEXTURES`
-- [ ] Remove the minion `ko` sound call in `helper.gd` (Audio already plays it from `enemy_knocked_out`)
-- [ ] New README screenshots of the v0.6 look
+- [x] Remove the minion `ko` sound call in `helper.gd` (done in the v0.7 integration)
+- [ ] New README screenshots (v0.7 look)
 - [ ] Balance pass: perk stacking, boss difficulty on night 5, score from farming vs fighting
 - [ ] Perk cards with a gamepad
 
-## v0.7: more to do
-- [ ] Upgrade huts (faster helpers, 2 helpers per hut), sprinkler building
+## v0.7.0: "Mushroom villages at war" (DONE, swarm build)
+- [x] Faster loop: 70 s days, 50 s nights, cheaper and quicker everything (decision 0015)
+- [x] Six guns (pistol, shotgun, SMG, rifle, rocket launcher, minigun) with ammo, reloads,
+      recoil, mouse aim, hotbar 1-6, shared `Bullet` scene for both teams
+- [x] Night raid waves (`WaveDirector`): grunt, gunner, bomber and shield raiders; the
+      neighbor shoots from night 3
+- [x] Town Hall / village levels 1-5 that gate guns, buildings, lots and building levels
+- [x] Villagers (homes, chat bubbles, tax at dawn), Armory militia, building levels 1-3,
+      building HP / wrecked buildings, 2 more village lots
+- [x] The blue village grows (huts, minions, decor, villagers)
+- [x] Defenses on 4 defense lots: Spore Turret, Spike Barricade, Puffball Mortar, Tesla Shroom
+- [x] Supply drops, loot goblin, Target Range, new goals, 17 new medals (57)
+- [x] Town menu, shop tabs, build menu cards, HUD weapon card + wave badge, settings panel
+- [x] Gun, raider, village, defense and wave sounds + siege music
+- [x] Save format v7
+
+## v0.7.x: fixes and balance (from the swarm notes)
+- [x] Gun-shot detection in goals, medals and the Target Range (`Combat.is_player_shot()`)
+- [x] Bomber / dropped-bomb explosions drawn twice (`GunWorldFx.own_blast()`)
+- [x] Defense KOs for medals (`Raider.last_attacker`, `DefenseBase`)
+- [x] Night waves grow with the blue village level (the director calls `get_blue_village_level()`)
+- [ ] Raider bullets: `ShotGlow` on top of `bullet.gd`'s BLUE look (kept on purpose for now:
+      enemy bullets should be easy to see; revisit if it looks muddy)
+- [ ] The blue village level only re-syncs at dawn/load (upgrading your Town Hall shows next dawn)
+- [ ] Build menu: show the `DefenseRangePreview` ring while hovering a defense card
+- [ ] A `defense_damage` perk card (the stat hook in `get_defense_stat()` is ready)
+- [ ] Decide: should Target Range hits give score/XP (they emit `player_hit_landed` now)?
+- [ ] Shield raiders: an impact sound/spark on the shield surface
+- [ ] Loot goblin in `CharacterLook.CHARACTERS`; 7 new medal icons in `make_medal_art.py`
+- [ ] Balance pass with real waves: wave sizes vs defenses, gun prices vs income, tax, minigun
+- [x] Bump `config/version` in `project.godot` to 0.7.0
+
+## v0.8: more to do
+- [ ] Sprinkler building
 - [ ] Fishing pond or foraging as a second daytime activity
-- [ ] Minions steal your flowers / trample fields; you raid his camp
-- [ ] Neighbor gets weapons too (sword by night 3, bow by night 5?)
+- [ ] Minions steal your flowers / trample fields; you raid his village (his huts, his defenses)
+- [ ] Raiders go for your fields too
 - [ ] Neighbor follows you indoors / ambushes you in his house
 - [ ] Decorate your house (buy furniture), storage chest for flowers
 - [ ] Different flower types
 - [ ] Neighbor tramples your flowers at night (`GameConfig` toggle)
 - [ ] Watering can with limited water + a well to refill it
-- [ ] Defensive items: fences, traps, a guard snail?
+- [ ] More defenses: traps, a guard snail? Walls you can place freely, not only on lots
+- [ ] Arrow ammo for the bow (guns have magazines now)
 - [ ] Neighbor learns: buys his own upgrades with "his" coins
-- [ ] A win condition (survive N nights / neighbor moves out)
+- [ ] A win condition (survive N nights / neighbor moves out / Lv 5 village)
 - [ ] More bosses, or a new boss move every blood moon
 - [ ] More perks and medals (the catalogs are one line per entry)
+- [ ] Bigger blue-camp buildings that follow his village level (art)
 
 ## Later
 - [ ] TOWN area behind the sign: more shops, quests
-- [ ] Settings menu (volume, key rebinding, fullscreen)
+- [ ] Key rebinding in the settings panel
 - [ ] Gamepad support (add joypad events to the input map)
 - [ ] Multiple save slots
 - [ ] 2-player mode (one plays blue)?
@@ -95,10 +129,13 @@ Tick things off and move them to `CHANGELOG.md` when done.
   when blocked. Fine around single buildings, but could jam in tight spaces.
   MEGA BLUE walks with the same steering (`Neighbor._move_toward()`).
 - Leaving mid-night and loading puts everyone back at spawn (outside, even if you saved indoors).
-  Loading a blood-moon night brings MEGA BLUE back at full HP.
+  Loading a blood-moon night brings MEGA BLUE back at full HP. Since v0.7 it also restarts the
+  night's raid waves from wave 1 (over the time that is left), with every building at full HP.
 - Helpers use the same cheap steering as the neighbor, so they can get stuck
   for a moment between huts.
 - No arrow ammo yet: the bow is balanced by its long cooldown and lower damage.
+- Raiders steer the cheap way too (straight, short detours when blocked); a crowd can bunch up
+  at a barricade or a corner.
 - Sounds and music are synthesized; swap in real recordings any time
   (same file names in `assets/audio/`, then rerun `tools/make_sounds.py --report`).
 - Up to 16 lights can touch one thing (Compatibility renderer). The terrain is one

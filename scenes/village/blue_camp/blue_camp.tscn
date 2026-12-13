@@ -105,6 +105,141 @@ collision_mask = 0
 position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_hut")
 
+[node name="Hut4" type="Node2D" parent="."]
+position = Vector2(1735, 760)
+
+[node name="Shadow" type="Sprite2D" parent="Hut4"]
+z_index = -3
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_shadow_tex")
+script = ExtResource("5_shadow")
+
+[node name="Sprite2D" type="Sprite2D" parent="Hut4"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_hut")
+centered = false
+offset = Vector2(-137, -235)
+
+[node name="Glow" type="Sprite2D" parent="Hut4/Sprite2D"]
+texture = ExtResource("4_glow_tex")
+centered = false
+offset = Vector2(-137, -235)
+script = ExtResource("6_glow")
+flicker = 0.08
+
+[node name="Body" type="StaticBody2D" parent="Hut4"]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hut4/Body"]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_hut")
+
+[node name="Hut5" type="Node2D" parent="."]
+position = Vector2(1350, 615)
+
+[node name="Shadow" type="Sprite2D" parent="Hut5"]
+z_index = -3
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_shadow_tex")
+script = ExtResource("5_shadow")
+
+[node name="Sprite2D" type="Sprite2D" parent="Hut5"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_hut")
+centered = false
+offset = Vector2(-137, -235)
+
+[node name="Glow" type="Sprite2D" parent="Hut5/Sprite2D"]
+texture = ExtResource("4_glow_tex")
+centered = false
+offset = Vector2(-137, -235)
+script = ExtResource("6_glow")
+flicker = 0.08
+
+[node name="Body" type="StaticBody2D" parent="Hut5"]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hut5/Body"]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_hut")
+
+[node name="Hut6" type="Node2D" parent="."]
+position = Vector2(1575, 600)
+
+[node name="Shadow" type="Sprite2D" parent="Hut6"]
+z_index = -3
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_shadow_tex")
+script = ExtResource("5_shadow")
+
+[node name="Sprite2D" type="Sprite2D" parent="Hut6"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_hut")
+centered = false
+offset = Vector2(-137, -235)
+
+[node name="Glow" type="Sprite2D" parent="Hut6/Sprite2D"]
+texture = ExtResource("4_glow_tex")
+centered = false
+offset = Vector2(-137, -235)
+script = ExtResource("6_glow")
+flicker = 0.08
+
+[node name="Body" type="StaticBody2D" parent="Hut6"]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hut6/Body"]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_hut")
+
+[node name="Hut7" type="Node2D" parent="."]
+position = Vector2(1838, 700)
+
+[node name="Shadow" type="Sprite2D" parent="Hut7"]
+z_index = -3
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_shadow_tex")
+script = ExtResource("5_shadow")
+
+[node name="Sprite2D" type="Sprite2D" parent="Hut7"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_hut")
+centered = false
+offset = Vector2(-137, -235)
+
+[node name="Glow" type="Sprite2D" parent="Hut7/Sprite2D"]
+texture = ExtResource("4_glow_tex")
+centered = false
+offset = Vector2(-137, -235)
+script = ExtResource("6_glow")
+flicker = 0.08
+
+[node name="Body" type="StaticBody2D" parent="Hut7"]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hut7/Body"]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_hut")
+
+[node name="Lv2Banner" type="Node2D" parent="."]
+position = Vector2(1290, 770)
+
+[node name="Lv2Campfire" type="Node2D" parent="."]
+position = Vector2(1560, 792)
+
+[node name="Lv3Tower" type="Node2D" parent="."]
+position = Vector2(1668, 662)
+
+[node name="Lv4Fence" type="Node2D" parent="."]
+position = Vector2(1305, 682)
+
+[node name="Lv5Totem" type="Node2D" parent="."]
+position = Vector2(1640, 832)
+
 [node name="Glow" type="PointLight2D" parent="Hut1"]
 position = Vector2(0, -50)
 energy = 0.0

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/building_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/defenses/mortar.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"mortar"
+display_name = "Puffball Mortar"
+description = "Lobs explosive spore shells far across the field. Slow, but it flattens whole groups. Lv 3: twin tubes."
+coin_cost = 150
+wood_cost = 35
+job = 0
+max_count = 0
+texture = ExtResource("2_tex")
+footprint = Vector2(88, 30)
+category = &"defense"
+lot_kind = &"defense"
+unlock_village_level = 3
+max_level = 3
+level_coin_costs = Array[int]([210, 320])
+level_wood_costs = Array[int]([45, 60])
+max_hp = 180
+hp_per_level = 90
+housing = 0
+scene_path = "res://scenes/village/defenses/mortar.tscn"

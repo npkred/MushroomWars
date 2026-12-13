@@ -111,3 +111,54 @@ signal boss_defeated
 ## &"spore_bomb", &"boss_hulk", &"boss_step", &"boss_swipe", &"slam_windup", &"slam",
 ## &"charge_windup", &"charge", &"boss_dazed", &"summon", &"enrage", &"boss_ko".
 signal mayhem_cue(kind: StringName, world_position: Vector2)
+
+# --- v0.7 contracts (second swarm; see docs/swarm/BRIEF_v07.md) ----------------
+## Guns. A gun (player, villager, turret or raider) fired. team = GameConfig.Team.
+## weapon_id = WeaponData id (&"pistol"...) or a turret/raider gun id (&"turret_mg"...).
+signal gun_fired(weapon_id: StringName, world_position: Vector2, team: int)
+## A bullet stopped: surface &"flesh" (a character), &"wood" (building), &"ground" (max range),
+## &"shield" (blocked). Purely for effects and sounds.
+signal bullet_impact(world_position: Vector2, surface: StringName)
+## Something blew up (rocket, bomber, mortar, barrel): radius in px. For effects/sounds.
+signal explosion(world_position: Vector2, radius: float, team: int)
+## The player's ammo changed. reloading = a reload is in progress (UI shows a bar).
+signal ammo_changed(weapon_id: StringName, in_magazine: int, magazine_size: int, reloading: bool)
+## A reload started (seconds) / finished.
+signal reload_started(weapon_id: StringName, seconds: float)
+signal reload_finished(weapon_id: StringName)
+
+## Village. The village level (GameState.village_level). upgraded = true only when the
+## Town Hall was just upgraded (celebrate!); false = state sync (new game, load).
+signal village_level_changed(level: int, upgraded: bool)
+## A building on a site got a new level (GameState.building_levels).
+signal building_upgraded(site_id: String, level: int)
+## A village building's HP changed / it was wrecked (stops working) / repaired at dawn.
+signal building_health_changed(site_id: String, current: int, maximum: int)
+signal building_wrecked(site_id: String)
+signal building_repaired(site_id: String)
+## Villager count changed (team RED = yours, BLUE = the neighbor's).
+signal population_changed(team: int, count: int, capacity: int)
+## The neighbor's village grew (his own village level).
+signal blue_village_level_changed(level: int)
+## Ask the UI to open the Town Hall / village menu.
+signal open_town_menu_requested
+
+## Night raid waves (G2). wave = 1-based index, total = waves tonight.
+signal wave_started(wave: int, total: int, enemy_count: int)
+signal wave_cleared(wave: int, total: int)
+## Every wave of tonight is beaten (bonus paid).
+signal all_waves_cleared(night: int, bonus: int)
+
+## Fun (F1): supply crates, the loot goblin, the target range.
+## kind: &"supply_drop", &"loot_goblin", &"range_round"...; started/ended for UI and sounds.
+signal fun_event_started(kind: StringName, world_position: Vector2)
+signal fun_event_ended(kind: StringName, success: bool)
+
+## UI / menus.
+## Any full-screen menu opened (true) or closed (false): the player must not
+## shoot or swing while one is open (mouse clicks belong to the menu).
+signal menu_visibility_changed(menu_open: bool)
+
+## Generic sound/effect cue for v0.7 streams (like mayhem_cue). Kinds are listed
+## in docs/swarm/BRIEF_v07.md; audio.gd maps them to sounds.
+signal sfx_cue(kind: StringName, world_position: Vector2)

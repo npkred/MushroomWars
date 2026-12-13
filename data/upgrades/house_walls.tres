@@ -10,5 +10,5 @@ description = "Thicker mushroom walls. +50 max HP for your house per level."
 category = 0
 max_level = 5
 base_cost = 15
-cost_multiplier = 1.6
+cost_multiplier = 1.4
 value_per_level = 50

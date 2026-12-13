@@ -10,5 +10,5 @@ description = "Each patch you harvest has +25% chance of an extra flower, per le
 category = 1
 max_level = 4
 base_cost = 15
-cost_multiplier = 1.6
+cost_multiplier = 1.4
 value_per_level = 0.25

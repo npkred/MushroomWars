@@ -3217,8 +3217,10 @@ def layout_blockers():
             R(x, y, 86, 115, 86, 34, "sign")
         elif name.startswith("Tree"):
             R(x, y, 84, 200, 84, 46, "tree")
-        elif name.startswith("VillageSite"):
+        elif name.startswith("VillageSite") or name.startswith("DefenseSite"):
             R(x, y, 106, 138, 106, 60, "lot")
+        elif name == "TownHallBoard":
+            R(x, y, 52, 84, 52, 30, "sign")
         elif name.startswith("LampPost"):
             R(x, y, 26, 125, 26, 24, "lamp")
         elif name in ("Player", "Neighbor"):
@@ -3226,6 +3228,8 @@ def layout_blockers():
     for name, (parent, (x, y)) in camp.items():
         if name.startswith("Hut") and parent == ".":
             R(x, y, 92, 132, 92, 56, "hut")
+        elif name.startswith("Lv") and parent == ".":
+            R(x, y, 70, 136, 70, 34, "hut")  # v0.7 blue village decor
     for name, (parent, (x, y)) in ow.items():
         if parent == "Markers":
             R(x, y, 46, 34, 46, 34, "door")

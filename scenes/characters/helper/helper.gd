@@ -18,6 +18,10 @@ extends CharacterBody2D
 ## hits knock helpers back.
 ## v0.6 (B3): KOs remember the last hit (ko_direction, ko_power) for the KO launch.
 ## MEGA BLUE's summoned minions are `summoned`: they don't respawn and vanish at dawn.
+## v0.7 (V1): a helper knows its hut (`home_site`, a BuildSite): hut levels make
+## workers faster (set_gear) and give guards guns (Lv 2+: they shoot RED bullets
+## from a distance instead of poking with the spear). A wrecked hut's workers
+## stop working until it is repaired at dawn.
 
 const NAMES: Array[String] = ["Morel", "Button", "Truffle", "Chanterelle", "Puffball",
 	"Shiitake", "Enoki", "Porcini", "Oyster", "Inky", "Toadstool", "Russula"]
@@ -75,6 +79,12 @@ var _hit_power: float = 0.0
 ## Direction and push of the hit that knocked it out (the KO launch uses them).
 var ko_direction: Vector2 = Vector2.RIGHT
 var ko_power: float = 0.0
+## v0.7: the BuildSite this helper lives in (RED only; null for minions).
+var home_site: Node = null
+## v0.7: work speed from the hut level (1.0 = normal).
+var work_speed: float = 1.0
+## v0.7: a guard's gun (null / unarmed = spear).
+var gun: VillageGun = null
 
 
 ## Call before add_child().
@@ -110,6 +120,34 @@ func _ready() -> void:
 
 func get_job_name() -> String:
 	return JOB_NAMES.get(job, "helper")
+
+
+## v0.7: hut level gear: work speed (workers) and gun (guards; &"" = spear).
+func set_gear(speed: float, gun_id: StringName) -> void:
+	work_speed = maxf(0.1, speed)
+	if job != GameConfig.HelperJob.GUARD:
+		return
+	var had := gun.id if gun else &""
+	if gun_id == had:
+		return
+	gun = VillageGun.new(gun_id) if gun_id != &"" else null
+	if not is_node_ready():
+		await ready
+	var tex := VillageGun.texture(gun_id) if gun else null
+	if tex:
+		tool_sprite.texture = tex
+		tool_sprite.scale = Vector2.ONE * 0.24
+		tool_sprite.offset = Vector2(-4, -tex.get_height() * 0.5)
+	else:
+		tool_sprite.texture = TOOLS.get(job)
+		tool_sprite.scale = Vector2.ONE * 0.4
+		tool_sprite.offset = Vector2(-6, -20)
+
+
+## v0.7: false while the hut this worker lives in is wrecked.
+func _home_ok() -> bool:
+	return home_site == null or not is_instance_valid(home_site) \
+			or not home_site.has_method(&"is_working") or home_site.call(&"is_working")
 
 
 func is_knocked_out() -> bool:
@@ -159,6 +197,10 @@ func _worker_sleeps_at_night() -> bool:
 	if TimeManager.is_day():
 		if _asleep:
 			_set_asleep(false)
+		if not _home_ok():
+			_release_target()
+			_idle_near_home()
+			return false
 		return true
 	_release_target()
 	if not _asleep and _move_to(home_position, GameConfig.HELPER_SPEED):
@@ -186,7 +228,7 @@ func _farm(delta: float) -> void:
 	if _move_to(spot.global_position + Vector2(0, 6), GameConfig.HELPER_SPEED * 0.8, 6.0):
 		_work += delta
 		_face(spot.global_position)
-		if _work >= GameConfig.HELPER_WORK_SEC:
+		if _work >= GameConfig.HELPER_WORK_SEC / work_speed:
 			_work = 0.0
 			if team == GameConfig.Team.RED:
 				spot.work_as_helper()
@@ -236,7 +278,7 @@ func _chop_trees(delta: float) -> void:
 	if _move_to(tree.get_chop_point(), GameConfig.HELPER_SPEED, 10.0):
 		_face(tree.global_position)
 		_work += delta
-		if _work >= GameConfig.HELPER_CHOP_SEC:
+		if _work >= GameConfig.HELPER_CHOP_SEC / work_speed:
 			_work = 0.0
 			_swing_tool()
 			var wood := tree.chop()
@@ -286,11 +328,43 @@ func _guard() -> void:
 	if house == null:
 		return
 	var post := house.global_position + post_offset
+	if gun and gun.is_armed():
+		_guard_with_gun(post)
+		return
 	var enemy := _nearest_in_group("enemy", post, GameConfig.GUARD_AGGRO_RANGE)
 	if enemy:
 		_fight(enemy, GameConfig.GUARD_DAMAGE, GameConfig.GUARD_ATTACK_COOLDOWN)
 	else:
 		_move_to(post, GameConfig.HELPER_SPEED)
+
+
+## v0.7: armed guards keep their distance and shoot (VillageGun, RED bullets).
+func _guard_with_gun(post: Vector2) -> void:
+	gun.tick(get_physics_process_delta_time())
+	var reach := gun.get_range()
+	var enemy := _nearest_in_group("enemy", post, maxf(GameConfig.GUARD_AGGRO_RANGE, reach * 0.9))
+	if enemy == null:
+		_move_to(post, GameConfig.HELPER_SPEED)
+		return
+	var d := global_position.distance_to(enemy.global_position)
+	if d > reach * 0.85:
+		_move_to(enemy.global_position, GameConfig.HELPER_SPEED, reach * 0.8)
+		return
+	if d < GameConfig.VILLAGER_GUN_KEEP_AWAY:
+		_move_to(global_position + (global_position - enemy.global_position).normalized() * 40.0, GameConfig.HELPER_SPEED * 0.8, 4.0)
+	else:
+		velocity = Vector2.ZERO
+	_face(enemy.global_position)
+	if gun.can_fire():
+		gun.fire(self, get_parent(), enemy)
+		_cooldown = gun.get_cooldown()
+		_kick_gun()
+
+
+func _kick_gun() -> void:
+	var tween := create_tween()
+	tween.tween_property(tool_sprite, "position:x", -4.0, 0.04)
+	tween.tween_property(tool_sprite, "position:x", 0.0, 0.1)
 
 
 func _raid() -> void:
@@ -439,7 +513,6 @@ func _on_died() -> void:
 		Events.enemy_knocked_out.emit(self, global_position, &"minion")
 		Events.coin_burst.emit(global_position + Vector2(0, -20), reward)
 		Fx.burst(get_parent(), global_position + Vector2(0, -20), &"coins", Color.WHITE, 0.6)
-		Audio.play(&"ko", -3.0, 1.3)
 		Events.progress_made.emit(&"minion_ko", 1)
 		Events.show_message.emit("Knocked out a blue minion! +%d coins" % reward)
 	else:

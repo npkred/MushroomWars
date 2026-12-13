@@ -1,0 +1,227 @@
+class_name SettingsPanel
+extends Control
+## "SETTINGS": master / music / sound-effect volume sliders, mute and fullscreen
+## toggles. Used by the title screen and the pause menu (like HowToPlay).
+## Volumes go through Audio.set_volume() (saved in user://settings.cfg).
+
+signal closed
+
+const ROWS := [
+	[&"master", "MASTER VOLUME"],
+	[&"music", "MUSIC"],
+	[&"sfx", "SOUND EFFECTS"],
+]
+
+var sliders := {}
+var mute_button: BouncyButton
+var fullscreen_button: BouncyButton
+var back_button: BouncyButton
+var _value_labels := {}
+var _t: float = 0.0
+var _gear: Control
+
+
+static func create() -> SettingsPanel:
+	var screen := SettingsPanel.new()
+	screen.name = "SettingsPanel"
+	return screen
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build()
+	_sync()
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.18)
+	(sliders[&"master"] as HSlider).grab_focus.call_deferred()
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _gear:
+		_gear.rotation = _t * 0.6
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+		close()
+		get_viewport().set_input_as_handled()
+
+
+func close() -> void:
+	closed.emit()
+	queue_free()
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.04, 0.06, 0.9))
+
+
+func set_volume(kind: StringName, value: float) -> void:
+	(sliders[kind] as HSlider).value = value
+
+
+func is_fullscreen() -> bool:
+	var mode := get_window().mode
+	return mode == Window.MODE_FULLSCREEN or mode == Window.MODE_EXCLUSIVE_FULLSCREEN
+
+
+func _build() -> void:
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var panel := PanelContainer.new()
+	var sb := MetaStyle.panel_box(MetaStyle.BLUE.darkened(0.35), Color(0.14, 0.1, 0.08, 0.98), 30, 6)
+	sb.content_margin_left = 54
+	sb.content_margin_right = 54
+	sb.content_margin_top = 30
+	sb.content_margin_bottom = 34
+	panel.add_theme_stylebox_override("panel", sb)
+	center.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 22)
+	column.custom_minimum_size = Vector2(860, 0)
+	panel.add_child(column)
+
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 18)
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(head)
+	var gear_holder := Control.new()
+	gear_holder.custom_minimum_size = Vector2(84, 84)
+	head.add_child(gear_holder)
+	var gear := TextureRect.new()
+	gear.texture = UiKit.GEAR
+	gear.size = Vector2(84, 84)
+	gear.pivot_offset = Vector2(42, 42)
+	gear.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	gear.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	gear_holder.add_child(gear)
+	_gear = gear
+	head.add_child(MetaStyle.label("SETTINGS", 80, MetaStyle.GOLD, true, 16))
+
+	for row in ROWS:
+		column.add_child(_slider_row(row[0], row[1]))
+
+	var toggles := HBoxContainer.new()
+	toggles.add_theme_constant_override("separation", 22)
+	toggles.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(toggles)
+	mute_button = MetaStyle.make_button("SOUND: ON", MetaStyle.GREEN, 32, Vector2(410, 80))
+	mute_button.name = "MuteButton"
+	mute_button.pressed.connect(func() -> void:
+		Audio.set_muted(not Audio.muted)
+		_sync())
+	toggles.add_child(mute_button)
+	fullscreen_button = MetaStyle.make_button("FULLSCREEN: ON", MetaStyle.BLUE, 32, Vector2(410, 80))
+	fullscreen_button.name = "FullscreenButton"
+	fullscreen_button.pressed.connect(func() -> void:
+		DisplaySettings.toggle_fullscreen()
+		_sync.call_deferred())
+	toggles.add_child(fullscreen_button)
+
+	var hint := MetaStyle.label("Shortcuts in game:  M mute   F11 fullscreen", 24, Color(MetaStyle.CREAM, 0.7), false, 5)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(hint)
+
+	var bottom := HBoxContainer.new()
+	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(bottom)
+	back_button = MetaStyle.make_button("BACK", MetaStyle.YELLOW, 40, Vector2(320, 86))
+	back_button.name = "BackButton"
+	back_button.pressed.connect(close)
+	bottom.add_child(back_button)
+
+
+func _slider_row(kind: StringName, caption: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	var l := MetaStyle.label(caption, 32, MetaStyle.CREAM, true, 8)
+	l.custom_minimum_size = Vector2(270, 0)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(l)
+	var slider := HSlider.new()
+	slider.name = "Slider_" + String(kind)
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.custom_minimum_size = Vector2(440, 56)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_style_slider(slider)
+	slider.value_changed.connect(func(v: float) -> void:
+		Audio.set_volume(kind, v)
+		(_value_labels[kind] as Label).text = "%d%%" % roundi(v * 100.0))
+	slider.drag_ended.connect(func(_changed: bool) -> void: Audio.play(&"click"))
+	row.add_child(slider)
+	sliders[kind] = slider
+	var value := MetaStyle.label("100%", 32, MetaStyle.GOLD, true, 8)
+	value.custom_minimum_size = Vector2(100, 0)
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(value)
+	_value_labels[kind] = value
+	return row
+
+
+func _style_slider(slider: HSlider) -> void:
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.06, 0.04, 0.03)
+	track.border_color = MetaStyle.INK
+	track.set_border_width_all(3)
+	track.set_corner_radius_all(12)
+	track.content_margin_top = 11
+	track.content_margin_bottom = 11
+	track.anti_aliasing = true
+	slider.add_theme_stylebox_override("slider", track)
+	var fill := track.duplicate() as StyleBoxFlat
+	fill.bg_color = MetaStyle.GOLD
+	fill.border_color = MetaStyle.GOLD.darkened(0.4)
+	slider.add_theme_stylebox_override("grabber_area", fill)
+	var fill_hi := fill.duplicate() as StyleBoxFlat
+	fill_hi.bg_color = MetaStyle.GOLD.lightened(0.25)
+	slider.add_theme_stylebox_override("grabber_area_highlight", fill_hi)
+	slider.add_theme_icon_override("grabber", _knob(false))
+	slider.add_theme_icon_override("grabber_highlight", _knob(true))
+	var focus := StyleBoxFlat.new()
+	focus.draw_center = false
+	focus.border_color = Color(1, 1, 1, 0.8)
+	focus.set_border_width_all(3)
+	focus.set_corner_radius_all(16)
+	focus.expand_margin_left = 6
+	focus.expand_margin_right = 6
+	focus.expand_margin_top = 4
+	focus.expand_margin_bottom = 4
+	slider.add_theme_stylebox_override("focus", focus)
+
+
+## A round knob as a radial GradientTexture2D (no image files needed).
+func _knob(hot: bool) -> Texture2D:
+	var g := Gradient.new()
+	var face := Color(1, 0.95, 0.8) if hot else Color(0.98, 0.86, 0.5)
+	g.offsets = PackedFloat32Array([0.0, 0.55, 0.62, 0.78, 0.82])
+	g.colors = PackedColorArray([face.lightened(0.3), face, MetaStyle.INK, MetaStyle.INK, Color(0, 0, 0, 0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = 44
+	tex.height = 44
+	return tex
+
+
+## Pull the current Audio / window state into the widgets.
+func _sync() -> void:
+	for row in ROWS:
+		var kind: StringName = row[0]
+		var slider := sliders[kind] as HSlider
+		slider.set_value_no_signal(Audio.get_volume(kind))
+		(_value_labels[kind] as Label).text = "%d%%" % roundi(slider.value * 100.0)
+	mute_button.text = "SOUND: OFF" if Audio.muted else "SOUND: ON"
+	MetaStyle.style_button(mute_button, MetaStyle.RED if Audio.muted else MetaStyle.GREEN, 32, 18)
+	var full := is_fullscreen()
+	fullscreen_button.text = "FULLSCREEN: ON" if full else "FULLSCREEN: OFF"
+	MetaStyle.style_button(fullscreen_button, MetaStyle.BLUE if full else Color(0.45, 0.4, 0.5), 32, 18)

@@ -15,12 +15,26 @@ extends CharacterBody2D
 ## (scenes/mayhem/boss/boss_brain.gd) takes over his body, looks and moves until
 ## he's beaten or the sun comes up. KOs remember the last hit (ko_direction,
 ## ko_power) so the Mayhem director can launch his ragdoll that way.
+## v0.7 (G2): from night NEIGHBOR_GUN_FROM_NIGHT he carries a blaster. Between
+## melee attacks, when you're NEIGHBOR_GUN_MIN_RANGE..NEIGHBOR_GUN_RANGE away
+## and outdoors, he stops, aims (laser tell, locks for the last
+## GUNNER_AIM_LOCK_SEC) and fires a burst of slow blue bullets
+## (Raider.fire_blue_bullet, gun_fired &"neighbor_gun"). A crit push cancels
+## the aim. Never as MEGA BLUE. The gun nodes are made in code (_make_gun).
 
 enum State { HOME, MARCH, ATTACK_HOUSE, CHASE_PLAYER, RETREAT, KNOCKED_OUT, FARM }
 
 ## Seconds to keep steering upward after getting blocked by a building.
 const DETOUR_SEC := 0.6
 const BOSS_BRAIN := preload("res://scenes/mayhem/boss/boss_brain.gd")
+const AIM_LASER := preload("res://scenes/characters/raider/fx/aim_laser.gd")
+const GUN_TEXTURE := preload("res://assets/sprites/characters/hd/raider_blaster.png")
+## Gun art: grip (held in the fist) and muzzle, in texture pixels (2x art).
+const GUN_GRIP := Vector2(22, 30)
+const GUN_MUZZLE := Vector2(66, 23)
+const GUN_SCALE := 0.36
+## His fist in the STRIKE frame of his sheet (2x art, frame-local).
+const GUN_HAND_PX := Vector2(132, 105)
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var health: HealthComponent = $HealthComponent
@@ -51,6 +65,19 @@ var _hit_power: float = 0.0
 ## Direction and push of the hit that knocked him out (the KO launch uses them).
 var ko_direction: Vector2 = Vector2.RIGHT
 var ko_power: float = 0.0
+## v0.7 (G2) gun: cooldown, aim time left, who/where he aims, burst state.
+var _gun_cooldown: float = 0.0
+var _gun_aim: float = 0.0
+var _gun_target: Node2D = null
+var _gun_dir: Vector2 = Vector2.LEFT
+var _gun_burst_left: int = 0
+var _gun_burst_index: int = 0
+var _gun_burst_t: float = 0.0
+## Seconds the gun stays out after a burst.
+var _gun_shown: float = 0.0
+var _gun: Sprite2D = null
+var _gun_laser: AIM_LASER = null
+var _look: CharacterLook = null
 
 
 func _ready() -> void:
@@ -61,6 +88,7 @@ func _ready() -> void:
 	Events.night_started.connect(_on_night_started)
 	Events.day_started.connect(_on_day_started)
 	_reset_stats()
+	_make_gun()
 	# Defend his own house when the player raids it. Deferred so the house
 	# has finished _ready() (and joined its group) first.
 	_connect_to_house.call_deferred()
@@ -74,6 +102,8 @@ func _physics_process(delta: float) -> void:
 		boss.physics_step(delta)
 		return
 	if step_knockback(delta) and _windup <= 0.0:
+		return
+	if _gun_step(delta):
 		return
 	if _windup > 0.0:
 		_windup -= delta
@@ -201,6 +231,7 @@ func apply_knockback(push: Vector2) -> void:
 	_knockback += push
 	if push.length() >= GameConfig.CRIT_KNOCKBACK * 0.9:
 		_cancel_windup()
+		_cancel_gun(true)
 
 
 func _connect_to_house() -> void:
@@ -281,6 +312,7 @@ func get_extra_height() -> float:
 ## On a blood-moon night he turns into MEGA BLUE (once per night, unless beaten).
 func _maybe_hulk_out() -> void:
 	if boss == null and GameState.is_blood_moon() and _boss_beaten_night != GameState.day_number:
+		_cancel_gun(false)
 		boss = BOSS_BRAIN.new()
 		boss.name = "BossBrain"
 		add_child(boss)
@@ -325,6 +357,7 @@ func _on_died() -> void:
 	_windup = 0.0
 	_knockback = Vector2.ZERO
 	_reset_windup_look(false)
+	_cancel_gun(false)
 	var was_boss := boss != null
 	if was_boss:
 		boss.on_knocked_out()
@@ -369,10 +402,146 @@ func _on_day_started(_day: int) -> void:
 	_calm_down(not TimeManager.resuming and state != State.KNOCKED_OUT)
 	_windup = 0.0
 	_reset_windup_look(false)
+	_cancel_gun(false)
 	if state != State.KNOCKED_OUT:
 		if was_boss:
 			_reset_stats()
 		state = State.RETREAT
+
+
+# --- v0.7 (G2): his gun -----------------------------------------------------------
+
+func _make_gun() -> void:
+	_look = get_node_or_null(^"CharacterLook") as CharacterLook
+	# Siblings of the Sprite2D (not children): the KO ragdoll copies the sprite only.
+	_gun = Sprite2D.new()
+	_gun.name = "Gun"
+	_gun.texture = GUN_TEXTURE
+	_gun.centered = false
+	_gun.offset = -GUN_GRIP
+	_gun.scale = Vector2.ONE * GUN_SCALE
+	_gun.visible = false
+	add_child(_gun)
+	_gun_laser = AIM_LASER.new()
+	_gun_laser.name = "GunLaser"
+	add_child(_gun_laser)
+	_gun_cooldown = GameConfig.NEIGHBOR_GUN_COOLDOWN * 0.5
+
+
+func has_gun() -> bool:
+	return boss == null and TimeManager.is_night() and GameState.neighbor_has_gun()
+
+
+## True while he aims or fires (the laser tell is up / a burst is going).
+func is_aiming_gun() -> bool:
+	return _gun_aim > 0.0 or _gun_burst_left > 0
+
+
+## Runs the gun. Returns true while it takes over his body (aiming, firing).
+func _gun_step(delta: float) -> bool:
+	_gun_cooldown = maxf(0.0, _gun_cooldown - delta)
+	if _gun_shown > 0.0:
+		_gun_shown -= delta
+		if _gun_shown <= 0.0 and not is_aiming_gun():
+			_gun.visible = false
+	if _gun_burst_left > 0:
+		velocity = Vector2.ZERO
+		_pose_gun()
+		_gun_burst_t -= delta
+		if _gun_burst_t <= 0.0:
+			_fire_gun()
+		return true
+	if _gun_aim > 0.0:
+		velocity = Vector2.ZERO
+		_gun_aim -= delta
+		var locked := _gun_aim <= GameConfig.GUNNER_AIM_LOCK_SEC
+		if not locked and is_instance_valid(_gun_target) and _gun_target.visible:
+			_gun_dir = (_gun_target.global_position - global_position).normalized()
+		_pose_gun()
+		var length := GameConfig.RAIDER_BULLET_RANGE
+		if is_instance_valid(_gun_target):
+			length = clampf(global_position.distance_to(_gun_target.global_position), 40.0, length)
+		var progress := 1.0 - _gun_aim / GameConfig.NEIGHBOR_GUN_AIM_SEC
+		_gun_laser.aim(_gun_muzzle(), global_position, _gun_dir, length, progress, locked)
+		if _gun_aim <= 0.0:
+			_gun_laser.clear()
+			_gun_burst_left = GameConfig.NEIGHBOR_GUN_BURST
+			_gun_burst_index = 0
+			_fire_gun()
+		return true
+	if _windup > 0.0 or _gun_cooldown > 0.0 or not has_gun():
+		return false
+	if state not in [State.MARCH, State.ATTACK_HOUSE, State.CHASE_PLAYER]:
+		return false
+	var player := _get_player()
+	if player == null or player.is_knocked_out() or player.current_interior != null:
+		return false
+	var d := global_position.distance_to(player.global_position)
+	if d < GameConfig.NEIGHBOR_GUN_MIN_RANGE or d > GameConfig.NEIGHBOR_GUN_RANGE:
+		return false
+	_gun_target = player
+	_gun_aim = GameConfig.NEIGHBOR_GUN_AIM_SEC
+	_gun_dir = (player.global_position - global_position).normalized()
+	_gun.visible = true
+	Fx.pop(_gun, 0.3)
+	velocity = Vector2.ZERO
+	_pose_gun()
+	return true
+
+
+func _fire_gun() -> void:
+	_gun_burst_left -= 1
+	var dir := _gun_dir
+	if _gun_burst_index > 0:
+		dir = dir.rotated(deg_to_rad(randf_range(-GameConfig.NEIGHBOR_GUN_SPREAD_DEG, GameConfig.NEIGHBOR_GUN_SPREAD_DEG)))
+	_gun_burst_index += 1
+	_gun_burst_t = GameConfig.NEIGHBOR_GUN_BURST_GAP_SEC
+	Raider.fire_blue_bullet(self, dir, GameState.get_neighbor_gun_damage(), &"neighbor_gun",
+		GameConfig.NEIGHBOR_BULLET_SPEED, _gun_muzzle())
+	# Recoil kick on the gun.
+	_gun.rotation += -0.35 * (-1.0 if _gun_dir.x < 0.0 else 1.0)
+	if _gun_burst_left <= 0:
+		_gun_cooldown = GameConfig.NEIGHBOR_GUN_COOLDOWN * randf_range(0.9, 1.2)
+		_gun_shown = 0.6
+		_attack_cooldown = maxf(_attack_cooldown, 0.4)
+
+
+## Stops aiming/firing. interrupted = a crit knocked the aim off (says so).
+func _cancel_gun(interrupted: bool) -> void:
+	var was_aiming := _gun_aim > 0.0
+	_gun_aim = 0.0
+	_gun_burst_left = 0
+	_gun_target = null
+	if _gun_laser:
+		_gun_laser.clear()
+	if _gun:
+		_gun.visible = false
+	if interrupted and was_aiming:
+		_gun_cooldown = maxf(_gun_cooldown, GameConfig.NEIGHBOR_GUN_COOLDOWN * 0.5)
+		Fx.float_text(get_parent(), global_position, "INTERRUPTED!", Color(1, 0.85, 0.4))
+
+
+## Holds the gun out in his fist (STRIKE pose), pointing along _gun_dir.
+func _pose_gun() -> void:
+	var left := _gun_dir.x < 0.0
+	sprite.flip_h = left
+	if _look:
+		_look.force_pose(CharacterLook.Pose.STRIKE, 0.12)
+	var hand := GUN_HAND_PX - CharacterLook.ANCHOR
+	if left:
+		hand.x = -hand.x
+	_gun.position = sprite.position + hand * sprite.scale
+	_gun.flip_v = left
+	var want := _gun_dir.angle()
+	_gun.rotation = lerp_angle(_gun.rotation, want, 0.35) if _gun.visible else want
+
+
+## The gun's muzzle in world space.
+func _gun_muzzle() -> Vector2:
+	var px := GUN_MUZZLE
+	if _gun.flip_v:
+		px.y = GUN_TEXTURE.get_height() - px.y
+	return _gun.to_global(_gun.offset + px)
 
 
 func _on_own_house_attacked(_attacker: Node) -> void:

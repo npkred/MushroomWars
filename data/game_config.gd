@@ -13,40 +13,41 @@ enum Team { RED, BLUE }
 enum HelperJob { NONE, FARMER, WOODCUTTER, GUARD, MINION }
 
 # --- Day / night ----------------------------------------------------------------
-const DAY_LENGTH_SEC := 120.0
-const NIGHT_LENGTH_SEC := 75.0
+## v0.7: shorter days and nights (were 120 / 75 s), so the loop comes round faster.
+const DAY_LENGTH_SEC := 70.0
+const NIGHT_LENGTH_SEC := 50.0
 ## Seconds of colour fade at dusk and dawn.
-const TWILIGHT_SEC := 8.0
+const TWILIGHT_SEC := 6.0
 ## World tints per time of day: see GRADE_*_TINT (A4 world section).
 
 # --- Economy --------------------------------------------------------------------
-const START_COINS := 10
+const START_COINS := 60
 ## Cost of ONE seed (one planting spot).
 const SEED_COST := 1
-const FLOWER_SELL_PRICE := 3
+const FLOWER_SELL_PRICE := 5
 ## Flowers from harvesting one spot (Bigger Harvest adds a chance of more).
 const FLOWERS_PER_SPOT := 2
 ## Coins for flattening the neighbor's house during a night raid.
-const RAID_REWARD_COINS := 25
+const RAID_REWARD_COINS := 60
 ## Coins for knocking out the neighbor.
-const NEIGHBOR_KO_REWARD_COINS := 5
+const NEIGHBOR_KO_REWARD_COINS := 12
 
 # --- Farming --------------------------------------------------------------------
 ## Seconds per growth stage (seeded -> sprout -> growing -> budding -> bloom).
-const GROWTH_STAGE_SEC := 10.0
+const GROWTH_STAGE_SEC := 5.0
 const GROWS_AT_NIGHT := false
 ## One watering lasts this many seconds of growth. A plant needs
-## 4 x GROWTH_STAGE_SEC = 40 s of growth, so about 2 waterings.
-const WATER_LASTS_SEC := 20.0
+## 4 x GROWTH_STAGE_SEC = 20 s of growth, so about 2 waterings.
+const WATER_LASTS_SEC := 10.0
 
 # --- Player (red mushroom) ------------------------------------------------------
 const PLAYER_MAX_HP := 100
 const PLAYER_SPEED := 240.0
 ## Weapon damage / speed / reach live in data/weapons/*.tres.
-const PLAYER_RESPAWN_SEC := 4.0
+const PLAYER_RESPAWN_SEC := 3.0
 
 # --- Houses ---------------------------------------------------------------------
-const HOUSE_BASE_HP := 200
+const HOUSE_BASE_HP := 300  # v0.7: was 200 (raiders join the neighbor at night)
 ## Fraction of max HP your house repairs every dawn.
 const HOUSE_DAWN_REPAIR_FRACTION := 0.25
 const BLUE_HOUSE_BASE_HP := 150
@@ -62,7 +63,7 @@ const NEIGHBOR_ATTACK_COOLDOWN := 0.9
 const NEIGHBOR_ATTACK_RANGE := 55.0
 ## Neighbor stops marching and chases you when you get this close.
 const NEIGHBOR_AGGRO_RANGE := 200.0
-const NEIGHBOR_RESPAWN_SEC := 12.0
+const NEIGHBOR_RESPAWN_SEC := 9.0
 ## How often (s) the neighbor checks his farm for work during the day.
 const NEIGHBOR_FARM_THINK_SEC := 1.5
 ## Time (s) he spends planting / watering / harvesting one spot.
@@ -74,8 +75,8 @@ const DOOR_FADE_SEC := 0.25
 ## Light inside rooms (instead of the night tint).
 const INTERIOR_TINT := Color(1.0, 0.96, 0.88)
 ## Coins in the neighbor's chest, looted once per night.
-const CHEST_LOOT_BASE := 10
-const CHEST_LOOT_PER_NIGHT := 5
+const CHEST_LOOT_BASE := 25
+const CHEST_LOOT_PER_NIGHT := 10
 
 # --- Farming feel ----------------------------------------------------------------
 ## Seconds the player is busy doing a farm/chop action (shows the tool animation).
@@ -89,8 +90,8 @@ const INTERACT_REPEAT_SEC := 0.12
 const SPOT_DETAILS_RANGE := 260.0
 
 # --- Trees / wood -----------------------------------------------------------------
-const CHOPS_PER_TREE := 4
-const WOOD_PER_TREE := 4
+const CHOPS_PER_TREE := 3
+const WOOD_PER_TREE := 6
 ## Felled trees grow back at dawn after this many days.
 const TREE_REGROW_DAYS := 1
 
@@ -101,7 +102,7 @@ const HELPER_WORK_SEC := 1.2
 ## Seconds between a woodcutter's chops.
 const HELPER_CHOP_SEC := 1.0
 ## Seconds before a knocked-out helper comes back home.
-const HELPER_RESPAWN_SEC := 20.0
+const HELPER_RESPAWN_SEC := 12.0
 const HELPER_WORKER_HP := 40
 const GUARD_HP := 70
 const GUARD_DAMAGE := 8
@@ -116,7 +117,7 @@ const MINION_BASE_DAMAGE := 3
 const MINION_DAMAGE_PER_NIGHT := 1
 const MINION_ATTACK_COOLDOWN := 1.1
 const MINION_AGGRO_RANGE := 160.0
-const MINION_KO_REWARD_COINS := 3
+const MINION_KO_REWARD_COINS := 6
 ## He hires one helper for each one you have (decided at dawn), and at least
 ## one every NEIGHBOR_HIRE_EVERY_DAYS days anyway, up to NEIGHBOR_MAX_HELPERS.
 const NEIGHBOR_HIRE_EVERY_DAYS := 3
@@ -165,17 +166,17 @@ const COMBO_COINS := 2
 # --- Golden flowers (v0.5) ----------------------------------------------------------
 ## Chance that one of YOUR plants blooms golden. Harvesting it pays extra coins.
 const GOLDEN_FLOWER_CHANCE := 0.12
-const GOLDEN_FLOWER_COINS := 15
+const GOLDEN_FLOWER_COINS := 25
 
 # --- Daily goals & night report (v0.5) ------------------------------------------------
 ## Goals offered each morning (definitions: data/goals/goal_catalog.gd).
 const GOALS_PER_DAY := 3
 ## Extra coins for finishing ALL of a day's goals.
-const GOAL_SWEEP_BONUS := 15
-const GOAL_SWEEP_BONUS_PER_DAY := 5
+const GOAL_SWEEP_BONUS := 30
+const GOAL_SWEEP_BONUS_PER_DAY := 10
 ## Coins per star in the dawn night report (stars: survived / house held / fought back).
-const NIGHT_STAR_COINS := 5
-const NIGHT_STAR_COINS_PER_NIGHT := 2
+const NIGHT_STAR_COINS := 10
+const NIGHT_STAR_COINS_PER_NIGHT := 4
 ## "House held" star: the house lost less than this fraction of its max HP.
 const NIGHT_STAR_MAX_HOUSE_LOSS := 0.4
 
@@ -189,7 +190,7 @@ const BLOOD_MOON_REWARD_MULT := 2
 # --- Saving ---------------------------------------------------------------------
 const SAVE_PATH := "user://savegame.json"
 ## Bump when the save format changes; handle the old one in SaveManager._migrate().
-const SAVE_VERSION := 6
+const SAVE_VERSION := 7
 
 
 # =============================================================================
@@ -203,8 +204,8 @@ const MIN_ATTACK_COOLDOWN := 0.12
 ## Pickups within this many px fly to the player (perks can grow it).
 const MAGNET_RADIUS := 90.0
 ## XP needed for level 2; each level needs XP_GROWTH times more.
-const XP_BASE := 100
-const XP_GROWTH := 1.35
+const XP_BASE := 60
+const XP_GROWTH := 1.25
 
 # --- v0.6 [B1 ARCADE] score, multiplier, XP sources, perks: add below ---
 const _B1_ARCADE_SECTION := true
@@ -222,7 +223,7 @@ const SCORE_DODGE := 60
 const SCORE_PER_DAMAGE := 5
 const SCORE_CRIT_MULT := 2
 ## Knock-outs by kind (enemy_knocked_out kind). Not your KO (guards...) = SCORE_ASSIST_FRACTION.
-const SCORE_KO := {&"neighbor": 1000, &"minion": 400, &"boss": 10000}
+const SCORE_KO := {&"neighbor": 1000, &"minion": 400, &"boss": 10000, &"raider": 350, &"goblin": 800}
 const SCORE_ASSIST_FRACTION := 0.25
 ## A KO counts as yours if you (or one of your perks) hit it this recently.
 const KO_CREDIT_SEC := 4.0
@@ -253,7 +254,7 @@ const XP_GOLDEN := 25
 const XP_DODGE := 6
 const XP_HIT := 2
 const XP_CRIT_BONUS := 2
-const XP_KO := {&"neighbor": 40, &"minion": 20, &"boss": 300}
+const XP_KO := {&"neighbor": 40, &"minion": 20, &"boss": 300, &"raider": 15, &"goblin": 30}
 const XP_RAID := 80
 const XP_GOAL := 30
 const XP_SWEEP := 75
@@ -272,7 +273,7 @@ const MULT_DECAY_HIGH_BONUS := 0.12
 const MULT_HURT_KEEP := 0.5
 const MULT_PER_HIT := 0.1
 const MULT_PER_CRIT := 0.25
-const MULT_PER_KO := {&"neighbor": 1.0, &"minion": 0.5, &"boss": 3.0}
+const MULT_PER_KO := {&"neighbor": 1.0, &"minion": 0.5, &"boss": 3.0, &"raider": 0.4, &"goblin": 1.0}
 const MULT_PER_MULTI_KO := 0.5
 const MULT_PER_COMBO_MILESTONE := 0.4
 const MULT_PER_RAID := 1.5
@@ -497,3 +498,384 @@ const GRADE_INDOORS := Vector4(1.06, 1.04, 0.35, 0.85)
 # --- v0.6 [B4 AUDIO] add below ---
 const _B4_AUDIO_SECTION := true
 
+
+# =============================================================================
+# v0.7 "Mushroom villages at war" (second swarm). Shared core numbers first,
+# then one section per stream: add your numbers ONLY below your own marker.
+# See docs/swarm/BRIEF_v07.md.
+# =============================================================================
+
+# --- v0.7 [CORE] village level (Town Hall), building levels, guns, teams ---
+## Your house is the Town Hall. Upgrading it raises the VILLAGE LEVEL (1..max),
+## which unlocks lots, buildings and guns. Cost to reach level 2, 3, 4, 5:
+const VILLAGE_MAX_LEVEL := 5
+const VILLAGE_LEVEL_COINS: Array[int] = [120, 300, 600, 1000]
+const VILLAGE_LEVEL_WOOD: Array[int] = [25, 60, 100, 160]
+## Extra Town Hall max HP per village level above 1.
+const TOWN_HALL_HP_PER_LEVEL := 120
+## Village buildings have HP too (BuildingData.max_hp + hp_per_level). Wrecked
+## buildings stop working until dawn, when they are repaired for free.
+const BUILDING_DAWN_REPAIR := true
+## Fallback gun numbers (WeaponData holds the real ones).
+const BULLET_DEFAULT_SPEED := 1400.0
+## Bullets fly at "hand height" above the feet line they collide at (visual only).
+const BULLET_DRAW_HEIGHT := 26.0
+
+# --- v0.7 [G1 GUNS] player guns, ammo, aiming, recoil: add below ---
+const _G1_GUNS_SECTION := true
+## Guns may fire faster than MIN_ATTACK_COOLDOWN (SMG, minigun): their own floor.
+const GUN_MIN_COOLDOWN := 0.03
+## Mushroom Muscles on guns: +2% damage per strength point (+10% per level),
+## applied to EACH bullet/pellet, so a 7-pellet shotgun doesn't get +5 x 7.
+const GUN_STRENGTH_PCT_PER_POINT := 0.02
+## Drawing a gun after a swap (s): it can't fire meanwhile (shots are buffered).
+const GUN_SWAP_SEC := 0.2
+## A trigger pull this long before the gun is ready still fires (s).
+const GUN_INPUT_BUFFER_SEC := 0.18
+## Aim at the mouse while it moved (or clicked) in the last N s, else along
+## the last walk direction (+ aim assist).
+const GUN_MOUSE_AIM_SEC := 2.5
+## Keyboard aim assist: snaps to the nearest hittable target inside this cone
+## (half angle, degrees) and range (x the gun's reach).
+const GUN_AIM_ASSIST_DEG := 22.0
+const GUN_AIM_ASSIST_RANGE := 0.9
+## Guns are held at "bullet height" (= BULLET_DRAW_HEIGHT above the feet) so
+## tracers leave the muzzle; the hand sits this far in front of the body.
+const GUN_HOLD_FORWARD := 7.0
+## Camera kick per shot: px per point of WeaponData.recoil, and how fast it settles (1/s).
+const GUN_KICK_PER_RECOIL := 0.03
+const GUN_KICK_RETURN := 14.0
+## The camera leans toward the mouse while a gun is out (share of the mouse
+## offset from the screen centre, in world px, capped).
+const GUN_CAMERA_LEAD := 0.12
+const GUN_CAMERA_LEAD_MAX := 34.0
+## Spread bloom: a fresh burst starts tight (BLOOM_MIN x spread_deg) and opens up
+## to the full spread_deg after GUN_BLOOM_SHOTS shots; it settles at BLOOM_RECOVER/s.
+const GUN_BLOOM_MIN := 0.3
+const GUN_BLOOM_SHOTS := 6.0
+const GUN_BLOOM_RECOVER := 2.2
+## Minigun: spins down this much slower than it spins up.
+const GUN_SPIN_DOWN_MULT := 1.6
+## An empty gun clicks (dry_fire) at most this often.
+const GUN_DRY_FIRE_REPEAT_SEC := 0.3
+## Shell casings on the ground: max at once, seconds before they fade.
+const GUN_CASINGS_MAX := 48
+const GUN_CASING_LIFE_SEC := 2.4
+## Bullet hit feel (shake per hit for a gun firing every `cooldown` s; automatic
+## guns hit many times a second, so they shake less and skip the hit-stop).
+const GUN_HIT_SHAKE := 0.2
+const GUN_HIT_STOP_SEC := 0.03
+## Scorch marks left by explosions fade out after this many seconds.
+const GUN_SCORCH_SEC := 9.0
+## Bullets are "fat": a miss by up to this many px still catches a character
+## (yours / the blue side's bullets). Opts key "radius" overrides it per shot.
+const GUN_BULLET_RADIUS := 10.0
+const GUN_ENEMY_BULLET_RADIUS := 5.0
+
+# --- v0.7 [G2 WAVES] night raid waves, raiders, enemy guns: add below ---
+const _G2_WAVES_SECTION := true
+## RAID WAVES (Main/Waves): every night the blue village sends raiders from the
+## east edge. Waves tonight = WAVES_BASE + 1 every WAVES_EVERY_NIGHTS nights, up to
+## WAVES_MAX (GameState.get_wave_count()).
+const WAVES_BASE := 2
+const WAVES_EVERY_NIGHTS := 2
+const WAVES_MAX := 4
+## Raiders in wave w of night n (GameState.get_wave_size()): base + per_night x (n - 1)
+## + per_wave x (w - 1) + per blue village level above 1, rounded down, capped.
+const WAVE_RAIDERS_BASE := 2.0
+const WAVE_RAIDERS_PER_NIGHT := 0.6
+const WAVE_RAIDERS_PER_WAVE := 1.0
+const WAVE_RAIDERS_PER_BLUE_LEVEL := 0.75
+const WAVE_RAIDERS_MAX := 10
+## Blood moon: bigger waves (MEGA BLUE is out too, so fewer raiders at once while he stands).
+const WAVE_BLOOD_MOON_SIZE_MULT := 1.3
+## At most this many raiders in the world at once; the rest wait their turn at the edge.
+const WAVE_MAX_ALIVE := 8
+const WAVE_MAX_ALIVE_BOSS := 3
+## Seconds: first wave after dusk (later on blood moons: after MEGA BLUE's intro), war horn
+## warning before each wave, gap between raiders running in, breather after a cleared wave.
+const WAVE_FIRST_DELAY_SEC := 2.5
+const WAVE_FIRST_DELAY_BOSS_SEC := 5.5
+const WAVE_WARNING_SEC := 1.5
+const WAVE_SPAWN_GAP_SEC := 0.55
+const WAVE_BREATHER_SEC := 3.5
+## Every wave gets an equal share of the night (at least WAVE_MIN_SEC); when its share is
+## up the next wave comes even if this one isn't beaten. No wave starts in the last
+## WAVE_END_MARGIN_SEC of the night.
+const WAVE_MIN_SEC := 8.0
+const WAVE_END_MARGIN_SEC := 6.0
+## Coins for beating a wave, and for beating every wave of a night (x blood-moon reward mult).
+const WAVE_CLEAR_COINS := 4
+const WAVE_CLEAR_COINS_PER_NIGHT := 2
+const ALL_WAVES_BONUS := 20
+const ALL_WAVES_BONUS_PER_NIGHT := 8
+## Which raiders join from which night, how common they are, at most how many per wave.
+const RAIDER_UNLOCK_NIGHT := {&"grunt": 1, &"gunner": 2, &"bomber": 3, &"shield": 4}
+const RAIDER_WEIGHT := {&"grunt": 5.0, &"gunner": 3.0, &"bomber": 1.6, &"shield": 1.4}
+const RAIDER_MAX_PER_WAVE := {&"grunt": 99, &"gunner": 4, &"bomber": 2, &"shield": 2}
+## Raiders run in from just past the east edge, spread over this band of y.
+const RAIDER_SPAWN_X := 1975.0
+const RAIDER_SPAWN_Y_MIN := 560.0
+const RAIDER_SPAWN_Y_MAX := 870.0
+
+## RAIDERS, per kind: HP and damage = base + per night after the first (x blood moon
+## like every enemy), speed px/s, coins for a KO (x blood-moon reward mult), size.
+const RAIDER_HP := {&"grunt": 28, &"gunner": 20, &"bomber": 14, &"shield": 40}
+const RAIDER_HP_PER_NIGHT := {&"grunt": 5, &"gunner": 4, &"bomber": 3, &"shield": 7}
+const RAIDER_DAMAGE := {&"grunt": 6, &"gunner": 5, &"bomber": 34, &"shield": 7}
+const RAIDER_DAMAGE_PER_NIGHT := {&"grunt": 1, &"gunner": 1, &"bomber": 5, &"shield": 1}
+const RAIDER_SPEED := {&"grunt": 150.0, &"gunner": 120.0, &"bomber": 205.0, &"shield": 105.0}
+const RAIDER_KO_COINS := {&"grunt": 4, &"gunner": 5, &"bomber": 5, &"shield": 7}
+## CharacterLook.display_scale (the neighbor is 1.0, helpers 0.75).
+const RAIDER_DISPLAY_SCALE := {&"grunt": 0.8, &"gunner": 0.8, &"bomber": 0.78, &"shield": 0.86}
+## Melee raiders (grunt club, shield bash): wind-up tell (roll away!), reach, swing gap.
+const RAIDER_WINDUP_SEC := 0.45
+const RAIDER_MELEE_RANGE := 46.0
+const RAIDER_ATTACK_COOLDOWN := 1.0
+## They leave the village alone and come for you when you get this close (outdoors).
+const RAIDER_AGGRO_RANGE := 190.0
+## Gunners keep their distance, aim (a laser tell) and fire a burst of slow glowing bullets.
+## The aim locks GUNNER_AIM_LOCK_SEC before the shot: step aside or dodge-roll.
+const GUNNER_RANGE := 320.0
+const GUNNER_MIN_RANGE := 140.0
+const GUNNER_AGGRO_RANGE := 380.0
+const GUNNER_AIM_SEC := 0.8
+const GUNNER_AIM_LOCK_SEC := 0.25
+const GUNNER_COOLDOWN := 1.7
+## Bullets per burst: GUNNER_BURST + 1 every GUNNER_BURST_EVERY_NIGHTS nights, up to the max.
+const GUNNER_BURST := 1
+const GUNNER_BURST_EVERY_NIGHTS := 3
+const GUNNER_BURST_MAX := 3
+const GUNNER_BURST_GAP_SEC := 0.16
+const GUNNER_SPREAD_DEG := 5.0
+## Raider bullets are SLOW (yours fly ~1500 px/s) so you can see them coming.
+const RAIDER_BULLET_SPEED := 380.0
+const RAIDER_BULLET_RANGE := 520.0
+## Bombers run at a building / defense / the Town Hall, light the last of the fuse and
+## blow up: RAIDER_DAMAGE to buildings in the radius, x BOMBER_CHARACTER_DAMAGE_MULT to
+## characters (you, villagers).
+const BOMBER_FUSE_SEC := 1.0
+const BOMBER_BLAST_RADIUS := 95.0
+const BOMBER_CHARACTER_DAMAGE_MULT := 0.5
+const BOMBER_BLAST_KNOCKBACK := 520.0
+## Knock a bomber out first and his bomb drops: it goes off after the fuse and hurts HIS side.
+const DROPPED_BOMB_FUSE_SEC := 0.7
+const DROPPED_BOMB_DAMAGE := 30
+const DROPPED_BOMB_DAMAGE_PER_NIGHT := 4
+const DROPPED_BOMB_RADIUS := 110.0
+## Shield raiders: bullets from the front hit the shield (melee, blasts and shots from
+## behind don't); it breaks after this many hits (+ per 2 nights).
+const RAIDER_SHIELD_HITS := 6
+const RAIDER_SHIELD_HITS_PER_2_NIGHTS := 1
+
+## THE NEIGHBOR'S GUN: from this night on he shoots bursts between melee attacks (not as
+## MEGA BLUE). Aim tell (laser) first, then a burst of slow bullets.
+const NEIGHBOR_GUN_FROM_NIGHT := 3
+const NEIGHBOR_GUN_RANGE := 380.0
+const NEIGHBOR_GUN_MIN_RANGE := 100.0
+const NEIGHBOR_GUN_COOLDOWN := 3.0
+const NEIGHBOR_GUN_AIM_SEC := 0.65
+const NEIGHBOR_GUN_BURST := 3
+const NEIGHBOR_GUN_BURST_GAP_SEC := 0.12
+const NEIGHBOR_GUN_SPREAD_DEG := 9.0
+const NEIGHBOR_GUN_DAMAGE := 5
+const NEIGHBOR_GUN_DAMAGE_PER_NIGHT := 1
+const NEIGHBOR_BULLET_SPEED := 460.0
+
+# --- v0.7 [V1 VILLAGE] villages, villagers, buildings, blue village: add below ---
+const _V1_VILLAGE_SECTION := true
+## VILLAGERS live in the Town Hall (your house) and in Mushroom Homes
+## (BuildingData.housing per building level). By day they wander and chat, at
+## night they sleep (or grab guns: Armory militia), at dawn they pay tax.
+## Arrays are indexed by level - 1 (village level or building level).
+## Beds in the Town Hall itself, per village level.
+const TOWN_HALL_HOUSING: Array[int] = [2, 2, 3, 3, 4]
+## Most villagers per side walking around (performance cap; more beds don't spawn more).
+const VILLAGER_MAX := 22
+const VILLAGER_SPEED := 62.0
+## Militia HP (civilians can't be hurt: they're indoors at night).
+const VILLAGER_HP := 34
+## Coins each of your villagers pays at dawn, per village level.
+const TAX_PER_VILLAGER: Array[int] = [2, 2, 3, 3, 4]
+## Seconds a villager stands around between walks (random in this range).
+const VILLAGER_IDLE_SEC := Vector2(1.5, 5.0)
+## Speech bubbles: each villager speaks every CHAT_SEC (random range), for
+## BUBBLE_SEC; at most MAX_BUBBLES at once, only within CHAT_RANGE of the player.
+const VILLAGER_CHAT_SEC := Vector2(5.0, 14.0)
+const VILLAGER_BUBBLE_SEC := 2.8
+const VILLAGER_MAX_BUBBLES := 3
+const VILLAGER_CHAT_RANGE := 520.0
+## Villagers come in different sizes (CharacterLook display_scale).
+const VILLAGER_SCALE := Vector2(0.62, 0.8)
+## Seconds villagers cheer (hop + bubble) after good news.
+const VILLAGER_CHEER_SEC := 1.6
+
+## GUNS for armed villagers (guards from Guard Hut Lv 2, Armory militia). They fire
+## through Bullet.spawn(..., Team.RED) and emit gun_fired(<id>). cooldown = seconds
+## between shots; burst = shots in a row before burst_pause.
+const VILLAGER_GUNS := {
+	&"pistol": {"damage": 6, "cooldown": 0.8, "range": 340.0, "speed": 1100.0, "spread": 4.0, "burst": 1, "burst_pause": 0.0},
+	&"smg": {"damage": 3, "cooldown": 0.13, "range": 300.0, "speed": 1200.0, "spread": 9.0, "burst": 5, "burst_pause": 1.1},
+	&"rifle": {"damage": 15, "cooldown": 1.5, "range": 470.0, "speed": 1700.0, "spread": 1.5, "burst": 1, "burst_pause": 0.0},
+}
+## Armed villagers start shooting at enemies this close to them...
+const VILLAGER_GUN_AGGRO := 300.0
+## ...and keep this distance (they back off from melee).
+const VILLAGER_GUN_KEEP_AWAY := 90.0
+## Militia farther than this from their post at nightfall come out of the Town Hall door.
+const MILITIA_RALLY_DISTANCE := 700.0
+## Where militia and gun guards hold the line, relative to the Town Hall.
+const MILITIA_POSTS: Array[Vector2] = [Vector2(110, -70), Vector2(190, -20), Vector2(140, 30), Vector2(250, -110),
+	Vector2(60, -130), Vector2(230, 45), Vector2(320, -60), Vector2(20, 40)]
+
+## BLUE VILLAGE: the neighbor's village level rises every BLUE_VILLAGE_LEVEL_EVERY_DAYS
+## days and never lags more than one level behind yours (max VILLAGE_MAX_LEVEL).
+const BLUE_VILLAGE_LEVEL_EVERY_DAYS := 3
+## Most minions he keeps, per blue village level (he still hires one for each of
+## your helpers, and one every NEIGHBOR_HIRE_EVERY_DAYS days, up to this).
+const BLUE_MINION_CAP: Array[int] = [3, 4, 5, 6, 7]
+## Blue villagers (unarmed, walk around his camp by day), per blue village level.
+const BLUE_VILLAGERS: Array[int] = [2, 3, 4, 5, 6]
+
+## BUILDINGS: small HP bars show on damaged buildings; smoke below these HP ratios.
+const BUILDING_SMOKE_BELOW := 0.66
+const BUILDING_FIRE_BELOW := 0.33
+
+# --- v0.7 [V2 DEFENSES] turrets, walls, mortars: add below ---
+const _V2_DEFENSES_SECTION := true
+## Defenses on DefenseSite* lots (data/buildings/{spore_turret,barricade,mortar,
+## tesla_shroom}.tres; costs + HP live there). They work only at night, shoot
+## `enemy` targets in range and stop while their lot is wrecked.
+## Per-level numbers (index 0 = Lv 1); read them with GameState.get_defense_stat().
+## Ranges are ground distances: y counts 1/DEFENSE_GROUND_SQUASH (the range ring
+## is an ellipse drawn that flat).
+const DEFENSE_GROUND_SQUASH := 0.6
+## The range ring fades in when you stand this close to a defense at night.
+const DEFENSE_RING_SHOW_DIST := 190.0
+const DEFENSE_STATS := {
+	&"spore_turret": {
+		&"range": [300.0, 335.0, 370.0],
+		&"damage": [5, 6, 7],
+		&"burst": [4, 5, 6],            # bullets per burst
+		&"shot_gap": [0.08, 0.07, 0.06],  # s between bullets of a burst
+		&"burst_pause": [1.15, 0.95, 0.8],  # s between bursts
+		&"turn_speed": [5.0, 6.5, 8.0],  # head turn rate, rad/s
+		&"spread_deg": [5.0, 4.0, 3.5],
+		&"bullet_speed": [1500.0, 1600.0, 1700.0],
+		&"knockback": [45.0, 50.0, 55.0],
+		# Lv 3 spore cannon: every Nth burst ends with an explosive shell.
+		&"cannon_every": [0, 0, 3],
+		&"cannon_damage": [0, 0, 24],
+		&"cannon_radius": [0.0, 0.0, 60.0],
+	},
+	&"mortar": {
+		&"range": [470.0, 530.0, 590.0],
+		&"min_range": [90.0, 90.0, 90.0],
+		&"damage": [28, 36, 46],
+		&"radius": [72.0, 82.0, 94.0],
+		&"reload": [3.4, 3.0, 2.6],
+		&"shells": [1, 1, 2],             # shells per volley (Lv 3: twin tubes)
+		&"flight_sec": [1.15, 1.1, 1.05],  # + up to 35% more for far targets
+		&"knockback": [520.0, 560.0, 600.0],
+		&"turn_speed": [3.0, 3.5, 4.0],
+	},
+	&"barricade": {
+		&"spike_damage": [4, 6, 8],       # to enemies touching the wall, every spike_tick s
+		&"spike_tick": [0.7, 0.65, 0.6],
+		&"spike_reach": [20.0, 22.0, 24.0],  # px around the footprint
+		&"thorns": [5, 8, 12],            # to the melee attacker when it is hit
+		&"thorns_reach": [70.0, 70.0, 70.0],
+	},
+	&"tesla_shroom": {
+		&"range": [240.0, 270.0, 300.0],
+		&"damage": [20, 26, 34],
+		&"chain": [2, 3, 4],              # extra targets the bolt jumps to
+		&"chain_range": [150.0, 160.0, 170.0],
+		&"chain_falloff": [0.8, 0.8, 0.85],  # damage kept per jump
+		&"reload": [1.9, 1.6, 1.3],
+		&"knockback": [120.0, 130.0, 140.0],
+	},
+}
+## Damage stats that perks/buffs can scale (Arcade stat &"defense_damage").
+const DEFENSE_DAMAGE_STATS: Array[StringName] = [&"damage", &"cannon_damage", &"spike_damage", &"thorns"]
+
+# --- v0.7 [U1 UI] shop, build/town menus, HUD, pause/settings, title: add below ---
+const _U1_UI_SECTION := true
+## HUD: at most one "X is under attack!" alert per building every this many seconds.
+const U1_ATTACK_ALERT_SEC := 8.0
+## Build menu: seconds the BUILT! stamp shows before the menu closes by itself.
+const U1_BUILT_CLOSE_SEC := 0.55
+
+# --- v0.7 [F1 FUN] supply drops, loot goblin, target range, goals, medals: add below ---
+const _F1_FUN_SECTION := true
+## Supply drops (day): how many per day (x..y, day 1 always x), when (fraction
+## of the day, +- jitter), where (this far from the player, on open grass).
+const SUPPLY_DROPS_PER_DAY := Vector2i(1, 2)
+const SUPPLY_DROP_TIMES: Array[float] = [0.16, 0.55]
+const SUPPLY_DROP_JITTER := 0.06
+const SUPPLY_DROP_DISTANCE := Vector2(150.0, 360.0)
+## The crate falls this high (world px) for this long under its parachute.
+const SUPPLY_DROP_HEIGHT := 460.0
+const SUPPLY_DROP_FALL_SEC := 5.0
+## The plane's shadow sweeps over at this speed (px/s) just before the drop.
+const SUPPLY_PLANE_SPEED := 1100.0
+## Crate loot weights. &"gun" only counts while a gun can be given (not owned,
+## unlocked by the Town Hall level); otherwise the roll is coins.
+const CRATE_LOOT_WEIGHTS := {&"coins": 36, &"wood": 22, &"powerup": 20, &"ammo": 14, &"gun": 8}
+const CRATE_COINS := 18
+const CRATE_COINS_PER_DAY := 6
+const CRATE_WOOD := 6
+const CRATE_WOOD_PER_DAY := 2
+## Ammo crate: a timed buff (Arcade) + a full refill (player.refill_ammo() if it exists).
+const CRATE_AMMO_BUFF_SEC := 45.0
+const CRATE_AMMO_MAGAZINE_MULT := 1.5
+const CRATE_AMMO_RELOAD_MULT := 0.5
+## Unopened crates vanish at the next dawn.
+
+## Loot goblin: shows up on some days (always on the first possible one).
+const GOBLIN_FROM_DAY := 2
+const GOBLIN_DAY_CHANCE := 0.6
+const GOBLIN_APPEAR_AT := 0.3
+const GOBLIN_APPEAR_JITTER := 0.08
+## He leaves (with a laugh) after this long, or at dusk.
+const GOBLIN_STAY_SEC := 20.0
+const GOBLIN_HP := 70
+const GOBLIN_HP_PER_DAY := 10
+## Speeds (px/s): sneaking around, running away (the player walks 240), dodge dash.
+const GOBLIN_SNEAK_SPEED := 120.0
+const GOBLIN_FLEE_SPEED := 205.0
+const GOBLIN_DODGE_SPEED := 560.0
+const GOBLIN_DODGE_SEC := 0.2
+## He runs when you get this close, and may dodge (chance, cooldown) when you attack nearby.
+const GOBLIN_SCARE_DISTANCE := 280.0
+const GOBLIN_DODGE_CHANCE := 0.35
+const GOBLIN_DODGE_COOLDOWN := 1.4
+## Coins on every hit and the jackpot for catching him (+ per day).
+const GOBLIN_HIT_COINS := 3
+const GOBLIN_HIT_COINS_PER_DAY := 0.5
+const GOBLIN_JACKPOT := 40
+const GOBLIN_JACKPOT_PER_DAY := 10
+
+## Target Range: a round lasts this long (+ per building level above 1), after
+## a 3-2-1 countdown. The first round of a day pays coins, then a few practice rounds.
+const RANGE_ROUND_SEC := 20.0
+const RANGE_ROUND_SEC_PER_LEVEL := 5.0
+const RANGE_COUNTDOWN_SEC := 2.4
+const RANGE_PRACTICE_ROUNDS := 3
+## Points per target kind; the centre (bull) of a bullseye/cutout pays the second value.
+const RANGE_POINTS := {&"bullseye": Vector2i(10, 25), &"blue": Vector2i(15, 30), &"gold": Vector2i(50, 50), &"friend": Vector2i(-20, -20)}
+## Every this many good hits in a row raises the multiplier by 1 (max RANGE_STREAK_MAX).
+const RANGE_STREAK_STEP := 4
+const RANGE_STREAK_MAX := 3
+## Pop-ups: at most this many up at once, a new one every x..y seconds, each stays up x..y s.
+const RANGE_MAX_TARGETS := 4
+const RANGE_SPAWN_EVERY := Vector2(0.45, 0.85)
+const RANGE_TARGET_UP_SEC := Vector2(1.8, 3.4)
+## Pop-up kind weights (gold only in the back lane, short and fast).
+const RANGE_TARGET_WEIGHTS := {&"bullseye": 52, &"blue": 26, &"friend": 13, &"gold": 9}
+## Coins for the paid round: score * this, capped.
+const RANGE_COINS_PER_POINT := 0.15
+const RANGE_COINS_MAX := 90
+
+# --- v0.7 [S1 AUDIO] add below ---
+const _S1_AUDIO_SECTION := true

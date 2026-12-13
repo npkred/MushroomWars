@@ -46,9 +46,14 @@ showing the overworld and the flower-growing animation).
   Pre-rendered 3D art with rage-comic troll faces, terrain/sky/grading, `Arcade` (score,
   multiplier, XP, perk cards, callouts, high score), `Medals`, new title/pause/results,
   KO launches, power-ups, MEGA BLUE boss, new sounds + 4 music loops. Save format v6.
+- v0.7.0: "Mushroom villages at war" swarm (7 streams, notes `docs/swarm/v07-*.md`, decision 0015):
+  faster loop (70 s days / 50 s nights), 6 guns (mouse aim, 1-6, R), night raid waves (`Main/Waves`),
+  Town Hall = village level 1-5 (gates guns/buildings/lots/levels), villagers + tax, building
+  levels + HP, defenses on `DefenseSite*` lots, blue village grows, supply drops, loot goblin,
+  Target Range (`Main/Fun`), town menu + new shop/build/HUD/settings. Save format v7.
 - Art is rendered by the Python tools in `tools/` (`docs/ART_AND_ASSETS.md`, decision 0014);
   hand-made OpenToonz art can replace any file (`docs/OPENTOONZ_PIPELINE.md`).
-- Next up: see `docs/ROADMAP.md`.
+- Next up: see `docs/ROADMAP.md` (v0.7.x: balance pass from real play, small polish).
 
 ## Gotchas
 - `docs/`, `reference/`, `tools/` contain a `.gdignore` so Godot does not import them.
@@ -108,5 +113,16 @@ showing the overworld and the flower-growing animation).
 - New tests: `tests/sections/NN_name.gd` with `func run(t)` (run by the smoke test); shots in `tests/shots/`.
 - MEGA BLUE = a `BossBrain` child on the Neighbor on blood-moon nights (not a scene); KO kind `&"boss"`.
 - Glowing fx use `MayhemFx.make_unshaded()`; `NightGlow` divides out the night `CanvasModulate`.
-- Canvas layers: -1 sky, 0 world, 2 ScreenFx, 3 HUD, 4 arcade, 5 shop/build, 6 meta,
-  7 pause popups + MayhemUI, 20 door fade.
+- Canvas layers: -1 sky, 0 world, 2 ScreenFx, 3 HUD, 4 arcade, 5 shop/build/TownMenu, 6 meta,
+  7 pause popups + settings + MayhemUI, 20 door fade.
+- `SMOKE_ONLY=<part of a section file name>` runs only matching test sections (full suite: minutes, timeout 420 s).
+- Guns fire `Bullet.spawn(..., team)`: ray-cast at feet level, drawn 26 px higher, fat lanes; RED masks enemies + buildings, BLUE your side + buildings.
+- Hit rules stay in `Combat`: `try_hit` (red side), `try_hit_red` (blue side), `try_hit_defense`. Shake/hit-stop/score only if `Combat.is_player()`.
+- Guns only hurt at night, except nodes in the `any_time_target` group (crates, goblin, range targets).
+- Village level gates guns/buildings/lots/levels: ask `GameState.get_*_problem()` ("" = OK), never re-check by hand.
+- `DefenseSite*` names are save keys like `VillageSite*` (`village`, `building_levels`): never rename lots.
+- Booms: `Events.explosion.emit(pos, radius, team)`; `GunWorldFx` draws the fireball/shake. Drawing your own blast? Call `GunWorldFx.own_blast(pos)` first.
+- `gun_fired` comes from the muzzle, not the feet: `Combat.is_player_shot(tree, pos)` tells the player's shots apart.
+- Gameplay sounds are named cues (`Events.sfx_cue`, `gun_fired`); a new cue needs a `CUE_SOUNDS`/`GUN_SOUNDS` row in audio.gd.
+- `WaveDirector` / `FunDirector` are off while `Arcade.paused` (tests) unless `enabled_override` / their `*_override`s are set.
+- Raiders leave with `vanish()` or a KO (both emit `gone` for the WaveDirector), never a bare `queue_free()`.
