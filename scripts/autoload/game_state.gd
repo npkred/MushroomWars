@@ -495,6 +495,91 @@ func get_building_max_hp(site_id: String) -> int:
 # --- v0.7 [G2 WAVES] derived stats: add below ---
 
 # --- v0.7 [V1 VILLAGE] derived stats: add below ---
+## Beds in the Town Hall itself (grows with the village level).
+func get_town_hall_housing() -> int:
+	return GameConfig.TOWN_HALL_HOUSING[clampi(village_level - 1, 0, GameConfig.TOWN_HALL_HOUSING.size() - 1)]
+
+## Beds in your village: the Town Hall + every home (BuildingData.housing x its level).
+func get_population_capacity() -> int:
+	var beds := get_town_hall_housing()
+	for site_id in village:
+		var data := get_building_at(site_id)
+		if data and data.housing > 0:
+			beds += data.housing * get_building_level(site_id)
+	return beds
+
+## Villagers living in your village: every bed is taken (capped for performance).
+func get_population() -> int:
+	return mini(get_population_capacity(), GameConfig.VILLAGER_MAX)
+
+## Coins one villager pays at dawn.
+func get_tax_per_villager() -> int:
+	return GameConfig.TAX_PER_VILLAGER[clampi(village_level - 1, 0, GameConfig.TAX_PER_VILLAGER.size() - 1)]
+
+## Coins buildings pay at dawn (market stall Lv 2+...).
+func get_building_dawn_income() -> int:
+	var total := 0
+	for site_id in village:
+		var data := get_building_at(site_id)
+		if data:
+			total += int(BuildingData.at_level(data.dawn_income_per_level, get_building_level(site_id), 0))
+	return total
+
+## Everything paid at dawn: the villagers' tax + building income.
+func get_dawn_tax() -> int:
+	return get_population() * get_tax_per_villager() + get_building_dawn_income()
+
+## Helpers the job hut on `site_id` sends out (0 = no job / nothing built).
+func get_hut_workers(site_id: String) -> int:
+	var data := get_building_at(site_id)
+	if data == null or data.job == GameConfig.HelperJob.NONE:
+		return 0
+	return maxi(1, int(BuildingData.at_level(data.workers_per_level, get_building_level(site_id), 1)))
+
+## Work speed of the hut's helpers (1.0 = normal).
+func get_hut_work_speed(site_id: String) -> float:
+	var data := get_building_at(site_id)
+	if data == null:
+		return 1.0
+	return maxf(0.1, float(BuildingData.at_level(data.work_speed_per_level, get_building_level(site_id), 1.0)))
+
+## Gun of the fighters from the building on `site_id` (&"" = melee).
+func get_building_gun(site_id: String) -> StringName:
+	var data := get_building_at(site_id)
+	if data == null:
+		return &""
+	return StringName(BuildingData.at_level(data.gun_per_level, get_building_level(site_id), &""))
+
+## Villagers the Armories arm at night (never more than live in the village).
+func get_militia_count() -> int:
+	var total := 0
+	for site_id in village:
+		var data := get_building_at(site_id)
+		if data:
+			total += int(BuildingData.at_level(data.militia_per_level, get_building_level(site_id), 0))
+	return mini(total, get_population())
+
+## Numbers of a villager gun (GameConfig.VILLAGER_GUNS); {} for melee/unknown.
+func get_villager_gun(gun: StringName) -> Dictionary:
+	return GameConfig.VILLAGER_GUNS.get(gun, {})
+
+## The neighbor's own village level: up every BLUE_VILLAGE_LEVEL_EVERY_DAYS days,
+## at most one level behind yours.
+func get_blue_village_level() -> int:
+	var by_days := 1 + (day_number - 1) / GameConfig.BLUE_VILLAGE_LEVEL_EVERY_DAYS
+	return clampi(maxi(by_days, village_level - 1), 1, GameConfig.VILLAGE_MAX_LEVEL)
+
+## Minions he keeps: one per helper of yours / one every few days (like before),
+## plus one per blue village level above 1, capped by his village level.
+func get_blue_minion_target() -> int:
+	var level := get_blue_village_level()
+	var by_time := (day_number - 1) / GameConfig.NEIGHBOR_HIRE_EVERY_DAYS + (level - 1)
+	var cap: int = GameConfig.BLUE_MINION_CAP[clampi(level - 1, 0, GameConfig.BLUE_MINION_CAP.size() - 1)]
+	return mini(cap, maxi(get_helper_count(), by_time))
+
+## Unarmed blue villagers walking around his camp by day.
+func get_blue_villager_count() -> int:
+	return GameConfig.BLUE_VILLAGERS[clampi(get_blue_village_level() - 1, 0, GameConfig.BLUE_VILLAGERS.size() - 1)]
 
 # --- v0.7 [V2 DEFENSES] derived stats: add below ---
 

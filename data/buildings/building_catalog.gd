@@ -7,6 +7,8 @@ const PATHS: Array[String] = [
 	"res://data/buildings/woodcutter_hut.tres",
 	"res://data/buildings/farmhand_hut.tres",
 	"res://data/buildings/guard_hut.tres",
+	"res://data/buildings/mushroom_home.tres",
+	"res://data/buildings/armory.tres",
 	"res://data/buildings/market_stall.tres",
 ]
 

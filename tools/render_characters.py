@@ -26,6 +26,10 @@ Output (all at 2x, shown at scale 0.5 in Godot), one row of frames per sheet:
 Frame order (same in every sheet, see FRAMES and docs/swarm/a1-characters.md):
   0 idle_a  1 idle_b  2-5 walk  6 windup  7 strike  8 hurt  9 ko  10 roll
   (boss: 0-1 idle, 2-5 walk, 6 windup, 7 slam, 8 hurt, 9 ko; no roll)
+v0.7 (V1 village): villager sheets (VILLAGERS below) with hats, other cap
+shades and their own original grins; same 11-frame layout, but frame 6 is a
+CHEER (arms up, laughing) and frame 7 an AIM (arms forward, for militia guns):
+  assets/sprites/characters/hd/villager_{red,blue}_<n>.png
 Plus single big menu renders (3x the sheet resolution, 480 x 432, feet at (240, 420)):
   assets/sprites/characters/hd/portrait_{player,neighbor,player_strike,neighbor_windup}.png
 
@@ -619,8 +623,102 @@ def _vein(f, x=-0.62, y=0.82, s=0.09):
 
 # --- Expressions per face style ------------------------------------------------
 
-FACE_STYLES = ("hero", "evil", "goofy", "minion", "salesman", "boss")
-EXPRESSIONS = ("smug", "smug_b", "rage", "pain", "ko", "roll")
+FACE_STYLES = ("hero", "evil", "goofy", "minion", "salesman", "boss",
+               "cheery", "sleepy", "toothy", "elder", "derp")
+EXPRESSIONS = ("smug", "smug_b", "rage", "pain", "ko", "roll", "cheer")
+VILLAGER_FACES = ("cheery", "sleepy", "toothy", "elder", "derp")
+
+
+def _happy_eye(f, cx, cy, w=0.15, h=0.11, lw=0.075):
+    """^ ^ : a laughing eye squeezed shut into an arch."""
+    f.stroke(bez((cx - w, cy - 0.03), (cx - w * 0.45, cy + h), (cx + w * 0.45, cy + h), (cx + w, cy - 0.03)),
+             lw * 0.45, lw * 0.45, wmid=lw)
+
+
+def _laugh_mouth(f, w=0.075, wide=1.0):
+    """CHEER: a big open D-shaped laugh with the upper teeth and a tongue."""
+    top = bez((-0.62 * wide, 0.14), (-0.25, 0.04), (0.3, 0.04), (0.68 * wide, 0.18), n=60)
+    bot = bez((0.68 * wide, 0.18), (0.52, -0.72), (-0.46, -0.72), (-0.62 * wide, 0.14), n=60)
+    f.poly(np.concatenate([top, bot]), C_MOUTH, spec=170)
+    f.dot((0.06, -0.46), 0.3, C_TONGUE, spec=210, ry=0.15)
+    f.stroke(bez((0.06, -0.36), (0.07, -0.44), (0.06, -0.5), (0.05, -0.56)), 0.02, 0.01)
+    band = top[5:-5]
+    lower_band = band + np.array([0.0, -0.12])
+    f.poly(np.concatenate([band, lower_band[::-1]]), C_TEETH, spec=220)
+    for k in range(1, 8):
+        i = int(k / 8 * (len(band) - 1))
+        f.stroke(np.array([band[i], lower_band[i]]), 0.016, 0.012, caps=False)
+    f.stroke(top, w * 0.5, w * 0.5, wmid=w)
+    f.stroke(bot, w * 0.5, w * 0.5, wmid=w * 1.2)
+
+
+def _paint_villager_face(f, style, expr, le, re):
+    """Smug/idle faces of the villagers (original rage-comic grins)."""
+    waggle = 0.07 if expr == "smug_b" else 0.0
+    if expr == "cheer":
+        _happy_eye(f, le[0], le[1] - 0.02, 0.15)
+        _happy_eye(f, re[0], re[1] - 0.01, 0.15)
+        _brow(f, bez((-0.58, 0.58), (-0.46, 0.74), (-0.3, 0.76), (-0.14, 0.66)), 0.075)
+        _brow(f, bez((0.14, 0.68), (0.28, 0.8), (0.44, 0.78), (0.58, 0.62)), 0.075)
+        _laugh_mouth(f)
+        if style == "elder":
+            _moustache(f, y=0.1, w=0.9)
+        f.blush_spot((-0.6, 0.02), 0.18, 0.12, 220)
+        f.blush_spot((0.62, 0.06), 0.16, 0.12, 220)
+        return
+    if style == "cheery":
+        _round_eye(f, le[0], le[1] + 0.02, 0.12, 0.14, look=(0.45, 0.15), pupil=0.06)
+        _round_eye(f, re[0], re[1] + 0.03, 0.13, 0.15, look=(0.45, 0.15), pupil=0.065)
+        _brow(f, bez((-0.56, 0.62 + waggle), (-0.46, 0.76 + waggle), (-0.3, 0.77 + waggle), (-0.18, 0.7 + waggle)), 0.07)
+        _brow(f, bez((0.16, 0.72 + waggle), (0.28, 0.82 + waggle), (0.44, 0.82 + waggle), (0.56, 0.72 + waggle)), 0.07)
+        _crescent_grin(f, (-0.62, 0.04), (0.66, 0.12), -0.12, -0.7, n_teeth=8)
+        _cheek_creases(f, (-0.62, 0.04), (0.66, 0.12), w=0.04)
+        _nose(f, y=0.13)
+        f.blush_spot((-0.6, -0.02), 0.17, 0.11, 200)
+        f.blush_spot((0.62, 0.02), 0.15, 0.11, 200)
+    elif style == "sleepy":
+        _eye_squint(f, le[0], le[1], 0.16, 0.09, look=(0.4, 0.0), lid_drop=0.07, lid_w=0.095, pupil=0.05)
+        _eye_squint(f, re[0], re[1], 0.15, 0.095, look=(0.45, 0.0), lid_drop=0.065, lid_w=0.095, pupil=0.05)
+        _brow(f, bez((-0.58, 0.5 + waggle), (-0.46, 0.58 + waggle), (-0.3, 0.58 + waggle), (-0.14, 0.52 + waggle)), 0.07)
+        _brow(f, bez((0.14, 0.54), (0.28, 0.62), (0.44, 0.6), (0.58, 0.5)), 0.07)
+        _crescent_grin(f, (-0.48, 0.0), (0.54, 0.08), -0.1, -0.5, n_teeth=7)
+        _cheek_creases(f, (-0.48, 0.0), (0.54, 0.08), w=0.035, lift=0.8)
+        _nose(f, y=0.14)
+        f.blush_spot((-0.58, -0.02), 0.15, 0.1, 160)
+        f.blush_spot((0.6, 0.02), 0.13, 0.1, 160)
+    elif style == "toothy":
+        _round_eye(f, le[0] - 0.02, le[1] + 0.02, 0.15, 0.17, look=(0.35, 0.2), pupil=0.05)
+        _round_eye(f, re[0] + 0.02, re[1] + 0.04, 0.12, 0.13, look=(0.5, 0.2), pupil=0.045)
+        _brow(f, bez((-0.6, 0.72 + waggle), (-0.46, 0.82 + waggle), (-0.3, 0.82 + waggle), (-0.18, 0.74 + waggle)), 0.065)
+        _brow(f, bez((0.18, 0.62), (0.3, 0.7), (0.44, 0.7), (0.56, 0.62)), 0.065)
+        _crescent_grin(f, (-0.68, 0.06), (0.72, 0.14), -0.16, -0.78, n_teeth=8, buck=True, gap=(0.2, 0.28))
+        _cheek_creases(f, (-0.68, 0.06), (0.72, 0.14), w=0.04)
+        _nose(f, y=0.15)
+        f.blush_spot((-0.62, -0.02), 0.15, 0.1, 150)
+    elif style == "elder":
+        _eye_squint(f, le[0], le[1], 0.15, 0.07, look=(0.5, 0.2), lid_drop=0.03, lid_w=0.08)
+        _eye_squint(f, re[0], re[1], 0.14, 0.075, look=(0.55, 0.2), lid_drop=0.02, lid_w=0.08)
+        # Big bushy brows.
+        _brow(f, bez((-0.64, 0.5 + waggle), (-0.5, 0.66 + waggle), (-0.3, 0.66 + waggle), (-0.12, 0.56 + waggle)), 0.14)
+        _brow(f, bez((0.12, 0.58 + waggle), (0.28, 0.72 + waggle * 1.5), (0.46, 0.7 + waggle * 1.5), (0.64, 0.52 + waggle)), 0.14)
+        _crows_feet(f, -0.55, 0.3, -1)
+        _crows_feet(f, 0.52, 0.33, 1)
+        _forehead(f, 0.8, count=2)
+        _crescent_grin(f, (-0.54, -0.04), (0.6, 0.04), -0.16, -0.62, n_teeth=8, gold=(0.3, 0.38))
+        _moustache(f, y=0.0, w=1.05)
+        _chin(f, -0.76)
+    else:  # derp
+        _round_eye(f, le[0], le[1] + 0.02, 0.14, 0.15, look=(0.55, 0.35), pupil=0.055)
+        _round_eye(f, re[0], re[1] + 0.03, 0.14, 0.15, look=(-0.35, -0.3), pupil=0.055)
+        _brow(f, bez((-0.56, 0.66 + waggle), (-0.44, 0.7 + waggle), (-0.3, 0.68 + waggle), (-0.2, 0.62 + waggle)), 0.06)
+        _brow(f, bez((0.18, 0.7), (0.3, 0.8), (0.44, 0.82), (0.56, 0.74)), 0.06)
+        upper, lower = _crescent_grin(f, (-0.6, 0.0), (0.66, 0.12), -0.12, -0.66, n_teeth=7, gap=(0.55, 0.66))
+        # Tongue poking out of the corner.
+        f.poly(bez((0.36, -0.36), (0.46, -0.66), (0.66, -0.62), (0.6, -0.3), n=30), C_TONGUE, spec=220)
+        f.stroke(bez((0.36, -0.36), (0.46, -0.66), (0.66, -0.62), (0.6, -0.3), n=30), 0.03, 0.03, caps=False)
+        _nose(f, y=0.12)
+        f.blush_spot((-0.6, -0.02), 0.16, 0.1, 170)
+        f.blush_spot((0.62, 0.02), 0.14, 0.1, 170)
 
 
 def paint_face(style, expr):
@@ -628,7 +726,11 @@ def paint_face(style, expr):
     sharp = style in ("evil", "boss", "minion")
     # Eye positions: the face is drawn for a head turned ~20 deg to the right.
     le, re = (-0.36, 0.33), (0.34, 0.35)
-    if expr in ("smug", "smug_b", "roll"):
+    if style in VILLAGER_FACES and expr in ("smug", "smug_b", "cheer"):
+        _paint_villager_face(f, style, expr, le, re)
+    elif expr == "cheer":
+        _paint_villager_face(f, "cheery", expr, le, re)
+    elif expr in ("smug", "smug_b", "roll"):
         waggle = 0.07 if expr == "smug_b" else 0.0
         if expr == "roll":
             _squeeze_eye(f, le[0], le[1], -1)
@@ -767,6 +869,42 @@ CHARACTERS = {
                            face="boss", seed=67, spot_layout=1, boss=True, cap_scale=(1.12, 1.06, 1.12)),
 }
 
+# v0.7 villagers (V1): smaller (VILLAGER_LAYOUT), hats, cap shades, own faces.
+# hat: None, "straw", "top", "beanie", "flower", "helmet"; hat_col / hat_col2.
+VILLAGERS = {
+    "villager_red_1": dict(cap=(196, 30, 40), spots=(248, 240, 226), stem=(246, 222, 180), limbs=(64, 42, 34),
+                           face="cheery", seed=101, spot_layout=0, cap_scale=(1.0, 1.0, 1.0)),
+    "villager_red_2": dict(cap=(232, 86, 42), spots=(250, 232, 196), stem=(240, 214, 170), limbs=(70, 48, 30),
+                           face="sleepy", seed=103, spot_layout=2, hat="straw", hat_col=(222, 186, 104),
+                           hat_col2=(176, 44, 40), cap_scale=(1.05, 0.9, 1.05)),
+    "villager_red_3": dict(cap=(228, 104, 140), spots=(252, 244, 236), stem=(248, 226, 190), limbs=(80, 44, 52),
+                           face="toothy", seed=107, spot_layout=3, hat="flower", hat_col=(252, 250, 240),
+                           hat_col2=(250, 200, 40), cap_scale=(0.92, 1.08, 0.92)),
+    "villager_red_4": dict(cap=(142, 26, 34), spots=(246, 214, 120), stem=(232, 208, 172), limbs=(44, 32, 30),
+                           face="elder", seed=109, spot_layout=1, hat="top", hat_col=(44, 36, 46),
+                           hat_col2=(190, 40, 40), cap_scale=(1.08, 0.94, 1.08)),
+    "villager_red_5": dict(cap=(238, 118, 86), spots=(250, 238, 214), stem=(246, 224, 186), limbs=(58, 46, 40),
+                           face="derp", seed=113, spot_layout=0, hat="beanie", hat_col=(70, 142, 84),
+                           hat_col2=(236, 224, 196), cap_scale=(0.96, 1.0, 0.96)),
+    "villager_red_6": dict(cap=(176, 60, 36), spots=(240, 226, 200), stem=(238, 212, 168), limbs=(52, 38, 30),
+                           face="cheery", seed=127, spot_layout=1, hat="helmet", hat_col=(120, 126, 132),
+                           hat_col2=(70, 74, 80), cap_scale=(1.0, 0.95, 1.0)),
+    "villager_blue_1": dict(cap=(96, 168, 236), spots=(240, 244, 236), stem=(236, 220, 190), limbs=(40, 44, 60),
+                            face="sleepy", seed=131, spot_layout=3, hat="straw", hat_col=(214, 182, 110),
+                            hat_col2=(40, 70, 160), cap_scale=(1.04, 0.92, 1.04)),
+    "villager_blue_2": dict(cap=(44, 150, 170), spots=(236, 242, 236), stem=(232, 216, 186), limbs=(34, 44, 52),
+                            face="toothy", seed=137, spot_layout=2, hat="beanie", hat_col=(230, 120, 40),
+                            hat_col2=(246, 236, 214), cap_scale=(0.94, 1.04, 0.94)),
+    "villager_blue_3": dict(cap=(36, 60, 150), spots=(232, 236, 230), stem=(228, 210, 182), limbs=(30, 30, 44),
+                            face="elder", seed=139, spot_layout=1, hat="top", hat_col=(30, 30, 40),
+                            hat_col2=(90, 140, 230), cap_scale=(1.06, 0.96, 1.06)),
+}
+for _vid, _vspec in VILLAGERS.items():
+    _vspec["villager"] = True
+CHARACTERS.update(VILLAGERS)
+# Villagers are rendered a bit smaller than the hero (room for hats in the frame).
+VILLAGER_SCALE = 0.86
+
 # Spot layouts on the cap: (azimuth deg from front, elevation deg, radius rad).
 SPOT_LAYOUTS = [
     [(5, 30, 0.30), (-58, 22, 0.25), (62, 24, 0.24), (-22, 66, 0.22), (34, 70, 0.19), (-105, 18, 0.22),
@@ -804,8 +942,19 @@ def base_pose():
     }
 
 
-def make_pose(name, boss=False):
+def make_pose(name, boss=False, villager=False):
     p = base_pose()
+    if villager and name == "windup":
+        # CHEER: both arms up, a little hop, laughing.
+        p.update(lean=-0.05, bob=4.0, expr="cheer", cap_tilt=0.06, head_roll=-0.04, breath=1.2,
+                 leg_f=(4.0, 2.0), leg_b=(-4.0, 2.0),
+                 arm_f=_arm((13, 9, 5), (22, 25, 7)), arm_b=_arm((-13, 9, -2), (-22, 24, -1)))
+        return p
+    if villager and name == "strike":
+        # AIM: both hands forward at chest height (a militia gun is drawn there).
+        p.update(lean=0.05, expr="rage", cap_tilt=-0.02, leg_f=(8.0, 0.0), leg_b=(-7.0, 0.0),
+                 arm_f=_arm((10, -2, 4), (21, -1, 6)), arm_b=_arm((7, -5, 5), (17, -4, 7)))
+        return p
     if name == "idle_a":
         pass
     elif name == "idle_b":
@@ -945,6 +1094,69 @@ class Model:
         self.cap_outer_r = np.array([55.0, 39.0, 50.0]) * cs
         self.cap_inner_c = np.array([0.0, -10.0, 0.0])
         self.cap_inner_r = np.array([48.0, 22.0, 43.0]) * cs
+        self.hat = spec.get("hat")
+        if self.hat == "flower":
+            az, el = math.radians(-35.0), math.radians(52.0)
+            d = np.array([math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el)])
+            # Point on the cap surface along d (ellipsoid), lifted a little.
+            k = 1.0 / math.sqrt(np.sum((d / self.cap_outer_r) ** 2))
+            self.flower_c = d * (k + 2.0)
+            self.flower_n = d / np.linalg.norm(d)
+            t = np.cross(self.flower_n, [0.0, 0.0, 1.0])
+            self.flower_t = t / np.linalg.norm(t)
+            self.flower_b = np.cross(self.flower_n, self.flower_t)
+
+    def _hat_dist(self, P):
+        """(distance, cap-space point, 'second colour' mask) of the hat; inf without one."""
+        if not self.hat:
+            return np.full(len(P), 1e9), None, None
+        q = self.cap.to_local(P)
+        q[:, 1] /= self.cap_squash
+        top = self.cap_outer_r[1]
+        cx, cz = self.cap_outer_r[0], self.cap_outer_r[2]
+        y = q[:, 1]
+        rxz = np.sqrt(q[:, 0] ** 2 + q[:, 2] ** 2)
+        second = np.zeros(len(P), dtype=bool)
+        if self.hat == "straw":
+            brim = sd_ellipsoid(q - np.array([0.0, top * 0.74, 0.0]), np.array([cx * 0.98, 4.4, cz * 0.98]))
+            crown = sd_ellipsoid(q - np.array([0.0, top * 0.88, 0.0]), np.array([24.0, 18.0, 22.0]))
+            d = smin(brim, crown, 2.5)
+            second = (y > top * 0.74 + 2.0) & (y < top * 0.74 + 6.5) & (rxz < 27.0)
+        elif self.hat == "top":
+            base = top * 0.8
+            brim = sd_ellipsoid(q - np.array([0.0, base, 0.0]), np.array([31.0, 2.8, 28.0]))
+            crown = np.maximum(rxz - 16.0, np.abs(y - (base + 15.0)) - 15.0)
+            d = smin(brim, crown, 1.5)
+            second = (y > base + 2.0) & (y < base + 6.5)
+        elif self.hat == "beanie":
+            shell = sd_ellipsoid(q - np.array([0.0, top * 0.5, 0.0]), np.array([cx * 0.8, 28.0, cz * 0.8]))
+            d = smax(shell, top * 0.48 - y, 2.0)
+            pom = sd_sphere(q, np.array([0.0, top * 0.5 + 30.0, 0.0]), 8.0)
+            d = smin(d, pom, 3.0)
+            # Ribbed cuff + stripes.
+            second = ((y < top * 0.48 + 6.0) | (np.sin(y * 0.45) > 0.55)) & (y < top * 0.5 + 24.0)
+        elif self.hat == "helmet":
+            shell = sd_ellipsoid(q - np.array([0.0, top * 0.42, 0.0]), np.array([cx * 0.86, 31.0, cz * 0.86]))
+            d = smax(shell, top * 0.42 - y, 1.5)
+            rim = sd_ellipsoid(q - np.array([0.0, top * 0.44, 0.0]), np.array([cx * 0.92, 3.0, cz * 0.92]))
+            d = smin(d, rim, 1.0)
+            second = y < top * 0.44 + 3.5
+        else:  # flower
+            rel = q - self.flower_c
+            u = rel @ self.flower_t
+            v = rel @ self.flower_b
+            w = rel @ self.flower_n
+            d = np.full(len(P), 1e9)
+            for i in range(5):
+                a = i * 2.0 * math.pi / 5.0
+                pc = np.array([math.cos(a) * 7.5, math.sin(a) * 7.5])
+                dp = np.sqrt((u - pc[0]) ** 2 + (v - pc[1]) ** 2) / 6.0
+                petal = (np.sqrt(dp ** 2 * 36.0 + (w / 1.8) ** 2 * 3.24) - 6.0) * 0.5
+                d = np.minimum(d, petal)
+            center = np.sqrt(u ** 2 + v ** 2 + (w - 1.5) ** 2) - 4.2
+            d = smin(d, center, 1.0)
+            second = center < 0.8
+        return d, q, second
 
     # --- distance fields in unit (pre-scale) space ---
     def _spot_mask(self, q):
@@ -1056,7 +1268,10 @@ class Model:
         dc, _, _ = self._cap_dist(P)
         ds, _, _ = self._stem_dist(P)
         dl = self._limb_dist(P)
-        return np.minimum(np.minimum(dc, ds), dl)
+        d = np.minimum(np.minimum(dc, ds), dl)
+        if self.hat:
+            d = np.minimum(d, self._hat_dist(P)[0])
+        return d
 
     def dist(self, P):
         s = self.scale
@@ -1067,8 +1282,9 @@ class Model:
         dc, cq, inner = self._cap_dist(P)
         ds, hq, tq = self._stem_dist(P)
         dl = self._limb_dist(P)
+        dh, _, hat2 = self._hat_dist(P)
         return {"cap": dc, "cap_q": cq, "cap_inner": inner, "stem": ds, "head_q": hq, "torso_q": tq,
-                "limb": dl, "body_q": self.body.to_local(P)}
+                "limb": dl, "body_q": self.body.to_local(P), "hat": dh, "hat_second": hat2}
 
 
 # =============================================================================
@@ -1210,13 +1426,16 @@ def render_frame(char, frame, layout=None):
     """Renders one frame. layout = (scale, frame_w, frame_h, anchor_x, anchor_y, supersample)."""
     spec = CHARACTERS[char]
     boss = spec.get("boss", False)
+    villager = spec.get("villager", False)
+    if layout is None and villager:
+        layout = (VILLAGER_SCALE, FRAME_W, FRAME_H, ANCHOR_X, ANCHOR_Y, SUPERSAMPLE)
     if layout is None:
         if boss:
             layout = (BOSS_SCALE, BOSS_FRAME_W, BOSS_FRAME_H, BOSS_ANCHOR_X, BOSS_ANCHOR_Y, 2)
         else:
             layout = (1.0, FRAME_W, FRAME_H, ANCHOR_X, ANCHOR_Y, SUPERSAMPLE)
     s, fw, fh, ax, ay, ss = layout
-    pose = make_pose(frame, boss)
+    pose = make_pose(frame, boss, villager)
     model = Model(spec, pose, s)
     W, H = fw * ss, fh * ss
     xs = (np.arange(W) + 0.5) / ss - ax
@@ -1241,8 +1460,8 @@ def render_frame(char, frame, layout=None):
     N = calc_normals(model, P, 0.1 * s)
     Pu = P / s
     parts = model.parts_unit(Pu)
-    dmat = np.stack([parts["cap"], parts["stem"], parts["limb"]], axis=1)
-    mat = np.argmin(dmat, axis=1)          # 0 cap, 1 stem, 2 limbs
+    dmat = np.stack([parts["cap"], parts["stem"], parts["limb"], parts["hat"]], axis=1)
+    mat = np.argmin(dmat, axis=1)          # 0 cap, 1 stem, 2 limbs, 3 hat
     n_a, n_b = noise_for(spec["seed"])
 
     albedo = np.zeros((len(idx), 3))
@@ -1337,6 +1556,21 @@ def render_frame(char, frame, layout=None):
     albedo[lm] = limb_lin[None, :] * (1.0 + 0.25 * n_a.fbm(lq, 0.3, 2))[:, None]
     specular[lm] = 0.55
     shininess[lm] = 38.0
+
+    # --- hat (villagers) ---
+    hm = mat == 3
+    if np.any(hm):
+        hat_lin = srgb_to_lin(spec.get("hat_col", (200, 170, 110)))
+        hat2_lin = srgb_to_lin(spec.get("hat_col2", spec.get("hat_col", (200, 170, 110))))
+        second = parts["hat_second"][hm]
+        hq2 = Pu[hm]
+        weave = 1.0 + 0.16 * (n_b(hq2 * np.array([1.0, 2.5, 1.0]), 0.9) - 0.5)
+        col = np.where(second[:, None], hat2_lin[None, :], hat_lin[None, :]) * weave[:, None]
+        albedo[hm] = col
+        metal = spec.get("hat") in ("helmet",)
+        specular[hm] = 0.7 if metal else (0.4 if spec.get("hat") == "top" else 0.15)
+        shininess[hm] = 60.0 if metal else 20.0
+        scatter[hm] = 0.0
 
     # --- lighting ---
     L = view_to_world(KEY_DIR_VIEW)

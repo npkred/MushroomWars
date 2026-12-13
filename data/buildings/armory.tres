@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/building_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/hd/armory.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"armory"
+display_name = "Armory"
+description = "Hands out guns at nightfall: villagers turn into a militia and defend the Town Hall. Lv 1: 2 pistols. Lv 2: 4 SMGs. Lv 3: 6 rifles."
+coin_cost = 90
+wood_cost = 25
+job = 0
+max_count = 1
+texture = ExtResource("2_tex")
+footprint = Vector2(90, 26)
+category = &"defense"
+lot_kind = &"village"
+unlock_village_level = 2
+max_level = 3
+level_coin_costs = Array[int]([150, 300])
+level_wood_costs = Array[int]([30, 60])
+max_hp = 200
+hp_per_level = 90
+gun_per_level = Array[StringName]([&"pistol", &"smg", &"rifle"])
+militia_per_level = Array[int]([2, 4, 6])

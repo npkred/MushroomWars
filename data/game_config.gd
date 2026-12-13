@@ -529,6 +529,64 @@ const _G2_WAVES_SECTION := true
 
 # --- v0.7 [V1 VILLAGE] villages, villagers, buildings, blue village: add below ---
 const _V1_VILLAGE_SECTION := true
+## VILLAGERS live in the Town Hall (your house) and in Mushroom Homes
+## (BuildingData.housing per building level). By day they wander and chat, at
+## night they sleep (or grab guns: Armory militia), at dawn they pay tax.
+## Arrays are indexed by level - 1 (village level or building level).
+## Beds in the Town Hall itself, per village level.
+const TOWN_HALL_HOUSING: Array[int] = [2, 2, 3, 3, 4]
+## Most villagers per side walking around (performance cap; more beds don't spawn more).
+const VILLAGER_MAX := 22
+const VILLAGER_SPEED := 62.0
+## Militia HP (civilians can't be hurt: they're indoors at night).
+const VILLAGER_HP := 34
+## Coins each of your villagers pays at dawn, per village level.
+const TAX_PER_VILLAGER: Array[int] = [2, 2, 3, 3, 4]
+## New villagers walk in from the west edge, one every this many seconds.
+const VILLAGER_ARRIVE_GAP_SEC := 0.8
+## Seconds a villager stands around between walks (random in this range).
+const VILLAGER_IDLE_SEC := Vector2(1.5, 5.0)
+## Speech bubbles: each villager speaks every CHAT_SEC (random range), for
+## BUBBLE_SEC; at most MAX_BUBBLES at once, only within CHAT_RANGE of the player.
+const VILLAGER_CHAT_SEC := Vector2(5.0, 14.0)
+const VILLAGER_BUBBLE_SEC := 2.8
+const VILLAGER_MAX_BUBBLES := 3
+const VILLAGER_CHAT_RANGE := 520.0
+## Villagers come in different sizes (CharacterLook display_scale).
+const VILLAGER_SCALE := Vector2(0.62, 0.8)
+## Seconds villagers cheer (hop + bubble) after good news.
+const VILLAGER_CHEER_SEC := 1.6
+
+## GUNS for armed villagers (guards from Guard Hut Lv 2, Armory militia). They fire
+## through Bullet.spawn(..., Team.RED) and emit gun_fired(<id>). cooldown = seconds
+## between shots; burst = shots in a row before burst_pause.
+const VILLAGER_GUNS := {
+	&"pistol": {"damage": 6, "cooldown": 0.8, "range": 340.0, "speed": 1100.0, "spread": 4.0, "burst": 1, "burst_pause": 0.0},
+	&"smg": {"damage": 3, "cooldown": 0.13, "range": 300.0, "speed": 1200.0, "spread": 9.0, "burst": 5, "burst_pause": 1.1},
+	&"rifle": {"damage": 15, "cooldown": 1.5, "range": 470.0, "speed": 1700.0, "spread": 1.5, "burst": 1, "burst_pause": 0.0},
+}
+## Armed villagers start shooting at enemies this close to them...
+const VILLAGER_GUN_AGGRO := 300.0
+## ...and keep this distance (they back off from melee).
+const VILLAGER_GUN_KEEP_AWAY := 90.0
+## Militia farther than this from their post at nightfall come out of the Town Hall door.
+const MILITIA_RALLY_DISTANCE := 700.0
+## Where militia and gun guards hold the line, relative to the Town Hall.
+const MILITIA_POSTS: Array[Vector2] = [Vector2(110, -70), Vector2(190, -20), Vector2(140, 30), Vector2(250, -110),
+	Vector2(60, -130), Vector2(230, 45), Vector2(320, -60), Vector2(20, 40)]
+
+## BLUE VILLAGE: the neighbor's village level rises every BLUE_VILLAGE_LEVEL_EVERY_DAYS
+## days and never lags more than one level behind yours (max VILLAGE_MAX_LEVEL).
+const BLUE_VILLAGE_LEVEL_EVERY_DAYS := 3
+## Most minions he keeps, per blue village level (he still hires one for each of
+## your helpers, and one every NEIGHBOR_HIRE_EVERY_DAYS days, up to this).
+const BLUE_MINION_CAP: Array[int] = [3, 4, 5, 6, 7]
+## Blue villagers (unarmed, walk around his camp by day), per blue village level.
+const BLUE_VILLAGERS: Array[int] = [2, 3, 4, 5, 6]
+
+## BUILDINGS: small HP bars show on damaged buildings; smoke below these HP ratios.
+const BUILDING_SMOKE_BELOW := 0.66
+const BUILDING_FIRE_BELOW := 0.33
 
 # --- v0.7 [V2 DEFENSES] turrets, walls, mortars: add below ---
 const _V2_DEFENSES_SECTION := true
