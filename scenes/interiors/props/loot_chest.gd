@@ -2,8 +2,8 @@ extends Area2D
 ## The neighbor's coin chest. Loot it once per night (you can only get in
 ## at night anyway). Refills every dawn. Amount: GameState.get_chest_loot().
 
-const CLOSED := preload("res://assets/sprites/furniture/chest_closed.png")
-const OPEN := preload("res://assets/sprites/furniture/chest_open.png")
+const CLOSED := preload("res://assets/sprites/furniture/hd/chest_closed.png")
+const OPEN := preload("res://assets/sprites/furniture/hd/chest_open.png")
 
 @onready var sprite: Sprite2D = $Sprite2D
 

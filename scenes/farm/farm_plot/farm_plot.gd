@@ -4,25 +4,25 @@ extends Node2D
 ## Used for both farms: yours (RED, red flowers) and the neighbor's (BLUE,
 ## blue flowers, drawn mirrored).
 ##
-## Spot art: one atlas per flower colour, made by
-## tools/extract_sprites_from_sketch.py from the original sketch frames.
-## When every spot is at the same stage the plot looks exactly like the sketch.
+## Art (v0.6): a pre-rendered soil bed (tools/render_props.py, 2x, scale 0.5) with
+## 4 raised diagonal rows, 2 spots per row. The mirrored plot uses its own render
+## (soil_mirrored.png) instead of flip_h, so the light still comes from the upper
+## left. Each CropSpot draws its own hill, wet patch and plant sprites.
 ##
 ## Extra fields (v0.4): unlock_level > 0 means the field is for sale until the
 ## "More Farmland" upgrade reaches that level. Locked fields show a faint
 ## outline and a FOR SALE sign (field_sign.gd) where you can buy them.
 
-## Spot centres in plot-sprite pixels (198x95 image).
-## KEEP IN SYNC with SPOT_CENTERS in tools/extract_sprites_from_sketch.py
+## Spot centres in plot pixels (the 198x95 footprint).
+## KEEP IN SYNC with SPOT_CENTERS in tools/render_props.py (and the older
+## tools/extract_sprites_from_sketch.py).
 const SPOT_CENTERS: Array[Vector2] = [
 	Vector2(27, 39), Vector2(59, 22), Vector2(58, 47), Vector2(92, 26),
 	Vector2(97, 50), Vector2(129, 30), Vector2(127, 58), Vector2(152, 41),
 ]
 const PLOT_SIZE := Vector2(198, 95)
-const ATLASES := {
-	GameConfig.Team.RED: preload("res://assets/sprites/farm/crops_red_atlas.png"),
-	GameConfig.Team.BLUE: preload("res://assets/sprites/farm/crops_blue_atlas.png"),
-}
+const SOIL_TEXTURE := preload("res://assets/sprites/farm/hd/soil.png")
+const SOIL_MIRRORED_TEXTURE := preload("res://assets/sprites/farm/hd/soil_mirrored.png")
 const CROP_SPOT_SCENE_PATH := "res://scenes/farm/crop_spot/crop_spot.tscn"
 
 @export var team: GameConfig.Team = GameConfig.Team.RED
@@ -43,7 +43,10 @@ var spots: Array[CropSpot] = []
 func _ready() -> void:
 	add_to_group("saveable")
 	add_to_group("red_plot" if team == GameConfig.Team.RED else "blue_plot")
-	soil.flip_h = mirrored
+	soil.texture = SOIL_MIRRORED_TEXTURE if mirrored else SOIL_TEXTURE
+	soil.flip_h = false
+	# Plants overlap their neighbours: draw the ones further back first.
+	spots_root.y_sort_enabled = true
 	var top_left := Vector2(-PLOT_SIZE.x / 2.0, -PLOT_SIZE.y)
 	var spot_scene: PackedScene = load(CROP_SPOT_SCENE_PATH)
 	for i in SPOT_CENTERS.size():
@@ -54,7 +57,7 @@ func _ready() -> void:
 		spot.position = pos
 		spot.name = "Spot%d" % i
 		spots_root.add_child(spot)
-		spot.setup(self, team, i, ATLASES[team], top_left, mirrored)
+		spot.setup(self, team, i, mirrored)
 		spots.append(spot)
 	for_sale_sign.plot = self
 	Events.upgrade_purchased.connect(_on_upgrade_purchased)

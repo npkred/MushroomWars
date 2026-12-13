@@ -1,13 +1,18 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scenes/interiors/interior.gd" id="1_r"]
-[ext_resource type="Texture2D" path="res://assets/sprites/interiors/shop_interior.png" id="2_r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/hd/shop.png" id="2_r"]
 [ext_resource type="PackedScene" path="res://scenes/world/door/door.tscn" id="3_r"]
-[ext_resource type="Texture2D" path="res://assets/sprites/furniture/counter.png" id="4_r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/furniture/hd/counter.png" id="4_r"]
 [ext_resource type="Script" path="res://scenes/interiors/props/shopkeeper.gd" id="5_r"]
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/hd/shopkeeper.png" id="6_r"]
 [ext_resource type="Script" path="res://scripts/components/character_look.gd" id="9_look"]
-[ext_resource type="Texture2D" path="res://assets/sprites/furniture/plant_pot.png" id="7_r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/furniture/hd/plant_pot.png" id="7_r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/hd/shop_window_night.png" id="a3_night"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/hd/shop_sunbeam.png" id="a3_beam"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/hd/glow.png" id="a3_glow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/furniture/hd/barrel.png" id="a3_barrel"]
+[ext_resource type="Texture2D" path="res://assets/sprites/furniture/hd/seed_sack.png" id="a3_sack"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_shopkeeper"]
 atlas = ExtResource("6_r")
@@ -25,6 +30,18 @@ size = Vector2(40, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4"]
 size = Vector2(40, 16)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_a3add"]
+blend_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_a3mul"]
+blend_mode = 3
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a3barrel"]
+size = Vector2(48, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a3sack"]
+size = Vector2(70, 14)
 
 [node name="ShopInterior" type="Node2D"]
 y_sort_enabled = true
@@ -54,7 +71,7 @@ collision_mask = 0
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("4_r")
 centered = false
-offset = Vector2(-310, -210)
+offset = Vector2(-310, -270)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Counter"]
 position = Vector2(0, -20.0)
@@ -92,7 +109,7 @@ collision_mask = 0
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("7_r")
 centered = false
-offset = Vector2(-55, -170)
+offset = Vector2(-70, -200)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PlantLeft"]
 position = Vector2(0, -8.0)
@@ -107,8 +124,86 @@ collision_mask = 0
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("7_r")
 centered = false
-offset = Vector2(-55, -170)
+offset = Vector2(-70, -200)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PlantRight"]
 position = Vector2(0, -8.0)
 shape = SubResource("RectangleShape2D_4")
+
+[node name="Barrel" type="StaticBody2D" parent="."]
+position = Vector2(790, 300)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Barrel"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("a3_barrel")
+centered = false
+offset = Vector2(-60, -150)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Barrel"]
+position = Vector2(0, -8.0)
+shape = SubResource("RectangleShape2D_a3barrel")
+
+[node name="SeedSacks" type="StaticBody2D" parent="."]
+position = Vector2(190, 302)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="SeedSacks"]
+position = Vector2(-18, -4)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("a3_sack")
+centered = false
+offset = Vector2(-55, -110)
+
+[node name="Sprite2D2" type="Sprite2D" parent="SeedSacks"]
+position = Vector2(20, 2)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("a3_sack")
+centered = false
+offset = Vector2(-55, -110)
+flip_h = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SeedSacks"]
+position = Vector2(0, -6.0)
+shape = SubResource("RectangleShape2D_a3sack")
+
+[node name="GlowLanternLeft" type="Sprite2D" parent="."]
+modulate = Color(1, 0.78, 0.45, 0.5)
+z_index = 41
+material = SubResource("CanvasItemMaterial_a3add")
+position = Vector2(260, 122)
+scale = Vector2(0.9, 0.9)
+texture = ExtResource("a3_glow")
+
+[node name="GlowLanternRight" type="Sprite2D" parent="."]
+modulate = Color(1, 0.78, 0.45, 0.5)
+z_index = 41
+material = SubResource("CanvasItemMaterial_a3add")
+position = Vector2(645, 122)
+scale = Vector2(0.9, 0.9)
+texture = ExtResource("a3_glow")
+
+[node name="WindowNight" type="Sprite2D" parent="."]
+visible = false
+z_index = -49
+position = Vector2(832.5, 92)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("a3_night")
+centered = false
+
+[node name="Sunbeam" type="Sprite2D" parent="."]
+z_index = -48
+material = SubResource("CanvasItemMaterial_a3add")
+position = Vector2(865, 112.5)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("a3_beam")
+centered = false
+
+[node name="NightShade" type="ColorRect" parent="."]
+z_index = 40
+material = SubResource("CanvasItemMaterial_a3mul")
+offset_right = 960.0
+offset_bottom = 540.0
+mouse_filter = 2

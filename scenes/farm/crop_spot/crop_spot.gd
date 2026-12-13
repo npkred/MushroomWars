@@ -18,12 +18,25 @@ extends Area2D
 ## v0.5: your plants sometimes bloom GOLDEN (GameState.get_golden_chance()):
 ## they sparkle and pay bonus coins when harvested. Plants sway in the wind.
 ## Planting / watering / harvesting your spots reports Events.progress_made.
+##
+## v0.6 look (pre-rendered by tools/render_props.py, 2x art shown at scale 0.5):
+## every spot has its own sprites, anchored at the spot centre:
+##   Hill        planting hill (dry), shown while something is planted
+##   Wet         wet soil patch + wet hill, cut from the wet soil render so it lines
+##               up with the plot; its alpha follows the water meter
+##   PlantSprite one picture per stage (seeds, sprout, leafy, buds, bloom), red for
+##               your plots, blue for the neighbor's, metallic gold for golden blooms.
+##               PLANT_VARIANTS looks per stage, picked per spot.
 
 enum Stage { EMPTY, SEEDED, SPROUT, GROWING, BUDDING, BLOOMING }
 
-## Size of one frame in the crop atlas (= the farm plot sprite size).
-const FRAME_SIZE := Vector2(198, 95)
-const WET_COLOR := Color(0.22, 0.13, 0.07, 0.5)
+## Pre-rendered art (tools/render_props.py). Plants: plant_<colour>_<stage>_<variant>.png.
+const ART_DIR := "res://assets/sprites/farm/hd/"
+const PLANT_VARIANTS := 3
+const HILL_TEXTURE := preload("res://assets/sprites/farm/hd/hill_dry.png")
+## Wet patch alpha: right after watering / just before it runs dry.
+const WET_ALPHA_FULL := 1.0
+const WET_ALPHA_LOW := 0.55
 const DROP_COLOR := Color(0.3, 0.6, 1.0)
 const HIGHLIGHT_COLOR := Color(1.0, 0.95, 0.4, 0.9)
 const METER_BG := Color(0, 0, 0, 0.55)
@@ -31,12 +44,13 @@ const GROW_COLOR := Color(0.45, 0.9, 0.35)
 const THIRSTY_COLOR := Color(1.0, 0.35, 0.3)
 ## Watering is allowed once the water meter is below this fraction.
 const WATER_TOPUP_BELOW := 0.6
-const GOLD_TINT := Color(1.55, 1.25, 0.45)
 const FLOWER_TEXT_COLOR := Color(1.0, 0.6, 0.65)
 
 @onready var plant_pivot: Node2D = $PlantPivot
 @onready var plant_sprite: Sprite2D = $PlantPivot/PlantSprite
 @onready var overlay: Node2D = $Overlay
+@onready var hill_sprite: Sprite2D = $Hill
+@onready var wet_sprite: Sprite2D = $Wet
 
 var team: int = GameConfig.Team.RED
 var index: int = 0
@@ -65,6 +79,13 @@ var _water_before_pour: float = 0.0
 var _tag: Node2D
 ## Sparkles + glow while golden (created on demand).
 var _golden_fx: Node2D
+## Which of the PLANT_VARIANTS looks this spot uses.
+var _variant: int = 0
+## Shown alpha of the wet patch (eases toward the water meter).
+var _wet_alpha: float = 0.0
+
+## Loaded plant textures, shared by every spot ("red_3_1" -> Texture2D).
+static var _textures: Dictionary = {}
 
 
 func _ready() -> void:
@@ -78,17 +99,28 @@ func _ready() -> void:
 	_tag.draw.connect(_draw_info_tag)
 
 
-## Called by FarmPlot right after creating the spot.
-## plot_top_left = the plot sprite's top-left corner, in plot coordinates.
-func setup(p_plot: Node, p_team: int, p_index: int, atlas: Texture2D, plot_top_left: Vector2, mirrored: bool) -> void:
+## Called by FarmPlot right after creating the spot. The wet patch is cut from
+## the (mirrored) wet soil render at this spot, so it lines up with the plot.
+func setup(p_plot: Node, p_team: int, p_index: int, mirrored: bool) -> void:
 	plot = p_plot
 	team = p_team
 	index = p_index
-	plant_sprite.texture = atlas
-	plant_sprite.flip_h = mirrored
-	# Line the atlas frame up exactly with the plot sprite underneath.
-	plant_sprite.position = plot_top_left - position
+	# Different looks side by side; mirrored plots are not flipped (the light
+	# always comes from the upper left), they just use other variants.
+	var origin: Vector2 = (p_plot as Node2D).global_position if p_plot is Node2D else Vector2.ZERO
+	_variant = (index * 2 + int(absf(origin.x) / 10.0) + (1 if mirrored else 0)) % PLANT_VARIANTS
+	hill_sprite.texture = HILL_TEXTURE
+	wet_sprite.texture = load("%swet%s_%d.png" % [ART_DIR, "_mirrored" if mirrored else "", index])
 	_refresh_visual(false)
+	_update_wet(0.0, true)
+
+
+## The plant texture for a colour ("red", "blue", "gold"), stage 1..5 and variant.
+static func get_plant_texture(colour: String, p_stage: int, variant: int) -> Texture2D:
+	var key := "%s_%d_%d" % [colour, p_stage, variant]
+	if not _textures.has(key):
+		_textures[key] = load("%splant_%s.png" % [ART_DIR, key])
+	return _textures[key]
 
 
 func _process(delta: float) -> void:
@@ -120,6 +152,7 @@ func _process(delta: float) -> void:
 		plant_pivot.skew = sin(_time * 1.9 + index * 1.3 + global_position.x * 0.013) * amount
 	if _golden_fx:
 		_golden_fx.modulate.a = 0.75 + 0.25 * sin(_time * 4.0)
+	_update_wet(delta, false)
 
 
 # --- State queries --------------------------------------------------------------
@@ -225,7 +258,7 @@ func _on_bloomed() -> void:
 
 func _set_golden(on: bool) -> void:
 	golden = on
-	plant_sprite.self_modulate = GOLD_TINT if on else Color.WHITE
+	_apply_plant_texture()
 	if on and _golden_fx == null:
 		_golden_fx = _make_golden_fx()
 		add_child(_golden_fx)
@@ -238,14 +271,14 @@ func _set_golden(on: bool) -> void:
 func _make_golden_fx() -> Node2D:
 	var root := Node2D.new()
 	root.name = "GoldenFx"
-	root.position = Vector2(0, -18)
+	root.position = Vector2(0, -24)
 	var add_mat := CanvasItemMaterial.new()
 	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	var glow := Sprite2D.new()
 	glow.texture = Fx.TEX_SOFT
 	glow.material = add_mat
-	glow.modulate = Color(1, 0.8, 0.3, 0.55)
-	glow.scale = Vector2(1.1, 0.9)
+	glow.modulate = Color(1, 0.8, 0.3, 0.5)
+	glow.scale = Vector2(1.3, 1.1)
 	root.add_child(glow)
 	var sparkles := CPUParticles2D.new()
 	sparkles.amount = 5
@@ -253,7 +286,7 @@ func _make_golden_fx() -> Node2D:
 	sparkles.texture = Fx.TEX_TWINKLE
 	sparkles.material = add_mat
 	sparkles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	sparkles.emission_rect_extents = Vector2(14, 10)
+	sparkles.emission_rect_extents = Vector2(18, 12)
 	sparkles.direction = Vector2.UP
 	sparkles.spread = 20.0
 	sparkles.gravity = Vector2.ZERO
@@ -374,20 +407,49 @@ func set_highlighted(on: bool) -> void:
 
 func _refresh_visual(animate: bool) -> void:
 	plant_sprite.visible = stage != Stage.EMPTY
-	if stage != Stage.EMPTY:
-		var row := int(stage) - 1 # atlas rows: seeded, sprout, growing, budding, blooming
-		plant_sprite.region_rect = Rect2(Vector2(index * FRAME_SIZE.x, row * FRAME_SIZE.y), FRAME_SIZE)
-		if animate:
-			Fx.pop(plant_pivot, 0.12)
+	hill_sprite.visible = stage != Stage.EMPTY
+	_apply_plant_texture()
+	if stage != Stage.EMPTY and animate:
+		Fx.pop(plant_pivot, 0.12)
 	queue_redraw()
 	overlay.queue_redraw()
 
 
-## Wet soil patch (drawn under the plants).
-func _draw() -> void:
-	if water > 0.0:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
-		draw_circle(Vector2.ZERO, 24.0, WET_COLOR)
+## Picks the picture for the current stage (golden blooms get the gold one).
+func _apply_plant_texture() -> void:
+	if stage == Stage.EMPTY:
+		return
+	var colour := "red" if team == GameConfig.Team.RED else "blue"
+	if golden and stage == Stage.BLOOMING:
+		colour = "gold"
+	plant_sprite.texture = get_plant_texture(colour, int(stage), _variant)
+
+
+## The plant texture's colour name, for tests ("red", "blue", "gold").
+func get_plant_colour() -> String:
+	if plant_sprite.texture == null:
+		return ""
+	return plant_sprite.texture.resource_path.get_file().get_slice("_", 1)
+
+
+## Wet soil under the plant: fades in while water is poured, then dries out
+## slowly as the water meter drops (WET_ALPHA_FULL -> WET_ALPHA_LOW -> gone).
+func _update_wet(delta: float, instant: bool) -> void:
+	var target := 0.0
+	if water > 0.0 or _pour > 0.0:
+		var frac := _water_fraction()
+		target = lerpf(WET_ALPHA_LOW, WET_ALPHA_FULL, frac) if frac > 0.0 else 0.0
+	if instant:
+		_wet_alpha = target
+	else:
+		_wet_alpha = move_toward(_wet_alpha, target, delta * 2.5)
+	wet_sprite.visible = _wet_alpha > 0.005
+	wet_sprite.modulate.a = _wet_alpha
+
+
+## True while the soil under this plant looks wet (tests, helpers).
+func looks_wet() -> bool:
+	return wet_sprite.visible and wet_sprite.modulate.a > 0.1
 
 
 ## Highlight ring, thirsty drop, pour, splash, water meter and info tag
@@ -406,7 +468,7 @@ func _draw_overlay() -> void:
 		overlay.draw_arc(Vector2.ZERO, 12.0 + 22.0 * (1.0 - _splash), 0.0, TAU, 24, Color(DROP_COLOR, _splash), 3.0)
 		overlay.draw_set_transform(Vector2.ZERO)
 	if is_thirsty():
-		var top := Vector2(0, -34 + sin(_time * 4.0) * 3.0)
+		var top := Vector2(0, -14.0 - 7.0 * float(stage) + sin(_time * 4.0) * 3.0)
 		overlay.draw_colored_polygon(PackedVector2Array([top + Vector2(0, -9), top + Vector2(-5, 0), top + Vector2(5, 0)]), DROP_COLOR)
 		overlay.draw_circle(top, 5.0, DROP_COLOR)
 		overlay.draw_arc(top, 5.0, 0.0, PI, 8, Color.BLACK, 1.5)
@@ -424,6 +486,7 @@ func load_data(data: Dictionary) -> void:
 	water = float(data.get("water", 0.0))
 	_set_golden(bool(data.get("golden", false)) and stage == Stage.BLOOMING and team == GameConfig.Team.RED)
 	_refresh_visual(false)
+	_update_wet(0.0, true)
 
 
 ## Drops falling from the watering can onto the plant.
