@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/farm/farm_plot/farm_plot.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/farm/farm_plot_empty.png" id="2_soil"]
+[ext_resource type="Texture2D" path="res://assets/sprites/farm/hd/soil.png" id="2_soil"]
 [ext_resource type="Script" path="res://scenes/farm/farm_plot/field_sign.gd" id="3_sign"]
 [ext_resource type="Texture2D" path="res://assets/sprites/farm/field_sign.png" id="4_sign_tex"]
 
@@ -12,9 +12,10 @@ radius = 70.0
 script = ExtResource("1_script")
 
 [node name="Soil" type="Sprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_soil")
 centered = false
-offset = Vector2(-99, -95)
+offset = Vector2(-222, -214)
 
 [node name="Spots" type="Node2D" parent="."]
 
