@@ -526,6 +526,113 @@ const _G1_GUNS_SECTION := true
 
 # --- v0.7 [G2 WAVES] night raid waves, raiders, enemy guns: add below ---
 const _G2_WAVES_SECTION := true
+## RAID WAVES (Main/Waves): every night the blue village sends raiders from the
+## east edge. Waves tonight = WAVES_BASE + 1 every WAVES_EVERY_NIGHTS nights, up to
+## WAVES_MAX (GameState.get_wave_count()).
+const WAVES_BASE := 2
+const WAVES_EVERY_NIGHTS := 2
+const WAVES_MAX := 4
+## Raiders in wave w of night n (GameState.get_wave_size()): base + per_night x (n - 1)
+## + per_wave x (w - 1) + per blue village level above 1, rounded down, capped.
+const WAVE_RAIDERS_BASE := 2.0
+const WAVE_RAIDERS_PER_NIGHT := 0.6
+const WAVE_RAIDERS_PER_WAVE := 1.0
+const WAVE_RAIDERS_PER_BLUE_LEVEL := 0.75
+const WAVE_RAIDERS_MAX := 10
+## Blood moon: bigger waves (MEGA BLUE is out too, so fewer raiders at once while he stands).
+const WAVE_BLOOD_MOON_SIZE_MULT := 1.3
+## At most this many raiders in the world at once; the rest wait their turn at the edge.
+const WAVE_MAX_ALIVE := 8
+const WAVE_MAX_ALIVE_BOSS := 3
+## Seconds: first wave after dusk (later on blood moons: after MEGA BLUE's intro), war horn
+## warning before each wave, gap between raiders running in, breather after a cleared wave.
+const WAVE_FIRST_DELAY_SEC := 2.5
+const WAVE_FIRST_DELAY_BOSS_SEC := 5.5
+const WAVE_WARNING_SEC := 1.5
+const WAVE_SPAWN_GAP_SEC := 0.55
+const WAVE_BREATHER_SEC := 3.5
+## Every wave gets an equal share of the night (at least WAVE_MIN_SEC); when its share is
+## up the next wave comes even if this one isn't beaten. No wave starts in the last
+## WAVE_END_MARGIN_SEC of the night.
+const WAVE_MIN_SEC := 8.0
+const WAVE_END_MARGIN_SEC := 6.0
+## Coins for beating a wave, and for beating every wave of a night (x blood-moon reward mult).
+const WAVE_CLEAR_COINS := 4
+const WAVE_CLEAR_COINS_PER_NIGHT := 2
+const ALL_WAVES_BONUS := 20
+const ALL_WAVES_BONUS_PER_NIGHT := 8
+## Which raiders join from which night, how common they are, at most how many per wave.
+const RAIDER_UNLOCK_NIGHT := {&"grunt": 1, &"gunner": 2, &"bomber": 3, &"shield": 4}
+const RAIDER_WEIGHT := {&"grunt": 5.0, &"gunner": 3.0, &"bomber": 1.6, &"shield": 1.4}
+const RAIDER_MAX_PER_WAVE := {&"grunt": 99, &"gunner": 4, &"bomber": 2, &"shield": 2}
+## Raiders run in from just past the east edge, spread over this band of y.
+const RAIDER_SPAWN_X := 1975.0
+const RAIDER_SPAWN_Y_MIN := 560.0
+const RAIDER_SPAWN_Y_MAX := 870.0
+
+## RAIDERS, per kind: HP and damage = base + per night after the first (x blood moon
+## like every enemy), speed px/s, coins for a KO (x blood-moon reward mult), size.
+const RAIDER_HP := {&"grunt": 28, &"gunner": 20, &"bomber": 14, &"shield": 40}
+const RAIDER_HP_PER_NIGHT := {&"grunt": 5, &"gunner": 4, &"bomber": 3, &"shield": 7}
+const RAIDER_DAMAGE := {&"grunt": 6, &"gunner": 5, &"bomber": 34, &"shield": 7}
+const RAIDER_DAMAGE_PER_NIGHT := {&"grunt": 1, &"gunner": 1, &"bomber": 5, &"shield": 1}
+const RAIDER_SPEED := {&"grunt": 150.0, &"gunner": 120.0, &"bomber": 205.0, &"shield": 105.0}
+const RAIDER_KO_COINS := {&"grunt": 4, &"gunner": 5, &"bomber": 5, &"shield": 7}
+## CharacterLook.display_scale (the neighbor is 1.0, helpers 0.75).
+const RAIDER_DISPLAY_SCALE := {&"grunt": 0.8, &"gunner": 0.8, &"bomber": 0.78, &"shield": 0.86}
+## Melee raiders (grunt club, shield bash): wind-up tell (roll away!), reach, swing gap.
+const RAIDER_WINDUP_SEC := 0.45
+const RAIDER_MELEE_RANGE := 46.0
+const RAIDER_ATTACK_COOLDOWN := 1.0
+## They leave the village alone and come for you when you get this close (outdoors).
+const RAIDER_AGGRO_RANGE := 190.0
+## Gunners keep their distance, aim (a laser tell) and fire a burst of slow glowing bullets.
+## The aim locks GUNNER_AIM_LOCK_SEC before the shot: step aside or dodge-roll.
+const GUNNER_RANGE := 320.0
+const GUNNER_MIN_RANGE := 140.0
+const GUNNER_AGGRO_RANGE := 380.0
+const GUNNER_AIM_SEC := 0.8
+const GUNNER_AIM_LOCK_SEC := 0.25
+const GUNNER_COOLDOWN := 1.7
+## Bullets per burst: GUNNER_BURST + 1 every GUNNER_BURST_EVERY_NIGHTS nights, up to the max.
+const GUNNER_BURST := 1
+const GUNNER_BURST_EVERY_NIGHTS := 3
+const GUNNER_BURST_MAX := 3
+const GUNNER_BURST_GAP_SEC := 0.16
+const GUNNER_SPREAD_DEG := 5.0
+## Raider bullets are SLOW (yours fly ~1500 px/s) so you can see them coming.
+const RAIDER_BULLET_SPEED := 380.0
+const RAIDER_BULLET_RANGE := 520.0
+## Bombers run at a building / defense / the Town Hall, light the last of the fuse and
+## blow up: RAIDER_DAMAGE to buildings in the radius, x BOMBER_CHARACTER_DAMAGE_MULT to
+## characters (you, villagers).
+const BOMBER_FUSE_SEC := 1.0
+const BOMBER_BLAST_RADIUS := 95.0
+const BOMBER_CHARACTER_DAMAGE_MULT := 0.5
+const BOMBER_BLAST_KNOCKBACK := 520.0
+## Knock a bomber out first and his bomb drops: it goes off after the fuse and hurts HIS side.
+const DROPPED_BOMB_FUSE_SEC := 0.7
+const DROPPED_BOMB_DAMAGE := 30
+const DROPPED_BOMB_DAMAGE_PER_NIGHT := 4
+const DROPPED_BOMB_RADIUS := 110.0
+## Shield raiders: bullets from the front hit the shield (melee, blasts and shots from
+## behind don't); it breaks after this many hits (+ per 2 nights).
+const RAIDER_SHIELD_HITS := 6
+const RAIDER_SHIELD_HITS_PER_2_NIGHTS := 1
+
+## THE NEIGHBOR'S GUN: from this night on he shoots bursts between melee attacks (not as
+## MEGA BLUE). Aim tell (laser) first, then a burst of slow bullets.
+const NEIGHBOR_GUN_FROM_NIGHT := 3
+const NEIGHBOR_GUN_RANGE := 380.0
+const NEIGHBOR_GUN_MIN_RANGE := 100.0
+const NEIGHBOR_GUN_COOLDOWN := 3.0
+const NEIGHBOR_GUN_AIM_SEC := 0.65
+const NEIGHBOR_GUN_BURST := 3
+const NEIGHBOR_GUN_BURST_GAP_SEC := 0.12
+const NEIGHBOR_GUN_SPREAD_DEG := 9.0
+const NEIGHBOR_GUN_DAMAGE := 5
+const NEIGHBOR_GUN_DAMAGE_PER_NIGHT := 1
+const NEIGHBOR_BULLET_SPEED := 460.0
 
 # --- v0.7 [V1 VILLAGE] villages, villagers, buildings, blue village: add below ---
 const _V1_VILLAGE_SECTION := true

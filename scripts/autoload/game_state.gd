@@ -494,6 +494,60 @@ func get_building_max_hp(site_id: String) -> int:
 
 # --- v0.7 [G2 WAVES] derived stats: add below ---
 
+## Raid waves on night `night` (the night after day `night`).
+func get_wave_count(night: int) -> int:
+	return mini(GameConfig.WAVES_MAX, GameConfig.WAVES_BASE + maxi(0, night - 1) / GameConfig.WAVES_EVERY_NIGHTS)
+
+## Raiders in wave `wave` (1-based) of `night`; blue_level = the neighbor's village level.
+func get_wave_size(night: int, wave: int, blue_level: int = 1) -> int:
+	var size := GameConfig.WAVE_RAIDERS_BASE + GameConfig.WAVE_RAIDERS_PER_NIGHT * maxi(0, night - 1) \
+		+ GameConfig.WAVE_RAIDERS_PER_WAVE * maxi(0, wave - 1) \
+		+ GameConfig.WAVE_RAIDERS_PER_BLUE_LEVEL * maxi(0, blue_level - 1)
+	if is_blood_moon_night(night):
+		size *= GameConfig.WAVE_BLOOD_MOON_SIZE_MULT
+	return clampi(floori(size + 0.001), 1, GameConfig.WAVE_RAIDERS_MAX)
+
+## Coins for beating one wave / every wave of `night` (blood moon x2).
+func get_wave_clear_coins(night: int) -> int:
+	return (GameConfig.WAVE_CLEAR_COINS + GameConfig.WAVE_CLEAR_COINS_PER_NIGHT * maxi(0, night - 1)) \
+		* (GameConfig.BLOOD_MOON_REWARD_MULT if is_blood_moon_night(night) else 1)
+
+func get_all_waves_bonus(night: int) -> int:
+	return (GameConfig.ALL_WAVES_BONUS + GameConfig.ALL_WAVES_BONUS_PER_NIGHT * maxi(0, night - 1)) \
+		* (GameConfig.BLOOD_MOON_REWARD_MULT if is_blood_moon_night(night) else 1)
+
+## Raider stats tonight (kind: &"grunt", &"gunner", &"bomber", &"shield").
+func get_raider_max_hp(kind: StringName) -> int:
+	return roundi((int(GameConfig.RAIDER_HP.get(kind, 25)) \
+		+ int(GameConfig.RAIDER_HP_PER_NIGHT.get(kind, 5)) * (day_number - 1)) * _enemy_hp_multiplier())
+
+func get_raider_damage(kind: StringName) -> int:
+	return roundi((int(GameConfig.RAIDER_DAMAGE.get(kind, 6)) \
+		+ int(GameConfig.RAIDER_DAMAGE_PER_NIGHT.get(kind, 1)) * (day_number - 1)) * _enemy_damage_multiplier())
+
+func get_raider_ko_reward(kind: StringName) -> int:
+	return int(GameConfig.RAIDER_KO_COINS.get(kind, 4)) * get_reward_multiplier()
+
+## Bullets in one gunner burst tonight.
+func get_gunner_burst() -> int:
+	return mini(GameConfig.GUNNER_BURST_MAX, GameConfig.GUNNER_BURST + (day_number - 1) / GameConfig.GUNNER_BURST_EVERY_NIGHTS)
+
+## Hits a raider's shield takes before it breaks.
+func get_raider_shield_hits() -> int:
+	return GameConfig.RAIDER_SHIELD_HITS + GameConfig.RAIDER_SHIELD_HITS_PER_2_NIGHTS * ((day_number - 1) / 2)
+
+## A knocked-out bomber's dropped bomb (hurts the blue side).
+func get_dropped_bomb_damage() -> int:
+	return GameConfig.DROPPED_BOMB_DAMAGE + GameConfig.DROPPED_BOMB_DAMAGE_PER_NIGHT * (day_number - 1)
+
+## The neighbor carries a gun from NEIGHBOR_GUN_FROM_NIGHT on.
+func neighbor_has_gun() -> bool:
+	return day_number >= GameConfig.NEIGHBOR_GUN_FROM_NIGHT
+
+func get_neighbor_gun_damage() -> int:
+	return roundi((GameConfig.NEIGHBOR_GUN_DAMAGE + GameConfig.NEIGHBOR_GUN_DAMAGE_PER_NIGHT \
+		* maxi(0, day_number - GameConfig.NEIGHBOR_GUN_FROM_NIGHT)) * _enemy_damage_multiplier())
+
 # --- v0.7 [V1 VILLAGE] derived stats: add below ---
 
 # --- v0.7 [V2 DEFENSES] derived stats: add below ---
