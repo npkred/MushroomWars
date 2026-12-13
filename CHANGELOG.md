@@ -3,6 +3,37 @@
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/),
 versions follow `application/config/version` in `project.godot`.
 
+## [0.6.0] - 2026-12-13
+"Hyper-detailed, troll-faced, Miniclip-addictive." Built by 8 parallel streams (notes in `docs/swarm/`, decision 0013).
+### Added
+- **Pre-rendered 3D characters** (`tools/render_characters.py`): the player, the neighbor, your helpers, his minions and the shopkeeper are ray-marched, lit and textured mushrooms with idle, walk, wind-up, strike, hurt, KO and roll frames (2x art, shown at 0.5). Every one has a rage-comic "troll" face that changes with what it does: smug, rage, pain, KO. The faces are original drawings in the rage-comic style, not the copyrighted Trollface image. A new `CharacterLook` component picks frame + face by watching the character, so the character scripts didn't change.
+- **Pre-rendered buildings and decor** (`tools/render_buildings.py`): both houses with cracked, wrecked and ruin looks that follow their HP, shop, town sign, 3 tree kinds + stump, huts, market stall, build lot, lamp posts, FOR SALE sign. Soft ground shadows under everything and glowing windows at night (`BuildingArt`, `GroundShadow`, `NightGlow`). 655 decor props (rocks, bushes, ferns, fences, logs, wild and glowing mushrooms, flower patches, barrels, crates) placed off roads, plots, doors and walk lanes; foliage sways.
+- **Farm, items and rooms** (`tools/render_props.py`): raised soil beds with tilled rows, wet soil that darkens with the water meter and dries out again, plants for every stage in 3 variants (red, blue, golden), HD sword/bow/arrow/icons and tools, furniture, chest, and all three interiors redrawn. Rooms now follow the time of day: darker at night, a night view in the window, a sunbeam by day, an animated fire, glowing lanterns.
+- **Realistic ground and sky** (`tools/render_terrain.py`): tileable grass, a dirt road with wheel ruts, a cobbled village street and packed soil under plots, lots and doors, blended by a splat mask in one shader (`terrain.gdshader`, decision 0014). New sky: lit cumulus, cirrus, god rays at dusk and dawn, mountains, forested hills, a tree line, stars, the milky way and a detailed moon. About 10,000 grass tufts with little flowers. Colour grading + glow per time of day (day, dusk/dawn, night, blood moon) and warm light rays at dusk (`WorldMood`, `ScreenFx`).
+- **Arcade layer** (new `Arcade` autoload): score for everything you do, a x1..x8 multiplier you have to keep hot, XP and levels, and a **LEVEL UP!** screen where you pick 1 of 3 perk cards (mouse or 1-4). 37 perks in 4 rarities (common, rare, epic, legendary), 20 with special effects (Kaboom Spores, Zap Cap, Vampire Cap, Sprinkler Hat, Rage Quit...). Big comic callouts ("SPLAT!", "OWNED!", "U MAD?", "PROBLEM?"), floating score pops, an XP bar and a global high score.
+- **Medals** (new `Medals` autoload): 40 medals in bronze, silver, gold and platinum (8 secret), "MEDAL GET!" toasts and a medals screen with progress bars. Badge art from `tools/make_medal_art.py`.
+- **New menus**: Miniclip-style title screen (bouncing logo, big PLAY / CONTINUE, MEDALS, HOW TO PLAY, a records plaque, the two HD rivals and the HD houses on the in-game sky and terrain, menu music), a how-to-play page, a restyled pause menu (stats, tips, medals) and a **results screen** at game over (score tally, high score, medals this run, "SO CLOSE!" medals, PLAY AGAIN / NEW GAME / TITLE).
+- **Mayhem**: knocked-out enemies fly off spinning and bounce, coins fly from the world into your coin counter, slow-mo + white flash on big KOs. **Power-ups** drop at night and fly to you: Rage Shroom (frenzy), Spore Bomb (blast), Speedy Spores, Heal Cap.
+- **MEGA BLUE**: on blood-moon nights the neighbor hulks out into a boss with a health bar, a telegraphed ground slam (dodge-roll through the shockwave), a charge (he gets dazed if he rams a building), minion summons and an enrage phase.
+- **Audio**: punchier sound effects for everything (71 files), four music loops (day, night, boss, menu), a mixer (buses, limiter, ducking, voice stealing) and a volume API (`Audio.set_volume()`, saved in `user://settings.cfg`). Sounds for every new event, the Mayhem cues (`Events.mayhem_cue` -> `MAYHEM_SOUNDS` in `audio.gd`) and a rising tally per row on the results screen.
+- `Arcade.modify(base, stat)`: every derived stat in `GameState` now goes through perks and timed buffs.
+- New `Events` signals: `score_changed`, `score_popped`, `xp_changed`, `level_up`, `perk_choice_requested`, `perk_chosen`, `stats_changed`, `callout`, `buff_changed`, `game_results_ready`, `medal_unlocked`, `enemy_knocked_out`, `coin_burst`, `powerup_collected`, `boss_spawned`, `boss_health_changed`, `boss_defeated`, `mayhem_cue`.
+- `Fx.node_timer()`, `Fx.slow_mo()`, `Fx.flash()`, `Fx.ground_ring()`, new burst kinds; `Combat.blast()` and `Combat.can_hit()`.
+- Tests are split into sections (`tests/sections/*.gd`, run by the smoke test; 488 checks) and per-stream screenshot scripts (`tests/shots/*.gd`).
+### Changed
+- Save format v6 (`arcade`: score, XP, level, perks); older saves migrate. Medals, the high score and audio volumes live in global files, not in the save.
+- The overworld no longer draws the sketch background: `Overworld/Terrain` replaces `Background` / `BackgroundWest`. The title screen uses the same sky and terrain.
+- Weapon and tool pivots moved down to hand height so they don't cover the new faces.
+- Player tools, helper tools, arrows and the FOR SALE sign use the HD art.
+- Boss HP, move damage and reward are GameState derived stats (`get_boss_max_hp()`, `get_boss_move_damage()`, `get_boss_reward()`).
+- The world tint comes from `WorldMood.tint()` (`GameConfig.GRADE_*`); the old `DAY_TINT` / `NIGHT_TINT` / `DUSK_TINT` / `BLOOD_MOON_TINT` are gone.
+- Props also skip anything that isn't open grass (`Terrain.is_open_grass()`).
+- Hit-stop and slow-mo share one time-scale owner, so time can't get stuck slowed. `Fx.afterimage()` keeps sprite-sheet frames.
+- Neighbor KOs sound through `enemy_knocked_out` (no more double KO sound).
+- Esc doesn't pause while perk cards are up; the old game-over panel stays hidden when the results screen is there.
+### Fixed
+- "ObjectDB instances leaked" warning at exit: respawn waits (player, neighbor, helpers) use `Fx.node_timer()` instead of `get_tree().create_timer()`, `CharacterLook` drops its frame cache when the last look leaves the tree, and `Terrain` drops its cached mask image.
+
 ## [0.5.0] - 2026-12-13
 ### Added
 - **A living world**: animated sky shader (gradient, sun and moon crossing the sky, stars, drifting clouds, two parallax hill layers, sunset glow), ground shader (grass patches, gravel, cloud shadows), ~3400 swaying grass tufts and little flowers, swaying trees, butterflies, pollen by day and fireflies at night.

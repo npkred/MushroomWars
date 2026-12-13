@@ -1,3 +1,5 @@
+> **Historical brief for v0.6** (the swarm build, archived). Current docs are in `docs/`; the story is in decision 0013.
+
 # v0.6 swarm brief: "hyper-detailed, troll-faced, Miniclip-addictive"
 
 The user asked: *"hyper realistic graphics with trollface style faces, extremely

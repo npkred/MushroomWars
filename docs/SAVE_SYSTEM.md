@@ -21,7 +21,7 @@
 ## What's in it
 ```json
 {
-  "version": 5,
+  "version": 6,
   "saved_at": "2026-12-11T05:30:00",
   "game_state": { "coins": 40, "flowers": 0, "wood": 12, "day_number": 3,
                   "village": { "VillageSite1": "farmhand_hut", "VillageSite4": "market_stall" },
@@ -32,6 +32,8 @@
                               "reward": 6, "best": false, "night": false, "done": false }, ... ],
                 "swept": false,
                 "records": { "best_combo": 14, "golden_flowers": 3, "nights_survived": 2 } },
+  "arcade": { "score": 18250, "xp": 40, "level": 4, "perks": ["thicc_stem", "angry_spores", "zoomies"],
+              "kos": 3, "pending_perks": 0, "record_at_start": 52000, "best_multiplier": 3.4 },
   "nodes": {
     "red_house":   { "hp": 240, "destroyed": false },
     "blue_house":  { "hp": 230, "destroyed": false },
@@ -47,11 +49,31 @@ combo and the night-report tally (a save mid-night scores the night from the loa
 everyone starts at their spawn point (outdoors). Helpers are not saved: they
 move back into their huts (from `village`), and his minions are re-hired from the formula. Opened chests and naps are not
 saved either: they reset with the next phase anyway.
+Also not saved (v0.6): the multiplier (a loaded run starts at x1), timed buffs (power-ups),
+power-ups lying around, and MEGA BLUE's state (loading a blood-moon night brings him back
+fresh). Perk effects that depend on a condition (Berserker) are recomputed.
+
+## Global files (v0.6, not in the save)
+Some things belong to the player, not to one run. They live in their own files next to
+the save, survive New Game, and are never migrated with `SAVE_VERSION`.
+
+| File | Owner | Contents | Written |
+|------|-------|----------|---------|
+| `user://medals.json` | `Medals` | `{"version": 1, "unlocked": {id: unix time}, "stats": {lifetime counters}}` | On unlock, at most every 12 s when counters changed, at game over, on quit |
+| `user://arcade_records.json` | `Arcade` | `{"high_score", "best_level", "best_day"}` (the title screen reads it) | At dawn (not when resuming), on save, at game over, on window close |
+| `user://settings.cfg` | `Audio` | `[audio] muted, master_volume, music_volume, sfx_volume` | When you change the volume or press M |
+
+Tests and screenshot scripts keep their hands off these: `Arcade.persist` turns itself off
+in scripted (`-s`) runs, the smoke test sets `Medals.persist = false`, and the audio test points
+`Audio.settings_path` at a temporary file. Booting the real game (`tools/run_checks.sh`) does write
+them. All runs of the project share `user://` (same project name), so parallel test runs in
+different worktrees clobber each other's save: run the checks alone.
 
 ## Version history
 | Version | Change | Migration |
 |---------|--------|-----------|
 | 1 | v0.1.0 format | - |
+| 6 | `arcade` (score, XP, level, perks, KOs, pending perk picks, high score at run start, best multiplier) | Adds an empty `arcade` (old runs start at level 1, score 0) |
 | 5 | `progress` (daily goals, records); `golden` per crop spot | Adds an empty `progress` (goals are rolled fresh); missing `golden` = false |
 | 4 | Village: `wood`, `village` (site -> building) in `game_state`; extra fields + trees as nodes | Adds `0` / `{}`; missing fields and trees load as new |
 | 3 | Weapons: `owned_weapons`, `equipped_weapon` in `game_state` | Adds `["fists"]` / `"fists"` |

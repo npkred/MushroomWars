@@ -1,5 +1,5 @@
 # 0004. v0.1 art is cut directly from the sketch video
-Date: 2026-12-11    Status: accepted
+Date: 2026-12-11    Status: replaced by 0014 (v0.6 pre-rendered art)
 ## Context
 The only art so far is the 5-frame concept video.
 ## Decision
