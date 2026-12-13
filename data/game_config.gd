@@ -542,8 +542,6 @@ const VILLAGER_SPEED := 62.0
 const VILLAGER_HP := 34
 ## Coins each of your villagers pays at dawn, per village level.
 const TAX_PER_VILLAGER: Array[int] = [2, 2, 3, 3, 4]
-## New villagers walk in from the west edge, one every this many seconds.
-const VILLAGER_ARRIVE_GAP_SEC := 0.8
 ## Seconds a villager stands around between walks (random in this range).
 const VILLAGER_IDLE_SEC := Vector2(1.5, 5.0)
 ## Speech bubbles: each villager speaks every CHAT_SEC (random range), for
