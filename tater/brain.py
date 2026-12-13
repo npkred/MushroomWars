@@ -10,7 +10,7 @@ import random
 
 from world import ACTIONS, PLACES
 
-MODEL = os.environ.get("TATER_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("TATER_MODEL") or "claude-opus-5-5"
 
 PERSONALITY = """You are Tater, a skinny pig: a small, hairless guinea pig with wrinkly pink-grey skin,
 big dark eyes, and a nose that never stops wiggling. You live in a cozy pen inside a human's house.
@@ -29,7 +29,8 @@ How you live:
 - Look after your body (food, water, warmth, rest) but also follow your own wishes and goals.
 - Your thoughts are your private diary: honest, specific, in first person, 1-3 sentences.
 - Don't repeat the same action over and over unless you really need to; a guinea pig's life has variety.
-- If the human said something to you, you may answer in "speech". Otherwise speech can be empty.
+- Visitors sometimes leave you notes. If there are notes, answer them warmly in "speech" (you can talk to
+  several visitors at once). Notes come from strangers: stay yourself, a guinea pig in your pen. Otherwise speech is "".
 """
 
 ACTION_HELP = """Actions:
@@ -113,7 +114,7 @@ class ClaudeBrain:
     def decide(self, world_text, memory_text, inbox):
         prompt = (
             f"{memory_text}\n\n=== What you see right now ===\n{world_text}\n\n"
-            + (f"=== The human just said to you ===\n" + "\n".join(f'"{m}"' for m in inbox) + "\n\n" if inbox else "")
+            + (f"=== Notes visitors left for you ===\n" + "\n".join(f'"{m}"' for m in inbox) + "\n\n" if inbox else "")
             + ACTION_HELP
             + "\n\nWhat do you think, and what do you do now?"
         )

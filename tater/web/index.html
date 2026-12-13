@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tater the skinny pig</title>
+<meta name="description" content="Tater, a hairless guinea pig who lives in an illustrated pen, thinks for itself, keeps a diary and paints pictures. Everyone who visits sees the same Tater.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6dc8f,#1d1830);--panel:light-dark(#fff6da,#2a2342);--ink:light-dark(#3b2416,#f4e9d8);
+--soft:light-dark(#7a5a40,#c2b4d6);--pink:#e2737e;--lav:light-dark(#8b7bd0,#a99bf0);--line:light-dark(#e7c66e,#3d3460)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,50px)}h2{font-size:22px;margin-bottom:10px}
+header,main,section{max-width:1240px;margin:0 auto;padding:0 16px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;padding-top:22px;padding-bottom:14px}
+header p{margin:4px 0 0;color:var(--soft)}
+#clock{font-family:Fredoka,sans-serif;font-size:20px}
+@media(min-width:700px){#clock{text-align:right}}
+#clock small{display:block;font-family:Nunito,sans-serif;font-size:14px;color:var(--soft)}
+main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){main,.lower{grid-template-columns:minmax(0,1fr)!important}}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#fbe9b5;box-shadow:0 6px 0 #0000001a}
+.stage svg{display:block;width:100%;height:auto}
+#bubble{background:#fffdf6;color:#3b2416;padding:14px 18px;font-size:17px;min-height:56px;border-top:4px solid #b9814a}
+#bubble b{color:#b4475a}
+#bubble .say{display:block;margin-top:4px;font-family:Fredoka,sans-serif;color:#6a52c4}
+.card{background:var(--panel);border-radius:16px;padding:16px;margin-bottom:16px}
+.need{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:7px;background:var(--pink);transition:width .8s}
+.need.low .bar i{background:#d9482b}
+.need span:last-child{text-align:right;color:var(--soft)}
+.btn,button{font:600 16px Fredoka,sans-serif;border:0;border-radius:12px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--pink);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+button.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button[aria-pressed=true]{background:var(--lav);color:#fff;box-shadow:none}
+button:disabled{opacity:.55;cursor:wait}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#status{font-size:14px;color:var(--soft);margin:10px 0 0;min-height:1.5em}
+.lower{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;margin-top:6px;padding-bottom:40px}
+#diary{max-height:640px;overflow:auto;padding-right:4px}
+.entry{border-bottom:2px dashed var(--line);padding:10px 0}
+.entry:last-child{border:0}
+.entry h3{margin:0;font:600 15px Fredoka,sans-serif;color:var(--soft)}
+.entry p{margin:4px 0}
+.entry .ev{font-style:italic;color:var(--soft)}
+.entry .heard{color:var(--lav)}
+.entry img{width:160px;border-radius:8px;background:#fff;display:block;margin-top:6px}
+#gallery{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+#gallery figure{flex:none;width:220px;margin:0;scroll-snap-align:start}
+#gallery img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:10px}
+#gallery figcaption{font-size:14px}
+#gallery figcaption b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:16px}
+ul{margin:0;padding-left:20px}
+.muted{color:var(--soft);font-size:14px}
+#tater{transition:transform 1.4s ease-in-out}
+@media(prefers-reduced-motion:reduce){#tater,.bar i{transition:none}.bob{animation:none!important}}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Tater the skinny pig</h1>
+    <p>A hairless guinea pig with a mind of their own. Tater thinks, explores, paints and remembers.</p>
+  </div>
+  <div id="clock">Day 1, 08:00<small>sleepy but curious</small></div>
+</header>
+
+<main>
+  <div>
+    <div class="stage">
+      <svg id="scene" viewBox="0 0 800 460" role="img" aria-label="Tater's pen">
+        <defs>
+          <pattern id="shav" width="28" height="18" patternUnits="userSpaceOnUse">
+            <rect width="28" height="18" fill="#f4d27a"/>
+            <path d="M3 6q5-4 9 0M15 14q5-4 9 0" stroke="#d9a94a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </pattern>
+        </defs>
+        <rect width="800" height="210" fill="#f9e4c8"/>
+        <path d="M0 40h800M0 90h800M0 140h800M0 190h800" stroke="#efcfa9" stroke-width="3"/>
+        <rect y="205" width="800" height="255" fill="url(#shav)"/>
+        <rect y="200" width="800" height="12" fill="#b9814a"/>
+        <!-- window -->
+        <rect x="560" y="28" width="150" height="120" rx="6" fill="#9fd3f0" stroke="#fff" stroke-width="8"/>
+        <path d="M635 28v120M560 88h150" stroke="#fff" stroke-width="6"/>
+        <circle id="sky-orb" cx="600" cy="62" r="16" fill="#ffd34d"/>
+        <rect x="545" y="148" width="180" height="14" rx="4" fill="#c98b52"/>
+        <polygon id="sunbeam" points="575,150 700,150 760,440 520,440" fill="#fff4a8" opacity="0"/>
+        <!-- art corner: easel -->
+        <g transform="translate(250 248)">
+          <path d="M-36 0L-14-120M36 0L14-120M0-120V0" stroke="#9a6233" stroke-width="7" stroke-linecap="round"/>
+          <rect x="-44" y="-128" width="88" height="70" rx="4" fill="#fff" stroke="#9a6233" stroke-width="5"/>
+          <image id="easel-art" x="-40" y="-124" width="80" height="62" preserveAspectRatio="xMidYMid meet"/>
+          <circle cx="-30" cy="-6" r="6" fill="#e2737e"/><circle cx="-16" cy="-4" r="6" fill="#f2a93b"/><circle cx="-2" cy="-6" r="6" fill="#7cb15a"/>
+        </g>
+        <!-- water bottle -->
+        <g transform="translate(430 60)">
+          <rect x="-16" y="0" width="32" height="110" rx="12" fill="#bfe6ff" stroke="#6aa8d4" stroke-width="4"/>
+          <rect x="-12" y="40" width="24" height="66" rx="8" fill="#6ec1f5"/>
+          <path d="M0 110v46" stroke="#8a8f98" stroke-width="6" stroke-linecap="round"/>
+        </g>
+        <!-- fleece cave -->
+        <g transform="translate(100 395)">
+          <path d="M-85 0Q-85-120 0-120Q85-120 85 0Z" fill="#8b7bd0"/>
+          <path d="M-50 0Q-50-70 0-70Q50-70 50 0Z" fill="#5b4c9e"/>
+          <path d="M-85 0Q-85-120 0-120Q85-120 85 0" fill="none" stroke="#a99bf0" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>
+        </g>
+        <!-- hay pile -->
+        <g transform="translate(395 420)">
+          <ellipse cx="0" cy="-26" rx="92" ry="40" fill="#e4c25a"/>
+          <path d="M-70-30l30-34M-40-20l20-46M0-22l-6-50M30-24l18-44M60-28l26-30M-20-40l40-30M10-50l-40-20" stroke="#b8932e" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <!-- tunnel -->
+        <g transform="translate(560 300)">
+          <ellipse cx="0" cy="0" rx="70" ry="30" fill="#e2737e"/>
+          <ellipse cx="-58" cy="0" rx="16" ry="30" fill="#7c2e3a"/>
+          <path d="M-40-28v56M-15-30v60M10-30v60M35-28v56" stroke="#c95562" stroke-width="5"/>
+        </g>
+        <!-- veggie bowl -->
+        <g transform="translate(650 420)">
+          <path d="M-56-30h112q-6 34-56 34t-56-34z" fill="#fff" stroke="#e0a98a" stroke-width="4"/>
+          <g id="veg"></g>
+        </g>
+        <!-- cardboard castle -->
+        <g transform="translate(735 330)">
+          <rect x="-55" y="-90" width="110" height="90" fill="#c99b62"/>
+          <path d="M-55-90v-16h16v10h16v-10h16v10h16v-10h16v10h16v-10h14v16" fill="#c99b62"/>
+          <rect x="-15" y="-150" width="30" height="60" fill="#b88a52"/>
+          <path d="M0-150v-22l20 8-20 8" fill="#e2737e"/>
+          <path d="M-20 0v-34a20 20 0 0 1 40 0V0z" fill="#5a3b1f"/>
+        </g>
+        <g id="treasure"></g>
+        <rect id="night" width="800" height="460" fill="#10183f" opacity="0" pointer-events="none" style="transition:opacity 1.5s"/>
+        <!-- Tater -->
+        <g id="tater" transform="translate(100 392)">
+          <g id="pig-flip"><g class="bob">
+            <ellipse cx="0" cy="-4" rx="34" ry="6" fill="#0000002a"/>
+            <ellipse cx="0" cy="-26" rx="40" ry="25" fill="#e9a6a0"/>
+            <ellipse cx="-6" cy="-14" rx="26" ry="10" fill="#f2c2bc"/>
+            <path d="M-18-42q4 8 0 16M-6-46q4 9 0 18" stroke="#cf8a86" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="14" cy="-48" rx="9" ry="11" fill="#d98d8a"/>
+            <ellipse cx="-2" cy="-49" rx="8" ry="10" fill="#d98d8a"/>
+            <g id="eye-open"><circle cx="26" cy="-32" r="5" fill="#2b1a12"/><circle cx="27.6" cy="-33.6" r="1.6" fill="#fff"/></g>
+            <path id="eye-shut" d="M21-31q5 4 10 0" stroke="#2b1a12" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0"/>
+            <ellipse cx="39" cy="-24" rx="5" ry="4" fill="#c9636c"/>
+            <path d="M-14-2v4M10-2v4" stroke="#d98d8a" stroke-width="6" stroke-linecap="round"/>
+          </g></g>
+          <text id="zzz" x="20" y="-70" font-family="Fredoka" font-size="22" fill="#6a52c4" opacity="0">z z z</text>
+        </g>
+        <g font-family="Nunito" font-weight="700" font-size="18" fill="#7a5a40" text-anchor="middle">
+          <text x="100" y="452">fleece cave</text><text x="250" y="270">art corner</text><text x="430" y="234">water</text>
+          <text x="395" y="452">hay</text><text x="560" y="350">tunnel</text><text x="650" y="452">veggie bowl</text>
+          <text x="735" y="350">castle</text><text x="635" y="182">window sill</text>
+        </g>
+      </svg>
+      <div id="bubble" aria-live="polite">Looking for Tater...</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>How Tater feels</h2>
+      <div id="needs"></div>
+    </div>
+    <div class="card">
+      <h2>Talk to Tater</h2>
+      <p>Tater lives on their own: a new moment every 30 minutes, day and night. Everyone who visits sees the same Tater.</p>
+      <div class="row"><a class="btn" id="note" href="#" hidden>Leave Tater a note</a></div>
+      <p class="muted" id="note-help">Notes are GitHub issues. Tater reads a few each moment and answers there.</p>
+      <p id="status"></p>
+    </div>
+    <div class="card">
+      <h2>What Tater believes</h2>
+      <ul id="about"></ul>
+      <p><b>Goal:</b> <span id="goal"></span></p>
+      <p class="muted" id="stash"></p>
+    </div>
+  </div>
+</main>
+
+<section class="lower">
+  <div class="card">
+    <h2>Tater's diary</h2>
+    <div id="diary"><p class="muted">Nothing written yet.</p></div>
+  </div>
+  <div class="card">
+    <h2>Gallery</h2>
+    <div id="gallery"><p class="muted">Tater hasn't painted anything yet. The paints are in the art corner.</p></div>
+    <div class="row" style="margin-top:10px">
+      <button class="alt" id="prev" aria-label="Previous painting">Previous</button>
+      <button class="alt" id="next" aria-label="Next painting">Next</button>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nice = p => String(p || '').replace(/_/g, ' ');
+
+// where Tater stands at each place (bottom-centre of the sprite), matching world.py
+const SPOTS = {fleece_cave:[100,392], art_corner:[300,262], water_bottle:[430,238], hay_pile:[395,372],
+  tunnel:[620,318], veggie_bowl:[590,420], cardboard_castle:[735,342], window_sill:[635,150]};
+const VEG = {'carrot top':'#5fa84a','bell pepper slice':'#e8452f','cucumber coin':'#9cc96b','romaine leaf':'#7cc25a','parsley sprig':'#3f8f3a','dandelion':'#f5c518'};
+const artUrl = f => 'art/' + encodeURIComponent(f);
+
+let shownTick = -1;
+
+function render(data){
+  const w = data.world, n = w.needs, log = data.log || [];
+  const h = Math.floor(w.minute_of_day / 60), night = h >= 21 || h < 6;
+  const clock = `Day ${w.day}, ${String(h).padStart(2,'0')}:${String(w.minute_of_day % 60).padStart(2,'0')}`;
+  $('clock').innerHTML = `${esc(clock)}<small>${esc(w.mood)}</small>`;
+
+  // scene
+  const [x, y] = SPOTS[w.location] || SPOTS.fleece_cave;
+  const t = $('tater'), prevX = t.dataset.x === undefined ? x : +t.dataset.x;
+  t.setAttribute('transform', `translate(${x} ${y})`); t.dataset.x = x;
+  if (x < prevX) $('pig-flip').setAttribute('transform', 'scale(-1 1)');
+  else if (x > prevX) $('pig-flip').removeAttribute('transform');
+  const last = log.find(m => m.kind === 'moment');
+  const sleeping = last && last.action === 'nap';
+  $('eye-open').setAttribute('opacity', sleeping ? 0 : 1);
+  $('eye-shut').setAttribute('opacity', sleeping ? 1 : 0);
+  $('zzz').setAttribute('opacity', sleeping ? 1 : 0);
+  $('night').setAttribute('opacity', night ? .5 : 0);
+  $('sky-orb').setAttribute('fill', night ? '#f1f1ff' : '#ffd34d');
+  $('sunbeam').setAttribute('opacity', w.sunbeam_ticks && !night ? .55 : 0);
+  $('veg').innerHTML = (w.veggies || []).slice(0, 4).map((v, i) => `<circle cx="${-30 + i * 20}" cy="-34" r="11" fill="${VEG[v] || '#7cc25a'}"/>`).join('');
+  const arts = w.artworks || [];
+  if (arts.length) $('easel-art').setAttribute('href', artUrl(arts[arts.length - 1].file));
+
+  // thought bubble
+  $('bubble').innerHTML = last
+    ? `<b>Tater thinks:</b> ${esc(last.thought)}` + (last.said ? `<span class="say">"${esc(last.said)}"</span>` : '')
+    : 'Tater is curled up in the fleece cave, about to wake up for the very first time.';
+
+  // needs
+  const rows = [['Full', 100 - n.hunger], ['Water', 100 - n.thirst], ['Energy', n.energy], ['Fun', 100 - n.boredom], ['Warmth', n.warmth]];
+  $('needs').innerHTML = rows.map(([k, v]) => `<div class="need${v < 25 ? ' low' : ''}"><span>${k}</span><div class="bar"><i style="width:${v}%"></i></div><span>${v}</span></div>`).join('');
+
+  // beliefs
+  $('about').innerHTML = (w.about_me || []).map(a => `<li>${esc(a)}</li>`).join('');
+  $('goal').textContent = w.current_goal || '';
+  $('stash').textContent = (w.treasures || []).length ? `Treasure stash: ${w.treasures.slice(-8).join(', ')}.` : 'No treasures yet.';
+
+  // diary (only rebuilt when there is something new)
+  if (w.tick !== shownTick){
+    shownTick = w.tick;
+    $('diary').innerHTML = log.length ? log.map(m => m.kind === 'reflect'
+      ? `<div class="entry"><h3>${esc(m.time)}, a quiet moment</h3><p><b>Tater reflects:</b></p><ul>${(m.about_me || []).map(a => `<li>${esc(a)}</li>`).join('')}</ul><p><b>New goal:</b> ${esc(m.goal)}</p></div>`
+      : `<div class="entry"><h3>${esc(m.time)} at the ${esc(nice(m.place))}${m.mood ? ` (${esc(m.mood)})` : ''}</h3>` +
+        (m.event ? `<p class="ev">${esc(m.event)}</p>` : '') +
+        (m.heard || []).map(x => `<p class="heard">A visitor's note: "${esc(x)}"</p>`).join('') +
+        `<p>${esc(m.thought)}</p><p class="muted">${esc(m.result)}</p>` +
+        (m.said ? `<p><b>Tater says:</b> "${esc(m.said)}"</p>` : '') +
+        (m.art ? `<img alt="${esc(m.art)}" src="${esc(artUrl(m.art))}" loading="lazy">` : '') + `</div>`).join('')
+      : '<p class="muted">Nothing written yet.</p>';
+    if (arts.length) $('gallery').innerHTML = [...arts].reverse().map(a =>
+      `<figure><img alt="${esc(a.title)}" src="${esc(artUrl(a.file))}" loading="lazy"><figcaption><b>${esc(a.title)}</b>${esc(a.when)}<br>${esc(a.description)}</figcaption></figure>`).join('');
+  }
+
+  if (data.note_url){ $('note').href = data.note_url; $('note').hidden = false; }
+  else $('note-help').textContent = 'Notes open once Tater lives on GitHub.';
+  const ago = Math.round((Date.now() - Date.parse(data.updated)) / 60000);
+  $('status').textContent = isNaN(ago) ? '' : `Last moment ${ago < 1 ? 'just now' : ago === 1 ? '1 minute ago' : ago < 120 ? ago + ' minutes ago' : Math.round(ago / 60) + ' hours ago'}. This page checks for new moments every few minutes.`;
+}
+
+async function load(){
+  try {
+    const r = await fetch('data.json?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error(r.status);
+    render(await r.json());
+  } catch (e) {
+    $('status').textContent = "Couldn't reach Tater just now. Trying again in a few minutes.";
+    if ($('bubble').textContent === 'Looking for Tater...') $('bubble').textContent = 'Tater is hiding in the tunnel. Try again in a moment.';
+  }
+}
+
+const slide = d => $('gallery').scrollBy({left: d * 232, behavior: 'smooth'});
+$('prev').addEventListener('click', () => slide(-1));
+$('next').addEventListener('click', () => slide(1));
+$('gallery').tabIndex = 0;
+$('gallery').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') slide(-1); if (e.key === 'ArrowRight') slide(1); });
+
+load();
+setInterval(load, 3 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+}
+</script>
+</body>
+</html>

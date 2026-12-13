@@ -12,10 +12,15 @@ Everything Tater does is saved in save/:
   art/*.svg     Tater's paintings (open save/gallery.html to see them all)
   world.json    the world and Tater's body, goals and beliefs about themself
   memory.jsonl  the long-term memory of everything that happened
+
+  python tater.py site OUT_DIR      # build the public website (index.html + data.json + art/)
 """
 
 import argparse
 import html
+import os
+import shutil
+from datetime import datetime, timezone
 import json
 import re
 import sys
@@ -142,8 +147,11 @@ def tick(world, brain):
         art_file = save_art(world, choice["art"])
         result += f' It is called "{choice["art"]["title"]}".' if art_file else " But it smudged into a blob."
 
-    remember({"time": when, "place": place, "thought": choice["thought"], "action": choice["action"],
-              "target": choice["target"], "result": result, "heard": inbox, "said": choice["speech"]})
+    moment = {"tick": world.s["tick"], "time": when, "place": place, "mood": choice["mood"], "event": event,
+              "thought": choice["thought"], "action": choice["action"], "target": choice["target"],
+              "result": result, "heard": inbox, "said": choice["speech"], "art": art_file or ""}
+    remember(moment)
+    (SAVE / "last_moment.json").write_text(json.dumps(moment, indent=2))
 
     # diary + console
     entry = [f"### {when} - {place} ({choice['mood']})"]
@@ -169,8 +177,34 @@ def tick(world, brain):
                    f"\n- New goal: {world.s['current_goal']}\n"
             diary(text)
             print(text, flush=True)
+            with open(SAVE / "reflections.jsonl", "a") as f:
+                f.write(json.dumps({"tick": world.s["tick"], "time": world.clock(),
+                                    "about_me": world.s["about_me"], "goal": world.s["current_goal"]}) + "\n")
 
     world.save()
+
+
+# --- the public website ----------------------------------------------------------------
+
+def build_site(world, out: Path):
+    """index.html (the page) + data.json (Tater's life) + art/ (the paintings)."""
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copy(Path(__file__).parent / "web" / "index.html", out / "index.html")
+    if (SAVE / "art").exists():
+        shutil.copytree(SAVE / "art", out / "art", dirs_exist_ok=True)
+    moments = recall(60)
+    for m in moments:
+        m["kind"] = "moment"
+    path = SAVE / "reflections.jsonl"
+    refl = [json.loads(line) | {"kind": "reflect"} for line in path.read_text().splitlines()[-10:]] if path.exists() else []
+    log = sorted(moments + refl, key=lambda m: (m.get("tick", 0), m["kind"] == "reflect"), reverse=True)
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    data = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "note_url": f"https://github.com/{repo}/issues/new?title=Note+for+Tater" if repo else "",
+            "world": world.s, "log": log}
+    (out / "data.json").write_text(json.dumps(data))
+    (out / ".nojekyll").write_text("")
+    print(f"Website built in {out}")
 
 
 # --- command line -------------------------------------------------------------------
@@ -185,6 +219,8 @@ def main():
     talk = sub.add_parser("talk", help="say something to Tater")
     talk.add_argument("text")
     sub.add_parser("status", help="show how Tater is doing")
+    site = sub.add_parser("site", help="build the public website")
+    site.add_argument("out", type=Path)
     args = ap.parse_args()
 
     world = World(SAVE)
@@ -194,6 +230,10 @@ def main():
         with open(SAVE / "inbox.jsonl", "a") as f:
             f.write(json.dumps({"text": args.text}) + "\n")
         print("Tater's ears twitch. They'll hear you next moment.")
+        return
+
+    if args.cmd == "site":
+        build_site(world, args.out)
         return
 
     if args.cmd == "status":

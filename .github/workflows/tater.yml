@@ -1,0 +1,82 @@
+# Tater the skinny pig lives here: every 30 minutes this runs one moment of Tater's life,
+# answers visitors' notes (issues titled "Note for Tater"), saves Tater's life to the
+# `tater-life` branch and publishes the website with GitHub Pages.
+#
+# Setup (once): add the repository secret ANTHROPIC_API_KEY, and set
+# Settings > Pages > Source to "GitHub Actions". Scheduled runs only start from the
+# default branch. To pause Tater: Actions > "Tater lives" > Disable workflow.
+name: Tater lives
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: tater
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Load Tater's saved life
+        run: |
+          if git ls-remote --exit-code --heads origin tater-life; then
+            git fetch --depth=1 origin tater-life
+            git worktree add tater/save FETCH_HEAD
+          else
+            git worktree add --orphan -b tater-life tater/save
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r tater/requirements.txt
+
+      - name: Read visitors' notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tater/notes.py fetch
+
+      - name: One moment of Tater's life
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TATER_MODEL: ${{ vars.TATER_MODEL }}
+        run: python tater/tater.py run --ticks 1 --every 0
+
+      - name: Save Tater's life
+        working-directory: tater/save
+        run: |
+          git config user.name "Tater"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Tater: $(python3 -c 'import json;print(json.load(open("world.json"))["tick"])')" || true
+          git push origin HEAD:tater-life
+
+      - name: Answer visitors' notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tater/notes.py reply
+
+      - name: Build the website
+        run: python tater/tater.py site _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -6,7 +6,32 @@ explores, collects treasures, paints veggie-juice art, keeps a diary and slowly 
 beliefs about who Tater is. This is a standalone program, unrelated to the game in the
 parent folder.
 
-## Setup
+## Tater's website (one shared Tater for everyone)
+
+Tater can live on GitHub, for free hosting: every 30 minutes a GitHub Actions job
+(`.github/workflows/tater.yml`) runs one moment of Tater's life, saves it to the
+`tater-life` branch and publishes the website (`web/index.html` + `data.json` + the
+paintings) with GitHub Pages. Everyone who visits sees the same Tater.
+
+Visitors talk to Tater with **Leave Tater a note**, which opens a GitHub issue titled
+"Note for Tater". Tater reads up to 3 notes a moment, answers in a comment and closes them.
+
+Turning it on (once):
+
+1. Merge this into the repository's default branch (scheduled jobs only run from there).
+2. Settings > Secrets and variables > Actions > New repository secret:
+   `ANTHROPIC_API_KEY` = a key from the Claude Console.
+3. Settings > Pages > Build and deployment > Source: **GitHub Actions**.
+4. Actions > "Tater lives" > **Run workflow** for the very first moment.
+
+The site is then at `https://<your-username>.github.io/<repository>/`.
+
+- Pause Tater: Actions > "Tater lives" > Disable workflow.
+- Change the pace: edit the `cron` line in the workflow (GitHub may run it a few minutes late).
+- Change the model: add a repository *variable* `TATER_MODEL` (for example `claude-sonnet-5-5`).
+- Start over: delete the `tater-life` branch.
+
+## Running it on your own computer
 
 ```bash
 pip install -r requirements.txt
@@ -77,13 +102,14 @@ see the world -> remember -> think -> choose ONE action -> world applies it -> r
 ## Cost
 
 Each moment is one Claude request (plus a reflection every 8). It uses `claude-opus-5-5`
-at low effort; a painting moment costs more because Tater writes the SVG. Fewer
-moments means a smaller bill: `--every 300` is one moment every 5 minutes. To try another
-model, set `TATER_MODEL`.
+at low effort; a painting moment costs more because Tater writes the SVG. On the website's
+schedule (48 moments a day) expect very roughly one to a few dollars a day: check your
+usage in the Claude Console after the first day. Fewer moments or a smaller model
+(`TATER_MODEL`) means a smaller bill. GitHub Actions and Pages are free for public repositories.
 
 ## Ideas for next steps
 
 - Friends: a second pig with its own brain, and they can meet.
 - Seasons, toys, a garden outside.
-- A small web page or Godot scene that shows Tater moving around.
+- A Godot scene that shows Tater moving around, reading the same `data.json`.
 - Let Tater look at its own old paintings (send the SVG back) and paint a series.
