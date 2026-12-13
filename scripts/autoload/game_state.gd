@@ -953,6 +953,18 @@ func is_two_player() -> bool:
 
 # --- v0.9 [VS] local co-op / versus (vars and derived stats): add below ---
 
+## The co-op buddy's max HP: the player's (upgrades, perks, buffs) x BUDDY_HP_MULT.
+func get_buddy_max_hp() -> int:
+	return maxi(1, roundi(get_player_max_hp() * GameConfig.BUDDY_HP_MULT))
+
+## Versus: player 2's melee tell as the neighbor (shorter than his AI's; difficulty applies).
+func get_vs_windup_sec() -> float:
+	return get_neighbor_windup_sec() * GameConfig.VS_WINDUP_MULT
+
+## Versus: the neighbor's walk speed under player 2 (his AI's speed x VS_NEIGHBOR_SPEED_MULT).
+func get_vs_neighbor_speed() -> float:
+	return GameConfig.NEIGHBOR_SPEED * GameConfig.VS_NEIGHBOR_SPEED_MULT
+
 # --- v0.9 [ONB] (vars and derived stats): add below ---
 
 # --- v0.9 [PAD] (vars and derived stats): add below ---

@@ -113,6 +113,8 @@ func _physics_process(delta: float) -> void:
 	if boss != null:
 		boss.physics_step(delta)
 		return
+	if pilot != null and pilot.drive(delta):  # v0.9 [VS]: player 2 drives him (versus)
+		return
 	if duel.physics_step(delta):  # v0.8: a roll / lunge / throw owns his body
 		return
 	if step_knockback(delta) and _windup <= 0.0:
@@ -339,6 +341,8 @@ func get_extra_height() -> float:
 
 ## On a blood-moon night he turns into MEGA BLUE (once per night, unless beaten).
 func _maybe_hulk_out() -> void:
+	if is_piloted():  # v0.9 [VS]: no MEGA BLUE while player 2 drives him
+		return
 	if boss == null and GameState.is_blood_moon() and _boss_beaten_night != GameState.day_number:
 		_cancel_gun(false)
 		duel.reset()  # v0.8: no tricks (or rage) as MEGA BLUE
@@ -475,7 +479,8 @@ func is_aiming_gun() -> bool:
 
 
 ## Runs the gun. Returns true while it takes over his body (aiming, firing).
-func _gun_step(delta: float) -> bool:
+## v0.9 [VS]: auto = false never starts an aim (player 2 starts his own).
+func _gun_step(delta: float, auto: bool = true) -> bool:
 	_gun_cooldown = maxf(0.0, _gun_cooldown - delta)
 	if _gun_shown > 0.0:
 		_gun_shown -= delta
@@ -508,6 +513,8 @@ func _gun_step(delta: float) -> bool:
 			_gun_burst_index = 0
 			_fire_gun()
 		return true
+	if not auto:
+		return false
 	if _windup > 0.0 or _gun_cooldown > 0.0 or not has_gun() or duel.is_busy():
 		return false
 	if state not in [State.MARCH, State.ATTACK_HOUSE, State.CHASE_PLAYER]:
@@ -638,3 +645,16 @@ func is_enraged() -> bool:
 ## His resting colour: red while enraged.
 func base_tint() -> Color:
 	return duel.base_tint() if duel != null and boss == null else Color.WHITE
+
+
+# --- v0.9 [VS] player 2 control (versus; scenes/coop/versus/neighbor_pilot.gd) -------
+
+## Player 2's controls (a NeighborPilot child, added by Main/Players in versus; null =
+## his AI alone). Typed Node: neighbor_pilot.gd refers back to this class.
+var pilot: Node = null
+
+
+## True while player 2 drives him (versus with a player 2): his AI's own tricks
+## (auto-dodge, lunge, bombs) and MEGA BLUE stay off then.
+func is_piloted() -> bool:
+	return pilot != null and pilot.is_enabled()

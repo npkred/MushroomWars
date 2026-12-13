@@ -192,6 +192,16 @@ signal input_device_changed(player: int, is_pad: bool)
 # --- v0.9 [RUN] signals: add below ---
 
 # --- v0.9 [VS] signals: add below ---
+## Player 2 (the co-op buddy) was knocked out / is back. Player 1 keeps
+## player_knocked_out / player_respawned (score, medals); these are only for player 2.
+signal local_player_downed(player: int)
+signal local_player_respawned(player: int)
+## Player 2's health (the buddy in co-op, the neighbor in versus): P2 HUD.
+signal p2_health_changed(current: int, maximum: int)
+## Versus tally: player 1's KOs on the neighbor and player 2's points.
+signal versus_score_changed(p1_points: int, p2_points: int)
+## The two-player split screen turned on / off.
+signal split_screen_changed(on: bool)
 
 # --- v0.9 [ONB] signals: add below ---
 

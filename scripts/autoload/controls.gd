@@ -234,3 +234,99 @@ func _add_pad_events(target: StringName, layout_action: StringName, device: int)
 
 
 # --- v0.9 [VS] shared-keyboard player 2 (optional): add below ---
+
+## The pad player 1 touched last (-1 = none yet). Main/Players won't let that pad join
+## as player 2.
+func get_p1_last_pad() -> int:
+	return _p1_last_pad
+
+
+## Player 2 joins with `device` while player 1 keeps `p1_device` (the pad player 1 used
+## before the join press: the press itself may already have counted as player 1's).
+func join_player2_keeping(device: int, p1_device: int) -> void:
+	if p1_device >= 0 and p1_device != device:
+		_p1_last_pad = p1_device
+	join_player2(device)
+
+
+## Player 2 on the shared keyboard stands in as this (fake) pad number.
+const KEYBOARD_P2 := 99
+## A keyboard player 2's keys (physical). Player 1 keeps WASD, J/K, E, Q, R..., the mouse;
+## the arrow keys move player 2 instead of player 1 meanwhile.
+const P2_KEYS := {
+	&"move_left": [KEY_LEFT], &"move_right": [KEY_RIGHT], &"move_up": [KEY_UP], &"move_down": [KEY_DOWN],
+	&"attack": [KEY_PERIOD, KEY_KP_0],
+	&"dodge": [KEY_SLASH, KEY_KP_PERIOD],
+	&"interact": [KEY_ENTER, KEY_KP_ENTER],
+	&"reload": [KEY_SEMICOLON, KEY_KP_1],
+	&"switch_weapon": [KEY_APOSTROPHE, KEY_KP_2],
+	&"special": [KEY_COMMA, KEY_KP_3],
+}
+## Key events taken off player 1's actions while player 2 plays on the keyboard.
+var _lent_keys: Dictionary = {}
+
+
+func is_keyboard_player2() -> bool:
+	return p2_pad == KEYBOARD_P2
+
+
+## Player 2 joins on the right side of the keyboard (P2_KEYS).
+func join_player2_keyboard() -> void:
+	join_player2(KEYBOARD_P2)
+	for action: StringName in P2_KEYS:
+		var a2 := action_name(2, action)
+		for code: int in P2_KEYS[action]:
+			var key := InputEventKey.new()
+			key.physical_keycode = code as Key
+			InputMap.action_add_event(a2, key)
+			_lend_key(code)
+	_set_pad_used(2, false)
+	if not Events.local_player_left.is_connected(_on_keyboard_p2_left):
+		Events.local_player_left.connect(_on_keyboard_p2_left)
+	if not Events.local_player_joined.is_connected(_on_keyboard_p2_replaced):
+		Events.local_player_joined.connect(_on_keyboard_p2_replaced)
+
+
+## A button name for player 2 (keys for a keyboard player 2, else prompt(action, 2)).
+func p2_prompt(action: StringName) -> String:
+	if not is_keyboard_player2():
+		return prompt(action, 2)
+	for ev in InputMap.action_get_events(action_name(2, action)):
+		if ev is InputEventKey:
+			return OS.get_keycode_string((ev as InputEventKey).physical_keycode)
+	return ""
+
+
+## Takes a key off player 1's own actions (the arrows) while player 2 has it.
+func _lend_key(code: int) -> void:
+	for action in InputMap.get_actions():
+		if String(action).begins_with(P2_PREFIX) or String(action).begins_with("ui_"):
+			continue
+		for ev in InputMap.action_get_events(action):
+			if ev is InputEventKey and (ev as InputEventKey).physical_keycode == code:
+				InputMap.action_erase_event(action, ev)
+				if not _lent_keys.has(action):
+					_lent_keys[action] = []
+				_lent_keys[action].append(ev)
+
+
+func _on_keyboard_p2_left(_player: int) -> void:
+	_return_keys()
+
+
+func _on_keyboard_p2_replaced(_player: int, _device: int) -> void:
+	if not is_keyboard_player2():
+		_return_keys()
+
+
+## Player 2 left the keyboard: player 1 gets the keys back.
+func _return_keys() -> void:
+	for action: StringName in _lent_keys:
+		if InputMap.has_action(action):
+			for ev: InputEvent in _lent_keys[action]:
+				InputMap.action_add_event(action, ev)
+	_lent_keys.clear()
+	if Events.local_player_left.is_connected(_on_keyboard_p2_left):
+		Events.local_player_left.disconnect(_on_keyboard_p2_left)
+	if Events.local_player_joined.is_connected(_on_keyboard_p2_replaced):
+		Events.local_player_joined.disconnect(_on_keyboard_p2_replaced)
