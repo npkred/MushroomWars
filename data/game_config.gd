@@ -364,6 +364,94 @@ const _B2_META_SECTION := true
 
 # --- v0.6 [B3 MAYHEM] KO launch, loot, power-ups, boss: add below ---
 const _B3_MAYHEM_SECTION := true
+## KO launch: a knocked-out enemy flies off spinning (fake 3D: ground speed + height).
+## Ground speed = KO_LAUNCH_SPEED + the last hit's knockback x KO_LAUNCH_KNOCKBACK_SCALE.
+const KO_LAUNCH_SPEED := 260.0
+const KO_LAUNCH_KNOCKBACK_SCALE := 0.45
+## Upward speed (px/s) and gravity (px/s^2) of the launch arc.
+const KO_LAUNCH_UP_SPEED := 620.0
+const KO_LAUNCH_GRAVITY := 1900.0
+## Each bounce keeps this much of the up speed (2 bounces, then it poofs).
+const KO_BOUNCE_KEEP := 0.42
+## Slow-mo when the neighbor goes down (scale, real seconds) and its screen flash (alpha).
+const KO_SLOWMO_SCALE := 0.3
+const KO_SLOWMO_SEC := 0.32
+const KO_FLASH := 0.3
+## Coin flights from Events.coin_burst into the HUD coin counter.
+const COIN_FLIGHT_MAX := 28
+## Power-ups dropped by enemies knocked out at night (chance per KO).
+const POWERUP_DROP_CHANCE_NEIGHBOR := 0.45
+const POWERUP_DROP_CHANCE_MINION := 0.2
+## How many the boss drops when he goes down.
+const POWERUP_BOSS_DROPS := 3
+## Seconds a power-up lies around before it fizzles out.
+const POWERUP_LIFETIME_SEC := 16.0
+## Picked up this close (px); inside GameState.get_magnet_radius() it flies to you.
+const POWERUP_PICKUP_RADIUS := 22.0
+const POWERUP_MAGNET_SPEED := 560.0
+## Rage Shroom: frenzy buff (damage x, attack cooldown x) for RAGE_SEC.
+const RAGE_SEC := 8.0
+const RAGE_DAMAGE_MULT := 1.5
+const RAGE_COOLDOWN_MULT := 0.6
+## Speedy Spores: move speed x, dodge cooldown x for SPEEDY_SEC.
+const SPEEDY_SEC := 10.0
+const SPEEDY_MOVE_MULT := 1.4
+const SPEEDY_DODGE_MULT := 0.5
+## Heal Cap: heals this fraction of your max HP.
+const HEAL_CAP_FRACTION := 0.4
+## Spore Bomb: blast around you on pickup (radius px, damage, knockback px/s).
+const SPORE_BOMB_RADIUS := 230.0
+const SPORE_BOMB_DAMAGE := 30
+const SPORE_BOMB_DAMAGE_PER_NIGHT := 4
+const SPORE_BOMB_KNOCKBACK := 950.0
+## MEGA BLUE: on blood-moon nights the neighbor hulks out into a boss.
+## HP and damage x the blood-moon multipliers (like every enemy that night).
+const BOSS_BASE_HP := 260
+const BOSS_HP_PER_NIGHT := 30
+const BOSS_SLAM_DAMAGE := 16
+const BOSS_CHARGE_DAMAGE := 12
+const BOSS_SWIPE_DAMAGE := 10
+## Extra damage per night for all three moves.
+const BOSS_DAMAGE_PER_NIGHT := 2
+## Coins for beating him (x GameState.get_reward_multiplier()).
+const BOSS_REWARD_COINS := 60
+const BOSS_SCALE := 2.2
+const BOSS_SPEED := 125.0
+## He fights you when you're this close (and outdoors), else he pounds your house.
+const BOSS_AGGRO_RANGE := 480.0
+const BOSS_SWIPE_RANGE := 80.0
+## Seconds between special moves (slam / charge); x BOSS_ENRAGE_COOLDOWN_MULT when enraged.
+const BOSS_MOVE_COOLDOWN := 2.4
+## Ground slam: telegraph (s), then a shockwave ring grows to BOSS_SHOCKWAVE_RADIUS
+## in BOSS_SHOCKWAVE_SEC. Dodge-roll through the ring or outrun it.
+const BOSS_SLAM_WINDUP_SEC := 1.0
+const BOSS_SLAM_TELEGRAPH_RADIUS := 150.0
+const BOSS_SHOCKWAVE_RADIUS := 340.0
+const BOSS_SHOCKWAVE_SEC := 0.8
+## Thickness (px) of the ring that hurts.
+const BOSS_SHOCKWAVE_BAND := 36.0
+## Ground ellipses (telegraphs, shockwave) are this flat: y distances count 1/this.
+const BOSS_GROUND_SQUASH := 0.6
+## Charge: telegraph line (s), then a dash of up to BOSS_CHARGE_DISTANCE px.
+const BOSS_CHARGE_WINDUP_SEC := 0.8
+const BOSS_CHARGE_DISTANCE := 520.0
+const BOSS_CHARGE_SPEED := 980.0
+const BOSS_CHARGE_HIT_RADIUS := 48.0
+## Dazed this long after charging into a building (free hits!).
+const BOSS_DAZED_SEC := 1.4
+## He summons BOSS_SUMMON_COUNT minions when his HP drops below each of these fractions.
+const BOSS_SUMMON_AT := [0.7, 0.4]
+const BOSS_SUMMON_COUNT := 2
+## Enraged below this HP fraction: faster, shorter tells, double shockwaves.
+const BOSS_ENRAGE_AT := 0.3
+const BOSS_ENRAGE_SPEED_MULT := 1.35
+const BOSS_ENRAGE_COOLDOWN_MULT := 0.6
+const BOSS_ENRAGE_WINDUP_MULT := 0.75
+## Hits only push him this much (he's huge).
+const BOSS_KNOCKBACK_TAKEN := 0.2
+## Boss KO: slow-mo (scale, real seconds) and flash.
+const BOSS_KO_SLOWMO_SCALE := 0.2
+const BOSS_KO_SLOWMO_SEC := 1.3
 
 # --- v0.6 [A1 CHARACTERS] add below ---
 const _A1_CHARACTERS_SECTION := true

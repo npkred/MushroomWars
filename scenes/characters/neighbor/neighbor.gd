@@ -11,11 +11,16 @@ extends CharacterBody2D
 ## Buildings are solid: when he bumps into one he detours "behind" it (up).
 ## v0.5: before hitting a character he winds up for NEIGHBOR_WINDUP_SEC
 ## (leans back, glows): roll away or land a crit to cancel it. Hits knock him back.
+## v0.6 (B3): on blood-moon nights he hulks out into MEGA BLUE: a BossBrain child
+## (scenes/mayhem/boss/boss_brain.gd) takes over his body, looks and moves until
+## he's beaten or the sun comes up. KOs remember the last hit (ko_direction,
+## ko_power) so the Mayhem director can launch his ragdoll that way.
 
 enum State { HOME, MARCH, ATTACK_HOUSE, CHASE_PLAYER, RETREAT, KNOCKED_OUT, FARM }
 
 ## Seconds to keep steering upward after getting blocked by a building.
 const DETOUR_SEC := 0.6
+const BOSS_BRAIN := preload("res://scenes/mayhem/boss/boss_brain.gd")
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var health: HealthComponent = $HealthComponent
@@ -36,6 +41,16 @@ var _knockback: Vector2 = Vector2.ZERO
 var _windup: float = 0.0
 var _windup_target: Node2D = null
 var _windup_tween: Tween
+## MEGA BLUE's brain while he is hulked out (null = plain neighbor).
+var boss: Node = null
+## Night (day number) MEGA BLUE was beaten: he stays normal for the rest of it.
+var _boss_beaten_night: int = -1
+## The hit being taken right now (set by Combat via note_hit, else from the attacker).
+var _hit_dir: Vector2 = Vector2.ZERO
+var _hit_power: float = 0.0
+## Direction and push of the hit that knocked him out (the KO launch uses them).
+var ko_direction: Vector2 = Vector2.RIGHT
+var ko_power: float = 0.0
 
 
 func _ready() -> void:
@@ -55,13 +70,11 @@ func _physics_process(delta: float) -> void:
 	_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
 	if GameState.is_game_over or state == State.KNOCKED_OUT:
 		return
-	if _knockback.length() > 10.0:
-		velocity = _knockback
-		move_and_slide()
-		global_position = global_position.clamp(GameConfig.WALK_AREA.position, GameConfig.WALK_AREA.end)
-		_knockback = _knockback.lerp(Vector2.ZERO, minf(1.0, GameConfig.KNOCKBACK_DECAY * delta))
-		if _windup <= 0.0:
-			return
+	if boss != null:
+		boss.physics_step(delta)
+		return
+	if step_knockback(delta) and _windup <= 0.0:
+		return
 	if _windup > 0.0:
 		_windup -= delta
 		velocity = Vector2.ZERO
@@ -120,6 +133,17 @@ func _physics_process(delta: float) -> void:
 			pass
 
 
+## Slides him along with the push of a hit. Returns true while he is being pushed.
+func step_knockback(delta: float) -> bool:
+	if _knockback.length() <= 10.0:
+		return false
+	velocity = _knockback
+	move_and_slide()
+	global_position = global_position.clamp(GameConfig.WALK_AREA.position, GameConfig.WALK_AREA.end)
+	_knockback = _knockback.lerp(Vector2.ZERO, minf(1.0, GameConfig.KNOCKBACK_DECAY * delta))
+	return true
+
+
 ## Leans back and glows for NEIGHBOR_WINDUP_SEC, then swings (_release_attack).
 func _start_windup(target: Node2D) -> void:
 	_windup = GameConfig.NEIGHBOR_WINDUP_SEC
@@ -171,6 +195,9 @@ func _reset_windup_look(swing: bool) -> void:
 func apply_knockback(push: Vector2) -> void:
 	if state == State.KNOCKED_OUT:
 		return
+	if boss != null:
+		_knockback += push * GameConfig.BOSS_KNOCKBACK_TAKEN
+		return
 	_knockback += push
 	if push.length() >= GameConfig.CRIT_KNOCKBACK * 0.9:
 		_cancel_windup()
@@ -221,8 +248,53 @@ func take_damage(amount: int, attacker: Node = null) -> void:
 		return
 	if attacker and attacker.is_in_group("red_helper") and state in [State.MARCH, State.ATTACK_HOUSE]:
 		_start_chase(attacker as Node2D)
+	if _hit_dir == Vector2.ZERO and attacker is Node2D:
+		_hit_dir = (global_position - (attacker as Node2D).global_position).normalized()
+		_hit_power = GameConfig.KNOCKBACK
+	if boss != null:
+		boss.on_damaged(amount)
 	health.take_damage(amount)
 	Fx.hit_flash(sprite)
+	_hit_dir = Vector2.ZERO
+	_hit_power = 0.0
+
+
+## Combat calls this just before take_damage(): which way the hit pushes, how hard.
+func note_hit(direction: Vector2, power: float) -> void:
+	_hit_dir = direction
+	_hit_power = power
+
+
+func is_knocked_out() -> bool:
+	return state == State.KNOCKED_OUT
+
+
+func is_boss() -> bool:
+	return boss != null
+
+
+## How much higher than a normal mushroom his middle is (hit sparks, numbers).
+func get_extra_height() -> float:
+	return boss.get_extra_height() if boss != null else 0.0
+
+
+## On a blood-moon night he turns into MEGA BLUE (once per night, unless beaten).
+func _maybe_hulk_out() -> void:
+	if boss == null and GameState.is_blood_moon() and _boss_beaten_night != GameState.day_number:
+		boss = BOSS_BRAIN.new()
+		boss.name = "BossBrain"
+		add_child(boss)
+
+
+## Back to the plain neighbor (dawn, or knocked out as the boss).
+func _calm_down(animated: bool) -> void:
+	if boss == null:
+		return
+	var brain := boss
+	boss = null
+	brain.revert(animated)
+	brain.queue_free()
+	health_bar.visible = true
 
 
 func _start_chase(target: Node2D) -> void:
@@ -236,32 +308,49 @@ func _player_in_aggro(player: Player) -> bool:
 
 
 func _reset_stats() -> void:
-	health.setup(GameState.get_neighbor_max_hp())
+	health.setup(boss.get_max_hp() if boss != null else GameState.get_neighbor_max_hp())
 
 
 func _on_health_changed(current: int, maximum: int) -> void:
 	health_bar.max_value = maximum
 	health_bar.value = current
+	if boss != null:
+		boss.on_health_changed(current, maximum)
 
 
 func _on_died() -> void:
 	state = State.KNOCKED_OUT
+	ko_direction = _hit_dir if _hit_dir != Vector2.ZERO else Vector2.RIGHT.rotated(randf_range(-PI, PI))
+	ko_power = _hit_power
 	_windup = 0.0
 	_knockback = Vector2.ZERO
 	_reset_windup_look(false)
-	Fx.burst(get_parent(), global_position + Vector2(0, -26), &"poof")
-	Fx.burst(get_parent(), global_position + Vector2(0, -26), &"coins")
-	Fx.shake(0.55)
+	var was_boss := boss != null
+	if was_boss:
+		boss.on_knocked_out()
+	var chest := Vector2(0, -26 - get_extra_height())
+	Fx.burst(get_parent(), global_position + chest, &"poof", Color.WHITE, 2.0 if was_boss else 1.0)
+	Fx.burst(get_parent(), global_position + chest, &"coins", Color.WHITE, 3.0 if was_boss else 1.0)
+	Fx.shake(1.0 if was_boss else 0.55)
 	visible = false
-	var reward := GameState.get_neighbor_ko_reward()
+	var reward: int = boss.get_reward() if was_boss else GameState.get_neighbor_ko_reward()
 	GameState.add_coins(reward)
 	Events.neighbor_knocked_out.emit()
-	Events.enemy_knocked_out.emit(self, global_position, &"neighbor")
-	Events.coin_burst.emit(global_position + Vector2(0, -26), reward)
+	Events.enemy_knocked_out.emit(self, global_position, &"boss" if was_boss else &"neighbor")
+	if was_boss:
+		_boss_beaten_night = GameState.day_number
+		Events.boss_defeated.emit()
+	Events.coin_burst.emit(global_position + chest, reward)
 	Events.progress_made.emit(&"neighbor_ko", 1)
-	Events.show_message.emit("Neighbor knocked out! +%d coins" % reward)
+	if was_boss:
+		Events.progress_made.emit(&"boss_ko", 1)
+		Events.show_message.emit("MEGA BLUE is down! +%d coins" % reward)
+		_calm_down(false)
+	else:
+		Events.show_message.emit("Neighbor knocked out! +%d coins" % reward)
 	await get_tree().create_timer(GameConfig.NEIGHBOR_RESPAWN_SEC).timeout
 	global_position = home_position
+	_maybe_hulk_out()
 	_reset_stats()
 	visible = true
 	Fx.burst(get_parent(), global_position + Vector2(0, -26), &"dust")
@@ -270,14 +359,19 @@ func _on_died() -> void:
 
 func _on_night_started(_day: int) -> void:
 	if state != State.KNOCKED_OUT:
+		_maybe_hulk_out()
 		_reset_stats()
 		state = State.MARCH
 
 
 func _on_day_started(_day: int) -> void:
+	var was_boss := boss != null
+	_calm_down(not TimeManager.resuming and state != State.KNOCKED_OUT)
 	_windup = 0.0
 	_reset_windup_look(false)
 	if state != State.KNOCKED_OUT:
+		if was_boss:
+			_reset_stats()
 		state = State.RETREAT
 
 

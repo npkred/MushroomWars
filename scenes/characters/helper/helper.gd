@@ -16,6 +16,8 @@ extends CharacterBody2D
 ## upward for a moment when a building blocks the way.
 ## v0.5: minions wind up (MINION_WINDUP_SEC) before hitting you or your helpers;
 ## hits knock helpers back.
+## v0.6 (B3): KOs remember the last hit (ko_direction, ko_power) for the KO launch.
+## MEGA BLUE's summoned minions are `summoned`: they don't respawn and vanish at dawn.
 
 const NAMES: Array[String] = ["Morel", "Button", "Truffle", "Chanterelle", "Puffball",
 	"Shiitake", "Enoki", "Porcini", "Oyster", "Inky", "Toadstool", "Russula"]
@@ -65,6 +67,14 @@ var _asleep: bool = false
 var _knockback: Vector2 = Vector2.ZERO
 var _windup: float = 0.0
 var _windup_target: Node2D = null
+## Summoned by the boss for one night: no respawn, gone at dawn.
+var summoned: bool = false
+## The hit being taken right now (Combat.note_hit, else from the attacker).
+var _hit_dir: Vector2 = Vector2.ZERO
+var _hit_power: float = 0.0
+## Direction and push of the hit that knocked it out (the KO launch uses them).
+var ko_direction: Vector2 = Vector2.RIGHT
+var ko_power: float = 0.0
 
 
 ## Call before add_child().
@@ -93,6 +103,8 @@ func _ready() -> void:
 		health_bar.max_value = m
 		health_bar.value = c)
 	Events.night_started.connect(_on_night_started)
+	if summoned:
+		Events.day_started.connect(func(_day: int) -> void: _vanish())
 	_reset_hp()
 
 
@@ -368,11 +380,29 @@ func apply_knockback(push: Vector2) -> void:
 func take_damage(amount: int, attacker: Node = null) -> void:
 	if _knocked_out or _asleep:
 		return
+	if _hit_dir == Vector2.ZERO and attacker is Node2D:
+		_hit_dir = (global_position - (attacker as Node2D).global_position).normalized()
+		_hit_power = GameConfig.KNOCKBACK
 	health.take_damage(amount)
 	Fx.hit_flash(sprite)
+	_hit_dir = Vector2.ZERO
+	_hit_power = 0.0
 	# Guards and minions hitting each other also get pushed around.
 	if is_instance_valid(attacker) and attacker is Helper:
 		apply_knockback((global_position - (attacker as Node2D).global_position).normalized() * GameConfig.KNOCKBACK * 0.6)
+
+
+## Combat calls this just before take_damage(): which way the hit pushes, how hard.
+func note_hit(direction: Vector2, power: float) -> void:
+	_hit_dir = direction
+	_hit_power = power
+
+
+## A summoned minion leaves at dawn (poof).
+func _vanish() -> void:
+	if not _knocked_out:
+		Fx.burst(get_parent(), global_position + Vector2(0, -20), &"poof", Color(0.7, 0.8, 1.0), 0.7)
+	queue_free()
 
 
 func _reset_hp() -> void:
@@ -394,6 +424,8 @@ func _on_night_started(_day: int) -> void:
 
 func _on_died() -> void:
 	_knocked_out = true
+	ko_direction = _hit_dir if _hit_dir != Vector2.ZERO else Vector2.RIGHT.rotated(randf_range(-PI, PI))
+	ko_power = _hit_power
 	_windup = 0.0
 	_knockback = Vector2.ZERO
 	sprite.modulate = Color.WHITE
@@ -412,6 +444,13 @@ func _on_died() -> void:
 		Events.show_message.emit("Knocked out a blue minion! +%d coins" % reward)
 	else:
 		Events.show_message.emit("%s the %s got knocked out!" % [display_name, get_job_name()])
+	if summoned:
+		# Boss minions don't come back (the ragdoll already flew off with its looks).
+		remove_from_group("enemy")
+		remove_from_group("minion")
+		await get_tree().create_timer(2.0).timeout
+		queue_free()
+		return
 	await get_tree().create_timer(GameConfig.HELPER_RESPAWN_SEC).timeout
 	global_position = home_position
 	_reset_hp()
