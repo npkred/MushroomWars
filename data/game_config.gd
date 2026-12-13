@@ -535,6 +535,10 @@ const _V2_DEFENSES_SECTION := true
 
 # --- v0.7 [U1 UI] shop, build/town menus, HUD, pause/settings, title: add below ---
 const _U1_UI_SECTION := true
+## HUD: at most one "X is under attack!" alert per building every this many seconds.
+const U1_ATTACK_ALERT_SEC := 8.0
+## Build menu: seconds the BUILT! stamp shows before the menu closes by itself.
+const U1_BUILT_CLOSE_SEC := 0.55
 
 # --- v0.7 [F1 FUN] supply drops, loot goblin, target range, goals, medals: add below ---
 const _F1_FUN_SECTION := true
