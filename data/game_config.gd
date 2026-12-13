@@ -695,6 +695,61 @@ const BUILDING_FIRE_BELOW := 0.33
 
 # --- v0.7 [V2 DEFENSES] turrets, walls, mortars: add below ---
 const _V2_DEFENSES_SECTION := true
+## Defenses on DefenseSite* lots (data/buildings/{spore_turret,barricade,mortar,
+## tesla_shroom}.tres; costs + HP live there). They work only at night, shoot
+## `enemy` targets in range and stop while their lot is wrecked.
+## Per-level numbers (index 0 = Lv 1); read them with GameState.get_defense_stat().
+## Ranges are ground distances: y counts 1/DEFENSE_GROUND_SQUASH (the range ring
+## is an ellipse drawn that flat).
+const DEFENSE_GROUND_SQUASH := 0.6
+## The range ring fades in when you stand this close to a defense at night.
+const DEFENSE_RING_SHOW_DIST := 190.0
+const DEFENSE_STATS := {
+	&"spore_turret": {
+		&"range": [300.0, 335.0, 370.0],
+		&"damage": [5, 6, 7],
+		&"burst": [4, 5, 6],            # bullets per burst
+		&"shot_gap": [0.08, 0.07, 0.06],  # s between bullets of a burst
+		&"burst_pause": [1.15, 0.95, 0.8],  # s between bursts
+		&"turn_speed": [5.0, 6.5, 8.0],  # head turn rate, rad/s
+		&"spread_deg": [5.0, 4.0, 3.5],
+		&"bullet_speed": [1500.0, 1600.0, 1700.0],
+		&"knockback": [45.0, 50.0, 55.0],
+		# Lv 3 spore cannon: every Nth burst ends with an explosive shell.
+		&"cannon_every": [0, 0, 3],
+		&"cannon_damage": [0, 0, 24],
+		&"cannon_radius": [0.0, 0.0, 60.0],
+	},
+	&"mortar": {
+		&"range": [470.0, 530.0, 590.0],
+		&"min_range": [90.0, 90.0, 90.0],
+		&"damage": [28, 36, 46],
+		&"radius": [72.0, 82.0, 94.0],
+		&"reload": [3.4, 3.0, 2.6],
+		&"shells": [1, 1, 2],             # shells per volley (Lv 3: twin tubes)
+		&"flight_sec": [1.15, 1.1, 1.05],  # + up to 35% more for far targets
+		&"knockback": [520.0, 560.0, 600.0],
+		&"turn_speed": [3.0, 3.5, 4.0],
+	},
+	&"barricade": {
+		&"spike_damage": [4, 6, 8],       # to enemies touching the wall, every spike_tick s
+		&"spike_tick": [0.7, 0.65, 0.6],
+		&"spike_reach": [20.0, 22.0, 24.0],  # px around the footprint
+		&"thorns": [5, 8, 12],            # to the melee attacker when it is hit
+		&"thorns_reach": [70.0, 70.0, 70.0],
+	},
+	&"tesla_shroom": {
+		&"range": [240.0, 270.0, 300.0],
+		&"damage": [20, 26, 34],
+		&"chain": [2, 3, 4],              # extra targets the bolt jumps to
+		&"chain_range": [150.0, 160.0, 170.0],
+		&"chain_falloff": [0.8, 0.8, 0.85],  # damage kept per jump
+		&"reload": [1.9, 1.6, 1.3],
+		&"knockback": [120.0, 130.0, 140.0],
+	},
+}
+## Damage stats that perks/buffs can scale (Arcade stat &"defense_damage").
+const DEFENSE_DAMAGE_STATS: Array[StringName] = [&"damage", &"cannon_damage", &"spike_damage", &"thorns"]
 
 # --- v0.7 [U1 UI] shop, build/town menus, HUD, pause/settings, title: add below ---
 const _U1_UI_SECTION := true

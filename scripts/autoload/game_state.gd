@@ -636,6 +636,19 @@ func get_blue_villager_count() -> int:
 	return GameConfig.BLUE_VILLAGERS[clampi(get_blue_village_level() - 1, 0, GameConfig.BLUE_VILLAGERS.size() - 1)]
 
 # --- v0.7 [V2 DEFENSES] derived stats: add below ---
+## One number of a defense at a building level (GameConfig.DEFENSE_STATS; 0 if
+## unknown). Damage stats go through Arcade.modify(&"defense_damage") so perks
+## and buffs can boost every turret at once.
+func get_defense_stat(building_id: StringName, stat: StringName, level: int) -> float:
+	var table: Dictionary = GameConfig.DEFENSE_STATS.get(building_id, {})
+	if not table.has(stat):
+		return 0.0
+	var values = table[stat]
+	var value := float(values[clampi(level - 1, 0, values.size() - 1)]) if values is Array else float(values)
+	if stat in GameConfig.DEFENSE_DAMAGE_STATS and value > 0.0:
+		value = maxf(1.0, Arcade.modify(value, &"defense_damage"))
+	return value
+
 
 # --- v0.7 [F1 FUN] derived stats: add below ---
 

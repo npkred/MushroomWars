@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/building_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/defenses/spore_turret.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"spore_turret"
+display_name = "Spore Turret"
+description = "A red-capped machine gun that tracks raiders and sprays them at night. Lv 3 adds a spore cannon."
+coin_cost = 50
+wood_cost = 12
+job = 0
+max_count = 0
+texture = ExtResource("2_tex")
+footprint = Vector2(78, 30)
+category = &"defense"
+lot_kind = &"defense"
+unlock_village_level = 1
+max_level = 3
+level_coin_costs = Array[int]([90, 170])
+level_wood_costs = Array[int]([20, 35])
+max_hp = 160
+hp_per_level = 80
+housing = 0
+scene_path = "res://scenes/village/defenses/spore_turret.tscn"
