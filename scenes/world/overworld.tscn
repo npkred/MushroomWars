@@ -1,6 +1,6 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=31 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/overworld_ground.png" id="1_bg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/terrain_mask.png" id="1_mask"]
 [ext_resource type="PackedScene" path="res://scenes/farm/farm_plot/farm_plot.tscn" id="2_plot"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/shop/shop.tscn" id="3_shop"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/house/house.tscn" id="4_house"]
@@ -13,7 +13,6 @@
 [ext_resource type="PackedScene" path="res://scenes/interiors/shop_interior.tscn" id="11_shop_in"]
 [ext_resource type="PackedScene" path="res://scenes/interiors/red_house_interior.tscn" id="12_red_in"]
 [ext_resource type="PackedScene" path="res://scenes/interiors/blue_house_interior.tscn" id="13_blue_in"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/overworld_ground_west.png" id="14_bg_west"]
 [ext_resource type="PackedScene" path="res://scenes/world/tree/wood_tree.tscn" id="15_tree"]
 [ext_resource type="PackedScene" path="res://scenes/village/build_site/build_site.tscn" id="16_site"]
 [ext_resource type="PackedScene" path="res://scenes/village/blue_camp/blue_camp.tscn" id="17_camp"]
@@ -21,28 +20,39 @@
 [ext_resource type="Script" path="res://scenes/world/decor/grass_field.gd" id="21_grass"]
 [ext_resource type="PackedScene" path="res://scenes/world/lamp_post/lamp_post.tscn" id="22_lamp"]
 [ext_resource type="Script" path="res://scenes/world/decor/prop_scatter.gd" id="23_props"]
+[ext_resource type="Script" path="res://scenes/world/atmosphere/terrain.gd" id="24_terrain"]
+[ext_resource type="Shader" path="res://assets/shaders/terrain.gdshader" id="25_terrain_shader"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/grass.png" id="26_grass"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/dirt.png" id="27_dirt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/cobble.png" id="28_cobble"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/soil.png" id="29_soil"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/cloud_noise.png" id="30_noise"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_terrain"]
+shader = ExtResource("25_terrain_shader")
+shader_parameter/grass_tex = ExtResource("26_grass")
+shader_parameter/dirt_tex = ExtResource("27_dirt")
+shader_parameter/cobble_tex = ExtResource("28_cobble")
+shader_parameter/soil_tex = ExtResource("29_soil")
+shader_parameter/noise_tex = ExtResource("30_noise")
 
 [node name="Overworld" type="Node2D"]
 
-[node name="Background" type="Sprite2D" parent="."]
+[node name="Terrain" type="Sprite2D" parent="."]
 z_index = -100
-texture = ExtResource("1_bg")
+material = SubResource("ShaderMaterial_terrain")
+position = Vector2(-1440, 320)
+scale = Vector2(2, 2)
+texture = ExtResource("1_mask")
 centered = false
+script = ExtResource("24_terrain")
 
-[node name="BackgroundWest" type="Sprite2D" parent="."]
-z_index = -100
-position = Vector2(-1440, 0)
-texture = ExtResource("14_bg_west")
-centered = false
-
-[node name="Atmosphere" type="Node2D" parent="." node_paths=PackedStringArray("ground_sprites")]
+[node name="Atmosphere" type="Node2D" parent="."]
 script = ExtResource("20_atmo")
-ground_sprites = [NodePath("../Background"), NodePath("../BackgroundWest")]
 
-[node name="GrassField" type="MeshInstance2D" parent="." node_paths=PackedStringArray("ground_sprites")]
+[node name="GrassField" type="MeshInstance2D" parent="."]
 z_index = -50
 script = ExtResource("21_grass")
-ground_sprites = [NodePath("../Background"), NodePath("../BackgroundWest")]
 
 [node name="Ground" type="Node2D" parent="."]
 z_index = -10

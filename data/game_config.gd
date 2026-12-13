@@ -231,6 +231,20 @@ const _A3_FARM_SECTION := true
 
 # --- v0.6 [A4 WORLD] terrain, sky, light: add below ---
 const _A4_WORLD_SECTION := true
+## World tint (Main/NightTint, see WorldMood.tint()): a warm sunny day, a
+## golden glow mixed in halfway through dusk and dawn, a moonlit blue night
+## and a red blood moon. Replaces DAY/NIGHT/DUSK/BLOOD_MOON_TINT above.
+const GRADE_DAY_TINT := Color(1.0, 0.985, 0.95)
+const GRADE_DUSK_TINT := Color(1.0, 0.76, 0.56)
+const GRADE_NIGHT_TINT := Color(0.29, 0.34, 0.6)
+const GRADE_BLOOD_TINT := Color(0.56, 0.22, 0.25)
+## Colour grading + glow (WorldEnvironment made by ScreenFx), per mood:
+## Vector4(saturation, contrast, glow_intensity, glow_threshold).
+const GRADE_DAY := Vector4(1.12, 1.05, 0.35, 0.9)
+const GRADE_DUSK := Vector4(1.2, 1.07, 0.7, 0.72)
+const GRADE_NIGHT := Vector4(0.86, 1.08, 0.9, 0.5)
+const GRADE_BLOOD := Vector4(1.15, 1.12, 0.9, 0.5)
+const GRADE_INDOORS := Vector4(1.06, 1.04, 0.35, 0.85)
 
 # --- v0.6 [B4 AUDIO] add below ---
 const _B4_AUDIO_SECTION := true

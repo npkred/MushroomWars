@@ -34,18 +34,15 @@ func _exit_tree() -> void:
 	TimeManager.stop()
 
 
-## Day is bright, night is blue (red under a blood moon), with a warm
-## orange glow halfway through dusk and dawn. Rooms are always lit (INTERIOR_TINT).
+## A warm sunny day, a golden glow halfway through dusk and dawn, a moonlit
+## blue night, red under the blood moon (WorldMood.tint(), colours in
+## GameConfig GRADE_*_TINT). Rooms are always lit (INTERIOR_TINT).
+## ScreenFx adds the colour grading and glow on top.
 func _compute_tint() -> Color:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player and player.current_interior:
 		return GameConfig.INTERIOR_TINT
-	var dark := TimeManager.get_darkness()
-	var night_tint := GameConfig.NIGHT_TINT
-	if GameState.is_blood_moon_night(GameState.day_number):
-		night_tint = GameConfig.BLOOD_MOON_TINT
-	var tint := GameConfig.DAY_TINT.lerp(night_tint, dark)
-	return tint * GameConfig.DAY_TINT.lerp(GameConfig.DUSK_TINT, sin(dark * PI))
+	return WorldMood.tint()
 
 
 func _on_travel_requested(destination: Vector2, interior: Node) -> void:
