@@ -306,7 +306,7 @@ func _ko_by_defense(enemy: Node) -> bool:
 	if is_instance_valid(enemy):
 		var who: Variant = enemy.get("last_attacker")
 		if typeof(who) == TYPE_OBJECT and is_instance_valid(who) and who is Node:
-			return (who as Node).is_in_group("red_defense") or (who as Node).is_in_group("red_helper")
+			return who is DefenseBase or (who as Node).is_in_group("red_defense") or (who as Node).is_in_group("red_helper")
 	var now := Time.get_ticks_msec()
 	return now - _last_defense_shot_msec <= DEFENSE_KO_WINDOW_MSEC and now - _last_player_attack_msec > DEFENSE_KO_WINDOW_MSEC
 
@@ -314,8 +314,7 @@ func _ko_by_defense(enemy: Node) -> bool:
 func _on_gun_fired(_weapon_id: StringName, from: Vector2, team: int) -> void:
 	if team != GameConfig.Team.RED:
 		return
-	var player := get_tree().get_first_node_in_group("player") as Node2D
-	if player and player.global_position.distance_to(from) < 8.0:
+	if Combat.is_player_shot(get_tree(), from):
 		_last_player_attack_msec = Time.get_ticks_msec()
 	else:
 		_last_defense_shot_msec = Time.get_ticks_msec()

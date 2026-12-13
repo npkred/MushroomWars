@@ -77,6 +77,7 @@ func _explode() -> void:
 	_exploded = true
 	var at := global_position
 	var world := get_parent()
+	GunWorldFx.own_blast(at)  # BOMB_BLAST below is the look
 	Events.explosion.emit(at, radius, GameConfig.Team.RED)
 	var who: Node = attacker if is_instance_valid(attacker) else null
 	Combat.blast(at, radius, damage, GameConfig.BOMBER_BLAST_KNOCKBACK, who)

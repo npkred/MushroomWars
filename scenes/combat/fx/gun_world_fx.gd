@@ -45,9 +45,27 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	GunFx.clear_caches()
+	_own_blasts.clear()
+
+
+## Spots of explosions whose sender draws its own blast (bombers, dropped bombs:
+## bomb_blast.gd). Their Events.explosion still shakes and sounds, but isn't
+## drawn twice.
+static var _own_blasts: Array[Vector2] = []
+
+
+## Call right before Events.explosion.emit(at, ...) if you draw the blast yourself.
+static func own_blast(at: Vector2) -> void:
+	if _own_blasts.size() > 16:  # nobody listening (no GunWorldFx yet)
+		_own_blasts.clear()
+	_own_blasts.append(at)
 
 
 func _on_explosion(world_position: Vector2, radius: float, _team: int) -> void:
+	var own := _own_blasts.find(world_position)
+	if own >= 0:
+		_own_blasts.remove_at(own)
+		return
 	GunFx.explosion(get_parent(), world_position, radius)
 
 

@@ -211,6 +211,11 @@ func _refresh() -> void:
 	var level := GameState.village_level
 	var maxed := GameState.is_village_maxed()
 	stage.level = level
+	# The Town Hall as it looks now (tools/render_village.py: house_red_lv<N>.png).
+	var art: Texture2D = null
+	if level > 1:
+		art = BuildingArt.load_tex(BuildingArt.variant(TOWN_HALL_ART.resource_path, "_lv%d" % level))
+	stage.art = art if art else TOWN_HALL_ART
 	var house := _red_house()
 	var max_hp := GameState.get_red_house_max_hp()
 	var hp := max_hp
@@ -283,7 +288,16 @@ func _refresh_unlocks(next: int) -> void:
 		_later_title.visible = false
 		for child in _later_box.get_children():
 			child.queue_free()
+		# A trophy wall: every gun and building the village earned on the way up.
+		_unlock_grid.columns = 3
+		for lv in range(2, GameConfig.VILLAGE_MAX_LEVEL + 1):
+			for u in get_unlocks(lv):
+				if u.kind in ["NEW GUN", "WEAPON", "BUILDING"]:
+					var tile := _trophy_tile(u)
+					_unlock_grid.add_child(tile)
+					unlock_tiles.append(tile)
 		return
+	_unlock_grid.columns = 1
 	_unlock_title.text = "LV %d UNLOCKS" % next
 	for u in get_unlocks(next):
 		var tile := _unlock_tile(u)
@@ -313,6 +327,33 @@ func _refresh_unlocks(next: int) -> void:
 			row.add_child(icon)
 		_later_box.add_child(row)
 	_later_title.visible = _later_box.get_child_count() > 0
+
+
+## Small square tile of the max-level trophy wall: art + name.
+func _trophy_tile(u: Dictionary) -> Control:
+	var p := PanelContainer.new()
+	var sb := UiKit.box(Color(0.3, 0.22, 0.14, 0.9), 14, UiKit.INK, 3)
+	sb.content_margin_left = 6
+	sb.content_margin_right = 6
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 4
+	p.add_theme_stylebox_override("panel", sb)
+	p.custom_minimum_size = Vector2(158, 122)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	p.add_child(v)
+	var icon := TextureRect.new()
+	icon.texture = u.icon
+	icon.custom_minimum_size = Vector2(140, 78)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	v.add_child(icon)
+	var name_label := MetaStyle.label(u.name, 18, Color.WHITE, true, 5)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.clip_text = true
+	name_label.custom_minimum_size = Vector2(146, 0)
+	v.add_child(name_label)
+	return p
 
 
 func _unlock_tile(u: Dictionary) -> Control:

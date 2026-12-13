@@ -407,8 +407,7 @@ func _update_board() -> void:
 func _on_gun_fired(_weapon_id: StringName, from: Vector2, team: int) -> void:
 	if state != State.PLAYING or team != GameConfig.Team.RED:
 		return
-	var player := get_tree().get_first_node_in_group("player") as Node2D
-	if player and player.global_position.distance_to(from) < 8.0:
+	if Combat.is_player_shot(get_tree(), from):
 		shots += 1
 
 

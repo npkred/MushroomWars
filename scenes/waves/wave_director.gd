@@ -167,9 +167,7 @@ func _on_night_started(day: int) -> void:
 func start_night(p_night: int) -> void:
 	_clear_queue()
 	night = p_night
-	var level = GameState.get(&"blue_village_level")
-	if level is int:
-		_blue_level = maxi(_blue_level, level)
+	_blue_level = maxi(1, GameState.get_blue_village_level())
 	plan = make_plan(night, _blue_level)
 	current_wave = 0
 	_left.clear()

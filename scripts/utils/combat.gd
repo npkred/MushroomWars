@@ -48,6 +48,18 @@ static func is_player(node: Node) -> bool:
 	return node != null and is_instance_valid(node) and node.is_in_group("player")
 
 
+## True if an Events.gun_fired at `from` is the player's shot: the player emits it
+## at the gun's muzzle (get_muzzle_position()), right before the listeners run.
+## (The feet also count, for tests and scripts that fire from there.)
+static func is_player_shot(tree: SceneTree, from: Vector2) -> bool:
+	var player := tree.get_first_node_in_group("player") as Node2D if tree else null
+	if player == null:
+		return false
+	if player.global_position.distance_to(from) < 8.0:
+		return true
+	return player.has_method("get_muzzle_position") and (player.call("get_muzzle_position") as Vector2).distance_to(from) < 8.0
+
+
 ## True if `body` is something the player's side may hurt (ignores day/night).
 static func can_hit(body: Node, attacker: Node) -> bool:
 	body = target_of(body)

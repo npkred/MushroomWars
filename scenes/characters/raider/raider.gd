@@ -109,6 +109,10 @@ var _hit_power: float = 0.0
 var _knocked_out: bool = false
 var _gone_sent: bool = false
 var _last_attacker: Node = null
+## Who hit this raider last (Medals asks it for the "defense_kos" credit).
+var last_attacker: Node:
+	get:
+		return _last_attacker if is_instance_valid(_last_attacker) else null
 var _flee_left: float = 0.0
 var _fuse_t: float = 0.0
 var _shield_hits_left: int = 0
@@ -427,6 +431,7 @@ func _explode() -> void:
 	feet.set_deferred("disabled", true)
 	remove_from_group("enemy")
 	remove_from_group("raider")
+	GunWorldFx.own_blast(at)  # BOMB_BLAST below is the look
 	Events.explosion.emit(at, radius, GameConfig.Team.BLUE)
 	blast_red_side(get_tree(), at, radius, damage, self)
 	var fx := BOMB_BLAST.new()

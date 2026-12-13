@@ -152,7 +152,12 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# Name + damage.
 	var x := well.end.x + 14.0
-	var name_w := size.x - x - (128.0 if is_gun() else 100.0)
+	# Guns: keep clear of the big ammo count (sized for a full magazine, so the
+	# name doesn't change size while you shoot).
+	var name_w := size.x - x - 100.0
+	if is_gun():
+		var full_w := UiKit.TITLE_FONT.get_string_size(str(get_ammo(weapon.id).y), HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
+		name_w = card.end.x - 16.0 - 56.0 - full_w - 14.0 - x
 	var fs := UiKit.fit_size(UiKit.TITLE_FONT, weapon.display_name, 30, name_w, 18)
 	UiKit.text(self, UiKit.TITLE_FONT, Vector2(x, card.position.y + 44), weapon.display_name, fs, Color.WHITE, 8)
 	var dmg := GameState.get_weapon_damage(weapon)

@@ -211,8 +211,7 @@ func _on_player_hit_landed(target: Node, damage: int, crit: bool) -> void:
 func _on_gun_fired(_weapon_id: StringName, from: Vector2, team: int) -> void:
 	if paused or team != GameConfig.Team.RED:
 		return
-	var player := get_tree().get_first_node_in_group("player") as Node2D
-	if player and player.global_position.distance_to(from) < 8.0:
+	if Combat.is_player_shot(get_tree(), from):
 		_last_gun_shot_msec = Time.get_ticks_msec()
 
 

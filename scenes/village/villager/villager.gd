@@ -214,6 +214,9 @@ func _make_bubble() -> void:
 	_bubble_label.add_theme_font_override(&"font", BUBBLE_FONT)
 	_bubble_label.add_theme_font_size_override(&"font_size", BUBBLE_FONT_SIZE)
 	_bubble_label.add_theme_color_override(&"font_color", Color(0.12, 0.08, 0.06))
+	# The game theme gives every Label a thick dark outline + shadow: not on paper.
+	_bubble_label.add_theme_constant_override(&"outline_size", 0)
+	_bubble_label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0))
 	_bubble_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bubble_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bubble.add_child(_bubble_label)
@@ -244,6 +247,12 @@ func say(text: String, seconds: float = -1.0) -> void:
 		_bubble_label.custom_minimum_size.x = BUBBLE_MAX_WIDTH
 	_bubble_label.reset_size()
 	var size := _bubble_label.get_combined_minimum_size()
+	if width > BUBBLE_MAX_WIDTH:
+		# A wrapping Label reports a one-line minimum height until it is laid out:
+		# measure the wrapped text, or the label grows down over the bubble's tail.
+		var text_h := BUBBLE_FONT.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER,
+			BUBBLE_MAX_WIDTH - 28.0, BUBBLE_FONT_SIZE).y
+		size.y = maxf(size.y, text_h + 14.0)
 	_bubble_label.size = size
 	_bubble_label.position = Vector2(-size.x * 0.5, -size.y - 1.0)
 	_bubble.position = Vector2(0, -150.0 * _size * 0.5 - 14.0)

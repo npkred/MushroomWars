@@ -24,7 +24,12 @@ func run(runner) -> void:
 	neighbor.global_position = SPOT + Vector2(0, 200)
 	player.aim_assist = false
 
-	ev.gun_fired.connect(func(_id: StringName, _pos: Vector2, _team: int) -> void: _count(&"fired"))
+	ev.gun_fired.connect(func(_id: StringName, pos: Vector2, _team: int) -> void:
+		_count(&"fired")
+		# (stays connected after this section: the player may be gone by then)
+		if is_instance_valid(player) and Combat.is_player_shot(t.root.get_tree(), pos) \
+				and pos.distance_to(player.global_position) > 8.0:
+			_count(&"player_shot_at_muzzle"))
 	ev.reload_started.connect(func(_id: StringName, _sec: float) -> void: _count(&"reload_started"))
 	ev.reload_finished.connect(func(_id: StringName) -> void: _count(&"reload_finished"))
 	ev.ammo_changed.connect(func(_id: StringName, _in: int, _size: int, _r: bool) -> void: _count(&"ammo"))
@@ -63,6 +68,7 @@ func run(runner) -> void:
 	for i in 3:
 		await _fire()
 	t.check(counts.get(&"fired", 0) == 3, "three trigger pulls = three shots")
+	t.check(counts.get(&"player_shot_at_muzzle", 0) == 3, "listeners know the player's shots (gun_fired at the muzzle)")
 	t.check(player.get_ammo(&"pistol") == pistol_mag - 3, "each shot uses a round")
 	player.select_slot(3)
 	await t.wait_frames(2)

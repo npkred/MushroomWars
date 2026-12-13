@@ -47,7 +47,7 @@ const PLAYER_SPEED := 240.0
 const PLAYER_RESPAWN_SEC := 3.0
 
 # --- Houses ---------------------------------------------------------------------
-const HOUSE_BASE_HP := 200
+const HOUSE_BASE_HP := 300  # v0.7: was 200 (raiders join the neighbor at night)
 ## Fraction of max HP your house repairs every dawn.
 const HOUSE_DAWN_REPAIR_FRACTION := 0.25
 const BLUE_HOUSE_BASE_HP := 150
