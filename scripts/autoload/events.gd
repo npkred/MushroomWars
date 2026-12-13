@@ -196,5 +196,7 @@ signal input_device_changed(player: int, is_pad: bool)
 # --- v0.9 [ONB] signals: add below ---
 
 # --- v0.9 [PAD] signals: add below ---
+## Key bindings or controller options changed (settings): redraw button prompts.
+signal controls_changed
 
 # --- v0.9 [SHIP] signals: add below ---

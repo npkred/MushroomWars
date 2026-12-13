@@ -6,6 +6,9 @@ extends CanvasLayer
 ## pauses the game (and only unpauses what it paused), Esc closes, emits
 ## Events.menu_visibility_changed(true/false) and the ui_open/ui_close cues.
 ## Subclasses build their content in _build_content(body) and refresh in _refresh().
+## v0.9 PAD: the panel is centred on any screen shape (16:10 Steam Deck = a taller
+## canvas), B closes (ui_cancel), LB / RB / Q / E reach _tab_step(), footers use
+## prompt_bar() (button glyphs that follow the device), focus is released on close.
 
 signal closed
 
@@ -58,6 +61,7 @@ func open_menu() -> void:
 		get_tree().paused = true
 		_paused_by_me = true
 	visible = true
+	_center_panel()
 	fx.clear()
 	_sync_wallet(false)
 	_refresh()
@@ -78,6 +82,9 @@ func open_menu() -> void:
 func close() -> void:
 	if not visible:
 		return
+	var focused := get_viewport().gui_get_focus_owner() if get_viewport() else null
+	if focused and root.is_ancestor_of(focused):
+		focused.release_focus()
 	visible = false
 	if _paused_by_me:
 		get_tree().paused = false
@@ -93,6 +100,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		close()
+		get_viewport().set_input_as_handled()
+		return
+	var step := 0
+	if event.is_action_pressed(&"ui_tab_prev") and not event.is_echo():
+		step = -1
+	elif event.is_action_pressed(&"ui_tab_next") and not event.is_echo():
+		step = 1
+	if step != 0 and _tab_step(step):
 		get_viewport().set_input_as_handled()
 		return
 	_menu_input(event)
@@ -116,6 +131,11 @@ func _refresh() -> void:
 
 func _menu_input(_event: InputEvent) -> void:
 	pass
+
+
+## LB / RB (Q / E): switch tabs. Return true if the menu used it.
+func _tab_step(_step: int) -> bool:
+	return false
 
 
 ## Called after opening: give the keyboard something to focus.
@@ -193,6 +213,15 @@ func _build_frame() -> void:
 	fx = UiFx.new()
 	fx.name = "Fx"
 	root.add_child(fx)
+	root.resized.connect(_center_panel)
+
+
+## Keeps the panel in the middle of the canvas (taller on 16:10, wider on 21:9).
+func _center_panel() -> void:
+	if panel == null or root == null:
+		return
+	var area := root.size if root.size.x > 0.0 else panel_rect.end + panel_rect.position
+	panel.position = ((area - panel_rect.size) / 2.0).floor().max(Vector2.ZERO)
 
 
 func _make_chip(icon: Texture2D, gain: Color) -> ResourceChip:
@@ -229,6 +258,14 @@ func wallet_point(kind: StringName = &"coins") -> Vector2:
 	var chip: Control = {&"coins": coins_chip, &"wood": wood_chip, &"flowers": flowers_chip}.get(kind, coins_chip)
 	var r := chip.get_global_rect()
 	return r.position + Vector2(34, r.size.y / 2.0)
+
+
+## v0.9 PAD: footer button hints with glyphs, e.g. [[&"ui_accept", "buy"], [&"ui_cancel", "close"]]
+## (see PromptBar). Follows the device the player uses.
+static func prompt_bar(items: Array) -> PromptBar:
+	var bar := PromptBar.make(items, 40.0, 24)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return bar
 
 
 ## A small hint line of keycap-ish text for the footer.

@@ -23,3 +23,6 @@ Thumbs.db
 
 # Claude Code agent worktrees (local only)
 .claude/worktrees/
+
+# GodotSteam (installed per machine, never committed: docs/STEAM.md)
+/addons/godotsteam/

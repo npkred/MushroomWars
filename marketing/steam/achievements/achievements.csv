@@ -1,0 +1,58 @@
+api_name,display_name,description,hidden,tier,icon,icon_locked
+first_harvest,Green Thumb,Harvest your first flower.,0,bronze,icons/first_harvest.png,icons/first_harvest_locked.png
+flowers_100,Flower Power,Harvest 100 flowers.,0,silver,icons/flowers_100.png,icons/flowers_100_locked.png
+flowers_1000,Petal to the Metal,"Harvest 1,000 flowers.",0,gold,icons/flowers_1000.png,icons/flowers_1000_locked.png
+golden_10,Midas Shroom,Harvest 10 golden flowers.,0,silver,icons/golden_10.png,icons/golden_10_locked.png
+wood_100,Lumbershroom,Chop 100 wood.,0,bronze,icons/wood_100.png,icons/wood_100_locked.png
+coins_1000,Scrooge McShroom,"Hold 1,000 coins at once.",0,silver,icons/coins_1000.png,icons/coins_1000_locked.png
+sweep,Overachiever,Finish every daily goal in one day.,0,bronze,icons/sweep.png,icons/sweep_locked.png
+first_ko,BONK!,Knock out an enemy.,0,bronze,icons/first_ko.png,icons/first_ko_locked.png
+kos_25,Bruiser,Knock out 25 enemies.,0,silver,icons/kos_25.png,icons/kos_25_locked.png
+kos_100,Shroom Destroyer,Knock out 100 enemies.,0,gold,icons/kos_100.png,icons/kos_100_locked.png
+combo_10,Combo Starter,Land a 10-hit combo.,0,bronze,icons/combo_10.png,icons/combo_10_locked.png
+combo_25,Combo Breaker,Land a 25-hit combo.,0,silver,icons/combo_25.png,icons/combo_25_locked.png
+combo_50,C-C-C-COMBO!,Land a 50-hit combo.,0,gold,icons/combo_50.png,icons/combo_50_locked.png
+dodge_25,Can't Touch This,Dodge 25 attacks with a roll.,0,silver,icons/dodge_25.png,icons/dodge_25_locked.png
+raid,Home Wrecker,Flatten the neighbor's house.,0,silver,icons/raid.png,icons/raid_locked.png
+boss,MEGA BRUISED,Defeat MEGA BLUE under a blood moon.,0,gold,icons/boss.png,icons/boss_locked.png
+flawless,Flawless Night,Not a scratch on you or your house all night.,0,gold,icons/flawless.png,icons/flawless_locked.png
+all_weapons,Armed to the Caps,Own every weapon in one game.,0,silver,icons/all_weapons.png,icons/all_weapons_locked.png
+night_3,Night Owl,Survive 3 nights in one game.,0,bronze,icons/night_3.png,icons/night_3_locked.png
+night_5,Insomniac,Survive 5 nights in one game.,0,silver,icons/night_5.png,icons/night_5_locked.png
+night_10,Unflattenable,Survive 10 nights in one game.,0,gold,icons/night_10.png,icons/night_10_locked.png
+night_20,Eternal Spore,Survive 20 nights in one game.,0,platinum,icons/night_20.png,icons/night_20_locked.png
+blood_moon,Once in a Blood Moon,Survive a blood moon night.,0,silver,icons/blood_moon.png,icons/blood_moon_locked.png
+level_5,Getting Spore-ious,Reach level 5.,0,bronze,icons/level_5.png,icons/level_5_locked.png
+level_10,Spore Lord,Reach level 10.,0,silver,icons/level_10.png,icons/level_10_locked.png
+level_20,Mycelium Master,Reach level 20.,0,gold,icons/level_20.png,icons/level_20_locked.png
+perks_5,Perk Hoarder,Hold 5 perks in one game.,0,silver,icons/perks_5.png,icons/perks_5_locked.png
+score_10k,High Roller,"Score 10,000 points in one game.",0,gold,icons/score_10k.png,icons/score_10k_locked.png
+score_50k,Arcade Legend,"Score 50,000 points in one game.",0,platinum,icons/score_50k.png,icons/score_50k_locked.png
+helpers_3,Middle Management,Have 3 helpers working for you.,0,bronze,icons/helpers_3.png,icons/helpers_3_locked.png
+build_all,Town Planner,Build every kind of village building.,0,gold,icons/build_all.png,icons/build_all_locked.png
+first_gun,Lock and Load,Get your first gun.,0,bronze,icons/first_gun.png,icons/first_gun_locked.png
+all_guns,Walking Armory,Own every gun in one game.,0,gold,icons/all_guns.png,icons/all_guns_locked.png
+gun_kos_100,Trigger Happy,Knock out 100 enemies with guns.,0,silver,icons/gun_kos_100.png,icons/gun_kos_100_locked.png
+defense_kos_25,Set It and Forget It,Your turrets and armed villagers knock out 25 enemies.,0,silver,icons/defense_kos_25.png,icons/defense_kos_25_locked.png
+all_waves,Wave Breaker,Clear every raid wave of a night.,0,silver,icons/all_waves.png,icons/all_waves_locked.png
+waves_25,Breakwater,Clear 25 raid waves.,0,gold,icons/waves_25.png,icons/waves_25_locked.png
+village_3,Mushroom Town,Raise your Town Hall to level 3.,0,silver,icons/village_3.png,icons/village_3_locked.png
+village_5,Shroom Metropolis,Raise your Town Hall to level 5.,0,gold,icons/village_5.png,icons/village_5_locked.png
+upgrades_10,Fixer Upper,Upgrade village buildings 10 times.,0,bronze,icons/upgrades_10.png,icons/upgrades_10_locked.png
+goblin_1,Goblin Hunter,Catch a loot goblin.,0,bronze,icons/goblin_1.png,icons/goblin_1_locked.png
+goblin_10,Goblin Mode,Catch 10 loot goblins.,0,gold,icons/goblin_10.png,icons/goblin_10_locked.png
+crates_10,Care Package,Open 10 supply crates.,0,bronze,icons/crates_10.png,icons/crates_10_locked.png
+crates_50,Crate Expectations,Open 50 supply crates.,0,silver,icons/crates_50.png,icons/crates_50_locked.png
+range_300,Sharpshooter,Score 300 in one Target Range round.,0,silver,icons/range_300.png,icons/range_300_locked.png
+range_600,Deadeye,Score 600 in one Target Range round.,0,gold,icons/range_600.png,icons/range_600_locked.png
+trolled,Problem?,Everybody falls down sometimes.,1,bronze,icons/trolled.png,icons/trolled_locked.png
+u_mad,U Mad?,Fall down. A lot.,1,silver,icons/u_mad.png,icons/u_mad_locked.png
+rage_quit,Rage Quit,Sometimes the best move is leaving.,1,bronze,icons/rage_quit.png,icons/rage_quit_locked.png
+logo_masher,Button Masher,Some letters like being poked.,1,bronze,icons/logo_masher.png,icons/logo_masher_locked.png
+any_percent,Speedrun Any%,Losing fast is still fast.,1,bronze,icons/any_percent.png,icons/any_percent_locked.png
+thief,Five-Finger Discount,His flowers look tasty at night.,1,silver,icons/thief.png,icons/thief_locked.png
+pacifist,Conscientious Objector,Violence is optional. Sometimes.,1,bronze,icons/pacifist.png,icons/pacifist_locked.png
+window_shopper,Just Looking,Browse. Browse a lot.,1,bronze,icons/window_shopper.png,icons/window_shopper_locked.png
+goblin_escapes,LOL BYE,Some thieves are just too fast.,1,bronze,icons/goblin_escapes.png,icons/goblin_escapes_locked.png
+friendly_fire,Not That One!,Read the targets before you shoot.,1,bronze,icons/friendly_fire.png,icons/friendly_fire_locked.png
+completionist,Fungus Maximus,Unlock every other medal.,0,platinum,icons/completionist.png,icons/completionist_locked.png

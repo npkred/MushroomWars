@@ -204,13 +204,17 @@ func _build_content(b: VBoxContainer) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	rv.add_child(scroll)
 	_buildings_box = VBoxContainer.new()
 	_buildings_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_buildings_box.add_theme_constant_override("separation", 8)
 	scroll.add_child(_buildings_box)
 
-	b.add_child(GameMenu.hint_label("[Enter] upgrade the Town Hall     Click a building to upgrade it     [T] / [Esc] close"))
+	var prompts := GameMenu.prompt_bar([[&"ui_nav", "pick"], [&"ui_accept", "upgrade / open a building"],
+		[[&"open_town", &"ui_cancel"], "close"]])
+	prompts.name = "Prompts"
+	b.add_child(prompts)
 
 
 ## DAY JOBS: one row per job (tool icon, name, - count +) and the free villagers.
@@ -509,7 +513,7 @@ func _refresh_buildings() -> void:
 	var ids: Array = GameState.village.keys()
 	ids.sort()
 	if ids.is_empty():
-		var l := MetaStyle.label("No buildings yet.\nPress E on an empty lot to build one!", 24, Color(UiKit.CREAM, 0.7), false, 5)
+		var l := MetaStyle.label(Controls.fill_prompt("No buildings yet.\nPress E on an empty lot to build one!"), 24, Color(UiKit.CREAM, 0.7), false, 5)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_buildings_box.add_child(l)

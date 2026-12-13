@@ -43,6 +43,12 @@ var _up_level_label: Label
 var _closing: bool = false
 
 
+## v0.9 PAD: "(press T)" follows the device (Controls.fill_prompt()).
+const NUDGE_TEXT := "Grow your Town Hall (press T) to unlock more buildings."
+
+var _nudge: Label
+
+
 func _init() -> void:
 	title_text = "BUILD"
 	title_color = Color(0.55, 0.9, 0.4)
@@ -147,6 +153,7 @@ func _build_content(b: VBoxContainer) -> void:
 	_build_view.add_child(stage_panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	stage_panel.add_child(scroll)
 	var pad := MarginContainer.new()
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -177,10 +184,14 @@ func _build_content(b: VBoxContainer) -> void:
 	_empty_label = MetaStyle.label("Nothing can be built on this lot yet.", 46, UiKit.CREAM, true, 10)
 	_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_empty_box.add_child(_empty_label)
-	var nudge := MetaStyle.label("Grow your Town Hall (press T) to unlock more buildings.", 28, Color(UiKit.CREAM, 0.75), false, 6)
+	var nudge := MetaStyle.label(NUDGE_TEXT, 28, Color(UiKit.CREAM, 0.75), false, 6)
+	nudge.name = "Nudge"
 	nudge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_empty_box.add_child(nudge)
-	_build_view.add_child(GameMenu.hint_label("[Arrows] pick     [Enter] build     [Esc] close"))
+	_nudge = nudge
+	var prompts := GameMenu.prompt_bar([[&"ui_nav", "pick"], [&"ui_accept", "build"], [&"ui_cancel", "close"]])
+	prompts.name = "Prompts"
+	_build_view.add_child(prompts)
 
 	_build_upgrade_view(b)
 
@@ -255,7 +266,10 @@ func _build_upgrade_view(b: VBoxContainer) -> void:
 	upgrade_button.breathe = true
 	upgrade_button.pressed.connect(_on_upgrade_pressed)
 	right.add_child(upgrade_button)
-	right.add_child(GameMenu.hint_label("[Enter] upgrade     [Esc] close     Wrecked buildings are repaired for free at dawn."))
+	var prompts := GameMenu.prompt_bar([["", "Wrecked buildings are repaired for free at dawn."],
+		[&"ui_accept", "upgrade"], [&"ui_cancel", "close"]])
+	prompts.name = "Prompts"
+	right.add_child(prompts)
 
 
 func _process(delta: float) -> void:
@@ -280,6 +294,8 @@ func _focus_default() -> void:
 func _refresh() -> void:
 	if _sections == null:
 		return
+	if _nudge:
+		_nudge.text = Controls.fill_prompt(NUDGE_TEXT)
 	if mode == &"build":
 		_refresh_build()
 	else:
