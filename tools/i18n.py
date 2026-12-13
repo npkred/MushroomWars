@@ -13,6 +13,7 @@ into the TranslationServer.
     python3 tools/i18n.py merge de part.json # add translations from a JSON object {en: de}
     python3 tools/i18n.py prune              # drop translations whose English is gone
     python3 tools/i18n.py check              # placeholders (%s %d %.1f {x}) match in every file
+    python3 tools/i18n.py wrap [--apply]     # wrap "..%d.." % x templates in tr() (dry run by default)
 
 Heuristics (extract): .tscn text/tooltip/placeholder/title properties, .tres
 display_name/description, and string literals in .gd files under scenes/, scripts/ and
@@ -61,6 +62,9 @@ def looks_like_text(s):
         return False
     if re.fullmatch(r"#?[0-9a-fA-F]{3,8}", s):
         return False
+    bare = FORMAT_SPEC.sub("", s)
+    if re.fullmatch(r"[a-z0-9_]+", bare) or re.fullmatch(r"[A-Za-z]+_[A-Za-z0-9_]*", bare):
+        return False                                        # ids with a number: tree_%s
     if re.fullmatch(r"[a-z0-9_]+", s):                      # identifiers, actions, groups
         return False
     if re.fullmatch(r"[a-z][A-Za-z0-9_]*", s):              # camelCase / method names
@@ -107,6 +111,49 @@ def scan():
                 for m in re.finditer(r'^(display_name|description) = "((?:[^"\\]|\\.)*)"', text, re.M):
                     add(m.group(2), rel)
     return found
+
+
+WRAP = re.compile(r'(?<![\w&^"])("(?:[^"\\\n]|\\.)*%[-+ 0#]*\d*(?:\.\d+)?[sdif](?:[^"\\\n]|\\.)*")(\s*%\s)')
+
+
+def wrap(apply):
+    """tr("template") % args for player-facing templates; TranslationServer in static funcs."""
+    changed = 0
+    for d in SCAN_DIRS:
+        for path in sorted((ROOT / d).rglob("*.gd")):
+            lines = path.read_text(encoding="utf-8").split("\n")
+            is_static = False
+            dirty = False
+            for i, line in enumerate(lines):
+                m_func = re.match(r"^(static\s+)?func\s", line)
+                if m_func:
+                    is_static = bool(m_func.group(1))
+                elif re.match(r"^\S", line):
+                    is_static = False
+                stripped = line.strip()
+                if stripped.startswith("#") or line.rstrip().endswith("# i18n-skip") or SKIP_LINE.search(line):
+                    continue
+
+                def repl(m):
+                    literal = m.group(1)
+                    if not looks_like_text(unescape(literal[1:-1])):
+                        return m.group(0)
+                    before = line[:m.start()]
+                    if before.endswith("tr(") or before.endswith("translate("):
+                        return m.group(0)
+                    if is_static:
+                        return f"String(TranslationServer.translate({literal})){m.group(2)}"
+                    return f"tr({literal}){m.group(2)}"
+
+                new = WRAP.sub(repl, line)
+                if new != line:
+                    changed += 1
+                    print(f"{path.relative_to(ROOT)}:{i + 1}: {new.strip()[:150]}")
+                    lines[i] = new
+                    dirty = True
+            if dirty and apply:
+                path.write_text("\n".join(lines), encoding="utf-8")
+    print(f"{changed} line(s) {'changed' if apply else 'would change'}")
 
 
 def load_lang(code):
@@ -175,6 +222,8 @@ def main(argv):
             data["strings"] = {k: v for k, v in data["strings"].items() if k in src}
             save_lang(code, data)
             print(f"{code}: dropped {before - len(data['strings'])}")
+    elif cmd == "wrap":
+        wrap("--apply" in argv)
     elif cmd == "check":
         bad = 0
         for code in languages():
