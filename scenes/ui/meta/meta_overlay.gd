@@ -16,6 +16,7 @@ const TOAST_HOLD_SEC := 3.6
 const TOAST_HOLD_BUSY_SEC := 2.2
 const TOAST_HOLD_RUSH_SEC := 1.3
 const TOAST_MARGIN := Vector2(26, 92)
+const TOAST_MARGIN_RESULTS_TOP := 26.0
 
 ## Medal ids waiting for their toast.
 var toast_queue: Array[StringName] = []
@@ -62,8 +63,7 @@ func _next_toast() -> void:
 		return
 	var id: StringName = toast_queue.pop_front()
 	var toast := MedalToast.new()
-	var view := _toast_root.get_viewport_rect().size
-	toast.position = view - MedalToast.SIZE - TOAST_MARGIN
+	toast.position = _toast_home()
 	_toast_root.add_child(toast)
 	current_toast = toast
 	toast.finished.connect(_on_toast_finished)
@@ -73,6 +73,22 @@ func _next_toast() -> void:
 	elif not toast_queue.is_empty():
 		hold = TOAST_HOLD_BUSY_SEC
 	toast.setup(id, hold)
+
+
+## Bottom-right normally; top-right while the results screen is up (its buttons sit at
+## the bottom).
+func _toast_home() -> Vector2:
+	var view := _toast_root.get_viewport_rect().size
+	var home := view - MedalToast.SIZE - TOAST_MARGIN
+	if results_screen != null and results_screen.visible:
+		home.y = TOAST_MARGIN_RESULTS_TOP
+	return home
+
+
+## The results screen just came up: lift a toast that is already showing.
+func _lift_current_toast() -> void:
+	if is_instance_valid(current_toast):
+		current_toast.position.y = _toast_home().y
 
 
 func _on_toast_finished() -> void:
@@ -108,6 +124,7 @@ func _show_results() -> void:
 	_waiting_for_results = false
 	_ensure_results_screen()
 	results_screen.show_results(_merged_results(), _game_over_reason, run_medals.duplicate())
+	_lift_current_toast()
 
 
 func _ensure_results_screen() -> void:
@@ -132,6 +149,7 @@ func _on_run_won(how: StringName) -> void:
 	data["won_by"] = String(how)
 	_add_run_info(data)
 	results_screen.show_results(data, "", run_medals.duplicate())
+	_lift_current_toast()
 
 
 ## The Arcade's results over the locally built ones (so any missing key still has a value).

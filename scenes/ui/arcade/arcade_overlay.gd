@@ -4,7 +4,7 @@ extends CanvasLayer
 ##                 multiplier badge (heat colours + hold ring), best score
 ##   * XpBar       thin bar along the bottom edge + level badge bottom-right
 ##   * ScorePops   "+1,000" pops pinned to world positions
-##   * Callouts    huge tilted comic text ("SPLAT!", "U MAD?")
+##   * Callouts    huge tilted comic text ("SPLAT!", "BONK!")
 ##   * PerkCards   the LEVEL UP! pick-a-perk screen (pauses the game)
 ## Only listens to Events and reads the Arcade autoload. process_mode ALWAYS
 ## (set in the .tscn) so it animates while the game is paused.

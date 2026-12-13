@@ -57,6 +57,9 @@ func _ready() -> void:
 	get_tree().paused = false
 	TimeManager.stop()
 	Medals.flush()
+	_refresh_footer()
+	Events.input_device_changed.connect(func(_p: int, _pad: bool) -> void: _refresh_footer())
+	Events.controls_changed.connect(_refresh_footer)
 	_build_backdrop()
 	_style_buttons()
 	has_save = SaveManager.has_save()
@@ -422,3 +425,17 @@ func _leave() -> void:
 	var tween := create_tween()
 	tween.tween_property(fade, "color:a", 1.0, 0.3)
 	tween.tween_callback(func() -> void: get_tree().change_scene_to_file(MAIN_SCENE))
+
+
+## v0.9: the footer shows the menu buttons of a gamepad while one is in use.
+func _refresh_footer() -> void:
+	var footer := get_node_or_null("Footer") as Label
+	if footer == null:
+		return
+	if not footer.has_meta("keyboard_text"):
+		footer.set_meta("keyboard_text", footer.text)
+	if Controls.using_pad(1):
+		footer.text = tr("D-pad / L-stick  choose  -  A  select  -  B  back  -  In game: R-stick aim, %s attack, %s interact, %s roll") % [
+			Controls.prompt(&"attack"), Controls.prompt(&"interact"), Controls.prompt(&"dodge")]
+	else:
+		footer.text = footer.get_meta("keyboard_text")

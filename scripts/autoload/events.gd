@@ -85,7 +85,7 @@ signal perk_choice_requested(choices: Array)
 signal perk_chosen(perk_id: StringName)
 ## Stat modifiers changed (perk picked, buff started/ended): re-read derived stats.
 signal stats_changed
-## Big comic callout text ("SPLAT!", "OWNED!"). style: &"hit", &"crit", &"ko", &"epic", &"troll".
+## Big comic callout text ("SPLAT!", "BONK!"). style: &"hit", &"crit", &"ko", &"epic", &"troll".
 signal callout(text: String, style: StringName)
 ## A timed buff started or ended (seconds_left 0 = ended). Emitted by Arcade.add_buff().
 signal buff_changed(buff_id: StringName, seconds_left: float)

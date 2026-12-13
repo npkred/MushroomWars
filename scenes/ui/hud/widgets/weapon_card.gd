@@ -32,6 +32,8 @@ func _ready() -> void:
 	Events.ammo_changed.connect(_on_ammo_changed)
 	Events.reload_started.connect(_on_reload_started)
 	Events.reload_finished.connect(_on_reload_finished)
+	Events.input_device_changed.connect(func(_p: int, _pad: bool) -> void: queue_redraw())
+	Events.controls_changed.connect(queue_redraw)
 	refresh()
 
 
@@ -163,8 +165,15 @@ func _draw() -> void:
 	var dmg := GameState.get_weapon_damage(weapon)
 	var dmg_text := "DMG %d" % dmg if weapon.pellets <= 1 else "DMG %dx%d" % [dmg, weapon.pellets]
 	UiKit.draw_pill(self, Vector2(x + 50, card.position.y + 70), dmg_text, 17, accent, UiKit.INK, Vector2(10, 3))
-	var hint := "R reload   1-6 / Q swap" if is_gun() else "Space / click to swing"
-	UiKit.text(self, UiKit.BODY_FONT, Vector2(x, card.position.y + 100), hint, 16, Color(1, 0.92, 0.8, 0.7), 4)
+	# v0.9: the buttons of the device in use (Controls), readable on a Steam Deck (18 px).
+	var hint: String
+	if Controls.using_pad(1):
+		hint = (tr("%s reload   %s swap") % [Controls.prompt(&"reload"), Controls.prompt(&"switch_weapon")]) if is_gun() \
+			else tr("%s to swing") % Controls.prompt(&"attack")
+	else:
+		hint = (tr("%s reload   1-6 / %s swap") % [Controls.prompt(&"reload"), Controls.prompt(&"switch_weapon")]) if is_gun() \
+			else tr("%s / click to swing") % Controls.prompt(&"attack")
+	UiKit.text(self, UiKit.BODY_FONT, Vector2(x, card.position.y + 100), hint, 18, Color(1, 0.92, 0.8, 0.75), 4)
 	if is_gun():
 		_draw_ammo(card)
 	else:

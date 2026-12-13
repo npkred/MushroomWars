@@ -103,7 +103,7 @@ func _run() -> void:
 	await wait(1.6)
 
 	# --- Callout styles, one by one.
-	var styles := [["U MAD?", &"troll"], ["COMBO x20!", &"epic"], ["SPLAT!", &"ko"], ["NOPE!", &"hit"]]
+	var styles := [["SOD OFF!", &"troll"], ["COMBO x20!", &"epic"], ["SPLAT!", &"ko"], ["NOPE!", &"hit"]]
 	for s in styles:
 		arcade.reset_callout_limit()
 		arcade.shout(s[0], s[1])

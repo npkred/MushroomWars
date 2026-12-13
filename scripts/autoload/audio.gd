@@ -91,7 +91,7 @@ const TRIM := {
 	&"boss_hurt": -4.1, &"boss_roar": -1.8, &"boss_windup": -4.1, &"buff_end": -10.9,
 	&"buff_on": -9.8, &"build": -2.9, &"building_repair": -4.3, &"building_upgrade": -1.4,
 	&"building_wreck": -3.5, &"buy": -6.9, &"callout_crit": -3.0, &"callout_epic": -2.2,
-	&"callout_hit": -4.4, &"callout_ko": -2.2, &"callout_troll": -3.7, &"card_flip": -3.1,
+	&"callout_hit": -4.4, &"callout_ko": -2.2, &"callout_troll": -3.0, &"card_flip": -3.1,
 	&"cards_in": -5.6, &"chop": -2.4, &"click": -6.8, &"coin": -13.1, &"coin_shower": -10.0,
 	&"coin_tick": -7.8, &"combo": -6.9, &"crate_land": -1.9, &"crate_open": -2.6, &"crit": -2.5,
 	&"day": -6.9, &"debris": -6.2, &"dodge": -5.9, &"door": -4.4, &"dry_fire": 0.9,

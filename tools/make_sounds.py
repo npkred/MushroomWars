@@ -1168,43 +1168,42 @@ def s_callout_epic(v):
     return reverb(mix(orch * 0.8, hitp, crowd), 0.3, 1.6)
 
 
-def _trololo():
-    """Original goofy baritone vocalise: 'tro-lo-lo-LO-lo-lo, laaa... HA!'"""
-    tempo = 0.145
-    notes = [("C4", 1.1, "tro"), ("A3", 1, "lo"), ("C4", 1, "lo"), ("F4", 2, "lo"), ("E4", 1, "lo"),
-             ("D4", 1, "lo"), ("C4", 3.2, "laa"), ("F4", 0.9, "ha")]
+def _nyah_taunt():
+    """Goofy baritone playground taunt on the traditional sol-sol-mi-la-sol-mi
+    'nyah-nyah' tune (folk, public domain), then a 'HA!'."""
+    tempo = 0.15
+    notes = [("G3", 1, "nya"), ("G3", 1, "nya"), ("E3", 1, "nya"), ("A3", 1, "nya"),
+             ("G3", 1.4, "nya"), ("E3", 2.6, "nyaa"), ("C4", 0.9, "ha")]
     segs, pitch = [], []
     for name, beats, syl in notes:
         sec = beats * tempo
         m = note_midi(name)
-        if syl == "tro":
-            segs += [("o", 0.025, 0.0, 0.0), ("r", 0.05, 0.75, 0.0), ("o", sec - 0.075, 1.0, 0.0)]
-        elif syl == "lo":
-            segs += [("l", 0.045, 0.55, 0.0), ("o", sec - 0.045, 1.0, 0.0)]
-        elif syl == "laa":
-            segs += [("l", 0.045, 0.55, 0.0), ("a", sec - 0.1, 1.0, 0.0), ("a", 0.055, 0.0, 0.02)]
+        if syl == "nya":
+            segs += [("m", 0.04, 0.6, 0.0), ("i", 0.03, 0.8, 0.0), ("a", sec - 0.07, 1.0, 0.0)]
+        elif syl == "nyaa":
+            segs += [("m", 0.04, 0.6, 0.0), ("i", 0.03, 0.8, 0.0), ("a", sec - 0.125, 1.0, 0.0),
+                     ("a", 0.055, 0.0, 0.02)]
         else:
             segs += [("h", 0.035, 0.0, 0.55), ("a", sec - 0.1, 1.0, 0.1), ("a", 0.065, 0.0, 0.05)]
         pitch.append((m, sec))
     f0 = sung(pitch, 0.02, 5.8, 0.03, 0.12)
-    # the final "laaa" gets a goofy wide vibrato, the "HA!" a scoop up
+    # the long "nyaaa" gets a goofy wide vibrato, the "HA!" a scoop up
     t = T(len(f0))
-    laa_start = sum(b for _, b, _ in notes[:6]) * tempo
-    laa_end = laa_start + 3.2 * tempo
-    f0 = f0 * (1 + 0.035 * np.sin(TAU * 6.5 * t) * ((t > laa_start + 0.12) & (t < laa_end)))
+    long_start = sum(b for _, b, _ in notes[:5]) * tempo
+    long_end = long_start + 2.6 * tempo
+    f0 = f0 * (1 + 0.035 * np.sin(TAU * 6.5 * t) * ((t > long_start + 0.12) & (t < long_end)))
     v = voice(segs, f0, scale=0.98, breath=0.05, tilt=1100)
-    burst_t = 0.02
     burst = noise_hit(0.02, 2500, 7000, 0.005) * 0.25
-    return mix(v, at(burst, burst_t)), tempo
+    return mix(v, at(burst, 0.02)), tempo
 
 
 @sound("callout_troll", -12.0)
 def s_callout_troll(v):
-    vox, tempo = _trololo()
+    vox, tempo = _nyah_taunt()
     beat = tempo * 2
     oom = []
-    for i, (bass_n, chord) in enumerate([("F2", ("A3", "C4", "F4")), ("C2", ("G3", "C4", "E4")),
-                                         ("F2", ("A3", "C4", "F4")), ("C2", ("G3", "Bb3", "E4"))]):
+    for i, (bass_n, chord) in enumerate([("C2", ("G3", "C4", "E4")), ("C2", ("G3", "C4", "E4")),
+                                         ("F2", ("A3", "C4", "F4")), ("C2", ("G3", "C4", "E4"))]):
         tb = i * beat
         tuba = lowpass(osc_saw(note_freq(bass_n), 0.2) + osc_sine(note_freq(bass_n), 0.2), 700) * adsr(0.2, 0.01, 0.1, 0.5, 0.04)
         pah = mix(*[lowpass(osc_square(note_freq(n), 0.1, 0.3), 2500) * perc(0.1, 0.004, 0.04) for n in chord]) * 0.25

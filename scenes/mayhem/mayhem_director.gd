@@ -147,7 +147,7 @@ func _on_enemy_knocked_out(enemy: Node, world_position: Vector2, kind: StringNam
 			Fx.burst(parent, world_position + Vector2(0, -80), &"confetti", Color.WHITE, 1.5)
 			Fx.burst(parent, world_position + Vector2(0, -80), &"golden", Color.WHITE, 2.0)
 			Fx.ground_ring(parent, world_position, 300.0, Color(1.0, 0.85, 0.4), 0.6, 18.0)
-			Events.callout.emit("MEGA OWNED!", &"epic")
+			Events.callout.emit("MEGA BONK!", &"epic")
 		&"neighbor":
 			Fx.flash(Color.WHITE, GameConfig.KO_FLASH * (1.4 if crit else 1.0), 0.25)
 			Fx.slow_mo(GameConfig.KO_SLOWMO_SCALE, GameConfig.KO_SLOWMO_SEC * (1.3 if crit else 1.0))

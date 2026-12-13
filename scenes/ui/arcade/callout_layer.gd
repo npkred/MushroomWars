@@ -1,5 +1,5 @@
 extends Control
-## Big tilted comic callouts ("SPLAT!", "OWNED!", "U MAD?") from
+## Big tilted comic callouts ("SPLAT!", "BONK!", "SOD OFF!") from
 ## Events.callout(text, style). Slams in huge, shakes, holds, then floats up and
 ## fades. Thick double outline (ink + colour), a drop shadow and, for the loud
 ## styles, a jagged comic "POW" burst behind the words. A new callout pushes

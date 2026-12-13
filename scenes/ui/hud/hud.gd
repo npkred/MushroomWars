@@ -413,7 +413,9 @@ func _on_night_started(day: int, force: bool = false) -> void:
 	_update_helpers.call_deferred()
 	if TimeManager.resuming and not force:
 		return
-	if GameState.is_blood_moon_night(day):
+	if GameState.is_final_night(day):
+		show_banner("FINAL NIGHT", "Survive till dawn and he moves out for good!", Color(1, 0.55, 0.2))
+	elif GameState.is_blood_moon_night(day):
 		show_banner("BLOOD MOON", "Enemies hit harder... and pay double!", Color(1, 0.3, 0.3))
 	else:
 		show_banner("NIGHT %d" % day, "Defend your house - raid his!", Color(0.65, 0.75, 1))
@@ -464,7 +466,7 @@ func _refresh_pause_info() -> void:
 			MetaStyle.thousands(Arcade.score), Arcade.level, Medals.get_unlocked_count(), MedalCatalog.size()]
 	_tip_index = (_tip_index + 1 + randi() % (PAUSE_TIPS.size() - 1)) % PAUSE_TIPS.size()
 	var tip: String = PAUSE_TIPS[_tip_index]
-	%PauseTip.text = tip % GameConfig.BLOOD_MOON_EVERY if tip.contains("%d") else tip
+	%PauseTip.text = tr(tip) % GameState.get_blood_moon_every() if tip.contains("%d") else tip
 
 
 ## Medals screen / how to play over the pause menu, on their own top layer.
