@@ -1,3 +1,4 @@
+class_name BossBrain
 extends Node
 ## MEGA BLUE (v0.6, stream B3): the neighbor hulked out on a blood-moon night.
 ##
@@ -111,6 +112,20 @@ static func get_reward() -> int:
 	return GameState.get_boss_reward()
 
 
+## Seconds to hold the boss callout / message / bar: at nightfall the HUD's
+## blood-moon banner owns the top of the screen for a few seconds.
+static func intro_ui_delay() -> float:
+	var elapsed := TimeManager.get_phase_length() - TimeManager.time_left
+	return GameConfig.BOSS_INTRO_UI_DELAY_SEC if TimeManager.is_night() and elapsed < 1.0 else 0.0
+
+
+func _announce(delay: float) -> void:
+	if delay > 0.0:
+		await Fx.node_timer(self, delay)
+	Events.callout.emit("MEGA BLUE!", &"epic")
+	Events.show_message.emit("Blood moon! The neighbor hulked out into MEGA BLUE!")
+
+
 # --- Setup / teardown --------------------------------------------------------------
 
 func _ready() -> void:
@@ -163,8 +178,7 @@ func _ready() -> void:
 	var blue_house := get_tree().get_first_node_in_group("blue_house")
 	if blue_house and blue_house.has_signal("damaged_by"):
 		blue_house.connect("damaged_by", _on_own_house_attacked)
-	Events.callout.emit("MEGA BLUE!", &"epic")
-	Events.show_message.emit("Blood moon! The neighbor hulked out into MEGA BLUE!")
+	_announce(intro_ui_delay())
 	Events.mayhem_cue.emit(&"boss_hulk", pos)
 	Events.boss_spawned.emit(body)
 	Events.boss_health_changed.emit(body.health.current_health, body.health.max_health)

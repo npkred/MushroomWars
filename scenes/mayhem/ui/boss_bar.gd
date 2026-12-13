@@ -70,7 +70,7 @@ func _make_label(text: String, font_size: int, color: Color) -> Label:
 	return label
 
 
-func show_boss(cur: int, maxi_: int) -> void:
+func show_boss(cur: int, maxi_: int, delay: float = 0.0) -> void:
 	defeated = false
 	enraged = false
 	_stamp.visible = false
@@ -81,9 +81,11 @@ func show_boss(cur: int, maxi_: int) -> void:
 	slide = -70.0
 	if _tween:
 		_tween.kill()
-	_tween = create_tween().set_parallel(true).set_ignore_time_scale(true)
+	_tween = create_tween().set_ignore_time_scale(true)
+	if delay > 0.0:
+		_tween.tween_interval(delay)
 	_tween.tween_property(self, "modulate:a", 1.0, 0.25)
-	_tween.tween_property(self, "slide", 0.0, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween.parallel().tween_property(self, "slide", 0.0, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func set_health(cur: int, maxi_: int, animate: bool = true) -> void:

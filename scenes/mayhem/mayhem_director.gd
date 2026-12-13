@@ -366,10 +366,11 @@ func get_coin_flyer_count() -> int:
 
 func _on_boss_spawned(boss: Node) -> void:
 	var health = boss.get("health")
+	var delay := BossBrain.intro_ui_delay()
 	if health:
-		boss_bar.show_boss(health.current_health, health.max_health)
+		boss_bar.show_boss(health.current_health, health.max_health, delay)
 	else:
-		boss_bar.show_boss(1, 1)
+		boss_bar.show_boss(1, 1, delay)
 
 
 func _on_boss_health_changed(current: int, maximum: int) -> void:

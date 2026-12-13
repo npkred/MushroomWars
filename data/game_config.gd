@@ -434,6 +434,9 @@ const BOSS_CHARGE_SPEED := 980.0
 const BOSS_CHARGE_HIT_RADIUS := 48.0
 ## Dazed this long after charging into a building (free hits!).
 const BOSS_DAZED_SEC := 1.4
+## When MEGA BLUE appears right at nightfall, his bar, callout and message wait
+## this long so they don't pile up on the blood-moon banner (HUD BANNER_SECONDS + fades).
+const BOSS_INTRO_UI_DELAY_SEC := 3.3
 ## He summons BOSS_SUMMON_COUNT minions when his HP drops below each of these fractions.
 const BOSS_SUMMON_AT := [0.7, 0.4]
 const BOSS_SUMMON_COUNT := 2
