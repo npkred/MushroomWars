@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the v0.6 "pre-rendered 3D" mushroom characters with troll faces.
+"""Render the "pre-rendered 3D" mushroom characters with their cartoon faces.
 
     python3 tools/render_characters.py                 # every sheet
     python3 tools/render_characters.py --only player   # one character
@@ -14,12 +14,15 @@ right, soft shadows, ambient occlusion, specular highlights and a warm
 subsurface glow on the cap. Then a thin near-black outline and depth-edge ink
 lines are added.
 
-The face is painted as bold rage-comic ink (an original smug "troll" grin, NOT a
-tracing of the Trollface image) into a texture with PIL and wrapped around the
-head, so it follows the head's curvature, shadows and lighting.
+The face (v0.9 "Shroom Feud" style, our own: big white eyes with a dark pupil and
+a shine, thick brows that carry the emotion, small varied mouths, rosy cheeks; the
+neighbor's trademark is his bushy mustache) is painted with PIL into a texture
+and wrapped around the head, so it follows the head's curvature, shadows and
+lighting. See "Faces" below; docs/swarm/v09-id.md has the style notes.
 
 Output (all at 2x, shown at scale 0.5 in Godot), one row of frames per sheet:
-  assets/sprites/characters/hd/{player,neighbor,helper_red,helper_blue,shopkeeper}.png
+  assets/sprites/characters/hd/{player,buddy,neighbor,helper_red,helper_blue,shopkeeper}.png
+      (buddy = v0.9 co-op player 2: the hero's body, yellow-orange cap, own face)
       FRAME_W x FRAME_H = 160 x 144, feet (anchor) at (80, 140)
   assets/sprites/characters/hd/boss_mega_blue.png
       352 x 320 frames, feet (anchor) at (176, 314)
@@ -27,11 +30,11 @@ Frame order (same in every sheet, see FRAMES and docs/swarm/a1-characters.md):
   0 idle_a  1 idle_b  2-5 walk  6 windup  7 strike  8 hurt  9 ko  10 roll
   (boss: 0-1 idle, 2-5 walk, 6 windup, 7 slam, 8 hurt, 9 ko; no roll)
 v0.7 (V1 village): villager sheets (VILLAGERS below) with hats, other cap
-shades and their own original grins; same 11-frame layout, but frame 6 is a
+shades and their own faces; same 11-frame layout, but frame 6 is a
 CHEER (arms up, laughing) and frame 7 an AIM (arms forward, for militia guns):
   assets/sprites/characters/hd/villager_{red,blue}_<n>.png
 Plus single big menu renders (3x the sheet resolution, 480 x 432, feet at (240, 420)):
-  assets/sprites/characters/hd/portrait_{player,neighbor,player_strike,neighbor_windup}.png
+  assets/sprites/characters/hd/portrait_{player,neighbor,buddy,player_strike,neighbor_windup}.png
 
 Deterministic (fixed seeds, no time-based input): reruns give identical PNGs.
 Needs Python 3, numpy, scipy, pillow. About a minute on 4 cores.
@@ -47,7 +50,7 @@ for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_var, "1")
 
 import numpy as np  # noqa: E402
-from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
+from PIL import Image, ImageChops, ImageDraw, ImageFilter  # noqa: E402
 from scipy import ndimage as ndi  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -216,21 +219,34 @@ class Noise3:
 
 
 # =============================================================================
-# Faces: bold ink painted into a texture (u, v in -1..1), wrapped on the head
+# Faces (v0.9 "Shroom Feud" style): big cartoon eyes (white, a big dark pupil
+# with a shine), thick brows that carry the emotion, small varied mouths and
+# rosy cheeks. Painted into a texture (u, v in -1..1) with PIL and wrapped on
+# the head. Our own cartoon style: no meme faces.
 # =============================================================================
 
 FACE_TEX = 512           # final face texture size
 FACE_SS = 4              # drawn at FACE_TEX * FACE_SS, then downsampled
 C_INK = (18, 10, 6, 255)
-C_TEETH = (246, 238, 214, 255)
-C_TEETH_SHADE = (196, 182, 156, 255)
-C_MOUTH = (74, 12, 16, 255)
-C_TONGUE = (226, 96, 106, 255)
-C_SCLERA = (250, 246, 236, 255)
-C_GOLD = (246, 196, 64, 255)
-C_BLUSH = (232, 92, 70)
+C_TEETH = (250, 245, 228, 255)
+C_TEETH_SHADE = (214, 200, 172, 255)
+C_MOUTH = (110, 26, 30, 255)
+C_MOUTH_DEEP = (58, 10, 14, 255)
+C_TONGUE = (236, 110, 118, 255)
+C_SCLERA = (253, 250, 242, 255)
+C_PUPIL = (24, 15, 12, 255)
+C_SHINE = (255, 255, 255, 255)
+C_GOLD = (250, 200, 60, 255)
+C_BLUSH = (238, 94, 82)
 C_SWEAT = (150, 205, 245, 255)
 C_VEIN = (215, 40, 40, 255)
+C_STACHE = (52, 40, 58, 255)        # the neighbor's bushy mustache (his trademark)
+C_STACHE_HI = (112, 98, 124, 255)
+C_WHITE_HAIR = (240, 236, 228, 255)
+C_WHITE_HAIR_SH = (186, 180, 172, 255)
+C_FRECKLE = (200, 118, 74, 255)
+C_NOSE = (236, 168, 140, 255)
+C_RED_GLOW = (255, 56, 30, 255)
 
 
 def bez(p0, p1, p2, p3, n=48):
@@ -253,6 +269,22 @@ def ellipse_pts(c, rx, ry, a0=0.0, a1=2 * math.pi, n=64, rot=0.0):
     return np.stack([c[0] + x * cr - y * sr, c[1] + x * sr + y * cr], axis=1)
 
 
+def rrect(c, w, h, r=None, curve=0.0, n=14):
+    """Rounded rectangle outline (centre c, size w x h), bent into a smile by
+    `curve` (> 0: corners up, < 0: corners down)."""
+    cx, cy = c
+    r = min(w, h) * 0.45 if r is None else r
+    pts = []
+    corners = [(cx + w / 2 - r, cy + h / 2 - r, 0.0), (cx - w / 2 + r, cy + h / 2 - r, 0.5 * math.pi),
+               (cx - w / 2 + r, cy - h / 2 + r, math.pi), (cx + w / 2 - r, cy - h / 2 + r, 1.5 * math.pi)]
+    for x, y, a0 in corners:
+        a = np.linspace(a0, a0 + 0.5 * math.pi, n)
+        pts.append(np.stack([x + r * np.cos(a), y + r * np.sin(a)], axis=1))
+    pts = np.concatenate(pts)
+    pts[:, 1] += curve * ((pts[:, 0] - cx) / (w / 2)) ** 2
+    return pts
+
+
 class FaceCanvas:
     """Draws in face space (u right, v up, both -1..1) on a supersampled canvas."""
 
@@ -266,6 +298,7 @@ class FaceCanvas:
         self.d = ImageDraw.Draw(self.img)
         self.ds = ImageDraw.Draw(self.spec)
         self.db = ImageDraw.Draw(self.blush)
+        self._saved = []
 
     def px(self, pts):
         pts = np.atleast_2d(np.asarray(pts, dtype=np.float64))
@@ -293,6 +326,8 @@ class FaceCanvas:
         """Tapered brush stroke along a polyline (widths in face units)."""
         pts = np.asarray(pts, dtype=np.float64)
         n = len(pts)
+        if n < 2:
+            return
         w1 = w0 if w1 is None else w1
         s = np.linspace(0.0, 1.0, n)
         widths = w0 + (w1 - w0) * s
@@ -303,12 +338,23 @@ class FaceCanvas:
         nrm = np.stack([-tang[:, 1], tang[:, 0]], axis=1)
         left = pts + nrm * widths[:, None] * 0.5
         right = pts - nrm * widths[:, None] * 0.5
-        outline = np.concatenate([left, right[::-1]], axis=0)
-        self.poly(outline, color, spec)
+        # One quad per segment (robust on tight curves where a single outline polygon self-crosses).
+        for i in range(n - 1):
+            self.poly(np.array([left[i], left[i + 1], right[i + 1], right[i]]), color, spec)
         if caps:
             for i in (0, n - 1):
                 if widths[i] > 0.004:
                     self.dot(pts[i], widths[i] * 0.5, color, spec)
+        else:
+            # Round joints between the quads so thick curves have no notches.
+            for i in range(1, n - 1):
+                if widths[i] > 0.02:
+                    self.dot(pts[i], widths[i] * 0.5, color, spec)
+
+    def loop(self, pts, w, color=C_INK, spec=70):
+        """Closed outline of a shape, constant width."""
+        pts = np.asarray(pts, dtype=np.float64)
+        self.stroke(np.concatenate([pts, pts[:2]]), w, w, color=color, spec=spec, caps=False)
 
     def glow_dot(self, c, r, amount=255):
         x, y = self.px([c])[0]
@@ -318,9 +364,49 @@ class FaceCanvas:
         x, y = self.px([c])[0]
         self.db.ellipse([x - self.w(rx), y - self.w(ry), x + self.w(rx), y + self.w(ry)], fill=amount)
 
+    # --- clipping: draw a part on its own layer, keep it only inside a mask ---
+    def mask(self):
+        return Image.new("L", (self.S, self.S), 0)
+
+    def mask_poly(self, m, pts, value=255):
+        ImageDraw.Draw(m).polygon(self.px(pts), fill=value)
+
+    def begin_clip(self):
+        self._saved.append((self.img, self.spec, self.d, self.ds))
+        self.img = Image.new("RGBA", (self.S, self.S), (0, 0, 0, 0))
+        self.spec = Image.new("L", (self.S, self.S), 0)
+        self.d = ImageDraw.Draw(self.img)
+        self.ds = ImageDraw.Draw(self.spec)
+
+    def end_clip(self, m):
+        layer, slayer = self.img, self.spec
+        self.img, self.spec, self.d, self.ds = self._saved.pop()
+        a = ImageChops.multiply(layer.getchannel("A"), m)
+        layer.putalpha(a)
+        self.img.alpha_composite(layer)
+        self.spec.paste(slayer, (0, 0), a)
+
+    def ring(self, m, width, color=C_INK, spec=70):
+        """Ink outline around the opaque part of mask m (outside, `width` face units)."""
+        arr = np.asarray(m) > 127
+        ys, xs = np.nonzero(arr)
+        if ys.size == 0:
+            return
+        wpx = self.w(width)
+        pad = int(wpx) + 4
+        y0, y1 = max(0, ys.min() - pad), min(self.S, ys.max() + pad + 1)
+        x0, x1 = max(0, xs.min() - pad), min(self.S, xs.max() + pad + 1)
+        sub = arr[y0:y1, x0:x1]
+        d_out = ndi.distance_transform_edt(~sub)
+        d_in = ndi.distance_transform_edt(sub)
+        a = np.where(sub, np.clip(2.5 - d_in, 0.0, 1.0), np.clip(wpx - d_out + 0.5, 0.0, 1.0))
+        ring = Image.fromarray((a * 255).astype(np.uint8), "L")
+        self.img.paste(color, (int(x0), int(y0), int(x1), int(y1)), ring)
+        self.spec.paste(spec, (int(x0), int(y0), int(x1), int(y1)), ring)
+
     def finish(self):
         """Returns (rgba float 0..1 (H,W,4) straight alpha, spec (H,W), glow (H,W))."""
-        blush = self.blush.filter(ImageFilter.GaussianBlur(self.S * 0.035))
+        blush = self.blush.filter(ImageFilter.GaussianBlur(self.S * 0.03))
         glow = self.glow.filter(ImageFilter.GaussianBlur(self.S * 0.012))
         size = (FACE_TEX, FACE_TEX)
         rgba = np.asarray(self.img.resize(size, Image.LANCZOS), dtype=np.float64) / 255.0
@@ -329,7 +415,7 @@ class FaceCanvas:
         # Blush sits under the ink: composite it into the decal as a soft tint.
         bcol = np.array(C_BLUSH) / 255.0
         a = rgba[..., 3:4]
-        b = bl[..., None] * 0.55
+        b = bl[..., None] * 0.6
         col = rgba[..., :3] * a + bcol * b * (1 - a)
         alpha = a + b * (1 - a)
         rgb = np.where(alpha > 1e-6, col / np.maximum(alpha, 1e-6), 0.0)
@@ -337,516 +423,744 @@ class FaceCanvas:
         return np.concatenate([rgb, alpha], axis=2), spec, gl
 
 
-# --- Face parts -------------------------------------------------------------
-# Face space: the face looks toward +u (the character faces right on screen).
-# Eyes sit around v = 0.32, the grin spans v = 0.1 .. -0.62.
+# --- Face parts ---------------------------------------------------------------
+# Face space: the face looks toward +u (the character faces right on screen; the
+# head is turned ~20 degrees, so u = -0.36 is the middle of the head on screen and
+# things at u > 0.5 get squeezed by the curve). Eyes sit around v = 0.3, brows
+# around v = 0.6, the mouth around v = -0.3.
 
-def _eye_squint(f, cx, cy, w, h, look=(0.35, 0.1), lid_drop=0.0, pupil=0.055, lid_w=0.075,
-                lower_w=0.045, sclera=True, outer_up=1.0, iris=None):
-    """Smug squinted eye: heavy arched upper lid, cheek-pushed lower lid."""
-    sgn = 1.0 if cx >= 0 else -1.0
-    left = (cx - w, cy + 0.01 * outer_up * (-sgn))
-    right = (cx + w, cy + 0.01 * outer_up * sgn)
-    top = cy + h - lid_drop
-    upper = bez(left, (cx - w * 0.5, top + 0.02), (cx + w * 0.5, top), right)
-    lower = bez(right, (cx + w * 0.45, cy - h * 0.75), (cx - w * 0.45, cy - h * 0.6), left)
-    if sclera:
-        f.poly(np.concatenate([upper, lower]), C_SCLERA, spec=110)
-        # Pupil, clipped to the eye opening: drawn as a dot, then the lids paint over.
-        px = cx + w * look[0]
-        py = cy - h * 0.1 + h * look[1]
-        if iris is not None:
-            f.dot((px, py), pupil * 1.7, iris, spec=200)
-            f.glow_dot((px, py), pupil * 2.0)
-        f.dot((px, py), pupil, C_INK, spec=90)
-        f.dot((px - pupil * 0.35, py + pupil * 0.4), pupil * 0.32, (255, 255, 255, 255), spec=255)
-        # Re-cover what pokes out of the opening with skin-coloured nothing: we
-        # simply redraw the lids thick enough to hide the pupil overflow.
-    f.stroke(upper, lid_w * 0.5, lid_w * 0.6, wmid=lid_w * 1.25)
-    f.stroke(lower, lower_w * 0.4, lower_w * 0.4, wmid=lower_w)
+LE, RE = (-0.42, 0.2), (0.42, 0.22)   # default eye centres
 
 
-def _eye_mask_fill(f, upper, lower):
-    f.poly(np.concatenate([upper, lower]), C_SCLERA, spec=110)
+def _lid_curve(cx, cy, rx, ry, hl, hr, sag=0.0, n=40, over=1.3):
+    """A lid line across an eye: heights (in ry from the centre) at the left / right
+    end, `sag` > 0 bows the middle up."""
+    xs = np.linspace(cx - rx * over, cx + rx * over, n)
+    t = (xs - xs[0]) / (xs[-1] - xs[0])
+    ys = cy + ry * (hl + (hr - hl) * t) + ry * sag * np.sin(np.pi * t)
+    return np.stack([xs, ys], axis=1)
 
 
-def _brow(f, pts, w=0.085, color=C_INK):
-    f.stroke(pts, w * 0.35, w * 0.55, wmid=w * 1.2, color=color)
-
-
-def _crescent_grin(f, left, right, upper_dip, lower_dip, teeth="square", n_teeth=9,
-                   gold=None, gap=None, buck=False, lip_w=0.07, bite=0.45):
-    """The big crescent grin: both lips curve up into the cheeks."""
-    lx, ly = left
-    rx, ry = right
-    upper = bez(left, (lx + (rx - lx) * 0.25, upper_dip), (lx + (rx - lx) * 0.72, upper_dip + 0.02), right, n=60)
-    lower = bez(right, (lx + (rx - lx) * 0.75, lower_dip), (lx + (rx - lx) * 0.25, lower_dip + 0.03), left, n=60)
-    outline = np.concatenate([upper, lower])
-    lower_fwd = lower[::-1]
-    if teeth == "sharp":
-        f.poly(outline, C_MOUTH, spec=160)
-        mid = upper * (1 - bite) + lower_fwd * bite
-        # Upper fangs hang from the upper lip, lower fangs rise between them.
-        nt = n_teeth
-        for k in range(nt):
-            s0, s1 = k / nt, (k + 1) / nt
-            i0, i1 = int(s0 * 59), int(s1 * 59)
-            im = (i0 + i1) // 2
-            tip = upper[im] * 0.15 + lower_fwd[im] * 0.85 if k % 2 == 0 else mid[im]
-            tri = np.array([upper[i0], upper[i1], tip * 0.5 + mid[im] * 0.5 if k % 2 else tip])
-            tri = np.array([upper[i0], upper[i1], mid[im] * 0.35 + lower_fwd[im] * 0.65])
-            f.poly(tri, C_TEETH, spec=200)
-        for k in range(nt - 1):
-            s0, s1 = (k + 0.5) / nt, (k + 1.5) / nt
-            i0, i1 = int(s0 * 59), int(s1 * 59)
-            im = (i0 + i1) // 2
-            tri = np.array([lower_fwd[i0], lower_fwd[i1], upper[im] * 0.6 + mid[im] * 0.4])
-            f.poly(tri, C_TEETH_SHADE, spec=180)
-        for k in range(nt):
-            i0, i1 = int(k / nt * 59), int((k + 1) / nt * 59)
-            im = (i0 + i1) // 2
-            f.stroke(np.array([upper[i0], mid[im] * 0.35 + lower_fwd[im] * 0.65, upper[i1]]), 0.018, 0.018, caps=False)
+def eye(f, c, rx, ry, look=(0.3, 0.0), pupil=0.6, upper=None, lower=None, w=0.046, lid_w=0.095,
+        lower_w=None, iris=None, glow=0.0, shine=True, pupil_ry=None, sclera=C_SCLERA, lash=0.0):
+    """Big cartoon eye: a white oval, a big dark pupil with a shine, an ink rim.
+    upper / lower = (h_left, h_right, sag): lid lines in units of ry from the centre;
+    the upper lid hides what is above it (sleepy, smug, angry), the lower lid what is
+    below (a smile pushing the cheek up). look = pupil offset (-1..1 of the room left).
+    iris = a coloured ring around the pupil; glow = emissive amount (MEGA BLUE).
+    lash = a little flick at the outer corner of the upper lid (length)."""
+    cx, cy = c
+    m = f.mask()
+    f.mask_poly(m, ellipse_pts(c, rx, ry, n=96))
+    top = bot = None
+    far = 3.0
+    if upper is not None:
+        top = _lid_curve(cx, cy, rx, ry, *upper)
+        f.mask_poly(m, np.concatenate([top, [(top[-1, 0], cy + ry * far), (top[0, 0], cy + ry * far)]]), 0)
+    if lower is not None:
+        bot = _lid_curve(cx, cy, rx, ry, *lower)
+        f.mask_poly(m, np.concatenate([bot, [(bot[-1, 0], cy - ry * far), (bot[0, 0], cy - ry * far)]]), 0)
+    pr = rx * pupil
+    pry = pr * 1.1 if pupil_ry is None else pupil_ry
+    pcx = cx + (rx - pr * 0.85) * look[0]
+    pcy = cy + (ry - pry * 0.85) * look[1]
+    f.begin_clip()
+    f.dot(c, rx * 1.05, sclera, spec=130, ry=ry * 1.05)
+    if iris is not None:
+        f.dot((pcx, pcy), pr * 1.0, iris, spec=210, ry=pry)
+        f.dot((pcx, pcy), pr * 0.55, C_PUPIL, spec=90, ry=pry * 0.6)
     else:
-        f.poly(outline, C_TEETH, spec=200)
-        mid = upper * (1 - bite) + lower_fwd * bite
-        # Shade the deep corners of the mouth.
-        for side in (0, 1):
-            idx = slice(0, 9) if side == 0 else slice(51, 60)
-            corner = np.concatenate([upper[idx], lower_fwd[idx][::-1]])
-            f.poly(corner, C_TEETH_SHADE, spec=150)
-        if gold is not None:
-            i0, i1 = int(gold[0] * 59), int(gold[1] * 59)
-            f.poly(np.concatenate([upper[i0:i1 + 1], mid[i0:i1 + 1][::-1]]), C_GOLD, spec=255)
-        if gap is not None:
-            i0, i1 = int(gap[0] * 59), int(gap[1] * 59)
-            f.poly(np.concatenate([lower_fwd[i0:i1 + 1], mid[i0:i1 + 1][::-1]]), C_MOUTH, spec=150)
-        if buck:
-            # Two big front teeth hang below the bite line.
-            c0, c1, c2 = 22, 30, 38
-            for a, b in ((c0, c1), (c1, c2)):
-                tooth = np.concatenate([mid[a:b + 1], (mid[a:b + 1] * 0.45 + lower_fwd[a:b + 1] * 0.55)[::-1]])
-                f.poly(tooth, C_TEETH, spec=220)
-                f.stroke(np.concatenate([mid[a:a + 1], (mid[a:b + 1] * 0.45 + lower_fwd[a:b + 1] * 0.55), mid[b:b + 1]]),
-                         0.018, 0.018, caps=False)
-        # Bite line between the rows, and the tooth separators.
-        f.stroke(mid[3:-3], 0.022, 0.022, wmid=0.032)
+        f.dot((pcx, pcy), pr, C_PUPIL, spec=90, ry=pry)
+    if shine:
+        f.dot((pcx - pr * 0.36, pcy + pry * 0.36), pr * 0.36, C_SHINE, spec=255)
+        f.dot((pcx + pr * 0.38, pcy - pry * 0.42), pr * 0.15, C_SHINE, spec=255)
+    f.end_clip(m)
+    if glow > 0:
+        f.glow_dot((pcx, pcy), pr * 1.5, int(255 * glow))
+    f.ring(m, w)
+    for curve, lw in ((top, lid_w), (bot, lower_w if lower_w is not None else lid_w * 0.6)):
+        if curve is None:
+            continue
+        inside = ((curve[:, 0] - cx) / rx) ** 2 + ((curve[:, 1] - cy) / ry) ** 2 <= 1.04
+        if inside.sum() >= 2:
+            seg = curve[inside]
+            f.stroke(seg, lw * 0.75, lw * 0.75, wmid=lw)
+    if lash and top is not None:
+        sgn = 1.0 if cx > 0 else -1.0
+        inside = ((top[:, 0] - cx) / rx) ** 2 + ((top[:, 1] - cy) / ry) ** 2 <= 1.04
+        if inside.any():
+            idx = np.nonzero(inside)[0]
+            p = top[idx[-1]] if sgn > 0 else top[idx[0]]
+            f.stroke(np.array([p, p + np.array([sgn * lash, lash * 0.55])]), lid_w * 0.8, lid_w * 0.2)
+    return pcx, pcy
+
+
+def brow(f, inner, outer, arch=0.05, w=0.13, color=C_INK, spec=70):
+    """Thick brow: fat at the inner end (near the nose), tapering outward."""
+    p0 = np.asarray(inner, dtype=np.float64)
+    p3 = np.asarray(outer, dtype=np.float64)
+    p1 = p0 + (p3 - p0) * 0.32 + np.array([0.0, arch * 1.33])
+    p2 = p0 + (p3 - p0) * 0.68 + np.array([0.0, arch * 1.33])
+    f.stroke(bez(p0, p1, p2, p3, n=40), w * 0.92, w * 0.4, wmid=w * 1.02, color=color, spec=spec)
+
+
+def bushy_brow(f, inner, outer, arch=0.05, w=0.14, color=C_WHITE_HAIR, shade=C_WHITE_HAIR_SH):
+    """A big fluffy brow (the elder): scalloped clump with an ink edge."""
+    p0 = np.asarray(inner, dtype=np.float64)
+    p3 = np.asarray(outer, dtype=np.float64)
+    p1 = p0 + (p3 - p0) * 0.32 + np.array([0.0, arch * 1.33])
+    p2 = p0 + (p3 - p0) * 0.68 + np.array([0.0, arch * 1.33])
+    spine = bez(p0, p1, p2, p3, n=7)
+    for i, p in enumerate(spine):
+        r = w * (0.62 - 0.03 * i)
+        f.dot(p + np.array([0.0, 0.0]), r + 0.022, C_INK, spec=60)
+    for i, p in enumerate(spine):
+        r = w * (0.62 - 0.03 * i)
+        f.dot(p, r, shade, spec=40)
+        f.dot(p + np.array([-0.012, 0.016]), r * 0.78, color, spec=60)
+
+
+def mouth(f, pts, teeth_top=0.0, teeth_bot=0.0, tongue=0.0, n_teeth=0, gold=None, bite=False,
+          lw=0.046, fill=C_MOUTH):
+    """An open mouth: a filled shape, teeth along the top / bottom, a tongue, an ink rim.
+    pts = outline polygon. teeth_* = band height as a share of the mouth height;
+    n_teeth > 0 draws separators; gold = index of a gold tooth in the top row."""
+    pts = np.asarray(pts, dtype=np.float64)
+    x0, x1 = pts[:, 0].min(), pts[:, 0].max()
+    y0, y1 = pts[:, 1].min(), pts[:, 1].max()
+    W, H = x1 - x0, y1 - y0
+    cx = (x0 + x1) * 0.5
+    m = f.mask()
+    f.mask_poly(m, pts)
+    f.begin_clip()
+    f.poly(pts, fill, spec=150)
+    f.dot((cx, y0 + H * 0.42), W * 0.36, C_MOUTH_DEEP, spec=150, ry=H * 0.34)
+    if tongue > 0:
+        f.dot((cx + W * 0.06, y0 + H * 0.05), W * 0.34, C_TONGUE, spec=220, ry=H * tongue)
+        f.stroke(np.array([(cx + W * 0.06, y0 + H * tongue * 0.9), (cx + W * 0.06, y0 + H * 0.02)]), 0.014, 0.008)
+    seps = []
+    if teeth_top > 0:
+        top_y = y1 - H * teeth_top
+        f.poly(np.array([(x0 - 0.1, y1 + 0.1), (x1 + 0.1, y1 + 0.1), (x1 + 0.1, top_y), (x0 - 0.1, top_y)]),
+               C_TEETH, spec=220)
+        if gold is not None and n_teeth > 0:
+            k = gold
+            gx0 = x0 + W * k / n_teeth
+            f.poly(np.array([(gx0, y1 + 0.1), (gx0 + W / n_teeth, y1 + 0.1), (gx0 + W / n_teeth, top_y),
+                             (gx0, top_y)]), C_GOLD, spec=255)
+        f.stroke(np.array([(x0 - 0.05, top_y), (x1 + 0.05, top_y)]), 0.02, 0.02, caps=False)
+        seps.append((top_y, y1 + 0.1))
+    if teeth_bot > 0:
+        bot_y = y0 + H * teeth_bot
+        f.poly(np.array([(x0 - 0.1, y0 - 0.1), (x1 + 0.1, y0 - 0.1), (x1 + 0.1, bot_y), (x0 - 0.1, bot_y)]),
+               C_TEETH_SHADE, spec=200)
+        f.stroke(np.array([(x0 - 0.05, bot_y), (x1 + 0.05, bot_y)]), 0.02, 0.02, caps=False)
+        seps.append((y0 - 0.1, bot_y))
+    if bite:
+        f.stroke(np.array([(x0 - 0.05, (y0 + y1) * 0.5), (x1 + 0.05, (y0 + y1) * 0.5)]), 0.024, 0.024, caps=False)
+    if n_teeth > 1:
         for k in range(1, n_teeth):
-            s = k / n_teeth
-            i = int(s * 59)
-            if buck and 22 <= i <= 38:
-                continue
-            top_pt = upper[i]
-            m = mid[i]
-            bot = lower_fwd[i]
-            f.stroke(np.array([top_pt, m]), 0.016, 0.012, caps=False)
-            j = int(min(59, (s + 0.5 / n_teeth) * 59))
-            f.stroke(np.array([mid[j], lower_fwd[j]]), 0.012, 0.016, caps=False)
-    f.stroke(upper, lip_w * 0.45, lip_w * 0.45, wmid=lip_w)
-    f.stroke(lower, lip_w * 0.45, lip_w * 0.45, wmid=lip_w * 1.15)
-    return upper, lower
+            x = x0 + W * k / n_teeth
+            for (ya, yb) in seps:
+                f.stroke(np.array([(x, ya), (x, yb)]), 0.016, 0.016, caps=False)
+    f.end_clip(m)
+    f.ring(m, lw)
 
 
-def _cheek_creases(f, left, right, w=0.045, lift=1.0):
-    lx, ly = left
-    rx, ry = right
-    # Smile folds hugging the mouth corners, curling up toward the eyes.
-    f.stroke(bez((lx - 0.02, ly - 0.16), (lx - 0.14, ly - 0.02), (lx - 0.12, ly + 0.14 * lift), (lx - 0.03, ly + 0.24 * lift)),
-             w * 0.2, w * 0.3, wmid=w)
-    f.stroke(bez((rx + 0.02, ry - 0.16), (rx + 0.13, ry - 0.02), (rx + 0.11, ry + 0.14 * lift), (rx + 0.03, ry + 0.24 * lift)),
-             w * 0.2, w * 0.3, wmid=w)
-    # Little dimple ticks at the corners.
-    f.stroke(np.array([(lx + 0.01, ly + 0.0), (lx - 0.05, ly + 0.05)]), w * 0.8, w * 0.2)
-    f.stroke(np.array([(rx - 0.01, ry + 0.0), (rx + 0.05, ry + 0.05)]), w * 0.8, w * 0.2)
+def smile_line(f, left, right, dip=0.06, lw=0.055, ticks=True):
+    """A closed-mouth smile: one curved ink line with little corner ticks."""
+    l = np.asarray(left, dtype=np.float64)
+    r = np.asarray(right, dtype=np.float64)
+    pts = bez(l, l + (r - l) * 0.3 + np.array([0.0, -dip]), l + (r - l) * 0.7 + np.array([0.0, -dip]), r, n=40)
+    f.stroke(pts, lw * 0.55, lw * 0.55, wmid=lw)
+    if ticks:
+        for p, s in ((l, -1.0), (r, 1.0)):
+            f.stroke(np.array([p + np.array([-s * 0.035, 0.03]), p + np.array([s * 0.02, -0.03])]), lw * 0.5, lw * 0.3)
 
 
-def _chin(f, y=-0.74, w=0.04):
-    f.stroke(bez((-0.16, y + 0.03), (-0.06, y - 0.03), (0.06, y - 0.03), (0.17, y + 0.03)), w * 0.2, w * 0.2, wmid=w)
+def smirk(f, c, w, lift=0.09, open_=0.0, side=1.0, lw=0.048, teeth=0.55, tongue=0.0, gold=None, n_teeth=0,
+          dimple=True):
+    """Lopsided grin: the corner on `side` (+1 = the facing side) curls up.
+    open_ = how far the mouth opens (0 = a closed line)."""
+    cx, cy = c
+    lo, hi = (lift * 0.1, lift) if side > 0 else (lift, lift * 0.1)
+    left = np.array([cx - w / 2, cy + lo])
+    right = np.array([cx + w / 2, cy + hi])
+    if open_ <= 0:
+        smile_line(f, left, right, dip=0.04 + lift * 0.3, lw=lw, ticks=False)
+    else:
+        top = bez(left, left + (right - left) * 0.3 + np.array([0.0, -0.015]),
+                  left + (right - left) * 0.7 + np.array([0.0, -0.015]), right, n=40)
+        bot = bez(right, right + (left - right) * 0.25 + np.array([0.0, -open_]),
+                  right + (left - right) * 0.7 + np.array([0.0, -open_]), left, n=40)
+        mouth(f, np.concatenate([top, bot]), teeth_top=teeth, tongue=tongue, gold=gold, n_teeth=n_teeth, lw=lw)
+    if dimple:
+        p = right if side > 0 else left
+        s = 1.0 if side > 0 else -1.0
+        f.stroke(bez(p + np.array([s * 0.0, 0.07]), p + np.array([s * 0.07, 0.05]), p + np.array([s * 0.075, -0.0]),
+                     p + np.array([s * 0.035, -0.05]), n=16), lw * 0.3, lw * 0.25, wmid=lw * 0.7)
 
 
-def _nose(f, x=0.06, y=0.14, w=0.045):
-    f.stroke(bez((x - 0.02, y + 0.12), (x + 0.07, y + 0.02), (x + 0.06, y - 0.06), (x - 0.04, y - 0.05)), w * 0.3, w * 0.4, wmid=w)
-    f.dot((x - 0.07, y - 0.035), 0.016, C_INK)
+def gritted(f, c, w, h, curve=0.0, n_teeth=5, lw=0.048, gap=None):
+    """Gritted teeth: a rounded box full of teeth, bite line in the middle."""
+    pts = rrect(c, w, h, r=h * 0.42, curve=curve)
+    m = f.mask()
+    f.mask_poly(m, pts)
+    f.begin_clip()
+    cx, cy = c
+    f.poly(pts, C_TEETH, spec=220)
+    f.poly(np.array([(cx - w, cy - h * 0.02), (cx + w, cy - h * 0.02), (cx + w, cy - h), (cx - w, cy - h)])
+           + np.array([0.0, curve * 0.0]), C_TEETH_SHADE, spec=200)
+    xs = np.linspace(cx - w / 2, cx + w / 2, 30)
+    mid = np.stack([xs, cy + curve * ((xs - cx) / (w / 2)) ** 2], axis=1)
+    f.stroke(mid, 0.024, 0.024, caps=False)
+    for k in range(1, n_teeth):
+        x = cx - w / 2 + w * k / n_teeth
+        yc = cy + curve * ((x - cx) / (w / 2)) ** 2
+        f.stroke(np.array([(x, yc + h), (x, yc)]), 0.016, 0.016, caps=False)
+        f.stroke(np.array([(x + w / n_teeth * 0.5, yc), (x + w / n_teeth * 0.5, yc - h)]), 0.016, 0.016, caps=False)
+    if gap is not None:
+        x = cx - w / 2 + w * gap / n_teeth
+        yc = cy + curve * ((x - cx) / (w / 2)) ** 2
+        f.poly(np.array([(x, yc + h), (x + w / n_teeth, yc + h), (x + w / n_teeth, yc), (x, yc)]), C_MOUTH_DEEP, spec=120)
+    f.end_clip(m)
+    f.ring(m, lw)
 
 
-def _forehead(f, y=0.78, w=0.032, count=2):
-    for i in range(count):
-        yy = y + i * 0.06
-        f.stroke(bez((-0.22, yy), (-0.08, yy + 0.04), (0.08, yy - 0.02), (0.22, yy + 0.03)), w * 0.2, w * 0.2, wmid=w)
+def o_mouth(f, c, rx, ry, lw=0.048, tongue=True):
+    """A round 'O' (pain, surprise)."""
+    pts = ellipse_pts(c, rx, ry, n=60)
+    mouth(f, pts, tongue=0.38 if tongue else 0.0, lw=lw)
 
 
-def _crows_feet(f, x, y, sgn, w=0.026):
-    for i, dy in enumerate((0.05, -0.01, -0.07)):
-        f.stroke(np.array([(x, y + dy * 0.6), (x + sgn * 0.08, y + dy)]), w, w * 0.3)
+def yell(f, c, w, h, lw=0.05, teeth_top=0.26, teeth_bot=0.2, tongue=0.34, n_teeth=5, square=0.55):
+    """A shouting mouth: a wide rounded trapezoid, teeth top and bottom, tongue."""
+    cx, cy = c
+    top = bez((cx - w * 0.5, cy + h * 0.5), (cx - w * 0.2, cy + h * 0.58), (cx + w * 0.2, cy + h * 0.58),
+              (cx + w * 0.5, cy + h * 0.5), n=30)
+    bot = bez((cx + w * 0.5, cy + h * 0.5), (cx + w * 0.5 * square, cy - h * 0.7),
+              (cx - w * 0.5 * square, cy - h * 0.7), (cx - w * 0.5, cy + h * 0.5), n=30)
+    mouth(f, np.concatenate([top, bot]), teeth_top=teeth_top, teeth_bot=teeth_bot, tongue=tongue,
+          n_teeth=n_teeth, lw=lw)
 
 
-def _glabella(f, y=0.55, w=0.03):
-    f.stroke(np.array([(-0.03, y - 0.06), (-0.015, y + 0.06)]), w * 0.4, w)
-    f.stroke(np.array([(0.035, y - 0.05), (0.025, y + 0.06)]), w * 0.4, w)
+def laugh(f, c, w, h, lw=0.048, tongue=0.4, gold=None):
+    """CHEER: an open 'D' laugh, upper teeth, tongue (gold = index of a gold tooth)."""
+    cx, cy = c
+    top = bez((cx - w * 0.5, cy + h * 0.45), (cx - w * 0.2, cy + h * 0.36), (cx + w * 0.2, cy + h * 0.36),
+              (cx + w * 0.5, cy + h * 0.5), n=30)
+    bot = bez((cx + w * 0.5, cy + h * 0.5), (cx + w * 0.42, cy - h * 0.75), (cx - w * 0.42, cy - h * 0.75),
+              (cx - w * 0.5, cy + h * 0.45), n=30)
+    mouth(f, np.concatenate([top, bot]), teeth_top=0.28, tongue=tongue, n_teeth=4, gold=gold, lw=lw)
 
 
-def _x_eye(f, cx, cy, s=0.11, w=0.06):
+def wavy_mouth(f, c, w, amp=0.035, lw=0.055, tongue=True):
+    """KO: a wobbly line, tongue hanging out of the facing corner."""
+    cx, cy = c
+    xs = np.linspace(cx - w / 2, cx + w / 2, 40)
+    ys = cy + amp * np.sin((xs - cx) / w * 3.0 * 2 * math.pi)
+    if tongue:
+        tx = cx + w * 0.22
+        t = bez((tx - 0.07, cy + 0.0), (tx - 0.08, cy - 0.2), (tx + 0.1, cy - 0.22), (tx + 0.08, cy - 0.0), n=30)
+        f.poly(t, C_TONGUE, spec=220)
+        f.loop(t, 0.03)
+        f.stroke(np.array([(tx + 0.005, cy - 0.02), (tx + 0.01, cy - 0.13)]), 0.016, 0.008)
+    f.stroke(np.stack([xs, ys], axis=1), lw, lw)
+
+
+def frown(f, c, w, depth=0.06, lw=0.055):
+    cx, cy = c
+    f.stroke(bez((cx - w / 2, cy - depth), (cx - w * 0.2, cy + depth * 0.6), (cx + w * 0.2, cy + depth * 0.6),
+                 (cx + w / 2, cy - depth), n=30), lw * 0.55, lw * 0.55, wmid=lw)
+
+
+def mustache(f, c, w, h, flare=1.0, droop=0.0, bristle=0.0, color=C_STACHE, hi=C_STACHE_HI, lw=0.044):
+    """The neighbor's trademark: a big bushy mustache. Two puffy lobes meet under the
+    nose, the lower edge is tufted, the tips flick up (flare) or hang (droop).
+    bristle > 0 spikes the tufts (rage)."""
+    cx, cy = c
+    shapes = []
+    for sgn in (-1.0, 1.0):
+        tip = np.array([cx + sgn * w * 0.5, cy + h * (0.42 * flare - 0.5 * droop)])
+        top = bez((cx, cy + h * 0.36), (cx + sgn * w * 0.16, cy + h * 0.62), (cx + sgn * w * 0.36, cy + h * 0.56),
+                  tip, n=30)
+        n_t = 5
+        k = np.linspace(0.0, 1.0, n_t * 10 + 1)
+        xs = tip[0] - sgn * (w * 0.5) * k
+        base = cy - h * 0.42 * np.sin(np.pi * (0.15 + 0.85 * k)) ** 0.8 + (tip[1] - cy) * (1 - k) ** 3
+        scallop = np.abs(np.sin(np.pi * k * n_t))
+        spike = bristle * (1.0 - scallop) ** 3
+        ys = base - h * 0.16 * scallop * (0.6 + 0.4 * k) - h * spike * 0.25
+        bottom = np.stack([xs, ys], axis=1)
+        shapes.append(np.concatenate([top, bottom[1:]]))
+    for shp in shapes:
+        f.poly(shp, color, spec=50)
+        f.loop(shp, lw)
+    # Hair strands: lighter strokes fanning out from the middle.
+    for sgn in (-1.0, 1.0):
+        for i, (a, b) in enumerate(((0.08, 0.1), (0.16, 0.02), (0.26, 0.06), (0.36, -0.04))):
+            p0 = np.array([cx + sgn * w * a, cy + h * (0.28 - 0.05 * i)])
+            p1 = np.array([cx + sgn * w * (a + 0.12), cy + h * (b - 0.08)])
+            f.stroke(np.array([p0, (p0 + p1) * 0.5 + np.array([0.0, h * 0.06]), p1]), 0.016, 0.006, color=hi, spec=90)
+
+
+def nose_bulb(f, c, rx, ry, color=C_NOSE, lw=0.044):
+    """A round cartoon nose (the neighbor's sits right on his mustache)."""
+    m = f.mask()
+    f.mask_poly(m, ellipse_pts(c, rx, ry, n=60))
+    f.begin_clip()
+    f.dot(c, rx, color, spec=90, ry=ry)
+    f.dot((c[0] + rx * 0.2, c[1] - ry * 0.3), rx * 0.8, (214, 140, 116, 255), spec=60, ry=ry * 0.6)
+    f.dot((c[0] - rx * 0.3, c[1] + ry * 0.35), rx * 0.25, (255, 236, 222, 255), spec=255)
+    f.end_clip(m)
+    f.ring(m, lw)
+
+
+def cheeks(f, l=(-0.74, -0.2), r=(0.8, -0.16), amount=200, size=1.2):
+    f.blush_spot(l, 0.2 * size, 0.13 * size, amount)
+    f.blush_spot(r, 0.15 * size, 0.12 * size, amount)
+
+
+def freckles(f, centres, seed=3):
+    rng = np.random.default_rng(seed)
+    for (x, y) in centres:
+        for _ in range(4):
+            f.dot((x + rng.uniform(-0.09, 0.09), y + rng.uniform(-0.05, 0.05)), rng.uniform(0.02, 0.027), C_FRECKLE,
+                  spec=40)
+
+
+def _sweat(f, x=-0.84, y=0.56):
+    drop = np.concatenate([
+        bez((x, y + 0.16), (x - 0.03, y + 0.06), (x - 0.09, y - 0.02), (x - 0.06, y - 0.08), n=20),
+        ellipse_pts((x, y - 0.06), 0.065, 0.065, a0=math.pi, a1=2 * math.pi, n=20),
+        bez((x + 0.06, y - 0.08), (x + 0.09, y - 0.02), (x + 0.03, y + 0.06), (x, y + 0.16), n=20)])
+    f.poly(drop, C_SWEAT, spec=255)
+    f.loop(drop, 0.022)
+    f.dot((x - 0.02, y - 0.04), 0.018, (255, 255, 255, 255), spec=255)
+
+
+def _vein(f, x=-0.72, y=0.9, s=0.1):
+    """Comic anger mark."""
+    for a in range(4):
+        ang = a * math.pi / 2 + math.pi / 4
+        c = np.array([x + math.cos(ang) * s * 0.75, y + math.sin(ang) * s * 0.75])
+        d = np.array([math.cos(ang + math.pi / 2), math.sin(ang + math.pi / 2)]) * s * 0.55
+        f.stroke(quad(c - d, c - np.array([math.cos(ang), math.sin(ang)]) * s * 0.55, c + d), 0.045, 0.045,
+                 color=C_VEIN, spec=120)
+
+
+def _x_eye(f, cx, cy, s=0.15, w=0.09):
     f.stroke(np.array([(cx - s, cy + s), (cx + s, cy - s)]), w, w)
     f.stroke(np.array([(cx - s, cy - s), (cx + s, cy + s)]), w, w)
 
 
-def _spiral_eye(f, cx, cy, r=0.12, w=0.035, turns=2.3):
+def _spiral_eye(f, cx, cy, r=0.15, w=0.05, turns=2.3):
     a = np.linspace(0, turns * 2 * math.pi, 120)
     rr = r * (0.12 + 0.88 * a / a[-1])
     pts = np.stack([cx + rr * np.cos(a), cy + rr * np.sin(a)], axis=1)
     f.stroke(pts, w * 0.5, w)
 
 
-def _squeeze_eye(f, cx, cy, sgn, s=0.11, w=0.07):
-    """>_< : a chevron pointing at the nose, plus strain ticks."""
-    tip = (cx - sgn * s * 0.7, cy)
-    f.stroke(np.array([(cx + sgn * s, cy + s * 0.7), tip, (cx + sgn * s, cy - s * 0.6)]), w * 0.6, w * 0.6, wmid=w)
-    for dy in (0.08, 0.0, -0.08):
-        f.stroke(np.array([(cx + sgn * (s + 0.03), cy + dy * 1.1), (cx + sgn * (s + 0.09), cy + dy * 1.6)]), 0.025, 0.012)
+def _squeeze_eye(f, cx, cy, sgn, s=0.16, w=0.1):
+    """>_< : a chevron pointing at the nose."""
+    tip = (cx - sgn * s * 0.75, cy)
+    f.stroke(np.array([(cx + sgn * s, cy + s * 0.72), tip, (cx + sgn * s, cy - s * 0.62)]), w * 0.6, w * 0.6, wmid=w)
 
 
-def _round_eye(f, cx, cy, rx, ry, look=(0.3, 0.0), pupil=0.06, w=0.05, lid=None):
-    f.dot((cx, cy), rx, C_SCLERA, spec=110, ry=ry)
-    px, py = cx + rx * look[0], cy + ry * look[1]
-    f.dot((px, py), pupil, C_INK, spec=90)
-    f.dot((px - pupil * 0.35, py + pupil * 0.4), pupil * 0.33, (255, 255, 255, 255), spec=255)
-    f.stroke(ellipse_pts((cx, cy), rx, ry, n=80), w, w, caps=False)
-    if lid is not None:
-        # Heavy upper lid: fill the top part of the eye with ink.
-        a = np.linspace(0, math.pi, 40)
-        top = np.stack([cx + rx * np.cos(a), cy + ry * np.sin(a)], axis=1)
-        cut = cy + ry * lid
-        f.poly(np.concatenate([top, np.array([(cx - rx, cut), (cx + rx, cut)])]), C_INK, spec=60)
+def _happy_eye(f, cx, cy, w=0.19, h=0.15, lw=0.1):
+    """^ ^ : a laughing eye squeezed shut into an arch."""
+    f.stroke(bez((cx - w, cy - 0.04), (cx - w * 0.45, cy + h), (cx + w * 0.45, cy + h), (cx + w, cy - 0.04)),
+             lw * 0.5, lw * 0.5, wmid=lw)
 
 
-def _yell_mouth(f, sharp=False, w=0.075, wide=1.0):
-    """RAGE: mouth ripped open, teeth top and bottom, tongue."""
-    top = bez((-0.6 * wide, 0.08), (-0.25, 0.2), (0.3, 0.2), (0.66 * wide, 0.1), n=60)
-    bot = bez((0.66 * wide, 0.1), (0.55, -0.78), (-0.5, -0.8), (-0.6 * wide, 0.08), n=60)
-    outline = np.concatenate([top, bot])
-    f.poly(outline, C_MOUTH, spec=170)
-    # Throat darkness + tongue.
-    f.dot((0.03, -0.38), 0.3, (40, 6, 8, 255), spec=150, ry=0.2)
-    f.dot((0.05, -0.52), 0.33, C_TONGUE, spec=210, ry=0.15)
-    f.stroke(bez((0.05, -0.42), (0.06, -0.5), (0.05, -0.56), (0.04, -0.62)), 0.02, 0.01)
-    # Upper teeth band.
-    band = top[6:-6]
-    lower_band = band + np.array([0.0, -0.13])
-    if sharp:
-        for k in range(len(band) - 1):
-            if k % 5 == 0 and k + 5 < len(band):
-                tri = np.array([band[k], band[k + 5], (band[k] + band[k + 5]) * 0.5 + np.array([0, -0.17])])
-                f.poly(tri, C_TEETH, spec=220)
-    else:
-        f.poly(np.concatenate([band, lower_band[::-1]]), C_TEETH, spec=220)
-        for k in range(1, 8):
-            i = int(k / 8 * (len(band) - 1))
-            f.stroke(np.array([band[i], lower_band[i]]), 0.016, 0.012, caps=False)
-    # Lower teeth.
-    lb = bot[12:-12]
-    ub = lb + np.array([0.0, 0.11])
-    if sharp:
-        for k in range(0, len(lb) - 5, 5):
-            tri = np.array([lb[k], lb[k + 5], (lb[k] + lb[k + 5]) * 0.5 + np.array([0, 0.15])])
-            f.poly(tri, C_TEETH_SHADE, spec=200)
-    else:
-        f.poly(np.concatenate([lb, ub[::-1]]), C_TEETH_SHADE, spec=200)
-        for k in range(1, 6):
-            i = int(k / 6 * (len(lb) - 1))
-            f.stroke(np.array([lb[i], ub[i]]), 0.014, 0.012, caps=False)
-    f.stroke(top, w * 0.5, w * 0.5, wmid=w)
-    f.stroke(bot, w * 0.5, w * 0.5, wmid=w * 1.2)
+def _closed_eye(f, cx, cy, w=0.16, lw=0.075, curve=-0.05):
+    """A calm shut eye (lid line curving down)."""
+    f.stroke(bez((cx - w, cy), (cx - w * 0.4, cy + curve), (cx + w * 0.4, cy + curve), (cx + w, cy)),
+             lw * 0.5, lw * 0.5, wmid=lw)
 
 
-def _grimace(f, w=0.065):
-    """PAIN: wide wobbly clenched-teeth grimace."""
-    xs = np.linspace(-0.6, 0.62, 60)
-    top = np.stack([xs, -0.02 + 0.05 * np.sin(xs * 13) - 0.08 * (xs ** 2)], axis=1)
-    bot = np.stack([xs[::-1], -0.42 + 0.05 * np.sin(xs[::-1] * 11 + 1) + 0.12 * (xs[::-1] ** 2)], axis=1)
-    f.poly(np.concatenate([top, bot]), C_TEETH, spec=200)
-    mid = (top + bot[::-1]) * 0.5
-    f.stroke(mid[2:-2], 0.024, 0.024)
-    for k in range(1, 9):
-        i = int(k / 9 * 59)
-        f.stroke(np.array([top[i], bot[::-1][i]]), 0.016, 0.016, caps=False)
-    f.stroke(top, w * 0.6, w * 0.6, wmid=w)
-    f.stroke(bot, w * 0.6, w * 0.6, wmid=w)
-    # Strain lines at the corners.
-    for sgn in (-1, 1):
-        x = 0.64 * sgn
-        for dy in (0.05, -0.12, -0.3):
-            f.stroke(np.array([(x, -0.2 + dy * 0.4), (x + 0.1 * sgn, -0.2 + dy)]), 0.03, 0.012)
+# --- Expressions ------------------------------------------------------------------
+# Every style has the same expressions: smug (idle/walk), smug_b (idle eyebrow
+# waggle), rage (windup/strike), pain (hurt), ko, roll (dodge) and cheer (the
+# villagers' windup). The shared ones live in _generic_*; styles override them.
 
-
-def _ko_mouth(f, w=0.06):
-    top = bez((-0.45, -0.12), (-0.2, 0.02), (0.2, -0.22), (0.5, -0.06), n=50)
-    bot = bez((0.5, -0.06), (0.35, -0.5), (-0.3, -0.42), (-0.45, -0.12), n=50)
-    f.poly(np.concatenate([top, bot]), C_MOUTH, spec=160)
-    # Tongue lolling out over the lower lip, toward the facing side.
-    tongue = bez((0.0, -0.3), (0.05, -0.8), (0.42, -0.85), (0.38, -0.3), n=50)
-    f.poly(tongue, C_TONGUE, spec=220)
-    f.stroke(bez((0.18, -0.34), (0.2, -0.5), (0.22, -0.62), (0.24, -0.7)), 0.022, 0.012)
-    f.stroke(tongue, 0.035, 0.035, caps=False)
-    f.stroke(top, w * 0.5, w * 0.5, wmid=w)
-    f.stroke(bot[:30], w * 0.5, w * 0.6, wmid=w)
-    # One sad tooth.
-    f.poly(np.array([(-0.18, -0.06), (-0.06, -0.1), (-0.09, -0.2), (-0.17, -0.18)]), C_TEETH, spec=220)
-    f.stroke(np.array([(-0.18, -0.06), (-0.17, -0.18), (-0.09, -0.2), (-0.06, -0.1)]), 0.016, 0.016, caps=False)
-
-
-def _moustache(f, y=-0.02, w=1.0):
-    for sgn in (-1, 1):
-        pts = bez((0.02 * sgn, y + 0.06), (0.25 * sgn, y + 0.1), (0.45 * sgn, y - 0.05), (0.58 * sgn, y + 0.16), n=40)
-        f.stroke(pts, 0.11 * w, 0.02, wmid=0.12 * w)
-        curl = ellipse_pts((0.6 * sgn, y + 0.24), 0.06, 0.07, a0=-math.pi / 2 if sgn > 0 else -math.pi / 2,
-                           a1=math.pi if sgn > 0 else -2 * math.pi, n=30)
-        f.stroke(curl, 0.03, 0.012)
-
-
-def _sweat(f, x=-0.72, y=0.58):
-    drop = np.concatenate([
-        bez((x, y + 0.16), (x - 0.03, y + 0.06), (x - 0.09, y - 0.02), (x - 0.06, y - 0.08), n=20),
-        ellipse_pts((x, y - 0.06), 0.065, 0.065, a0=math.pi, a1=2 * math.pi, n=20),
-        bez((x + 0.06, y - 0.08), (x + 0.09, y - 0.02), (x + 0.03, y + 0.06), (x, y + 0.16), n=20)])
-    f.poly(drop, C_SWEAT, spec=255)
-    f.stroke(drop, 0.022, 0.022, caps=False)
-    f.dot((x - 0.02, y - 0.04), 0.018, (255, 255, 255, 255), spec=255)
-
-
-def _vein(f, x=-0.62, y=0.82, s=0.09):
-    """Comic anger mark."""
-    for a in range(4):
-        ang = a * math.pi / 2 + math.pi / 4
-        c = np.array([x + math.cos(ang) * s * 0.75, y + math.sin(ang) * s * 0.75])
-        d = np.array([math.cos(ang + math.pi / 2), math.sin(ang + math.pi / 2)]) * s * 0.55
-        f.stroke(quad(c - d, c - np.array([math.cos(ang), math.sin(ang)]) * s * 0.55, c + d), 0.045, 0.045, color=C_VEIN, spec=120)
-
-
-# --- Expressions per face style ------------------------------------------------
-
-FACE_STYLES = ("hero", "evil", "goofy", "minion", "salesman", "boss",
+FACE_STYLES = ("hero", "buddy", "evil", "goofy", "minion", "salesman", "boss",
                "cheery", "sleepy", "toothy", "elder", "derp")
 EXPRESSIONS = ("smug", "smug_b", "rage", "pain", "ko", "roll", "cheer")
 VILLAGER_FACES = ("cheery", "sleepy", "toothy", "elder", "derp")
 
 
-def _happy_eye(f, cx, cy, w=0.15, h=0.11, lw=0.075):
-    """^ ^ : a laughing eye squeezed shut into an arch."""
-    f.stroke(bez((cx - w, cy - 0.03), (cx - w * 0.45, cy + h), (cx + w * 0.45, cy + h), (cx + w, cy - 0.03)),
-             lw * 0.45, lw * 0.45, wmid=lw)
+def _angry_eyes(f, size=1.0, pupil=0.45, look=(0.25, -0.1), iris=None, glow=0.0, le=LE, re=RE):
+    """Furious eyes: the upper lids slam down toward the nose."""
+    rx, ry = 0.25 * size, 0.3 * size
+    eye(f, (le[0], le[1] - 0.02), rx, ry, look=look, pupil=pupil, upper=(0.6, -0.08, 0.0), iris=iris, glow=glow,
+        lid_w=0.12)
+    eye(f, (re[0], re[1] - 0.02), rx * 0.96, ry, look=look, pupil=pupil, upper=(-0.08, 0.6, 0.0), iris=iris,
+        glow=glow, lid_w=0.12)
 
 
-def _laugh_mouth(f, w=0.075, wide=1.0):
-    """CHEER: a big open D-shaped laugh with the upper teeth and a tongue."""
-    top = bez((-0.62 * wide, 0.14), (-0.25, 0.04), (0.3, 0.04), (0.68 * wide, 0.18), n=60)
-    bot = bez((0.68 * wide, 0.18), (0.52, -0.72), (-0.46, -0.72), (-0.62 * wide, 0.14), n=60)
-    f.poly(np.concatenate([top, bot]), C_MOUTH, spec=170)
-    f.dot((0.06, -0.46), 0.3, C_TONGUE, spec=210, ry=0.15)
-    f.stroke(bez((0.06, -0.36), (0.07, -0.44), (0.06, -0.5), (0.05, -0.56)), 0.02, 0.01)
-    band = top[5:-5]
-    lower_band = band + np.array([0.0, -0.12])
-    f.poly(np.concatenate([band, lower_band[::-1]]), C_TEETH, spec=220)
-    for k in range(1, 8):
-        i = int(k / 8 * (len(band) - 1))
-        f.stroke(np.array([band[i], lower_band[i]]), 0.016, 0.012, caps=False)
-    f.stroke(top, w * 0.5, w * 0.5, wmid=w)
-    f.stroke(bot, w * 0.5, w * 0.5, wmid=w * 1.2)
+def _angry_brows(f, w=0.17, drop=0.0):
+    brow(f, (-0.1, 0.42 - drop), (-0.7, 0.76), arch=-0.02, w=w)
+    brow(f, (0.1, 0.44 - drop), (0.72, 0.8), arch=-0.02, w=w)
 
 
-def _paint_villager_face(f, style, expr, le, re):
-    """Smug/idle faces of the villagers (original rage-comic grins)."""
-    waggle = 0.07 if expr == "smug_b" else 0.0
-    if expr == "cheer":
-        _happy_eye(f, le[0], le[1] - 0.02, 0.15)
-        _happy_eye(f, re[0], re[1] - 0.01, 0.15)
-        _brow(f, bez((-0.58, 0.58), (-0.46, 0.74), (-0.3, 0.76), (-0.14, 0.66)), 0.075)
-        _brow(f, bez((0.14, 0.68), (0.28, 0.8), (0.44, 0.78), (0.58, 0.62)), 0.075)
-        _laugh_mouth(f)
-        if style == "elder":
-            _moustache(f, y=0.1, w=0.9)
-        f.blush_spot((-0.6, 0.02), 0.18, 0.12, 220)
-        f.blush_spot((0.62, 0.06), 0.16, 0.12, 220)
+def _worried_brows(f, w=0.15, lift=0.0):
+    brow(f, (-0.12, 0.8 + lift), (-0.66, 0.56), arch=0.03, w=w)
+    brow(f, (0.12, 0.82 + lift), (0.68, 0.58), arch=0.03, w=w)
+
+
+def _shut_eyes(f):
+    """>_< (pain, dodge roll)."""
+    _squeeze_eye(f, LE[0], LE[1], -1, s=0.2, w=0.12)
+    _squeeze_eye(f, RE[0], RE[1], 1, s=0.17, w=0.12)
+
+
+def _generic_rage(f, style):
+    cheeks(f, amount=230)
+    _angry_eyes(f)
+    _angry_brows(f)
+    yell(f, (0.05, -0.44), 0.56, 0.42, lw=0.055)
+    _vein(f)
+
+
+def _generic_pain(f, style):
+    _shut_eyes(f)
+    _worried_brows(f)
+    o_mouth(f, (0.05, -0.46), 0.16, 0.2, lw=0.055)
+    _sweat(f)
+
+
+def _generic_ko(f, style, spiral=False):
+    if spiral:
+        _spiral_eye(f, LE[0], LE[1], 0.2, 0.065)
+        _spiral_eye(f, RE[0], RE[1], 0.17, 0.065)
+    else:
+        _x_eye(f, LE[0], LE[1], 0.16, 0.11)
+        _x_eye(f, RE[0], RE[1], 0.14, 0.11)
+    brow(f, (-0.16, 0.66), (-0.64, 0.7), arch=0.05, w=0.12)
+    brow(f, (0.16, 0.68), (0.66, 0.72), arch=0.05, w=0.12)
+    wavy_mouth(f, (0.05, -0.42), 0.5, amp=0.04, lw=0.065)
+
+
+def _generic_roll(f, style):
+    _shut_eyes(f)
+    brow(f, (-0.12, 0.54), (-0.66, 0.66), arch=0.0, w=0.15)
+    brow(f, (0.12, 0.56), (0.68, 0.68), arch=0.0, w=0.15)
+    gritted(f, (0.05, -0.42), 0.5, 0.2, curve=0.02, n_teeth=4, lw=0.055)
+
+
+def _generic_cheer(f, style):
+    _happy_eye(f, LE[0], LE[1] - 0.02, w=0.24, h=0.19, lw=0.125)
+    _happy_eye(f, RE[0], RE[1] - 0.01, w=0.2, h=0.18, lw=0.125)
+    brow(f, (-0.16, 0.64), (-0.66, 0.7), arch=0.09, w=0.13)
+    brow(f, (0.16, 0.66), (0.68, 0.72), arch=0.09, w=0.13)
+    laugh(f, (0.05, -0.38), 0.6, 0.46, lw=0.055)
+    cheeks(f, amount=230)
+
+
+def _common(f, style, expr):
+    """Shared expressions; returns True when it painted the face."""
+    if expr == "rage":
+        _generic_rage(f, style)
+    elif expr == "pain":
+        _generic_pain(f, style)
+    elif expr == "ko":
+        _generic_ko(f, style, spiral=style in ("goofy", "minion", "derp"))
+    elif expr == "roll":
+        _generic_roll(f, style)
+    elif expr == "cheer":
+        _generic_cheer(f, style)
+    else:
+        return False
+    return True
+
+
+# --- The red hero: cheeky, determined ----------------------------------------------
+
+def _face_hero(f, expr):
+    if expr in ("smug", "smug_b"):
+        wag = 0.09 if expr == "smug_b" else 0.0
+        eye(f, LE, 0.27, 0.34, look=(0.45, 0.0), pupil=0.58, upper=(0.78, 0.55, 0.0), lower=(-0.86, -0.8, 0.28))
+        eye(f, RE, 0.26, 0.34, look=(0.45, 0.0), pupil=0.58, upper=(0.55 + wag * 2.0, 0.78 + wag * 2.0, 0.0),
+            lower=(-0.8, -0.86, 0.28), lash=0.07)
+        brow(f, (-0.14, 0.66), (-0.7, 0.76), arch=0.04, w=0.17)
+        brow(f, (0.14, 0.68 + wag * 0.8), (0.72, 0.8 + wag * 1.6), arch=0.05 + wag * 0.4, w=0.17)
+        smirk(f, (0.08, -0.42), 0.56, lift=0.12 + wag * 0.3, open_=0.17, teeth=0.5, n_teeth=0, lw=0.055)
+        cheeks(f, amount=210)
         return
-    if style == "cheery":
-        _round_eye(f, le[0], le[1] + 0.02, 0.12, 0.14, look=(0.45, 0.15), pupil=0.06)
-        _round_eye(f, re[0], re[1] + 0.03, 0.13, 0.15, look=(0.45, 0.15), pupil=0.065)
-        _brow(f, bez((-0.56, 0.62 + waggle), (-0.46, 0.76 + waggle), (-0.3, 0.77 + waggle), (-0.18, 0.7 + waggle)), 0.07)
-        _brow(f, bez((0.16, 0.72 + waggle), (0.28, 0.82 + waggle), (0.44, 0.82 + waggle), (0.56, 0.72 + waggle)), 0.07)
-        _crescent_grin(f, (-0.62, 0.04), (0.66, 0.12), -0.12, -0.7, n_teeth=8)
-        _cheek_creases(f, (-0.62, 0.04), (0.66, 0.12), w=0.04)
-        _nose(f, y=0.13)
-        f.blush_spot((-0.6, -0.02), 0.17, 0.11, 200)
-        f.blush_spot((0.62, 0.02), 0.15, 0.11, 200)
-    elif style == "sleepy":
-        _eye_squint(f, le[0], le[1], 0.16, 0.09, look=(0.4, 0.0), lid_drop=0.07, lid_w=0.095, pupil=0.05)
-        _eye_squint(f, re[0], re[1], 0.15, 0.095, look=(0.45, 0.0), lid_drop=0.065, lid_w=0.095, pupil=0.05)
-        _brow(f, bez((-0.58, 0.5 + waggle), (-0.46, 0.58 + waggle), (-0.3, 0.58 + waggle), (-0.14, 0.52 + waggle)), 0.07)
-        _brow(f, bez((0.14, 0.54), (0.28, 0.62), (0.44, 0.6), (0.58, 0.5)), 0.07)
-        _crescent_grin(f, (-0.48, 0.0), (0.54, 0.08), -0.1, -0.5, n_teeth=7)
-        _cheek_creases(f, (-0.48, 0.0), (0.54, 0.08), w=0.035, lift=0.8)
-        _nose(f, y=0.14)
-        f.blush_spot((-0.58, -0.02), 0.15, 0.1, 160)
-        f.blush_spot((0.6, 0.02), 0.13, 0.1, 160)
-    elif style == "toothy":
-        _round_eye(f, le[0] - 0.02, le[1] + 0.02, 0.15, 0.17, look=(0.35, 0.2), pupil=0.05)
-        _round_eye(f, re[0] + 0.02, re[1] + 0.04, 0.12, 0.13, look=(0.5, 0.2), pupil=0.045)
-        _brow(f, bez((-0.6, 0.72 + waggle), (-0.46, 0.82 + waggle), (-0.3, 0.82 + waggle), (-0.18, 0.74 + waggle)), 0.065)
-        _brow(f, bez((0.18, 0.62), (0.3, 0.7), (0.44, 0.7), (0.56, 0.62)), 0.065)
-        _crescent_grin(f, (-0.68, 0.06), (0.72, 0.14), -0.16, -0.78, n_teeth=8, buck=True, gap=(0.2, 0.28))
-        _cheek_creases(f, (-0.68, 0.06), (0.72, 0.14), w=0.04)
-        _nose(f, y=0.15)
-        f.blush_spot((-0.62, -0.02), 0.15, 0.1, 150)
-    elif style == "elder":
-        _eye_squint(f, le[0], le[1], 0.15, 0.07, look=(0.5, 0.2), lid_drop=0.03, lid_w=0.08)
-        _eye_squint(f, re[0], re[1], 0.14, 0.075, look=(0.55, 0.2), lid_drop=0.02, lid_w=0.08)
-        # Big bushy brows.
-        _brow(f, bez((-0.64, 0.5 + waggle), (-0.5, 0.66 + waggle), (-0.3, 0.66 + waggle), (-0.12, 0.56 + waggle)), 0.14)
-        _brow(f, bez((0.12, 0.58 + waggle), (0.28, 0.72 + waggle * 1.5), (0.46, 0.7 + waggle * 1.5), (0.64, 0.52 + waggle)), 0.14)
-        _crows_feet(f, -0.55, 0.3, -1)
-        _crows_feet(f, 0.52, 0.33, 1)
-        _forehead(f, 0.8, count=2)
-        _crescent_grin(f, (-0.54, -0.04), (0.6, 0.04), -0.16, -0.62, n_teeth=8, gold=(0.3, 0.38))
-        _moustache(f, y=0.0, w=1.05)
-        _chin(f, -0.76)
-    else:  # derp
-        _round_eye(f, le[0], le[1] + 0.02, 0.14, 0.15, look=(0.55, 0.35), pupil=0.055)
-        _round_eye(f, re[0], re[1] + 0.03, 0.14, 0.15, look=(-0.35, -0.3), pupil=0.055)
-        _brow(f, bez((-0.56, 0.66 + waggle), (-0.44, 0.7 + waggle), (-0.3, 0.68 + waggle), (-0.2, 0.62 + waggle)), 0.06)
-        _brow(f, bez((0.18, 0.7), (0.3, 0.8), (0.44, 0.82), (0.56, 0.74)), 0.06)
-        upper, lower = _crescent_grin(f, (-0.6, 0.0), (0.66, 0.12), -0.12, -0.66, n_teeth=7, gap=(0.55, 0.66))
-        # Tongue poking out of the corner.
-        f.poly(bez((0.36, -0.36), (0.46, -0.66), (0.66, -0.62), (0.6, -0.3), n=30), C_TONGUE, spec=220)
-        f.stroke(bez((0.36, -0.36), (0.46, -0.66), (0.66, -0.62), (0.6, -0.3), n=30), 0.03, 0.03, caps=False)
-        _nose(f, y=0.12)
-        f.blush_spot((-0.6, -0.02), 0.16, 0.1, 170)
-        f.blush_spot((0.62, 0.02), 0.14, 0.1, 170)
+    if expr == "rage":
+        cheeks(f, amount=230)
+        _angry_eyes(f, size=1.04, pupil=0.48)
+        _angry_brows(f)
+        gritted(f, (0.06, -0.44), 0.56, 0.26, curve=-0.03, n_teeth=5, lw=0.055)
+        return
+    _common(f, "hero", expr)
+
+
+# --- Co-op player 2 (yellow-orange cap): a friendly, eager buddy ----------------------
+
+BUDDY_FRECKLES = [(-0.74, -0.14), (0.78, -0.1)]
+
+
+def _face_buddy(f, expr):
+    if expr in ("smug", "smug_b"):
+        wag = 0.08 if expr == "smug_b" else 0.0
+        eye(f, LE, 0.27, 0.35, look=(0.4, 0.15), pupil=0.64, lower=(-0.86, -0.8, 0.2))
+        eye(f, RE, 0.26, 0.35, look=(0.4, 0.15), pupil=0.64, lower=(-0.8, -0.86, 0.2))
+        brow(f, (-0.16, 0.72 + wag), (-0.66, 0.8 + wag), arch=0.09, w=0.15)
+        brow(f, (0.16, 0.74 + wag), (0.68, 0.82 + wag), arch=0.09, w=0.15)
+        laugh(f, (0.06, -0.4), 0.5, 0.36, tongue=0.45, lw=0.055)
+        freckles(f, BUDDY_FRECKLES)
+        cheeks(f, amount=190)
+        return
+    if expr == "rage":
+        # Determined, not furious: gritted teeth, brows down.
+        cheeks(f, amount=210)
+        eye(f, (LE[0], LE[1] - 0.01), 0.26, 0.32, look=(0.5, 0.0), pupil=0.56, upper=(0.45, 0.1, 0.0), lid_w=0.12)
+        eye(f, (RE[0], RE[1] - 0.01), 0.25, 0.32, look=(0.5, 0.0), pupil=0.56, upper=(0.1, 0.45, 0.0), lid_w=0.12)
+        _angry_brows(f, w=0.15)
+        gritted(f, (0.06, -0.42), 0.52, 0.24, curve=0.03, n_teeth=5, lw=0.055)
+        freckles(f, BUDDY_FRECKLES)
+        return
+    _common(f, "buddy", expr)
+    if expr in ("pain", "ko", "roll", "cheer"):
+        freckles(f, BUDDY_FRECKLES)
+
+
+# --- The blue neighbor: the villain. Smug heavy lids, one raised brow, bushy mustache ---
+
+STACHE_C = (0.04, -0.3)
+STACHE_W, STACHE_H = 1.02, 0.34
+NOSE_C = (0.06, -0.08)
+
+
+def _nose(f, dy=0.0):
+    nose_bulb(f, (NOSE_C[0], NOSE_C[1] + dy), 0.13, 0.12)
+
+
+def _face_evil(f, expr, boss=False):
+    iris = C_RED_GLOW if boss else None
+    glow = 1.0 if boss else 0.0
+    if expr in ("smug", "smug_b"):
+        wag = 0.1 if expr == "smug_b" else 0.0
+        if boss:
+            _angry_eyes(f, size=1.04, pupil=0.58, look=(0.3, -0.05), iris=iris, glow=glow)
+            _angry_brows(f, w=0.17)
+            _vein(f)
+        else:
+            # Heavy, bored, smug lids; pupils slid toward the rival.
+            eye(f, LE, 0.27, 0.31, look=(0.6, -0.35), pupil=0.58, upper=(0.2, 0.05, 0.0),
+                lower=(-0.8, -0.78, 0.15), lid_w=0.13)
+            eye(f, RE, 0.26, 0.31, look=(0.6, -0.35), pupil=0.58, upper=(0.03 - wag, 0.22 - wag, 0.0),
+                lower=(-0.78, -0.8, 0.15), lid_w=0.13, lash=0.05)
+            # One brow flat and low, the other cocked way up.
+            brow(f, (-0.12, 0.5), (-0.7, 0.56), arch=0.0, w=0.17)
+            brow(f, (0.14, 0.66 + wag * 0.5), (0.72, 0.84 + wag * 1.6), arch=0.1 + wag * 0.5, w=0.17)
+        # A smug little smirk peeks out from under the mustache.
+        smirk(f, (0.14, -0.58), 0.3, lift=0.07, open_=0.0, lw=0.05, dimple=False)
+        mustache(f, STACHE_C, STACHE_W, STACHE_H, flare=1.0 + wag * 0.6)
+        _nose(f)
+        return
+    if expr == "rage":
+        cheeks(f, amount=230)
+        _angry_eyes(f, size=1.04, pupil=0.55 if boss else 0.45, iris=iris, glow=glow)
+        _angry_brows(f, w=0.17, drop=0.02)
+        yell(f, (0.07, -0.6), 0.5, 0.32, teeth_top=0.34, teeth_bot=0.28, lw=0.055)
+        mustache(f, (STACHE_C[0], STACHE_C[1] + 0.03), STACHE_W * 1.04, STACHE_H, flare=1.5, bristle=1.0)
+        _nose(f, 0.02)
+        _vein(f)
+        return
+    if expr == "pain":
+        _shut_eyes(f)
+        _worried_brows(f, w=0.16)
+        o_mouth(f, (0.07, -0.62), 0.11, 0.12, lw=0.05)
+        mustache(f, STACHE_C, STACHE_W, STACHE_H, flare=0.4, droop=0.5)
+        _nose(f)
+        _sweat(f)
+        return
+    if expr == "ko":
+        _x_eye(f, LE[0], LE[1], 0.16, 0.11)
+        _x_eye(f, RE[0], RE[1], 0.14, 0.11)
+        brow(f, (-0.16, 0.66), (-0.64, 0.7), arch=0.05, w=0.12)
+        brow(f, (0.16, 0.68), (0.66, 0.72), arch=0.05, w=0.12)
+        wavy_mouth(f, (0.07, -0.62), 0.34, lw=0.06)
+        mustache(f, STACHE_C, STACHE_W, STACHE_H, flare=0.0, droop=1.0)
+        _nose(f)
+        return
+    if expr == "roll":
+        _shut_eyes(f)
+        _angry_brows(f, w=0.15)
+        mustache(f, STACHE_C, STACHE_W, STACHE_H, flare=1.2)
+        _nose(f)
+        return
+    _common(f, "evil", expr)
+
+
+def _face_boss(f, expr):
+    _face_evil(f, expr, boss=True)
+
+
+# --- Helpers: farmhands (goofy) and the neighbor's minions -------------------------
+
+def _face_goofy(f, expr):
+    if expr in ("smug", "smug_b"):
+        wag = 0.07 if expr == "smug_b" else 0.0
+        eye(f, (LE[0], LE[1] + 0.01), 0.25, 0.31, look=(0.35, 0.3), pupil=0.52)
+        eye(f, (RE[0] + 0.01, RE[1] + 0.04), 0.28, 0.36, look=(0.2, -0.2), pupil=0.52)
+        brow(f, (-0.18, 0.66 + wag), (-0.66, 0.78 + wag), arch=0.06, w=0.13)
+        brow(f, (0.18, 0.8 + wag), (0.68, 0.86 + wag), arch=0.07, w=0.13)
+        # Small grin with two big buck teeth.
+        top = bez((-0.22, -0.38), (-0.08, -0.43), (0.15, -0.43), (0.35, -0.33), n=30)
+        bot = bez((0.35, -0.33), (0.25, -0.62), (-0.08, -0.64), (-0.22, -0.38), n=30)
+        mouth(f, np.concatenate([top, bot]), tongue=0.3, lw=0.055)
+        for x0 in (-0.03, 0.08):
+            tooth = rrect((x0 + 0.05, -0.47), 0.1, 0.16, r=0.03)
+            f.poly(tooth, C_TEETH, spec=220)
+            f.loop(tooth, 0.026)
+        freckles(f, [(-0.72, -0.16), (0.76, -0.12)], seed=5)
+        cheeks(f, amount=140)
+        return
+    _common(f, "goofy", expr)
+
+
+def _face_minion(f, expr):
+    if expr in ("smug", "smug_b"):
+        wag = 0.08 if expr == "smug_b" else 0.0
+        # Sneaky: one eye narrowed, one wide; a toothy smirk with a fang.
+        eye(f, LE, 0.25, 0.28, look=(0.6, -0.1), pupil=0.56, upper=(0.15, -0.1, 0.0), lid_w=0.13)
+        eye(f, (RE[0], RE[1] + 0.02), 0.26, 0.34, look=(0.4, 0.0), pupil=0.56)
+        brow(f, (-0.12, 0.46), (-0.68, 0.6), arch=-0.02, w=0.16)
+        brow(f, (0.16, 0.76 + wag), (0.68, 0.88 + wag * 1.4), arch=0.08, w=0.15)
+        smirk(f, (0.07, -0.42), 0.52, lift=0.12, open_=0.15, teeth=0.5, n_teeth=4, lw=0.055)
+        fang = np.array([(0.15, -0.33), (0.25, -0.32), (0.21, -0.47)])
+        f.poly(fang, C_TEETH, spec=220)
+        f.loop(fang, 0.022)
+        return
+    if expr == "rage":
+        cheeks(f, amount=210)
+        _angry_eyes(f)
+        _angry_brows(f, w=0.15)
+        gritted(f, (0.06, -0.44), 0.56, 0.26, curve=-0.03, n_teeth=5, lw=0.055)
+        _vein(f)
+        return
+    _common(f, "minion", expr)
+
+
+# --- The shopkeeper: a smooth salesman (monocle, gold tooth) -------------------------
+
+def _face_salesman(f, expr):
+    if expr in ("smug", "smug_b"):
+        wag = 0.08 if expr == "smug_b" else 0.0
+        eye(f, LE, 0.25, 0.3, look=(0.5, 0.05), pupil=0.56, upper=(0.4, 0.25, 0.0), lower=(-0.8, -0.75, 0.3),
+            lid_w=0.12)
+        eye(f, RE, 0.26, 0.33, look=(0.5, 0.05), pupil=0.56, lower=(-0.75, -0.8, 0.3))
+        # Monocle on the far eye, chain dangling.
+        f.loop(ellipse_pts(RE, 0.28, 0.36, n=60), 0.055, color=C_GOLD, spec=255)
+        f.loop(ellipse_pts(RE, 0.31, 0.39, n=60), 0.022)
+        f.stroke(bez((RE[0] + 0.16, RE[1] - 0.3), (RE[0] + 0.3, RE[1] - 0.6), (RE[0] + 0.12, RE[1] - 0.78),
+                     (RE[0] + 0.3, RE[1] - 1.05), n=24), 0.026, 0.026, color=C_GOLD, spec=255)
+        brow(f, (-0.13, 0.56), (-0.68, 0.62), arch=0.03, w=0.15)
+        brow(f, (0.14, 0.74 + wag), (0.7, 0.88 + wag * 1.3), arch=0.08, w=0.15)
+        smirk(f, (0.05, -0.44), 0.56, lift=0.1, open_=0.16, teeth=0.6, n_teeth=5, gold=3, lw=0.055)
+        cheeks(f, amount=110)
+        return
+    _common(f, "salesman", expr)
+
+
+# --- Villagers: simple, varied, friendly ---------------------------------------------
+
+def _face_cheery(f, expr):
+    if expr in ("smug", "smug_b"):
+        wag = 0.07 if expr == "smug_b" else 0.0
+        eye(f, (LE[0], LE[1] + 0.02), 0.25, 0.31, look=(0.4, 0.2), pupil=0.62, lower=(-0.85, -0.8, 0.25))
+        eye(f, (RE[0], RE[1] + 0.03), 0.25, 0.31, look=(0.4, 0.2), pupil=0.62, lower=(-0.8, -0.85, 0.25))
+        brow(f, (-0.16, 0.7 + wag), (-0.64, 0.78 + wag), arch=0.09, w=0.13)
+        brow(f, (0.16, 0.72 + wag), (0.66, 0.8 + wag), arch=0.09, w=0.13)
+        laugh(f, (0.05, -0.4), 0.46, 0.34, tongue=0.45, lw=0.055)
+        cheeks(f, amount=210)
+        return
+    _common(f, "cheery", expr)
+
+
+def _face_sleepy(f, expr):
+    if expr in ("smug", "smug_b"):
+        wag = 0.06 if expr == "smug_b" else 0.0
+        eye(f, LE, 0.26, 0.28, look=(0.4, -0.5), pupil=0.6, upper=(0.0 + wag, 0.0 + wag, -0.1), lid_w=0.13)
+        eye(f, RE, 0.25, 0.28, look=(0.4, -0.5), pupil=0.6, upper=(0.05, 0.05, -0.1), lid_w=0.13)
+        brow(f, (-0.16, 0.56 + wag), (-0.66, 0.54 + wag), arch=0.05, w=0.13)
+        brow(f, (0.16, 0.58), (0.68, 0.56), arch=0.05, w=0.13)
+        smile_line(f, (-0.14, -0.42), (0.28, -0.38), dip=0.08, lw=0.055)
+        cheeks(f, amount=150)
+        return
+    _common(f, "sleepy", expr)
+
+
+def _face_toothy(f, expr):
+    if expr in ("smug", "smug_b"):
+        wag = 0.07 if expr == "smug_b" else 0.0
+        eye(f, (LE[0] - 0.01, LE[1] + 0.02), 0.28, 0.35, look=(0.3, 0.25), pupil=0.56)
+        eye(f, (RE[0] + 0.01, RE[1] + 0.03), 0.23, 0.28, look=(0.45, 0.25), pupil=0.56)
+        brow(f, (-0.18, 0.8 + wag), (-0.66, 0.88 + wag), arch=0.06, w=0.13)
+        brow(f, (0.16, 0.7), (0.64, 0.74), arch=0.05, w=0.13)
+        # A big open grin, a full row of teeth on top and bottom.
+        top = bez((-0.28, -0.34), (-0.1, -0.4), (0.18, -0.4), (0.38, -0.3), n=30)
+        bot = bez((0.38, -0.3), (0.3, -0.64), (-0.12, -0.66), (-0.28, -0.34), n=30)
+        mouth(f, np.concatenate([top, bot]), teeth_top=0.36, teeth_bot=0.24, n_teeth=5, lw=0.055)
+        cheeks(f, amount=150)
+        return
+    _common(f, "toothy", expr)
+
+
+def _face_elder(f, expr):
+    if expr in ("smug", "smug_b"):
+        wag = 0.07 if expr == "smug_b" else 0.0
+        eye(f, LE, 0.23, 0.26, look=(0.5, 0.1), pupil=0.62, lower=(-0.7, -0.6, 0.4))
+        eye(f, RE, 0.23, 0.26, look=(0.5, 0.1), pupil=0.62, lower=(-0.6, -0.7, 0.4))
+        # Wrinkles: crow's feet at the outer corners.
+        for sgn, (x, y) in ((-1, LE), (1, RE)):
+            for dy in (0.05, -0.05):
+                f.stroke(np.array([(x + sgn * 0.24, y + dy * 0.5), (x + sgn * 0.34, y + dy * 1.6)]), 0.026, 0.014)
+        bushy_brow(f, (-0.14, 0.56 + wag), (-0.7, 0.6 + wag), arch=0.06, w=0.19)
+        bushy_brow(f, (0.14, 0.58 + wag), (0.72, 0.64 + wag * 1.5), arch=0.07, w=0.19)
+        smile_line(f, (-0.16, -0.4), (0.3, -0.36), dip=0.08, lw=0.055)
+        # A white tuft of a goatee on the chin.
+        tuft = bez((-0.08, -0.56), (-0.13, -0.8), (0.08, -0.94), (0.13, -0.98), n=20)
+        tuft = np.concatenate([tuft, bez((0.13, -0.98), (0.2, -0.8), (0.2, -0.62), (0.13, -0.56), n=20)])
+        f.poly(tuft, C_WHITE_HAIR, spec=60)
+        f.loop(tuft, 0.032)
+        cheeks(f, amount=170)
+        return
+    _common(f, "elder", expr)
+
+
+def _face_derp(f, expr):
+    if expr in ("smug", "smug_b"):
+        wag = 0.08 if expr == "smug_b" else 0.0
+        eye(f, (LE[0], LE[1] + 0.01), 0.28, 0.33, look=(0.7, 0.4), pupil=0.46)
+        eye(f, (RE[0], RE[1] + 0.04), 0.22, 0.27, look=(-0.6, -0.4), pupil=0.5)
+        brow(f, (-0.18, 0.72 + wag), (-0.66, 0.8 + wag), arch=0.05, w=0.12)
+        brow(f, (0.16, 0.7), (0.64, 0.84), arch=0.04, w=0.12)
+        smile_line(f, (-0.18, -0.38), (0.34, -0.35), dip=0.1, lw=0.055)
+        t = bez((0.06, -0.45), (0.03, -0.7), (0.27, -0.72), (0.27, -0.43), n=30)
+        f.poly(t, C_TONGUE, spec=220)
+        f.loop(t, 0.034)
+        f.stroke(np.array([(0.16, -0.47), (0.16, -0.62)]), 0.02, 0.01)
+        cheeks(f, amount=170)
+        return
+    _common(f, "derp", expr)
+
+
+FACE_PAINTERS = {
+    "hero": _face_hero, "buddy": _face_buddy, "evil": _face_evil, "boss": _face_boss, "goofy": _face_goofy,
+    "minion": _face_minion, "salesman": _face_salesman, "cheery": _face_cheery, "sleepy": _face_sleepy,
+    "toothy": _face_toothy, "elder": _face_elder, "derp": _face_derp,
+}
 
 
 def paint_face(style, expr):
+    """Face texture for a style + expression: (rgba, spec, glow) arrays."""
     f = FaceCanvas()
-    sharp = style in ("evil", "boss", "minion")
-    # Eye positions: the face is drawn for a head turned ~20 deg to the right.
-    le, re = (-0.36, 0.33), (0.34, 0.35)
-    if style in VILLAGER_FACES and expr in ("smug", "smug_b", "cheer"):
-        _paint_villager_face(f, style, expr, le, re)
-    elif expr == "cheer":
-        _paint_villager_face(f, "cheery", expr, le, re)
-    elif expr in ("smug", "smug_b", "roll"):
-        waggle = 0.07 if expr == "smug_b" else 0.0
-        if expr == "roll":
-            _squeeze_eye(f, le[0], le[1], -1)
-            _squeeze_eye(f, re[0], re[1], 1)
-            _brow(f, bez((-0.58, 0.5), (-0.45, 0.62), (-0.28, 0.6), (-0.12, 0.52)), 0.075)
-            _brow(f, bez((0.12, 0.52), (0.28, 0.62), (0.45, 0.62), (0.58, 0.5)), 0.075)
-        elif style == "hero":
-            _eye_squint(f, le[0], le[1], 0.17, 0.085, look=(0.45, 0.25))
-            _eye_squint(f, re[0], re[1], 0.16, 0.09, look=(0.5, 0.25))
-            _brow(f, bez((-0.6, 0.48 + waggle), (-0.5, 0.7 + waggle), (-0.3, 0.72 + waggle), (-0.12, 0.6 + waggle)), 0.09)
-            _brow(f, bez((0.12, 0.62 + waggle), (0.26, 0.8 + waggle * 1.6), (0.46, 0.78 + waggle * 1.6), (0.6, 0.55 + waggle)), 0.09)
-            _crows_feet(f, -0.55, 0.32, -1)
-            _crows_feet(f, 0.52, 0.34, 1)
-            _glabella(f)
-        elif style in ("evil", "boss"):
-            iris = (235, 40, 24, 255) if style == "boss" else None
-            _eye_squint(f, le[0], le[1] - 0.01, 0.17, 0.075, look=(0.5, 0.2), lid_drop=0.02, pupil=0.045, lid_w=0.09,
-                        iris=iris)
-            _eye_squint(f, re[0], re[1], 0.16, 0.08, look=(0.55, 0.2), lid_drop=0.02, pupil=0.045, lid_w=0.09,
-                        iris=iris)
-            # Evil V brows: inner ends dive toward the nose, outer ends flick up.
-            _brow(f, bez((-0.62, 0.66 + waggle), (-0.48, 0.62 + waggle), (-0.3, 0.52), (-0.1, 0.42)), 0.1)
-            _brow(f, bez((0.1, 0.44), (0.28, 0.54), (0.46, 0.66 + waggle), (0.62, 0.72 + waggle)), 0.1)
-            _glabella(f, 0.5)
-            _crows_feet(f, -0.56, 0.3, -1)
-            _crows_feet(f, 0.52, 0.33, 1)
-            if style == "boss":
-                _vein(f, -0.58, 0.76)
-        elif style == "goofy":
-            _round_eye(f, le[0], le[1] + 0.02, 0.13, 0.15, look=(0.4, 0.2), pupil=0.065)
-            _round_eye(f, re[0], re[1] + 0.03, 0.15, 0.17, look=(0.35, -0.1), pupil=0.07)
-            _brow(f, bez((-0.55, 0.6 + waggle), (-0.45, 0.72 + waggle), (-0.3, 0.73 + waggle), (-0.2, 0.66 + waggle)), 0.06)
-            _brow(f, bez((0.18, 0.7 + waggle), (0.3, 0.8 + waggle), (0.45, 0.8 + waggle), (0.55, 0.7 + waggle)), 0.06)
-        elif style == "minion":
-            _eye_squint(f, le[0], le[1], 0.15, 0.06, look=(0.5, 0.2), pupil=0.045, lid_w=0.08)
-            _round_eye(f, re[0] + 0.02, re[1] + 0.03, 0.15, 0.16, look=(0.4, 0.1), pupil=0.05)
-            _brow(f, bez((-0.58, 0.56), (-0.44, 0.52), (-0.3, 0.46), (-0.14, 0.42)), 0.09)
-            _brow(f, bez((0.14, 0.62 + waggle), (0.26, 0.78 + waggle), (0.44, 0.8 + waggle), (0.56, 0.66 + waggle)), 0.08)
-        elif style == "salesman":
-            _eye_squint(f, le[0], le[1], 0.16, 0.075, look=(0.5, 0.15), lid_drop=0.035, lid_w=0.085)
-            _eye_squint(f, re[0], re[1], 0.16, 0.085, look=(0.55, 0.15), lid_drop=0.02, lid_w=0.085)
-            _brow(f, bez((-0.58, 0.5), (-0.46, 0.56), (-0.3, 0.56), (-0.14, 0.5)), 0.08)
-            _brow(f, bez((0.12, 0.6 + waggle), (0.24, 0.86 + waggle), (0.44, 0.86 + waggle), (0.6, 0.62 + waggle)), 0.085)
-            _crows_feet(f, 0.52, 0.33, 1)
-        # Mouth.
-        if style == "hero":
-            _crescent_grin(f, (-0.66, 0.06), (0.7, 0.14), -0.12, -0.78, n_teeth=10)
-            _cheek_creases(f, (-0.66, 0.06), (0.7, 0.14))
-            _nose(f)
-            _chin(f)
-            f.blush_spot((-0.6, 0.0), 0.16, 0.1)
-            f.blush_spot((0.62, 0.05), 0.14, 0.1)
-        elif style in ("evil", "boss"):
-            _crescent_grin(f, (-0.72, 0.12), (0.76, 0.2), -0.1, -0.82, teeth="sharp", n_teeth=9)
-            _cheek_creases(f, (-0.72, 0.12), (0.76, 0.2), lift=1.2)
-            _nose(f, y=0.17)
-            _chin(f, -0.8)
-        elif style == "goofy":
-            _crescent_grin(f, (-0.6, 0.02), (0.64, 0.1), -0.14, -0.7, n_teeth=8, buck=True, gap=(0.62, 0.72))
-            _cheek_creases(f, (-0.6, 0.02), (0.64, 0.1), w=0.04)
-            _nose(f, y=0.12)
-            f.blush_spot((-0.58, -0.02), 0.17, 0.11, 190)
-            f.blush_spot((0.6, 0.02), 0.15, 0.11, 190)
-        elif style == "minion":
-            _crescent_grin(f, (-0.62, 0.0), (0.7, 0.16), -0.12, -0.72, teeth="sharp", n_teeth=7)
-            _cheek_creases(f, (-0.62, 0.0), (0.7, 0.16), w=0.04)
-            _nose(f, y=0.12)
-        elif style == "salesman":
-            _crescent_grin(f, (-0.62, 0.0), (0.66, 0.1), -0.16, -0.72, n_teeth=10, gold=(0.55, 0.64))
-            _moustache(f, y=0.02)
-            _cheek_creases(f, (-0.62, 0.0), (0.66, 0.1), w=0.04)
-            _chin(f)
-            f.blush_spot((-0.6, -0.04), 0.15, 0.1, 120)
-            f.blush_spot((0.62, 0.0), 0.13, 0.1, 120)
-        if expr == "roll" and style not in ("hero",):
-            pass
-    elif expr == "rage":
-        f.blush_spot((-0.55, 0.1), 0.2, 0.14, 230)
-        f.blush_spot((0.58, 0.12), 0.18, 0.14, 230)
-        if style == "goofy":
-            _round_eye(f, le[0], le[1] + 0.02, 0.12, 0.11, look=(0.1, 0.0), pupil=0.035)
-            _round_eye(f, re[0], re[1] + 0.03, 0.13, 0.12, look=(0.1, 0.0), pupil=0.035)
-        else:
-            _round_eye(f, le[0], le[1], 0.13, 0.1, look=(0.25, 0.0), pupil=0.032, lid=0.45)
-            _round_eye(f, re[0], re[1] + 0.01, 0.12, 0.1, look=(0.25, 0.0), pupil=0.032, lid=0.45)
-            if style == "boss":
-                for c in ((le[0] + 0.13 * 0.25, le[1]), (re[0] + 0.12 * 0.25, re[1] + 0.01)):
-                    f.dot(c, 0.05, (235, 40, 24, 255), spec=200)
-                    f.dot(c, 0.028, C_INK)
-                    f.glow_dot(c, 0.07)
-        # Brows slammed down into a deep V.
-        _brow(f, bez((-0.64, 0.66), (-0.46, 0.6), (-0.26, 0.48), (-0.06, 0.34)), 0.115)
-        _brow(f, bez((0.06, 0.36), (0.26, 0.5), (0.46, 0.62), (0.64, 0.68)), 0.115)
-        _glabella(f, 0.5)
-        _forehead(f, 0.72)
-        _yell_mouth(f, sharp=style in ("evil", "boss", "minion"))
-        _vein(f, -0.62, 0.8)
-    elif expr == "pain":
-        _squeeze_eye(f, le[0], le[1], -1, s=0.12)
-        _squeeze_eye(f, re[0], re[1], 1, s=0.11)
-        # Worried brows: inner ends shoot up.
-        _brow(f, bez((-0.6, 0.46), (-0.44, 0.5), (-0.26, 0.6), (-0.1, 0.72)), 0.085)
-        _brow(f, bez((0.1, 0.72), (0.26, 0.6), (0.44, 0.52), (0.6, 0.48)), 0.085)
-        _forehead(f, 0.8, count=2)
-        _grimace(f)
-        _sweat(f)
-    elif expr == "ko":
-        if style in ("goofy", "minion"):
-            _spiral_eye(f, le[0], le[1], 0.12)
-            _spiral_eye(f, re[0], re[1], 0.12)
-        else:
-            _x_eye(f, le[0], le[1], 0.11)
-            _x_eye(f, re[0], re[1], 0.11)
-        _brow(f, bez((-0.58, 0.56), (-0.44, 0.6), (-0.3, 0.6), (-0.16, 0.56)), 0.06)
-        _brow(f, bez((0.16, 0.56), (0.3, 0.6), (0.44, 0.6), (0.58, 0.56)), 0.06)
-        _ko_mouth(f)
+    FACE_PAINTERS.get(style, _face_cheery)(f, expr)
     return f.finish()
 
 
@@ -857,6 +1171,9 @@ def paint_face(style, expr):
 CHARACTERS = {
     "player": dict(cap=(216, 32, 31), spots=(244, 232, 206), stem=(246, 220, 172), limbs=(58, 40, 32),
                    face="hero", seed=11, spot_layout=0),
+    # v0.9: co-op player 2, the hero's body with a yellow-orange cap and his own face.
+    "buddy": dict(cap=(246, 158, 26), spots=(255, 244, 214), stem=(246, 222, 176), limbs=(66, 44, 30),
+                  face="buddy", seed=19, spot_layout=2),
     "neighbor": dict(cap=(42, 91, 224), spots=(238, 234, 222), stem=(236, 216, 180), limbs=(40, 36, 48),
                      face="evil", seed=23, spot_layout=1, cap_scale=(1.04, 1.0, 1.04)),
     "helper_red": dict(cap=(226, 112, 38), spots=(246, 230, 200), stem=(246, 222, 178), limbs=(62, 44, 34),
@@ -1291,8 +1608,8 @@ class Model:
 # Ray marching + shading
 # =============================================================================
 
-FACE_SPAN = 0.98            # radians of head longitude covered by u = -1..1
-FACE_V_SCALE = 0.93         # head heights covered by v = -1..1
+FACE_SPAN = 0.84            # radians of head longitude covered by u = -1..1
+FACE_V_SCALE = 0.8         # head heights covered by v = -1..1
 _face_cache = {}
 _noise_cache = {}
 
@@ -1637,7 +1954,8 @@ def render_frame(char, frame, layout=None):
 # =============================================================================
 
 # Big single renders for menus (title screen, results): 3x the in-game size.
-PORTRAITS = [("player", "idle_a"), ("neighbor", "idle_a"), ("player", "strike"), ("neighbor", "windup")]
+PORTRAITS = [("player", "idle_a"), ("neighbor", "idle_a"), ("buddy", "idle_a"), ("player", "strike"),
+             ("neighbor", "windup")]
 PORTRAIT_LAYOUT = (3.0, 480, 432, 240, 420, 2)
 
 

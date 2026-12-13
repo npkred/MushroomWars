@@ -207,10 +207,16 @@ def _mushroom_head(ic, cap_color, spots=True, face=True, bandana=None):
         ic.part(_rect(24, 44, 76, 52, 3), bandana, bevel=2, gloss=0.4)
         ic.part(_poly([(74, 46), (92, 40), (90, 50), (74, 51)]), bandana, bevel=2, gloss=0.3)
     if face:
-        ic.part(_ellipse(41, 63, 3.6, 4.6), "#241208", bevel=1, gloss=0.0)
-        ic.part(_ellipse(59, 63, 3.6, 4.6), "#241208", bevel=1, gloss=0.0)
-        ic.part(lambda d, i: d.chord([i.p(36), i.p(64), i.p(64), i.p(84)], 0, 180, fill=255), "#3a1a0c", bevel=1, gloss=0.0)
-        ic.part(lambda d, i: d.chord([i.p(40), i.p(66), i.p(60), i.p(76)], 0, 180, fill=255), "#ffffff", bevel=1, gloss=0.2)
+        # v0.9 face style: big white eyes, dark pupils glancing right with a shine,
+        # thick brows, a small open smile (same look as the character renders).
+        for ex in (40.5, 59.5):
+            ic.part(_ellipse(ex, 62, 6.2, 7.4), "#fdfaf2", bevel=1.5, gloss=0.3)
+            ic.part(_ellipse(ex + 1.6, 63, 3.6, 4.4), "#241208", bevel=1, gloss=0.0)
+            ic.part(_ellipse(ex + 0.6, 61.4, 1.3, 1.3), "#ffffff", bevel=0.5, gloss=0.0)
+        ic.part(_poly([(33, 52), (46, 50.5), (46.5, 53.5), (33.5, 55)]), "#241208", bevel=1, gloss=0.0)
+        ic.part(_poly([(53.5, 50.5), (67, 51), (66.5, 54), (53, 53.5)]), "#241208", bevel=1, gloss=0.0)
+        ic.part(lambda d, i: d.chord([i.p(42), i.p(70), i.p(60), i.p(84)], 0, 180, fill=255), "#6e1a1e", bevel=1, gloss=0.0)
+        ic.part(lambda d, i: d.chord([i.p(44), i.p(71), i.p(58), i.p(77)], 0, 180, fill=255), "#ffffff", bevel=1, gloss=0.2)
     ic.highlight(_ellipse(32, 18, 14, 6), 0.5, 1.6)
 
 
