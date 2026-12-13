@@ -29,8 +29,8 @@ extends CharacterBody2D
 
 const ARROW_SCENE := preload("res://scenes/combat/arrow/arrow.tscn")
 const TOOL_TEXTURES := {
-	&"water": preload("res://assets/sprites/tools/watering_can.png"),
-	&"chop": preload("res://assets/sprites/tools/axe.png"),
+	&"water": preload("res://assets/sprites/tools/hd/watering_can.png"),
+	&"chop": preload("res://assets/sprites/tools/hd/axe.png"),
 }
 
 var spawn_position: Vector2
