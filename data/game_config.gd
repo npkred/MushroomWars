@@ -523,6 +523,54 @@ const BULLET_DRAW_HEIGHT := 26.0
 
 # --- v0.7 [G1 GUNS] player guns, ammo, aiming, recoil: add below ---
 const _G1_GUNS_SECTION := true
+## Guns may fire faster than MIN_ATTACK_COOLDOWN (SMG, minigun): their own floor.
+const GUN_MIN_COOLDOWN := 0.03
+## Mushroom Muscles on guns: +2% damage per strength point (+10% per level),
+## applied to EACH bullet/pellet, so a 7-pellet shotgun doesn't get +5 x 7.
+const GUN_STRENGTH_PCT_PER_POINT := 0.02
+## Drawing a gun after a swap (s): it can't fire meanwhile (shots are buffered).
+const GUN_SWAP_SEC := 0.2
+## A trigger pull this long before the gun is ready still fires (s).
+const GUN_INPUT_BUFFER_SEC := 0.18
+## Aim at the mouse while it moved (or clicked) in the last N s, else along
+## the last walk direction (+ aim assist).
+const GUN_MOUSE_AIM_SEC := 2.5
+## Keyboard aim assist: snaps to the nearest hittable target inside this cone
+## (half angle, degrees) and range (x the gun's reach).
+const GUN_AIM_ASSIST_DEG := 22.0
+const GUN_AIM_ASSIST_RANGE := 0.9
+## Guns are held at "bullet height" (= BULLET_DRAW_HEIGHT above the feet) so
+## tracers leave the muzzle; the hand sits this far in front of the body.
+const GUN_HOLD_FORWARD := 7.0
+## Camera kick per shot: px per point of WeaponData.recoil, and how fast it settles (1/s).
+const GUN_KICK_PER_RECOIL := 0.03
+const GUN_KICK_RETURN := 14.0
+## The camera leans toward the mouse while a gun is out (share of the mouse
+## offset from the screen centre, in world px, capped).
+const GUN_CAMERA_LEAD := 0.12
+const GUN_CAMERA_LEAD_MAX := 34.0
+## Spread bloom: a fresh burst starts tight (BLOOM_MIN x spread_deg) and opens up
+## to the full spread_deg after GUN_BLOOM_SHOTS shots; it settles at BLOOM_RECOVER/s.
+const GUN_BLOOM_MIN := 0.3
+const GUN_BLOOM_SHOTS := 6.0
+const GUN_BLOOM_RECOVER := 2.2
+## Minigun: spins down this much slower than it spins up.
+const GUN_SPIN_DOWN_MULT := 1.6
+## An empty gun clicks (dry_fire) at most this often.
+const GUN_DRY_FIRE_REPEAT_SEC := 0.3
+## Shell casings on the ground: max at once, seconds before they fade.
+const GUN_CASINGS_MAX := 48
+const GUN_CASING_LIFE_SEC := 2.4
+## Bullet hit feel (shake per hit for a gun firing every `cooldown` s; automatic
+## guns hit many times a second, so they shake less and skip the hit-stop).
+const GUN_HIT_SHAKE := 0.2
+const GUN_HIT_STOP_SEC := 0.03
+## Scorch marks left by explosions fade out after this many seconds.
+const GUN_SCORCH_SEC := 9.0
+## Bullets are "fat": a miss by up to this many px still catches a character
+## (yours / the blue side's bullets). Opts key "radius" overrides it per shot.
+const GUN_BULLET_RADIUS := 10.0
+const GUN_ENEMY_BULLET_RADIUS := 5.0
 
 # --- v0.7 [G2 WAVES] night raid waves, raiders, enemy guns: add below ---
 const _G2_WAVES_SECTION := true

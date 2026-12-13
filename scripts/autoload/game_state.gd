@@ -492,6 +492,28 @@ func get_building_max_hp(site_id: String) -> int:
 
 # --- v0.7 [G1 GUNS] derived stats: add below ---
 
+## Damage of ONE bullet / pellet of `weapon` (a gun). Mushroom Muscles adds a
+## percentage per bullet (GUN_STRENGTH_PCT_PER_POINT), not +5 per pellet, so
+## every gun gains about the same DPS per level; perks/buffs (&"damage") on top.
+func get_gun_damage(weapon: WeaponData) -> int:
+	var strength := get_upgrade_value(&"player_strength")
+	var base := weapon.damage * (1.0 + strength * GameConfig.GUN_STRENGTH_PCT_PER_POINT)
+	return maxi(1, roundi(Arcade.modify(base, &"damage")))
+
+## Seconds between shots (attack-speed perks/buffs apply; guns have a lower floor).
+func get_gun_cooldown(weapon: WeaponData) -> float:
+	return maxf(GameConfig.GUN_MIN_COOLDOWN, Arcade.modify(weapon.cooldown, &"attack_cooldown"))
+
+## Push of one bullet of `weapon` (knockback perks apply). Explosions use it as blast power.
+func get_gun_knockback(weapon: WeaponData, crit: bool) -> float:
+	if weapon.knockback < 0.0:
+		return get_knockback(crit)
+	return Arcade.modify(weapon.knockback * (1.5 if crit else 1.0), &"knockback")
+
+## Your walking speed with `weapon` in hand (heavy guns slow you down).
+func get_move_speed_with(weapon: WeaponData) -> float:
+	return get_player_speed() * (weapon.move_speed_mult if weapon else 1.0)
+
 # --- v0.7 [G2 WAVES] derived stats: add below ---
 
 ## Raid waves on night `night` (the night after day `night`).

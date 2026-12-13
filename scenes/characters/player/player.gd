@@ -16,6 +16,21 @@ extends CharacterBody2D
 ## v0.5: Shift/K dodge-rolls (invulnerable for GameConfig.DODGE_IFRAMES_SEC),
 ## swings and arrows can crit, enemy hits push you back, a lantern lights
 ## the night (NightLight child), BodyAnimator makes you waddle.
+##
+## v0.7 (G1 Guns): guns (WeaponData.Kind.GUN) fire Bullets from a MAGAZINE per
+## gun (kept while you swap, refilled at dawn and on respawn); R reloads, an
+## empty gun reloads by itself. Aim: at the mouse while it moved/clicked in the
+## last GUN_MOUSE_AIM_SEC, else the last walk direction plus a light aim assist
+## toward the nearest hittable target in a cone (keyboard players). Click/Space
+## fires; hold it for `automatic` guns; the minigun spins up first. Each shot:
+## recoil push, camera kick, shake, muzzle flash + light, a casing (GunWorldFx),
+## heavy guns slow your walk. Keys 1-6 pick a gun (WeaponCatalog.SLOTS), Q cycles.
+## Never fires while a menu is open (Events.menu_visibility_changed) or when a
+## mouse click lands on a UI control. Guns fire by day too: bullets fly through
+## enemies (only any-time targets get hurt by day). The crosshair cursor and the
+## in-world reload bar / lock-on marker are the GunCursor and GunOverlay children.
+## API for other streams: refill_ammo(), get_ammo(id), is_reloading(),
+## get_reload_progress(), reload(), select_slot(n), has_gun_out(), is_menu_open().
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var health: HealthComponent = $HealthComponent
@@ -26,12 +41,21 @@ extends CharacterBody2D
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var camera: Camera2D = $Camera2D
 @onready var body_animator: BodyAnimator = $BodyAnimator
+@onready var muzzle_flash: Sprite2D = $WeaponPivot/WeaponSprite/MuzzleFlash
+@onready var muzzle_light: PointLight2D = $WeaponPivot/MuzzleLight
 
 const ARROW_SCENE := preload("res://scenes/combat/arrow/arrow.tscn")
 const TOOL_TEXTURES := {
 	&"water": preload("res://assets/sprites/tools/hd/watering_can.png"),
 	&"chop": preload("res://assets/sprites/tools/hd/axe.png"),
 }
+
+## The minigun's held art with its barrels turned (4 frames, same size as minigun.png).
+const MINIGUN_SPIN := preload("res://assets/sprites/weapons/hd/guns/minigun_spin.png")
+const MINIGUN_SPIN_FRAMES := 4
+## Melee weapons and tools are held this high above the feet (guns: BULLET_DRAW_HEIGHT).
+const HAND_HEIGHT := 17.0
+const SLOT_ACTIONS: Array[StringName] = [&"weapon_1", &"weapon_2", &"weapon_3", &"weapon_4", &"weapon_5", &"weapon_6"]
 
 var spawn_position: Vector2
 ## Direction attacks go (last movement direction, normalized).
@@ -61,6 +85,45 @@ var _ghost_timer: float = 0.0
 var _knockback: Vector2 = Vector2.ZERO
 var _step_timer: float = 0.0
 
+# --- Guns (v0.7 G1) ---
+## Tests: false turns the keyboard aim assist off.
+var aim_assist: bool = true
+## Rounds in each gun's magazine (weapon id -> int); missing = full.
+var _mags: Dictionary = {}
+var _reload_left: float = 0.0
+var _reload_total: float = 0.0
+var _reload_id: StringName = &""
+## Drawing the gun after a swap: can't fire meanwhile.
+var _swap_left: float = 0.0
+## A trigger pull waiting for the gun to be ready (cooldown, swap, spin-up).
+var _fire_buffer: float = 0.0
+## The current press of the attack button began on a UI control / in a menu.
+var _trigger_block: bool = false
+var _menu_open: bool = false
+var _mouse_aim_left: float = 0.0
+var _assist_target: Node2D = null
+## Minigun barrels: 0 = still, 1 = spun up (fires).
+var _spin: float = 0.0
+var _spin_phase: float = 0.0
+## Spread bloom 0..1 (grows with sustained fire) and time since the last shot.
+var _bloom: float = 0.0
+var _since_shot: float = 10.0
+var _shot_count: int = 0
+var _dry_left: float = 0.0
+## Camera kick (settles) and lean toward the mouse, added to the camera offset.
+var _kick: Vector2 = Vector2.ZERO
+var _lead: Vector2 = Vector2.ZERO
+## Visual recoil of the gun in your hand (1 = just fired).
+var _gun_recoil: float = 0.0
+var _gun_angle: float = 0.0
+var _flash_left: float = 0.0
+var _shown_id: StringName = &""
+var _previous_id: StringName = &""
+## The gun in your hand (null for fists / sword / bow).
+var _gun: WeaponData = null
+var _gun_behind: bool = false
+var _world_fx: GunWorldFx = null
+
 
 func _ready() -> void:
 	add_to_group("player")
@@ -69,10 +132,18 @@ func _ready() -> void:
 	health.health_changed.connect(_on_health_changed)
 	health.died.connect(_on_died)
 	attack_fx.visible = false
-	Events.weapon_equipped.connect(func(_id: StringName) -> void: _show_weapon())
+	# Our _process adds the gun kick / mouse lean on top of the camera's shake,
+	# so it must run after ShakeCamera._process (lower priority runs first).
+	process_priority = 10
+	muzzle_flash.visible = false
+	muzzle_flash.material = GunFx.ADD
+	muzzle_light.enabled = false
+	Events.weapon_equipped.connect(_on_weapon_equipped)
 	Events.day_started.connect(_on_day_started)
 	Events.stats_changed.connect(_on_stats_changed)
-	_show_weapon()
+	Events.menu_visibility_changed.connect(_on_menu_visibility_changed)
+	_on_weapon_equipped(GameState.equipped_weapon)
+	_setup_world_fx.call_deferred()
 	camera.zoom = Vector2.ONE * GameConfig.CAMERA_ZOOM
 	camera.position_smoothing_speed = GameConfig.CAMERA_SMOOTHING_SPEED
 	camera.reset_smoothing.call_deferred()
@@ -83,9 +154,11 @@ func _physics_process(delta: float) -> void:
 	_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
 	_roll_cooldown = maxf(0.0, _roll_cooldown - delta)
 	_iframes = maxf(0.0, _iframes - delta)
+	_tick_guns(delta)
 	if _knocked_out or GameState.is_game_over or frozen:
 		velocity = Vector2.ZERO
 		_roll_queued = false
+		_fire_buffer = 0.0
 		return
 	if _roll_queued:
 		_roll_queued = false
@@ -102,7 +175,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = input * GameState.get_player_speed() + _knockback
+	velocity = input * GameState.get_move_speed_with(GameState.get_equipped_weapon()) + _knockback
 	_knockback = _knockback.lerp(Vector2.ZERO, minf(1.0, GameConfig.KNOCKBACK_DECAY * delta))
 	move_and_slide()
 	var walk := get_walk_rect()
@@ -113,15 +186,12 @@ func _physics_process(delta: float) -> void:
 			_step_timer = 0.3
 			Fx.burst(get_parent(), global_position + Vector2(0, -2), &"dust", Color.WHITE, 0.3)
 
-	if input.length() > 0.1:
-		aim = input.normalized()
-		if absf(input.x) > 0.1:
-			sprite.flip_h = input.x < 0
-		_aim_weapon()
+	_update_aim(input, delta)
 
 	if _attack_queued:
 		_attack_queued = false
 		_perform_attack()
+	_process_trigger(delta)
 
 	_update_interact_prompt()
 	_repeat_held_interact(delta)
@@ -143,22 +213,53 @@ func _do_interact() -> void:
 	_update_interact_prompt()
 
 
+## Sees every event first (before the UI): mouse movement switches to mouse
+## aim, and a press of the attack button that starts on a UI control or in a
+## menu is remembered, so holding it never fires an automatic gun.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		if (event as InputEventMouseMotion).relative.length_squared() > 4.0:
+			_mouse_aim_left = GameConfig.GUN_MOUSE_AIM_SEC
+	elif event is InputEventMouseButton and event.is_pressed():
+		_mouse_aim_left = GameConfig.GUN_MOUSE_AIM_SEC
+	if event.is_action("attack"):
+		if event.is_pressed() and not event.is_echo():
+			_trigger_block = _menu_open or (event is InputEventMouseButton and is_mouse_over_ui())
+		elif event.is_released():
+			_trigger_block = false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _knocked_out or GameState.is_game_over or frozen:
 		return
 	if event.is_action_pressed("attack"):
+		if _menu_open or (event is InputEventMouseButton and is_mouse_over_ui()):
+			return
 		attack()
+	elif event.is_action_pressed("reload"):
+		reload()
 	elif event.is_action_pressed("dodge"):
 		dodge()
 	elif event.is_action_pressed("switch_weapon"):
 		GameState.cycle_weapon()
 	elif event.is_action_pressed("interact") and is_instance_valid(_current_interactable) and _busy <= 0.0:
 		_do_interact()
+	else:
+		for i in SLOT_ACTIONS.size():
+			if event.is_action_pressed(SLOT_ACTIONS[i]):
+				select_slot(i + 1)
+				break
 
 
 ## Queues an attack with the equipped weapon. It happens on the next physics
-## frame (physics queries are only safe there).
+## frame (physics queries are only safe there). Guns: a trigger pull that fires
+## as soon as the gun is ready (cooldown, swap, minigun spin-up).
 func attack() -> void:
+	if _gun:
+		_fire_buffer = maxf(GameConfig.GUN_INPUT_BUFFER_SEC, _swap_left + 0.1)
+		if _gun.spin_up_sec > 0.0:
+			_fire_buffer = maxf(_fire_buffer, (1.0 - _spin) * _gun.spin_up_sec + 0.15)
+		return
 	if _attack_cooldown <= 0.0:
 		_attack_queued = true
 
@@ -233,14 +334,16 @@ func _perform_attack() -> void:
 	if _attack_cooldown > 0.0:
 		return
 	var weapon := GameState.get_equipped_weapon()
+	if weapon.kind == WeaponData.Kind.GUN:
+		# (Guns go through the trigger: ammo, spin-up, swap time.)
+		_fire_buffer = GameConfig.GUN_INPUT_BUFFER_SEC
+		return
 	_attack_cooldown = GameState.get_attack_cooldown(weapon)
 	var crit := randf() < GameState.get_crit_chance()
 	var damage := GameState.get_weapon_damage(weapon)
 	if crit:
 		damage = GameState.get_crit_damage(damage)
-	if weapon.kind == WeaponData.Kind.GUN:
-		_fire_gun(weapon, damage, crit)
-	elif weapon.kind == WeaponData.Kind.RANGED:
+	if weapon.kind == WeaponData.Kind.RANGED:
 		_shoot_arrow(weapon, damage, crit)
 	else:
 		_melee_attack(weapon, damage, crit)
@@ -275,21 +378,6 @@ func _shoot_arrow(weapon: WeaponData, damage: int, crit: bool) -> void:
 	var tween := create_tween()
 	tween.tween_property(weapon_sprite, "position:x", -6.0, 0.06)
 	tween.tween_property(weapon_sprite, "position:x", 0.0, 0.12)
-
-
-## v0.7 groundwork: a basic gun shot (G1 adds ammo, reloads, mouse aim, recoil,
-## muzzle flash...). Pellets spread evenly over spread_deg.
-func _fire_gun(weapon: WeaponData, damage: int, crit: bool) -> void:
-	var pellets := maxi(1, weapon.pellets)
-	for i in pellets:
-		var t := 0.0 if pellets == 1 else float(i) / float(pellets - 1) - 0.5
-		var dir := aim.rotated(deg_to_rad(weapon.spread_deg) * t)
-		Bullet.spawn(get_parent(), self, global_position + aim * 24.0, dir, damage, GameConfig.Team.RED, {
-			"speed": weapon.projectile_speed, "range": weapon.reach, "crit": crit,
-			"pierce": weapon.pierce, "explosion_radius": weapon.explosion_radius,
-			"kind": weapon.bullet_kind, "weapon_id": weapon.id,
-		})
-	Events.gun_fired.emit(weapon.id, global_position, GameConfig.Team.RED)
 
 
 ## Moves the player to a room (or outdoors when interior is null) and sets the
@@ -374,6 +462,7 @@ func _update_interact_prompt() -> void:
 
 ## Perks/buffs changed: grow (or shrink) max HP, keeping the HP you've lost.
 func _on_stats_changed() -> void:
+	_clamp_magazines()
 	var new_max := GameState.get_player_max_hp()
 	if new_max == health.max_health:
 		return
@@ -383,6 +472,8 @@ func _on_stats_changed() -> void:
 
 ## A good night's sleep: back to full health at dawn.
 func _on_day_started(_day: int) -> void:
+	# Fresh magazines every morning (also on load: saves happen at dawn).
+	refill_ammo()
 	if TimeManager.resuming or health.current_health <= 0:
 		return
 	if health.current_health < health.max_health:
@@ -400,6 +491,9 @@ func _on_died() -> void:
 	_knocked_out = true
 	if _roll_time > 0.0:
 		_end_roll()
+	if is_reloading():
+		_cancel_reload()
+	_spin = 0.0
 	_knockback = Vector2.ZERO
 	Fx.burst(get_parent(), global_position + Vector2(0, -24), &"poof")
 	Fx.shake(0.6)
@@ -409,6 +503,7 @@ func _on_died() -> void:
 	await Fx.node_timer(self, GameConfig.PLAYER_RESPAWN_SEC)
 	enter_area(null, spawn_position)
 	health.heal_full()
+	refill_ammo()
 	visible = true
 	_knocked_out = false
 	Fx.burst(get_parent(), global_position + Vector2(0, -24), &"sparkle")
@@ -433,6 +528,13 @@ func play_action(kind: StringName, at: Vector2, seconds: float) -> void:
 	var left := sprite.flip_h
 	var side := -1.0 if left else 1.0
 	var base := PI if left else 0.0
+	_set_gun_behind(false)
+	muzzle_flash.visible = false
+	weapon_pivot.position = Vector2(0, -HAND_HEIGHT)
+	weapon_sprite.position = Vector2.ZERO
+	weapon_sprite.rotation = 0.0
+	weapon_sprite.hframes = 1
+	weapon_sprite.frame = 0
 	weapon_sprite.texture = tex
 	weapon_sprite.visible = true
 	weapon_sprite.offset = Vector2(-6, -tex.get_size().y / 2.0)
@@ -462,22 +564,44 @@ func _show_weapon() -> void:
 	if _tool_tween:
 		_tool_tween.kill()
 	var weapon := GameState.get_equipped_weapon()
+	weapon_sprite.hframes = 1
+	weapon_sprite.frame = 0
+	weapon_sprite.rotation = 0.0
 	weapon_sprite.texture = weapon.held_texture
 	weapon_sprite.visible = weapon.held_texture != null
-	if weapon.held_texture:
-		var size := weapon.held_texture.get_size()
-		# Melee: hold the handle (left end). Bow: hold it near the middle.
-		var grip_x := 6.0 if weapon.kind == WeaponData.Kind.MELEE else size.x * 0.75
-		weapon_sprite.offset = Vector2(-grip_x, -size.y / 2.0)
+	muzzle_flash.visible = false
+	if weapon.kind == WeaponData.Kind.GUN:
+		# Held at bullet height, the bore line through the pivot: tracers leave the muzzle.
+		weapon_pivot.position = Vector2(0, -GameConfig.BULLET_DRAW_HEIGHT)
+		weapon_sprite.position = Vector2(GameConfig.GUN_HOLD_FORWARD, 0)
+		weapon_sprite.offset = -weapon.grip
+		if weapon.id == &"minigun" and MINIGUN_SPIN.get_width() == weapon.held_texture.get_width() * MINIGUN_SPIN_FRAMES:
+			weapon_sprite.texture = MINIGUN_SPIN
+			weapon_sprite.hframes = MINIGUN_SPIN_FRAMES
+	else:
+		_set_gun_behind(false)
+		weapon_pivot.position = Vector2(0, -HAND_HEIGHT)
+		weapon_sprite.position = Vector2.ZERO
+		if weapon.held_texture:
+			var size := weapon.held_texture.get_size()
+			# Melee: hold the handle (left end). Bow: hold it near the middle.
+			var grip_x := 6.0 if weapon.kind == WeaponData.Kind.MELEE else size.x * 0.75
+			weapon_sprite.offset = Vector2(-grip_x, -size.y / 2.0)
 	_aim_weapon()
 
 
 func _aim_weapon() -> void:
 	if (_swing_tween and _swing_tween.is_running()) or _busy > 0.0:
 		return
-	weapon_pivot.rotation = aim.angle()
+	var dir := get_shot_dir() if _gun else aim
 	# Don't draw the weapon upside down when aiming left.
-	weapon_pivot.scale.y = -1.0 if aim.x < -0.01 else 1.0
+	weapon_pivot.scale.y = -1.0 if dir.x < -0.01 else 1.0
+	if _gun:
+		_gun_angle = dir.angle()
+		# Pointing up (away from the camera): the gun goes behind your body.
+		_set_gun_behind(dir.y < -0.6)
+	else:
+		weapon_pivot.rotation = dir.angle()
 
 
 func _play_swing(weapon: WeaponData) -> void:
@@ -497,3 +621,450 @@ func _play_swing(weapon: WeaponData) -> void:
 	weapon_pivot.rotation = base - 1.3 * dir
 	_swing_tween.tween_property(weapon_pivot, "rotation", base + 1.1 * dir, 0.12)
 	_swing_tween.tween_property(weapon_pivot, "rotation", base, 0.1)
+
+
+# --- Guns (v0.7 G1) ----------------------------------------------------------------
+
+func _setup_world_fx() -> void:
+	_world_fx = GunWorldFx.ensure(get_parent())
+	_emit_ammo()
+
+
+## True while a gun is in your hand.
+func has_gun_out() -> bool:
+	return _gun != null
+
+
+func is_menu_open() -> bool:
+	return _menu_open
+
+
+## Aiming with the mouse (it moved or clicked in the last GUN_MOUSE_AIM_SEC).
+func is_mouse_aiming() -> bool:
+	return _mouse_aim_left > 0.0 and not _menu_open
+
+
+## Where shots start visually: the gun pivot (bullet height above the feet).
+func get_aim_origin() -> Vector2:
+	return global_position + Vector2(0, -GameConfig.BULLET_DRAW_HEIGHT)
+
+
+## The keyboard aim-assist lock (null when aiming with the mouse or nothing is in the cone).
+func get_assist_target() -> Node2D:
+	return _assist_target if is_instance_valid(_assist_target) else null
+
+
+## Direction the next shot goes (aim, or toward the aim-assist target).
+func get_shot_dir() -> Vector2:
+	var target := get_assist_target()
+	if target:
+		var to := target.global_position - global_position
+		if to.length() > 1.0:
+			return to.normalized()
+	return aim
+
+
+## The gun's muzzle in the world (where the flash is).
+func get_muzzle_position() -> Vector2:
+	if _gun == null:
+		return get_aim_origin()
+	return weapon_sprite.to_global(_gun.muzzle - _gun.grip)
+
+
+## Rounds in the magazine of gun `id` (the equipped one if empty). 0 for non-guns.
+func get_ammo(id: StringName = &"") -> int:
+	var data := _gun if id == &"" else WeaponCatalog.get_by_id(id)
+	if data == null or data.kind != WeaponData.Kind.GUN:
+		return 0
+	return int(_mags.get(data.id, GameState.get_magazine_size(data)))
+
+
+func is_reloading() -> bool:
+	return _reload_left > 0.0
+
+
+## 0..1 through the current reload (0 when not reloading).
+func get_reload_progress() -> float:
+	if not is_reloading() or _reload_total <= 0.0:
+		return 0.0
+	return clampf(1.0 - _reload_left / _reload_total, 0.0, 1.0)
+
+
+## Starts reloading the gun in your hand (R). False if there's nothing to reload.
+func reload() -> bool:
+	var gun := _gun
+	if gun == null or is_reloading():
+		return false
+	var size := GameState.get_magazine_size(gun)
+	if size <= 0 or get_ammo(gun.id) >= size:
+		return false
+	_reload_id = gun.id
+	_reload_total = GameState.get_reload_sec(gun)
+	_reload_left = _reload_total
+	_fire_buffer = 0.0
+	Events.reload_started.emit(gun.id, _reload_total)
+	_emit_ammo()
+	return true
+
+
+## Every gun's magazine full again (dawn, respawn, supply crates...).
+func refill_ammo() -> void:
+	if is_reloading():
+		_cancel_reload()
+	_mags.clear()
+	_emit_ammo()
+
+
+## Picks the gun on hotbar slot 1..6 (WeaponCatalog.SLOTS). The slot of the gun
+## already in your hand switches back to the weapon you had before.
+func select_slot(slot: int) -> void:
+	var id := WeaponCatalog.get_slot_weapon(slot)
+	if id == &"":
+		return
+	var data := WeaponCatalog.get_by_id(id)
+	if not GameState.owns_weapon(id):
+		if data:
+			Fx.float_text(get_parent(), global_position, "No %s yet!" % data.display_name, Color(1.0, 0.75, 0.6))
+		return
+	if GameState.equipped_weapon == id:
+		if _previous_id != &"" and _previous_id != id and GameState.owns_weapon(_previous_id):
+			GameState.equip_weapon(_previous_id)
+		return
+	GameState.equip_weapon(id)
+
+
+## True if a mouse click here would land on a UI control (not a full-screen
+## layer that lets clicks through).
+func is_mouse_over_ui() -> bool:
+	var vp := get_viewport()
+	var control := vp.gui_get_hovered_control() if vp else null
+	if control == null or not control.is_visible_in_tree():
+		return false
+	var screen := vp.get_visible_rect().size
+	var size := control.get_global_rect().size
+	return size.x < screen.x * 0.9 or size.y < screen.y * 0.9
+
+
+## The attack button is held for a gun (not a press that began on the UI).
+func is_trigger_held() -> bool:
+	return Input.is_action_pressed("attack") and not _trigger_block and not _menu_open \
+		and not GameState.is_game_over
+
+
+func _on_menu_visibility_changed(menu_open: bool) -> void:
+	_menu_open = menu_open
+	_fire_buffer = 0.0
+	if menu_open:
+		_trigger_block = true
+
+
+func _on_weapon_equipped(id: StringName) -> void:
+	var weapon := GameState.get_equipped_weapon()
+	if id == _shown_id:
+		# State sync (new game / load): just make sure it's shown.
+		_show_weapon()
+		_emit_ammo()
+		return
+	var first := _shown_id == &""
+	if not first:
+		_previous_id = _shown_id
+		Events.sfx_cue.emit(&"weapon_swap", global_position)
+	_shown_id = weapon.id
+	if is_reloading() and _reload_id != weapon.id:
+		_cancel_reload()
+	_spin = 0.0
+	_bloom = 0.0
+	_fire_buffer = 0.0
+	_gun = weapon if weapon.kind == WeaponData.Kind.GUN else null
+	_swap_left = GameConfig.GUN_SWAP_SEC if _gun and not first else 0.0
+	_show_weapon()
+	if not first:
+		Fx.pop(sprite, 0.06)
+	_emit_ammo()
+	if _gun and get_ammo() <= 0:
+		reload()
+
+
+func _emit_ammo() -> void:
+	var weapon := GameState.get_equipped_weapon()
+	if weapon.kind != WeaponData.Kind.GUN:
+		Events.ammo_changed.emit(weapon.id, 0, 0, false)
+		return
+	Events.ammo_changed.emit(weapon.id, get_ammo(weapon.id), GameState.get_magazine_size(weapon), is_reloading())
+
+
+func _cancel_reload() -> void:
+	_reload_left = 0.0
+	_reload_total = 0.0
+	_reload_id = &""
+	_emit_ammo()
+
+
+func _finish_reload() -> void:
+	var id := _reload_id
+	_reload_left = 0.0
+	_reload_total = 0.0
+	_reload_id = &""
+	var data := WeaponCatalog.get_by_id(id)
+	if data:
+		_mags[id] = GameState.get_magazine_size(data)
+	Events.reload_finished.emit(id)
+	_emit_ammo()
+	if _gun and _gun.id == id:
+		Fx.pop(sprite, 0.05)
+
+
+## Magazine perks/buffs ended: no magazine holds more than it can.
+func _clamp_magazines() -> void:
+	for id in _mags.keys():
+		var data := WeaponCatalog.get_by_id(id)
+		if data:
+			_mags[id] = mini(int(_mags[id]), GameState.get_magazine_size(data))
+	_emit_ammo()
+
+
+## Timers that run whatever you're doing (reload goes on while you roll).
+func _tick_guns(delta: float) -> void:
+	_fire_buffer = maxf(0.0, _fire_buffer - delta)
+	_swap_left = maxf(0.0, _swap_left - delta)
+	_dry_left = maxf(0.0, _dry_left - delta)
+	_since_shot += delta
+	if _since_shot > 0.15:
+		_bloom = maxf(0.0, _bloom - GameConfig.GUN_BLOOM_RECOVER * delta)
+	if _reload_left > 0.0:
+		_reload_left -= delta
+		if _reload_left <= 0.0:
+			_finish_reload()
+
+
+func _update_aim(input: Vector2, delta: float) -> void:
+	_mouse_aim_left = maxf(0.0, _mouse_aim_left - delta)
+	if is_mouse_aiming():
+		var to := get_global_mouse_position() - get_aim_origin()
+		if to.length() > 4.0:
+			aim = to.normalized()
+		if absf(aim.x) > 0.05:
+			sprite.flip_h = aim.x < 0.0
+		_assist_target = null
+	else:
+		if input.length() > 0.1:
+			aim = input.normalized()
+			if absf(input.x) > 0.1:
+				sprite.flip_h = input.x < 0
+		_assist_target = _find_assist_target() if _gun and aim_assist else null
+	_aim_weapon()
+
+
+## Keyboard aim assist: the best hittable target inside the cone around `aim`
+## (close and centred wins).
+func _find_assist_target() -> Node2D:
+	var reach := _gun.reach * GameConfig.GUN_AIM_ASSIST_RANGE
+	var cos_max := cos(deg_to_rad(GameConfig.GUN_AIM_ASSIST_DEG))
+	var best: Node2D = null
+	var best_score := INF
+	for group in [&"enemy", Combat.ANY_TIME_GROUP]:
+		for node in get_tree().get_nodes_in_group(group):
+			var body := node as Node2D
+			if body == null or not body.visible or not Combat.can_hit_now(body, self):
+				continue
+			if body.has_method("is_knocked_out") and body.call("is_knocked_out"):
+				continue
+			var to := body.global_position - global_position
+			var dist := to.length()
+			if dist < 1.0 or dist > reach:
+				continue
+			var c := to.dot(aim) / dist
+			if c < cos_max:
+				continue
+			var score := dist * (2.0 - c)
+			if score < best_score:
+				best = body
+				best_score = score
+	return best
+
+
+## Fires the gun if the trigger is pulled (or held, for automatics) and it's ready.
+func _process_trigger(delta: float) -> void:
+	var gun := _gun
+	if gun == null:
+		_spin = 0.0
+		return
+	var held := is_trigger_held()
+	var pulled := _fire_buffer > 0.0
+	if gun.spin_up_sec > 0.0:
+		if (held or pulled) and not is_reloading() and _swap_left <= 0.0:
+			if _spin <= 0.0:
+				Events.sfx_cue.emit(&"minigun_spin", global_position)
+			_spin = minf(1.0, _spin + delta / gun.spin_up_sec)
+		else:
+			_spin = maxf(0.0, _spin - delta / (gun.spin_up_sec * GameConfig.GUN_SPIN_DOWN_MULT))
+	if not pulled and not (gun.automatic and held):
+		return
+	if _swap_left > 0.0 or _attack_cooldown > 0.0:
+		return
+	if gun.spin_up_sec > 0.0 and _spin < 1.0:
+		return
+	if is_reloading():
+		if pulled:
+			_dry_fire()
+		_fire_buffer = 0.0
+		return
+	if GameState.get_magazine_size(gun) > 0 and get_ammo(gun.id) <= 0:
+		_dry_fire()
+		_fire_buffer = 0.0
+		reload()
+		return
+	_fire_buffer = 0.0
+	_fire_gun(gun)
+
+
+func _dry_fire() -> void:
+	if _dry_left > 0.0:
+		return
+	_dry_left = GameConfig.GUN_DRY_FIRE_REPEAT_SEC
+	Events.sfx_cue.emit(&"dry_fire", global_position)
+
+
+## Deterministic pseudo-random -1..1 per shot and pellet (spread patterns; no
+## global RNG, so tests stay pinned).
+func _jitter(i: int) -> float:
+	return fposmod(float(_shot_count * 7 + i * 13) * 0.6180339887 + float(i) * 0.31, 1.0) * 2.0 - 1.0
+
+
+## Distance from the feet to the muzzle along the shot (the gun's length in hand).
+func _muzzle_distance(gun: WeaponData) -> float:
+	return GameConfig.GUN_HOLD_FORWARD + (gun.muzzle.x - gun.grip.x) * 0.5
+
+
+## One trigger pull: pellets (spread), ammo, events, recoil, kick, flash, casing.
+func _fire_gun(gun: WeaponData) -> void:
+	var dir := get_shot_dir()
+	_attack_cooldown = GameState.get_gun_cooldown(gun)
+	var crit := randf() < GameState.get_crit_chance()
+	var damage := GameState.get_gun_damage(gun)
+	if crit:
+		damage = GameState.get_crit_damage(damage)
+	var pellets := maxi(1, gun.pellets)
+	var spread := deg_to_rad(gun.spread_deg)
+	# Bullets start near your middle (point-blank hits count); the tracer only
+	# shows from the muzzle on.
+	var from := global_position + dir * 4.0
+	var opts := {
+		"speed": gun.projectile_speed, "range": gun.reach, "crit": crit, "pierce": gun.pierce,
+		"explosion_radius": gun.explosion_radius, "knockback": GameState.get_gun_knockback(gun, crit),
+		"kind": gun.bullet_kind, "weapon_id": gun.id, "muzzle_px": _muzzle_distance(gun) - 4.0,
+	}
+	for i in pellets:
+		var offset := 0.0
+		var o := opts
+		if pellets > 1:
+			offset = (float(i) / float(pellets - 1) - 0.5) * spread + _jitter(i) * spread / float(pellets) * 0.45
+			o = opts.duplicate()
+			o.speed = gun.projectile_speed * (1.0 + _jitter(i + 5) * 0.08)
+		elif spread > 0.0:
+			offset = _jitter(0) * spread * 0.5 * lerpf(GameConfig.GUN_BLOOM_MIN, 1.0, _bloom)
+		Bullet.spawn(get_parent(), self, from, dir.rotated(offset), damage, GameConfig.Team.RED, o)
+	_shot_count += 1
+	_since_shot = 0.0
+	_bloom = minf(1.0, _bloom + 1.0 / GameConfig.GUN_BLOOM_SHOTS)
+	var size := GameState.get_magazine_size(gun)
+	if size > 0:
+		_mags[gun.id] = maxi(0, get_ammo(gun.id) - 1)
+	Events.gun_fired.emit(gun.id, get_muzzle_position(), GameConfig.Team.RED)
+	_gun_feedback(gun, dir)
+	_emit_ammo()
+	if size > 0 and int(_mags[gun.id]) <= 0:
+		reload()
+
+
+## The feel of one shot: recoil push, camera kick, shake, muzzle flash + light,
+## a casing, smoke for the big ones.
+func _gun_feedback(gun: WeaponData, dir: Vector2) -> void:
+	_knockback -= dir * gun.recoil
+	_kick -= dir * gun.recoil * GameConfig.GUN_KICK_PER_RECOIL
+	if gun.shake > 0.0:
+		Fx.shake(gun.shake)
+	_gun_recoil = 1.0
+	# Muzzle flash (child of the gun sprite: its scale 0.5 already applies).
+	var size := gun.flash_scale * (0.9 + 0.2 * absf(_jitter(2)))
+	GunFx.setup_flash_sprite(muzzle_flash, gun.flash, _shot_count % GunFx.FLASH_FRAMES, size)
+	muzzle_flash.scale = Vector2.ONE * size
+	muzzle_flash.position = gun.muzzle - gun.grip
+	muzzle_flash.rotation = _jitter(3) * 0.08
+	muzzle_flash.visible = true
+	_flash_left = 0.07 if gun.flash != &"small" else 0.045
+	muzzle_light.position = Vector2(_muzzle_distance(gun) + 6.0, 0.0)
+	muzzle_light.energy = 2.0 if gun.flash != &"small" else 1.4
+	muzzle_light.enabled = true
+	var parent := get_parent()
+	var muzzle := get_muzzle_position()
+	if gun.casing != &"" and is_instance_valid(_world_fx):
+		var port := weapon_sprite.to_global(gun.eject - gun.grip)
+		_world_fx.eject(port, global_position.y, -1.0 if dir.x >= 0.0 else 1.0, gun.casing == &"shell")
+	if gun.flash == &"big" or gun.bullet_kind == &"slug":
+		GunFx.smoke_puff(parent, muzzle, dir, 0.8)
+	if gun.flash == &"rocket":
+		var back := weapon_sprite.to_global(gun.eject - gun.grip)
+		GunFx.smoke_puff(parent, back, -dir, 2.2)
+		GunFx.muzzle_flash(parent, back, -dir, &"big", 0.7)
+	if gun.recoil >= 150.0:
+		Fx.pop(sprite, clampf(gun.recoil / 2500.0, 0.05, 0.14))
+
+
+func _set_gun_behind(behind: bool) -> void:
+	if behind == _gun_behind:
+		return
+	_gun_behind = behind
+	move_child(weapon_pivot, sprite.get_index())
+
+
+func _process(delta: float) -> void:
+	_update_gun_visuals(delta)
+	_update_camera_feel(delta)
+
+
+## Gun in hand: recoil slide + muzzle climb, reload animation (a pistol twirl,
+## the others dip and bounce), drawing after a swap, minigun barrels, flash.
+func _update_gun_visuals(delta: float) -> void:
+	_flash_left -= delta
+	if _flash_left <= 0.0 and muzzle_flash.visible:
+		muzzle_flash.visible = false
+	if muzzle_light.enabled:
+		muzzle_light.energy = move_toward(muzzle_light.energy, 0.0, delta * 28.0)
+		muzzle_light.enabled = muzzle_light.energy > 0.02
+	if _gun == null or _busy > 0.0 or (_swing_tween and _swing_tween.is_running()):
+		return
+	_gun_recoil = move_toward(_gun_recoil, 0.0, delta * 9.0)
+	var slide := clampf(_gun.recoil / 30.0, 1.5, 9.0) * _gun_recoil
+	weapon_sprite.position.x = GameConfig.GUN_HOLD_FORWARD - slide
+	var climb := clampf(_gun.recoil / 900.0, 0.03, 0.3) * _gun_recoil
+	var tilt := 0.0
+	var twirl := 0.0
+	if is_reloading():
+		var p := get_reload_progress()
+		if _gun.id == &"pistol":
+			twirl = TAU * ease(p, -2.2)
+		else:
+			tilt = sin(p * PI) * 0.7 + 0.12 * exp(-pow((p - 0.62) / 0.06, 2.0))
+	if _swap_left > 0.0:
+		tilt += (_swap_left / GameConfig.GUN_SWAP_SEC) * 1.1
+	weapon_pivot.rotation = _gun_angle - (climb - tilt) * weapon_pivot.scale.y
+	weapon_sprite.rotation = -twirl
+	if weapon_sprite.hframes == MINIGUN_SPIN_FRAMES:
+		_spin_phase = fmod(_spin_phase + delta * 30.0 * _spin, float(MINIGUN_SPIN_FRAMES))
+		weapon_sprite.frame = int(_spin_phase) % MINIGUN_SPIN_FRAMES
+
+
+## Adds the gun kick and the lean toward the mouse to the camera offset (after
+## ShakeCamera wrote its shake: process_priority).
+func _update_camera_feel(delta: float) -> void:
+	_kick = _kick.lerp(Vector2.ZERO, minf(1.0, GameConfig.GUN_KICK_RETURN * delta))
+	var lead := Vector2.ZERO
+	if _gun and is_mouse_aiming() and not frozen and not _knocked_out:
+		var vp := get_viewport()
+		var rel := vp.get_mouse_position() - vp.get_visible_rect().size * 0.5
+		lead = (rel / camera.zoom * GameConfig.GUN_CAMERA_LEAD).limit_length(GameConfig.GUN_CAMERA_LEAD_MAX)
+	_lead = _lead.lerp(lead, minf(1.0, 5.0 * delta))
+	var extra := _kick + _lead
+	if extra.length_squared() > 0.0025:
+		camera.offset += extra

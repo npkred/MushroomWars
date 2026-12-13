@@ -56,3 +56,19 @@ enum Kind { MELEE, RANGED, GUN }
 @export var move_speed_mult: float = 1.0
 ## Bullet look: &"bullet", &"pellet", &"slug", &"rocket" (G1 draws them).
 @export var bullet_kind: StringName = &"bullet"
+
+# --- v0.7 G1: gun feel + art rig (scenes/characters/player/player.gd reads these) ---
+## Push per bullet on whatever it hits (px/s; < 0 = the usual GameState.get_knockback()).
+@export var knockback: float = -1.0
+## Rig of held_texture (2x texture px): the point on the bore line that sits in
+## your hand (the weapon pivot), the muzzle (flash + bullets) and the ejection
+## port (shell casings). Written by tools/render_guns.py: don't edit by hand.
+@export var grip: Vector2 = Vector2.ZERO
+@export var muzzle: Vector2 = Vector2.ZERO
+@export var eject: Vector2 = Vector2.ZERO
+## Shell casing that flies out per shot: &"casing" (brass), &"shell" (shotgun),
+## &"" (none, e.g. the rocket launcher).
+@export var casing: StringName = &"casing"
+## Muzzle flash look: &"small", &"big" (shotgun), &"rocket" (+ back blast). Size factor.
+@export var flash: StringName = &"small"
+@export var flash_scale: float = 1.0
