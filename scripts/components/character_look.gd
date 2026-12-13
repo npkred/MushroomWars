@@ -65,6 +65,9 @@ const PLAYER_ROLL_OFFSET := 32.0
 
 ## Cache: character -> Array of AtlasTextures (shared by every instance).
 static var _frame_cache: Dictionary = {}
+## How many CharacterLooks are in the tree; the cache is dropped when the last
+## one leaves, so no textures are left alive at exit (ObjectDB leak warning).
+static var _live_count: int = 0
 
 var pose: Pose = Pose.IDLE
 var _body: Node
@@ -81,6 +84,17 @@ var _last_cooldown: float = 0.0
 var _idle_t: float = 0.0
 var _walk_t: float = 0.0
 var _roll_fix: float = 0.0
+
+
+func _enter_tree() -> void:
+	_live_count += 1
+
+
+func _exit_tree() -> void:
+	_live_count -= 1
+	if _live_count <= 0:
+		_live_count = 0
+		_frame_cache.clear()
 
 
 func _ready() -> void:
