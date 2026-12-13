@@ -590,8 +590,10 @@ func _victory() -> void:
 		return
 	main.get_node("Mayhem").drop_chance_override = 1.0
 	await equip(&"sword")
-	place(neighbor.global_position + Vector2(-70, 10), Vector2.RIGHT, 1.8)
+	# Open ground by his field (his grown village would hide the launch further east).
+	neighbor.global_position = Vector2(1210, 770)
 	neighbor._knockback = Vector2.ZERO
+	place(Vector2(1140, 780), Vector2.RIGHT, 1.8)
 	await wait(0.2)
 	await beat("victory")
 	await wait(0.3)
