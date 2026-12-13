@@ -3,6 +3,9 @@ extends Control
 ## "MUSHROOM WARS" drawn letter by letter: each letter bobs on a wave, MUSHROOM
 ## in red, WARS in blue, thick ink outline, a glossy rim and a drop shadow.
 ## The letters drop in one after another when the screen opens.
+## Click it and the letters jump (poked: a secret medal counts the pokes).
+
+signal poked
 
 const FONT := preload("res://assets/fonts/LilitaOne-Regular.woff2")
 const INK := Color(0.07, 0.04, 0.03)
@@ -16,16 +19,35 @@ const BLUE := Color(0.33, 0.5, 1.0)
 
 var _t: float = 0.0
 var _intro: float = 0.0
+## Jump impulse from a poke: decays, travels along the letters.
+var _poke: float = 0.0
+var _poke_t: float = 10.0
 
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	_intro = minf(_intro + delta * 1.6, 1.0)
+	_poke = maxf(0.0, _poke - delta * 1.8)
+	_poke_t += delta
 	queue_redraw()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		poke()
+		accept_event()
+
+
+## Makes the letters jump (and counts toward the secret medal).
+func poke() -> void:
+	_poke = 1.0
+	_poke_t = 0.0
+	poked.emit()
 
 
 func _draw() -> void:
@@ -47,8 +69,11 @@ func _draw_word(word: String, baseline_center: Vector2, fsize: int, color: Color
 			continue
 		var drop := (1.0 - _ease_out_back(appear)) * -120.0
 		var bob := sin(_t * 2.4 - n * 0.55) * wave_height
-		var pos := Vector2(x, baseline_center.y + bob + drop)
-		var tilt := sin(_t * 1.7 - n * 0.8) * 0.05
+		# A poke sends a jump wave through the letters.
+		var wave := clampf(_poke_t * 9.0 - n * 0.6, 0.0, PI)
+		var jump := -sin(wave) * 46.0 * _poke if wave < PI else 0.0
+		var pos := Vector2(x, baseline_center.y + bob + drop + jump)
+		var tilt := sin(_t * 1.7 - n * 0.8) * 0.05 + sin(wave) * 0.2 * _poke * (1.0 if n % 2 == 0 else -1.0)
 		draw_set_transform(pos + Vector2(w / 2.0, -fsize * 0.35), tilt, Vector2.ONE)
 		var local := Vector2(-w / 2.0, fsize * 0.35)
 		draw_string_outline(FONT, local + Vector2(6, 10), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, 22, Color(0, 0, 0, 0.35))

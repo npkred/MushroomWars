@@ -1,26 +1,41 @@
 extends Control
-## First screen. Continue (load save), New Game, Quit.
-## Golden-hour sky (the overworld's sky shader), fireflies, the bouncing logo
-## and the two mushrooms glaring at each other. Plays the day theme.
+## First screen, Miniclip style: the bouncing logo, a giant PLAY button
+## (CONTINUE when there is a save, with NEW GAME under it), MEDALS, HOW TO PLAY
+## and QUIT, plus a records plaque (high score, best level, best day from the
+## Arcade's records file; medal count). Golden-hour sky, the two rivals glaring
+## at each other, fireflies and sparkles. Plays the menu theme.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const SKY_SHADER := preload("res://assets/shaders/sky.gdshader")
 const GROUND_SHADER := preload("res://assets/shaders/ground.gdshader")
 const NOISE := preload("res://assets/sprites/fx/noise.png")
 const VIGNETTE_SHADER := preload("res://assets/shaders/vignette.gdshader")
+const TWINKLE := preload("res://assets/sprites/fx/twinkle.png")
 ## Warm evening light over the ground and buildings.
 const GOLDEN_HOUR := Color(0.96, 0.84, 0.72)
 
-@onready var continue_button: Button = %ContinueButton
-@onready var new_game_button: Button = %NewGameButton
-@onready var quit_button: Button = %QuitButton
+@onready var play_button: BouncyButton = %PlayButton
+@onready var new_game_button: BouncyButton = %NewGameButton
+@onready var medals_button: BouncyButton = %MedalsButton
+@onready var how_to_button: BouncyButton = %HowToButton
+@onready var quit_button: BouncyButton = %QuitButton
 @onready var version_label: Label = %VersionLabel
-@onready var save_info: Label = %SaveInfo
+@onready var records_panel: PanelContainer = %Records
 @onready var hero: TextureRect = %Hero
 @onready var villain: TextureRect = %Villain
 @onready var tagline: Label = %Tagline
+@onready var logo: TitleLogo = %Logo
+@onready var popups: Control = %Popups
+@onready var menu: VBoxContainer = %Menu
+
+## The values on the records plaque (tests read these).
+var records: Dictionary = {}
+var has_save: bool = false
+var high_score_label: Label
+var medal_count_label: Label
 
 var _t: float = 0.0
+var _vs: Label
 var _sky_mat: ShaderMaterial
 var _leaving: bool = false
 
@@ -28,29 +43,56 @@ var _leaving: bool = false
 func _ready() -> void:
 	get_tree().paused = false
 	TimeManager.stop()
+	Medals.flush()
 	_build_backdrop()
-	continue_button.disabled = not SaveManager.has_save()
-	continue_button.visible = not continue_button.disabled
-	continue_button.pressed.connect(_on_continue)
+	_style_buttons()
+	has_save = SaveManager.has_save()
+	if has_save:
+		play_button.text = "CONTINUE"
+		var info := SaveManager.peek_save()
+		play_button.subtitle = "Day %d  -  %d coins" % [int(info.get("day", 1)), int(info.get("coins", 0))]
+	else:
+		play_button.text = "PLAY"
+		play_button.subtitle = "Start a new game"
+	new_game_button.visible = has_save
+	if not has_save:
+		# No NEW GAME row: nudge the menu down so it sits nicely above the plaque.
+		menu.offset_top += 36.0
+		menu.offset_bottom += 36.0
+	play_button.pressed.connect(_on_play)
 	new_game_button.pressed.connect(_on_new_game)
+	medals_button.pressed.connect(_open_medals)
+	how_to_button.pressed.connect(_open_how_to)
 	quit_button.pressed.connect(get_tree().quit)
+	logo.poked.connect(func() -> void: Medals.bump("logo_pokes"))
 	version_label.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.0.0")
-	_show_save_info()
-	(continue_button if continue_button.visible else new_game_button).grab_focus()
-	Audio.play_music(&"day")
+	_build_records()
+	play_button.grab_focus()
+	Audio.play_music(&"menu")
 	_intro()
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	# The two rivals bounce, the hero a little eager, the villain smug.
-	hero.position.y = 740.0 - absf(sin(_t * 4.2)) * 16.0
+	hero.position.y = 926.0 - absf(sin(_t * 4.2)) * 16.0
 	hero.rotation = sin(_t * 4.2) * 0.06
-	villain.position.y = 740.0 - absf(sin(_t * 3.1 + 1.0)) * 10.0
+	villain.position.y = 926.0 - absf(sin(_t * 3.1 + 1.0)) * 10.0
 	villain.rotation = -sin(_t * 3.1 + 1.0) * 0.05
+	var pulse := 1.0 + 0.08 * absf(sin(_t * 3.4))
+	_vs.scale = Vector2(pulse, pulse)
+	_vs.rotation = sin(_t * 1.9) * 0.08
 	tagline.modulate.a = 0.85 + 0.15 * sin(_t * 2.0)
 	# Very slow drift so the hills and clouds feel alive.
 	_sky_mat.set_shader_parameter("cam_rect", Vector4(_t * 6.0, 0.0, 1920.0, 1080.0))
+
+
+func _style_buttons() -> void:
+	MetaStyle.style_button(play_button, MetaStyle.GREEN, 78, 30, 26)
+	MetaStyle.style_button(new_game_button, MetaStyle.WOOD.lightened(0.15), 30, 18)
+	MetaStyle.style_button(medals_button, MetaStyle.YELLOW, 34, 20)
+	MetaStyle.style_button(how_to_button, MetaStyle.BLUE, 34, 20)
+	MetaStyle.style_button(quit_button, MetaStyle.RED, 34, 20)
 
 
 func _build_backdrop() -> void:
@@ -69,35 +111,43 @@ func _build_backdrop() -> void:
 	%Ground.modulate = GOLDEN_HOUR
 	%Scene.modulate = GOLDEN_HOUR
 
-	var motes := CPUParticles2D.new()
-	motes.amount = 50
-	motes.lifetime = 6.0
+	var motes := _particles(Fx.TEX_SOFT, 50, 6.0, Vector2(980, 360), Vector2(960, 720), Color(1.0, 0.92, 0.5))
 	motes.preprocess = 6.0
-	motes.texture = Fx.TEX_SOFT
-	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	motes.emission_rect_extents = Vector2(980, 360)
-	motes.position = Vector2(960, 720)
 	motes.direction = Vector2(1, -0.3)
 	motes.spread = 60.0
-	motes.gravity = Vector2.ZERO
 	motes.initial_velocity_min = 10.0
 	motes.initial_velocity_max = 30.0
 	motes.tangential_accel_min = -20.0
 	motes.tangential_accel_max = 20.0
 	motes.scale_amount_min = 0.08
 	motes.scale_amount_max = 0.18
-	var grad := Gradient.new()
-	grad.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
-	var c := Color(1.0, 0.92, 0.5)
-	grad.colors = PackedColorArray([Color(c, 0.0), c, c, Color(c, 0.0)])
-	motes.color_ramp = grad
-	var mat := CanvasItemMaterial.new()
-	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	motes.material = mat
 	%Scene.add_child(motes)
 
+	# Sparkles twinkling around the logo.
+	var sparkles := _particles(TWINKLE, 18, 1.6, Vector2(560, 130), Vector2(960, 170), Color(1, 0.97, 0.8))
+	sparkles.preprocess = 2.0
+	sparkles.initial_velocity_min = 0.0
+	sparkles.initial_velocity_max = 8.0
+	sparkles.angular_velocity_min = -90.0
+	sparkles.angular_velocity_max = 90.0
+	sparkles.scale_amount_min = 0.25
+	sparkles.scale_amount_max = 0.65
+	add_child(sparkles)
+	move_child(sparkles, %Logo.get_index())
+
+	# "VS" between the two rivals.
+	_vs = MetaStyle.label("VS", 92, MetaStyle.GOLD, true, 20)
+	_vs.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
+	_vs.add_theme_constant_override("shadow_offset_y", 8)
+	_vs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_vs.size = Vector2(200, 110)
+	_vs.pivot_offset = _vs.size / 2.0
+	_vs.position = Vector2(860, 872)
+	add_child(_vs)
+	move_child(_vs, %Scene.get_index() + 1)
+
 	var vignette := ColorRect.new()
-	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var vmat := ShaderMaterial.new()
 	vmat.shader = VIGNETTE_SHADER
@@ -106,34 +156,102 @@ func _build_backdrop() -> void:
 	%Scene.add_child(vignette)
 
 
-func _show_save_info() -> void:
-	var info := SaveManager.peek_save()
-	if info.is_empty():
-		save_info.text = ""
-		return
-	var text := "Saved game: Day %d  -  %d coins" % [info.day, info.coins]
-	if info.nights_survived > 0:
-		text += "  -  %d nights survived" % info.nights_survived
-	if info.best_combo >= 2:
-		text += "  -  best combo %d" % info.best_combo
-	save_info.text = text
+func _particles(tex: Texture2D, amount: int, lifetime: float, extents: Vector2, pos: Vector2, color: Color) -> CPUParticles2D:
+	var p := CPUParticles2D.new()
+	p.amount = amount
+	p.lifetime = lifetime
+	p.texture = tex
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = extents
+	p.position = pos
+	p.gravity = Vector2.ZERO
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
+	grad.colors = PackedColorArray([Color(color, 0.0), color, color, Color(color, 0.0)])
+	p.color_ramp = grad
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	p.material = mat
+	return p
 
 
-## Buttons slide up one after another.
+## High score / best level / best day (Arcade records file) + medals.
+func _build_records() -> void:
+	for child in records_panel.get_children():
+		child.queue_free()
+	records = Medals.read_records()
+	var sb := MetaStyle.panel_box(MetaStyle.GOLD.darkened(0.3), Color(0.15, 0.1, 0.07, 0.9), 24, 5)
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
+	records_panel.add_theme_stylebox_override("panel", sb)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 26)
+	records_panel.add_child(row)
+	var score := int(records.high_score)
+	high_score_label = _record_block(row, &"gold", &"trophy", "HIGH SCORE", MetaStyle.thousands(score) if score > 0 else "---")
+	_record_block(row, &"silver", &"star", "BEST LEVEL", str(records.best_level) if int(records.best_level) > 0 else "---")
+	_record_block(row, &"bronze", &"moon", "BEST DAY", str(records.best_day) if int(records.best_day) > 0 else "---")
+	medal_count_label = _record_block(row, &"platinum", &"gem", "MEDALS", "%d/%d" % [Medals.get_unlocked_count(), MedalCatalog.size()])
+
+
+func _record_block(row: HBoxContainer, tier: StringName, icon: StringName, caption: String, value: String) -> Label:
+	var block := HBoxContainer.new()
+	block.add_theme_constant_override("separation", 8)
+	row.add_child(block)
+	var badge := TextureRect.new()
+	badge.custom_minimum_size = Vector2(70, 70)
+	badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	badge.texture = MedalCatalog.get_icon({"tier": tier, "icon": icon})
+	block.add_child(badge)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", -6)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	block.add_child(v)
+	v.add_child(MetaStyle.label(caption, 17, MetaStyle.CREAM.darkened(0.1), true, 5))
+	var value_label := MetaStyle.label(value, 36, MetaStyle.GOLD if tier == &"gold" else Color.WHITE, true, 9)
+	value_label.name = caption.replace(" ", "")
+	v.add_child(value_label)
+	return value_label
+
+
+## Buttons pop in one after another (BouncyButton springs back from a small scale).
 func _intro() -> void:
 	var i := 0
-	for button: Control in [continue_button, new_game_button, quit_button]:
-		if not button.visible:
+	for item: Control in [play_button, new_game_button, medals_button, how_to_button, quit_button, records_panel]:
+		if not item.visible:
 			continue
-		button.modulate.a = 0.0
+		item.modulate.a = 0.0
 		var tween := create_tween()
-		tween.tween_interval(0.5 + i * 0.1)
-		tween.tween_property(button, "modulate:a", 1.0, 0.25)
+		tween.tween_interval(0.45 + i * 0.08)
+		tween.tween_callback(func() -> void:
+			if item is BouncyButton:
+				item.scale = Vector2(0.4, 0.4)
+				(item as BouncyButton)._wobble = 1.0)
+		tween.tween_property(item, "modulate:a", 1.0, 0.15)
 		i += 1
 
 
-func _on_continue() -> void:
+func _open_medals() -> void:
+	var screen := MedalsScreen.create()
+	screen.closed.connect(func() -> void:
+		_build_records()
+		medals_button.grab_focus())
+	popups.add_child(screen)
+
+
+func _open_how_to() -> void:
+	var screen := HowToPlay.create()
+	screen.closed.connect(how_to_button.grab_focus)
+	popups.add_child(screen)
+
+
+func _on_play() -> void:
 	if _leaving:
+		return
+	if not has_save:
+		_on_new_game()
 		return
 	TimeManager.reset()
 	if SaveManager.load_game():
@@ -155,7 +273,7 @@ func _leave() -> void:
 	_leaving = true
 	var fade := ColorRect.new()
 	fade.color = Color(0, 0, 0, 0)
-	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fade)
 	var tween := create_tween()
 	tween.tween_property(fade, "color:a", 1.0, 0.3)

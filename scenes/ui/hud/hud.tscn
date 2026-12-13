@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/hud/hud.gd" id="1_script"]
 [ext_resource type="Script" path="res://scenes/ui/hud/widgets/resource_chip.gd" id="2_chip"]
@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/icons/house.png" id="13_house"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/icons/blue_house.png" id="14_blue_house"]
 [ext_resource type="FontFile" path="res://assets/fonts/LilitaOne-Regular.woff2" id="15_title"]
+[ext_resource type="Script" path="res://scenes/ui/meta/bouncy_button.gd" id="16_bouncy"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_hint"]
 font_size = 17
@@ -290,6 +291,15 @@ text = "WASD move   E interact (hold to repeat)   Space attack   Shift roll   Q 
 label_settings = SubResource("LabelSettings_hint")
 horizontal_alignment = 1
 
+[node name="PauseDim" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.05, 0.62)
+
 [node name="PausePanel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 anchors_preset = 8
@@ -297,35 +307,72 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -240.0
-offset_top = -170.0
-offset_right = 240.0
-offset_bottom = 170.0
+offset_left = -310.0
+offset_top = -330.0
+offset_right = 310.0
+offset_bottom = 330.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="PausePanel"]
 layout_mode = 2
 alignment = 1
-theme_override_constants/separation = 20
+theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="PausePanel/VBox"]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 56
+theme_override_colors/font_color = Color(1, 0.82, 0.3, 1)
+theme_override_constants/outline_size = 16
+theme_override_font_sizes/font_size = 86
 text = "PAUSED"
 horizontal_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="PausePanel/VBox"]
+[node name="PauseStats" type="Label" parent="PausePanel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"GreenButton"
-text = "Resume"
+theme_override_font_sizes/font_size = 24
+text = "Day 1"
+horizontal_alignment = 1
+
+[node name="PauseTip" type="Label" parent="PausePanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.7, 0.85)
+theme_override_font_sizes/font_size = 21
+text = "Tip"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ResumeButton" type="Button" parent="PausePanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+text = "RESUME"
+script = ExtResource("16_bouncy")
+breathe = true
+
+[node name="MedalsButton" type="Button" parent="PausePanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+text = "MEDALS"
+script = ExtResource("16_bouncy")
+
+[node name="HowToButton" type="Button" parent="PausePanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+text = "HOW TO PLAY"
+script = ExtResource("16_bouncy")
 
 [node name="SaveQuitButton" type="Button" parent="PausePanel/VBox"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 74)
 layout_mode = 2
-text = "Save & Quit to Title"
+text = "SAVE & QUIT TO TITLE"
+script = ExtResource("16_bouncy")
 
 [node name="GameOverPanel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
