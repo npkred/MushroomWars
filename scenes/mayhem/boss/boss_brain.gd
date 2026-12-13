@@ -94,23 +94,21 @@ var _look_tween: Tween
 var _last_move: StringName = &""
 
 
-# --- Numbers (the lead may move these into GameState's derived stats) ----------
+# --- Numbers (the math lives in GameState's derived stats) ------------------
 
 ## Boss HP: config x the blood-moon HP multiplier (he only shows up under one).
 static func get_max_hp() -> int:
-	return roundi((GameConfig.BOSS_BASE_HP + GameConfig.BOSS_HP_PER_NIGHT * (GameState.day_number - 1)) \
-		* GameConfig.BLOOD_MOON_ENEMY_HP_MULT)
+	return GameState.get_boss_max_hp()
 
 
 ## Damage of a move (base from config) on tonight's night, x the blood-moon damage multiplier.
 static func get_move_damage(base: int) -> int:
-	return roundi((base + GameConfig.BOSS_DAMAGE_PER_NIGHT * (GameState.day_number - 1)) \
-		* GameConfig.BLOOD_MOON_ENEMY_DAMAGE_MULT)
+	return GameState.get_boss_move_damage(base)
 
 
 ## Coins for beating him (blood moon doubles it like every fight reward).
 static func get_reward() -> int:
-	return GameConfig.BOSS_REWARD_COINS * GameState.get_reward_multiplier()
+	return GameState.get_boss_reward()
 
 
 # --- Setup / teardown --------------------------------------------------------------

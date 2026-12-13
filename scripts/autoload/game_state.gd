@@ -348,6 +348,20 @@ func get_minion_max_hp() -> int:
 func get_minion_damage() -> int:
 	return roundi((GameConfig.MINION_BASE_DAMAGE + GameConfig.MINION_DAMAGE_PER_NIGHT * (day_number - 1)) * _enemy_damage_multiplier())
 
+## MEGA BLUE, the blood-moon boss. He only appears under a blood moon, so the
+## blood-moon multipliers always apply to him.
+func get_boss_max_hp() -> int:
+	return roundi((GameConfig.BOSS_BASE_HP + GameConfig.BOSS_HP_PER_NIGHT * (day_number - 1)) \
+		* GameConfig.BLOOD_MOON_ENEMY_HP_MULT)
+
+## Damage of one boss move (`base` from GameConfig.BOSS_*_DAMAGE) tonight.
+func get_boss_move_damage(base: int) -> int:
+	return roundi((base + GameConfig.BOSS_DAMAGE_PER_NIGHT * (day_number - 1)) \
+		* GameConfig.BLOOD_MOON_ENEMY_DAMAGE_MULT)
+
+func get_boss_reward() -> int:
+	return GameConfig.BOSS_REWARD_COINS * get_reward_multiplier()
+
 func get_blue_house_max_hp() -> int:
 	return GameConfig.BLUE_HOUSE_BASE_HP + GameConfig.BLUE_HOUSE_HP_PER_DAY * (day_number - 1)
 

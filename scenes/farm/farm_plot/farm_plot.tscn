@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/farm/farm_plot/farm_plot.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/farm/hd/soil.png" id="2_soil"]
 [ext_resource type="Script" path="res://scenes/farm/farm_plot/field_sign.gd" id="3_sign"]
-[ext_resource type="Texture2D" path="res://assets/sprites/farm/field_sign.png" id="4_sign_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd/field_sign.png" id="4_sign_tex"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_sign"]
 radius = 70.0

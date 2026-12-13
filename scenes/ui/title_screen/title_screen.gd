@@ -6,15 +6,14 @@ extends Control
 ## at each other, fireflies and sparkles. Plays the menu theme.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
-const SKY_SHADER := preload("res://assets/shaders/sky.gdshader")
-const GROUND_SHADER := preload("res://assets/shaders/ground.gdshader")
+const TERRAIN_SHADER := preload("res://assets/shaders/terrain.gdshader")
 const NOISE := preload("res://assets/sprites/fx/noise.png")
 const VIGNETTE_SHADER := preload("res://assets/shaders/vignette.gdshader")
 const TWINKLE := preload("res://assets/sprites/fx/twinkle.png")
 ## Warm evening light over the ground and buildings.
 const GOLDEN_HOUR := Color(0.96, 0.84, 0.72)
-## Top edge of the rival portraits (their feet sit at y 990).
-const HERO_TOP := 570.0
+## Top edge of the rival portraits (their feet sit at y 1000).
+const HERO_TOP := 580.0
 
 @onready var play_button: BouncyButton = %PlayButton
 @onready var new_game_button: BouncyButton = %NewGameButton
@@ -85,8 +84,7 @@ func _process(delta: float) -> void:
 	_vs.scale = Vector2(pulse, pulse)
 	_vs.rotation = sin(_t * 1.9) * 0.08
 	tagline.modulate.a = 0.85 + 0.15 * sin(_t * 2.0)
-	# Very slow drift so the hills and clouds feel alive.
-	_sky_mat.set_shader_parameter("cam_rect", Vector4(_t * 6.0, 0.0, 1920.0, 1080.0))
+	# (The sky's clouds drift on their own; panning it would slide the mountains.)
 
 
 func _style_buttons() -> void:
@@ -98,18 +96,30 @@ func _style_buttons() -> void:
 
 
 func _build_backdrop() -> void:
-	_sky_mat = ShaderMaterial.new()
-	_sky_mat.shader = SKY_SHADER
-	_sky_mat.set_shader_parameter("noise_tex", NOISE)
-	_sky_mat.set_shader_parameter("horizon_y", 380.0)
-	_sky_mat.set_shader_parameter("darkness", 0.28)
-	_sky_mat.set_shader_parameter("sunset", 0.95)
-	_sky_mat.set_shader_parameter("phase_progress", 0.9)
+	# v0.6: the in-game sky and terrain (stream A4) at golden hour. The screen
+	# shows world x 0..1920, y 0..1080, so the road runs where it does in game.
+	_sky_mat = Atmosphere.make_sky_material(0.28, 0.95, Vector2(1500, 330))
 	%Sky.material = _sky_mat
-	var ground_mat := ShaderMaterial.new()
-	ground_mat.shader = GROUND_SHADER
-	ground_mat.set_shader_parameter("noise_tex", NOISE)
-	%Ground.material = ground_mat
+	%Ground.texture = null
+	var terrain_mat := ShaderMaterial.new()
+	terrain_mat.shader = TERRAIN_SHADER
+	terrain_mat.set_shader_parameter("grass_tex", load("res://assets/sprites/terrain/grass.png"))
+	terrain_mat.set_shader_parameter("dirt_tex", load("res://assets/sprites/terrain/dirt.png"))
+	terrain_mat.set_shader_parameter("cobble_tex", load("res://assets/sprites/terrain/cobble.png"))
+	terrain_mat.set_shader_parameter("soil_tex", load("res://assets/sprites/terrain/soil.png"))
+	terrain_mat.set_shader_parameter("noise_tex", load("res://assets/sprites/terrain/cloud_noise.png"))
+	terrain_mat.set_shader_parameter("darkness", 0.0)
+	terrain_mat.set_shader_parameter("cobble_x", Vector2(-9000.0, -8000.0))  # plain dirt road
+	var haze: Color = _sky_mat.get_shader_parameter("sky_hor")
+	terrain_mat.set_shader_parameter("haze_color", Vector3(haze.r, haze.g, haze.b))
+	var terrain := Sprite2D.new()
+	terrain.name = "Terrain"
+	terrain.texture = load(Terrain.MASK_PATH)
+	terrain.centered = false
+	terrain.position = Terrain.MASK_ORIGIN
+	terrain.scale = Vector2.ONE * Terrain.MASK_SCALE
+	terrain.material = terrain_mat
+	%Ground.add_child(terrain)
 	%Ground.modulate = GOLDEN_HOUR
 	%Scene.modulate = GOLDEN_HOUR
 

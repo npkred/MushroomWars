@@ -200,6 +200,7 @@ func _ready() -> void:
 	Events.coin_burst.connect(_on_coin_burst)
 	Events.powerup_collected.connect(_on_powerup_collected)
 	Events.boss_spawned.connect(_on_boss_spawned)
+	Events.mayhem_cue.connect(_on_mayhem_cue)
 	Events.boss_health_changed.connect(_on_boss_health_changed)
 	Events.boss_defeated.connect(_on_boss_defeated)
 
@@ -757,6 +758,37 @@ func _on_powerup_collected(powerup_id: StringName) -> void:
 	play(sound)
 	if sound == &"pu_bomb" or sound == &"pu_rage":
 		duck(-6.0, 0.8)
+
+
+## Mayhem cues (B3) -> sounds: [sound, volume_db, pitch]. Cues that a signal
+## already covers (boss_hulk = boss_spawned, boss_ko = boss_defeated,
+## ko_launch = enemy_knocked_out) are left out on purpose.
+const MAYHEM_SOUNDS := {
+	&"ko_bounce": [&"boing", -4.0, 1.0],
+	&"ko_poof": [&"poof", -3.0, 1.0],
+	&"powerup_drop": [&"shine", -6.0, 1.0],
+	&"powerup_expire": [&"poof", -10.0, 1.4],
+	&"spore_bomb": [&"explosion", 0.0, 1.0],
+	&"coin_land": [&"coin_tick", -6.0, 1.0],
+	&"boss_step": [&"slam", -16.0, 1.6],
+	&"boss_swipe": [&"swing", -2.0, 0.7],
+	&"slam_windup": [&"boss_windup", 0.0, 1.0],
+	&"slam": [&"slam", 0.0, 1.0],
+	&"charge_windup": [&"boss_windup", -2.0, 1.2],
+	&"charge": [&"sweep", -2.0, 0.6],
+	&"boss_dazed": [&"star", -2.0, 0.8],
+	&"summon": [&"poof", -2.0, 0.8],
+	&"enrage": [&"boss_roar", -2.0, 1.15],
+}
+
+
+func _on_mayhem_cue(kind: StringName, _world_position: Vector2) -> void:
+	var entry: Array = MAYHEM_SOUNDS.get(kind, [])
+	if entry.is_empty():
+		return
+	play(entry[0], entry[1], entry[2])
+	if kind == &"slam":
+		play(&"shockwave", -2.0, 1.0, 0.0)
 
 
 func _on_boss_spawned(_boss: Node) -> void:

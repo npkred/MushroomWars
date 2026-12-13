@@ -708,6 +708,9 @@ func _build() -> void:
 		var pos := Vector2(entry[1], entry[2])
 		if _blocked(pos, blockers):
 			continue
+		# The layout predates the terrain mask: keep props off roads and soil.
+		if not Terrain.is_open_grass(pos):
+			continue
 		_add_prop(kind, pos, entry[3])
 
 

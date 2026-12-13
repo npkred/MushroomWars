@@ -389,7 +389,7 @@ func _on_died() -> void:
 	visible = false
 	Events.player_knocked_out.emit()
 	Events.show_message.emit("You got knocked out! Respawning at home...")
-	await get_tree().create_timer(GameConfig.PLAYER_RESPAWN_SEC).timeout
+	await Fx.node_timer(self, GameConfig.PLAYER_RESPAWN_SEC)
 	enter_area(null, spawn_position)
 	health.heal_full()
 	visible = true

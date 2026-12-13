@@ -348,7 +348,7 @@ func _on_died() -> void:
 		_calm_down(false)
 	else:
 		Events.show_message.emit("Neighbor knocked out! +%d coins" % reward)
-	await get_tree().create_timer(GameConfig.NEIGHBOR_RESPAWN_SEC).timeout
+	await Fx.node_timer(self, GameConfig.NEIGHBOR_RESPAWN_SEC)
 	global_position = home_position
 	_maybe_hulk_out()
 	_reset_stats()

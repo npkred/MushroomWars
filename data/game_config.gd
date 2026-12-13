@@ -17,12 +17,7 @@ const DAY_LENGTH_SEC := 120.0
 const NIGHT_LENGTH_SEC := 75.0
 ## Seconds of colour fade at dusk and dawn.
 const TWILIGHT_SEC := 8.0
-const DAY_TINT := Color(1, 1, 1)
-## Darker than v0.4 so lanterns, windows and lamp posts glow (NightLight).
-const NIGHT_TINT := Color(0.27, 0.3, 0.55)
-## Warm orange mixed in halfway through dusk and dawn.
-const DUSK_TINT := Color(1.0, 0.74, 0.58)
-const BLOOD_MOON_TINT := Color(0.52, 0.22, 0.26)
+## World tints per time of day: see GRADE_*_TINT (A4 world section).
 
 # --- Economy --------------------------------------------------------------------
 const START_COINS := 10
@@ -483,7 +478,7 @@ const _A3_FARM_SECTION := true
 const _A4_WORLD_SECTION := true
 ## World tint (Main/NightTint, see WorldMood.tint()): a warm sunny day, a
 ## golden glow mixed in halfway through dusk and dawn, a moonlit blue night
-## and a red blood moon. Replaces DAY/NIGHT/DUSK/BLOOD_MOON_TINT above.
+## and a red blood moon.
 const GRADE_DAY_TINT := Color(1.0, 0.985, 0.95)
 const GRADE_DUSK_TINT := Color(1.0, 0.76, 0.56)
 const GRADE_NIGHT_TINT := Color(0.29, 0.34, 0.6)

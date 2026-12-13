@@ -29,6 +29,11 @@ func _process(_delta: float) -> void:
 	_update()
 
 
+func _exit_tree() -> void:
+	# Drop the cached mask Image so nothing is left alive at exit.
+	_mask = null
+
+
 func _update() -> void:
 	var mat := material as ShaderMaterial
 	if mat == null:

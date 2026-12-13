@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scenes/ui/title_screen/title_screen.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/overworld_ground.png" id="2_ground"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/house_red.png" id="3_red"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/house_blue.png" id="4_blue"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/hd/house_red.png" id="3_red"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/hd/house_blue.png" id="4_blue"]
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/hd/portrait_player.png" id="5_hero"]
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/hd/portrait_neighbor.png" id="6_villain"]
 [ext_resource type="Script" path="res://scenes/ui/title_screen/title_logo.gd" id="7_logo"]
@@ -62,21 +62,21 @@ mouse_filter = 2
 
 [node name="RedHouse" type="TextureRect" parent="Scene"]
 layout_mode = 0
-offset_left = 110.0
-offset_top = 560.0
-offset_right = 294.0
-offset_bottom = 744.0
-scale = Vector2(1.6, 1.6)
+offset_left = 104.0
+offset_top = 488.0
+offset_right = 486.0
+offset_bottom = 945.0
+scale = Vector2(0.8, 0.8)
 mouse_filter = 2
 texture = ExtResource("3_red")
 
 [node name="BlueHouse" type="TextureRect" parent="Scene"]
 layout_mode = 0
-offset_left = 1516.0
-offset_top = 564.0
-offset_right = 1700.0
-offset_bottom = 748.0
-scale = Vector2(1.6, 1.6)
+offset_left = 1510.0
+offset_top = 492.0
+offset_right = 1892.0
+offset_bottom = 950.0
+scale = Vector2(0.8, 0.8)
 mouse_filter = 2
 texture = ExtResource("4_blue")
 
@@ -84,11 +84,11 @@ texture = ExtResource("4_blue")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 468.0
-offset_top = 570.0
+offset_top = 580.0
 offset_right = 948.0
-offset_bottom = 1002.0
+offset_bottom = 1012.0
 pivot_offset = Vector2(240, 420)
-scale = Vector2(0.56, 0.56)
+scale = Vector2(0.48, 0.48)
 mouse_filter = 2
 texture = ExtResource("5_hero")
 
@@ -96,11 +96,11 @@ texture = ExtResource("5_hero")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1049.0
-offset_top = 570.0
+offset_top = 580.0
 offset_right = 1529.0
-offset_bottom = 1002.0
+offset_bottom = 1012.0
 pivot_offset = Vector2(240, 420)
-scale = Vector2(-0.56, 0.56)
+scale = Vector2(-0.48, 0.48)
 mouse_filter = 2
 texture = ExtResource("6_villain")
 

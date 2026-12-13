@@ -26,10 +26,10 @@ const TEXTURES := {
 	GameConfig.Team.BLUE: preload("res://assets/sprites/characters/helper_blue.png"),
 }
 const TOOLS := {
-	GameConfig.HelperJob.FARMER: preload("res://assets/sprites/tools/watering_can.png"),
-	GameConfig.HelperJob.WOODCUTTER: preload("res://assets/sprites/tools/axe.png"),
-	GameConfig.HelperJob.GUARD: preload("res://assets/sprites/tools/spear.png"),
-	GameConfig.HelperJob.MINION: preload("res://assets/sprites/tools/club.png"),
+	GameConfig.HelperJob.FARMER: preload("res://assets/sprites/tools/hd/watering_can.png"),
+	GameConfig.HelperJob.WOODCUTTER: preload("res://assets/sprites/tools/hd/axe.png"),
+	GameConfig.HelperJob.GUARD: preload("res://assets/sprites/tools/hd/spear.png"),
+	GameConfig.HelperJob.MINION: preload("res://assets/sprites/tools/hd/club.png"),
 }
 const JOB_NAMES := {
 	GameConfig.HelperJob.FARMER: "farmhand",
@@ -448,10 +448,10 @@ func _on_died() -> void:
 		# Boss minions don't come back (the ragdoll already flew off with its looks).
 		remove_from_group("enemy")
 		remove_from_group("minion")
-		await get_tree().create_timer(2.0).timeout
+		await Fx.node_timer(self, 2.0)
 		queue_free()
 		return
-	await get_tree().create_timer(GameConfig.HELPER_RESPAWN_SEC).timeout
+	await Fx.node_timer(self, GameConfig.HELPER_RESPAWN_SEC)
 	global_position = home_position
 	_reset_hp()
 	_knocked_out = false

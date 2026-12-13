@@ -10,6 +10,19 @@ extends RefCounted
 ## Tests turn this off so time never slows down under them.
 static var hit_stop_enabled: bool = true
 
+
+## `await Fx.node_timer(self, 3.0)`: a one-shot Timer owned by `node`. Unlike
+## get_tree().create_timer() it dies with the node and pauses with it, so a
+## respawn never ticks behind the pause menu and nothing is left pending at exit.
+static func node_timer(node: Node, seconds: float) -> Signal:
+	var timer := Timer.new()
+	timer.one_shot = true
+	timer.wait_time = maxf(seconds, 0.001)
+	timer.timeout.connect(timer.queue_free)
+	node.add_child(timer)
+	timer.start()
+	return timer.timeout
+
 const TITLE_FONT := preload("res://assets/fonts/LilitaOne-Regular.woff2")
 const TEX_SOFT := preload("res://assets/sprites/fx/soft_circle.png")
 const TEX_DOT := preload("res://assets/sprites/fx/dot.png")
