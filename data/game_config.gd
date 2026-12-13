@@ -190,7 +190,7 @@ const BLOOD_MOON_REWARD_MULT := 2
 # --- Saving ---------------------------------------------------------------------
 const SAVE_PATH := "user://savegame.json"
 ## Bump when the save format changes; handle the old one in SaveManager._migrate().
-const SAVE_VERSION := 7
+const SAVE_VERSION := 8
 
 
 # =============================================================================
@@ -890,3 +890,25 @@ const _V08_DUEL_SECTION := true
 
 # --- v0.8 [JOBS] villagers help you work: add below ---
 const _V08_JOBS_SECTION := true
+## VILLAGER JOBS: by day your villagers farm your fields or chop trees (Town Hall menu,
+## JOBS). The rest are free: they wander and chat. Farmers plant (paying SEED_COST), water
+## and harvest; flowers and wood go to you. They prefer work near you: a spot or tree
+## within VILLAGER_HELP_RADIUS of the player counts as VILLAGER_HELP_BIAS x as far away.
+## Slower than hut workers (Helper: HELPER_WORK_SEC / HELPER_CHOP_SEC, HELPER_SPEED).
+const VILLAGER_FARM_SEC := 1.6
+const VILLAGER_CHOP_SEC := 1.4
+## Walking speed on the way to a job (VILLAGER_SPEED is their stroll).
+const VILLAGER_WORK_WALK_SPEED := 108.0
+## Work speed +this per village level above 1 (GameState.get_villager_work_speed()).
+const VILLAGER_WORK_SPEED_PER_LEVEL := 0.15
+## Seconds between looks for a job when there is nothing to do.
+const VILLAGER_JOB_THINK_SEC := 1.2
+## Short breather after each job (random in this range).
+const VILLAGER_JOB_REST_SEC := Vector2(0.3, 1.0)
+const VILLAGER_HELP_RADIUS := 420.0
+const VILLAGER_HELP_BIAS := 0.35
+## Chance to say a work line after a job (only while few bubbles are up).
+const VILLAGER_WORK_LINE_CHANCE := 0.12
+## New villagers join the job with fewer people (farm first on a tie); this share of
+## newcomers stays free instead (0 = everybody works).
+const VILLAGER_NEWCOMER_FREE_SHARE := 0.0

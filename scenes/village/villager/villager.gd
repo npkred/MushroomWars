@@ -14,14 +14,26 @@ extends CharacterBody2D
 ##
 ## Movement is the cheap steering the helpers use. Civilians collide only with
 ## buildings (mask 8) and are on no layer, so nobody bumps into them.
+##
+## v0.8 (JOBS): a red villager can have a day `job` (&"farm" / &"wood", set by
+## RedVillage from GameState.villager_jobs). Between strolls it looks for work:
+## farmers plant (your coins pay the seed), water and harvest your fields, wood
+## workers chop trees; flowers and wood go to you. Work near the player comes
+## first (VILLAGER_HELP_RADIUS / VILLAGER_HELP_BIAS), so they visibly help you.
+## While working they carry the tool (watering can / axe) in the gun's hand slot.
 
-enum State { WANDER, IDLE, CHAT, CHEER, HOME, SLEEP, MILITIA, KO }
+enum State { WANDER, IDLE, CHAT, CHEER, HOME, SLEEP, MILITIA, KO, WORK }
 
 const BUBBLE_FONT := preload("res://assets/fonts/Fredoka-SemiBold.woff2")
 const DETOUR_SEC := 0.6
 ## Bubble text size (drawn at 2x and scaled 0.5, like all world text).
 const BUBBLE_FONT_SIZE := 22
 const BUBBLE_MAX_WIDTH := 300.0
+const TOOL_TEXTURES := {
+	&"farm": preload("res://assets/sprites/tools/hd/watering_can.png"),
+	&"wood": preload("res://assets/sprites/tools/hd/axe.png"),
+}
+const TOOL_SCALE := 0.34
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var look: CharacterLook = $CharacterLook
@@ -52,6 +64,11 @@ var _bubble: Node2D = null
 var _bubble_label: Label = null
 var _bubble_tween: Tween = null
 var _size: float = 0.7
+## v0.8: day job (&"farm", &"wood" or &"" = free) and the spot / tree being worked.
+var job: StringName = &""
+var _job_target: Node2D = null
+var _job_t: float = 0.0
+var _job_think: float = 0.0
 
 
 ## Call before add_child(). `size` = display scale of the sheet.
@@ -116,10 +133,14 @@ func _physics_process(delta: float) -> void:
 	_timer -= delta
 	match state:
 		State.WANDER:
+			if _job_tick(delta):
+				return
 			if _move_to(_goal, GameConfig.VILLAGER_SPEED, 10.0) or _timer <= 0.0:
 				_start_idle()
 		State.IDLE:
 			velocity = Vector2.ZERO
+			if _job_tick(delta):
+				return
 			if _timer <= 0.0:
 				_start_wander()
 		State.CHAT:
@@ -141,6 +162,8 @@ func _physics_process(delta: float) -> void:
 			_militia(delta)
 		State.KO:
 			velocity = Vector2.ZERO
+		State.WORK:
+			_work(delta)
 
 
 # --- Day ---------------------------------------------------------------------------
@@ -178,6 +201,8 @@ func cheer(line: String = "") -> void:
 		if line != "":
 			say(line)
 		return
+	if state == State.WORK:
+		_release_job()
 	state = State.CHEER
 	_timer = GameConfig.VILLAGER_CHEER_SEC * randf_range(0.8, 1.25)
 	look.force_pose(CharacterLook.Pose.WINDUP, _timer)
@@ -303,6 +328,7 @@ func set_militia(gun_id: StringName, post: Vector2) -> void:
 func _begin_night() -> void:
 	hush()
 	_chat_partner = null
+	_release_job()
 	if is_militia():
 		_join_fight()
 	elif state != State.SLEEP:
@@ -310,6 +336,7 @@ func _begin_night() -> void:
 
 
 func begin_day() -> void:
+	_release_job()
 	_leave_fight()
 	if state == State.KO:
 		health.heal_full()
@@ -319,6 +346,7 @@ func begin_day() -> void:
 	sprite.modulate = Color.WHITE
 	_start_idle()
 	_timer = randf_range(0.1, 2.5)
+	_job_think = randf_range(0.3, 2.0)
 
 
 func on_night_started() -> void:
@@ -405,6 +433,199 @@ func _nearest_enemy(radius: float) -> Node2D:
 			best = node
 			best_d = d
 	return best
+
+
+# --- Day jobs (v0.8 JOBS) -----------------------------------------------------------------
+
+## RedVillage gives the job (&"farm", &"wood" or &"" = free).
+func set_job(p_job: StringName) -> void:
+	if p_job == job:
+		return
+	job = p_job
+	if state == State.WORK:
+		_release_job()
+		_start_idle()
+	_job_think = randf_range(0.2, 1.0)
+
+
+func is_working() -> bool:
+	return state == State.WORK
+
+
+## The crop spot / tree this villager works on right now (null = none).
+func get_job_target() -> Node2D:
+	return _job_target if is_instance_valid(_job_target) else null
+
+
+## Looks for work every VILLAGER_JOB_THINK_SEC. Returns true when it starts a job.
+func _job_tick(delta: float) -> bool:
+	if job == &"" or team != GameConfig.Team.RED or not TimeManager.is_day() or not visible:
+		return false
+	if village and village.has_method(&"jobs_enabled") and not village.call(&"jobs_enabled"):
+		return false
+	_job_think -= delta
+	if _job_think > 0.0:
+		return false
+	_job_think = GameConfig.VILLAGER_JOB_THINK_SEC
+	var target: Node2D = null
+	if job == &"farm":
+		target = _find_farm_spot()
+	else:
+		target = _find_tree()
+	if target == null:
+		return false
+	_claim_job(target)
+	return true
+
+
+func _claim_job(target: Node2D) -> void:
+	_release_job()
+	_chat_partner = null
+	_job_target = target
+	target.claimed_by = self
+	_job_t = 0.0
+	state = State.WORK
+	_show_tool(true)
+	var player := _outdoor_player()
+	if player and player.global_position.distance_to(target.global_position) < GameConfig.VILLAGER_HELP_RADIUS \
+			and randf() < 0.3 and RedVillage.count_talking(get_tree()) < GameConfig.VILLAGER_MAX_BUBBLES:
+		say(VillageLines.HELP_LINES[randi() % VillageLines.HELP_LINES.size()])
+
+
+func _release_job() -> void:
+	if is_instance_valid(_job_target) and "claimed_by" in _job_target and _job_target.claimed_by == self:
+		_job_target.claimed_by = null
+	_job_target = null
+	_job_t = 0.0
+	if state == State.WORK:
+		state = State.IDLE
+	_show_tool(false)
+
+
+func _work(delta: float) -> void:
+	var target := get_job_target()
+	if target == null or not TimeManager.is_day() or not _job_still_needed(target):
+		_end_job(false)
+		return
+	var farm := job == &"farm"
+	var at: Vector2 = target.global_position + Vector2(0, 6) if farm else (target as WoodTree).get_chop_point()
+	if not _move_to(at, GameConfig.VILLAGER_WORK_WALK_SPEED, 6.0 if farm else 10.0):
+		return
+	_face(target.global_position)
+	_job_t += delta
+	var need := (GameConfig.VILLAGER_FARM_SEC if farm else GameConfig.VILLAGER_CHOP_SEC) / GameState.get_villager_work_speed()
+	if _job_t < need:
+		return
+	_job_t = 0.0
+	_swing_tool()
+	if farm:
+		var spot := target as CropSpot
+		var harvesting := spot.stage == CropSpot.Stage.BLOOMING
+		var done := spot.work_as_helper()
+		if done and harvesting:
+			Fx.burst(get_parent(), spot.global_position + Vector2(0, -10), &"leaves", Color.WHITE, 0.35)
+		_end_job(done)
+		return
+	var wood := (target as WoodTree).chop()
+	if wood > 0:
+		Fx.float_text(get_parent(), global_position, "+%d wood" % wood, Color(1.0, 0.85, 0.5))
+		_end_job(true)
+
+
+## Job over: a short breather, maybe a line, then look for the next one.
+func _end_job(done: bool) -> void:
+	var was := job
+	_release_job()
+	state = State.IDLE
+	velocity = Vector2.ZERO
+	_timer = randf_range(GameConfig.VILLAGER_JOB_REST_SEC.x, GameConfig.VILLAGER_JOB_REST_SEC.y)
+	_job_think = _timer
+	if done and randf() < GameConfig.VILLAGER_WORK_LINE_CHANCE \
+			and RedVillage.count_talking(get_tree()) < GameConfig.VILLAGER_MAX_BUBBLES:
+		var lines: Array[String] = VillageLines.FARM_LINES if was == &"farm" else VillageLines.WOOD_LINES
+		say(lines[randi() % lines.size()])
+
+
+func _job_still_needed(target: Node2D) -> bool:
+	if job == &"farm":
+		return target is CropSpot and _spot_needs_work(target as CropSpot)
+	return target is WoodTree and (target as WoodTree).is_standing()
+
+
+## Something a villager can do on `spot`: plant (if you can pay the seed), water, harvest.
+static func _spot_needs_work(spot: CropSpot) -> bool:
+	if spot.stage == CropSpot.Stage.EMPTY:
+		return GameState.coins >= GameConfig.SEED_COST
+	return spot.stage == CropSpot.Stage.BLOOMING or spot.can_water()
+
+
+func _find_farm_spot() -> CropSpot:
+	var mayor := _outdoor_player()
+	var best: CropSpot = null
+	var best_d := INF
+	for plot in get_tree().get_nodes_in_group("red_plot"):
+		if not plot.is_unlocked():
+			continue
+		for spot: CropSpot in plot.spots:
+			if spot.claimed_by != null or not _spot_needs_work(spot):
+				continue
+			var d := _job_distance(spot.global_position, mayor)
+			if d < best_d:
+				best = spot
+				best_d = d
+	return best
+
+
+func _find_tree() -> WoodTree:
+	var mayor := _outdoor_player()
+	var best: WoodTree = null
+	var best_d := INF
+	for tree: WoodTree in get_tree().get_nodes_in_group("tree"):
+		if not tree.is_standing() or tree.claimed_by != null:
+			continue
+		var d := _job_distance(tree.global_position, mayor)
+		if d < best_d:
+			best = tree
+			best_d = d
+	return best
+
+
+## How far a job feels: work close to the Mayor (you) feels closer.
+func _job_distance(at: Vector2, mayor: Node2D) -> float:
+	var d := global_position.distance_to(at)
+	if mayor and mayor.global_position.distance_to(at) < GameConfig.VILLAGER_HELP_RADIUS:
+		d *= GameConfig.VILLAGER_HELP_BIAS
+	return d
+
+
+## The player, if outdoors (villagers help where you are).
+func _outdoor_player() -> Node2D:
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player == null or ("current_interior" in player and player.current_interior != null):
+		return null
+	return player
+
+
+## The job's tool goes in the gun's hand slot (militia only carry guns at night).
+func _show_tool(on: bool) -> void:
+	if state == State.MILITIA or (gun != null and TimeManager.is_night()):
+		return
+	var tex: Texture2D = TOOL_TEXTURES.get(job) if on else null
+	gun_sprite.visible = tex != null
+	if tex:
+		gun_sprite.texture = tex
+		gun_sprite.scale = Vector2.ONE * TOOL_SCALE
+		gun_sprite.offset = Vector2(-6, -tex.get_height() * 0.6)
+		gun_sprite.rotation = 0.0
+
+
+func _swing_tool() -> void:
+	Fx.pop(sprite, 0.12)
+	look.force_pose(CharacterLook.Pose.STRIKE, 0.2)
+	var tween := create_tween()
+	tween.tween_property(tool_pivot, "rotation", -0.9, 0.06)
+	tween.tween_property(tool_pivot, "rotation", 0.5, 0.1)
+	tween.tween_property(tool_pivot, "rotation", 0.0, 0.1)
 
 
 # --- Getting hurt (militia only: civilians are never in a target group) --------------

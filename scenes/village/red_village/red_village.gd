@@ -24,6 +24,9 @@ const CHATTER_CUE_GAP := 3.0
 @export var town_hall_path: NodePath = ^"../RedHouse"
 
 var villagers: Array[Villager] = []
+## v0.8 tests: -1 = automatic (villagers don't take day jobs while Arcade.paused,
+## i.e. in scripted runs), 0 = off, 1 = on.
+var jobs_enabled_override: int = -1
 var _rng := RandomNumberGenerator.new()
 var _chat_timer: float = 3.0
 var _cue_cooldown: float = 0.0
@@ -43,6 +46,7 @@ func _ready() -> void:
 	Events.building_repaired.connect(func(_site: String) -> void: _assign_militia())
 	Events.wave_cleared.connect(func(_w: int, _t: int) -> void: _militia_shout())
 	Events.all_waves_cleared.connect(func(_n: int, _b: int) -> void: cheer_all(VillageLines.MILITIA_LINES))
+	Events.villager_jobs_changed.connect(func(_f: int, _w: int) -> void: _assign_jobs())
 	sync_population.call_deferred(false)
 
 
@@ -57,6 +61,8 @@ func get_count() -> int:
 # --- Population ----------------------------------------------------------------------
 
 ## Matches the villagers to the beds. announce = newcomers walk in from the west.
+## v0.8: newcomers get a day job (GameState.fit_villager_jobs()), then every
+## villager gets its job (_assign_jobs: the first slots farm, the next chop wood).
 func sync_population(announce: bool) -> void:
 	if not is_inside_tree():
 		return
@@ -82,6 +88,8 @@ func sync_population(announce: bool) -> void:
 			Events.show_message.emit("%d new villagers moved in: %s!" % [added, ", ".join(names)])
 	if TimeManager.is_night():
 		_assign_militia()
+	GameState.fit_villager_jobs()
+	_assign_jobs()
 	Events.population_changed.emit(GameConfig.Team.RED, villagers.size(), GameState.get_population_capacity())
 
 
@@ -161,6 +169,34 @@ func random_spot(v: Villager) -> Vector2:
 		spot = PLAZA_SPOTS[_rng.randi() % PLAZA_SPOTS.size()]
 	spot += Vector2(_rng.randf_range(-50, 50), _rng.randf_range(-10, 24))
 	return spot.clamp(GameConfig.WALK_AREA.position, GameConfig.WALK_AREA.end)
+
+
+# --- Day jobs (v0.8) ----------------------------------------------------------------
+
+## Gives every villager its day job from GameState.villager_jobs (by slot).
+func _assign_jobs() -> void:
+	var farm := GameState.get_villager_job_count(&"farm")
+	var wood := GameState.get_villager_job_count(&"wood")
+	for i in villagers.size():
+		var v := villagers[i]
+		if is_instance_valid(v):
+			v.set_job(&"farm" if i < farm else (&"wood" if i < farm + wood else &""))
+
+
+## Do villagers go to work right now? (Off in tests unless jobs_enabled_override = 1.)
+func jobs_enabled() -> bool:
+	if jobs_enabled_override >= 0:
+		return jobs_enabled_override == 1
+	return not Arcade.paused
+
+
+## Villagers on `job` (&"farm", &"wood", &"" = free).
+func get_workers(job: StringName) -> Array[Villager]:
+	var list: Array[Villager] = []
+	for v in villagers:
+		if is_instance_valid(v) and v.job == job:
+			list.append(v)
+	return list
 
 
 # --- Day / night ---------------------------------------------------------------------

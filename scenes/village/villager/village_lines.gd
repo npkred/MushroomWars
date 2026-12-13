@@ -59,3 +59,10 @@ const HURT_BUILDING_LINES: Array[String] = ["My house!!", "Noooo!", "Who's payin
 const BLUE_LINES: Array[String] = ["Boo, red!", "Our village is bluer.", "Blue is the best color. Science.",
 	"Don't tell the boss I like your hat.", "Red smells like ketchup.", "We have MORE huts. Probably.",
 	"The boss yells a lot.", "Is it bedtime yet?"]
+## v0.8 (JOBS): villagers at work (farm / wood) and helping the Mayor (you).
+const FARM_LINES: Array[String] = ["Drink up, little flower!", "Harvest's in, Mayor!", "Planting time!",
+	"Grow, my pretties!", "These need a drink.", "Fresh flowers for the shop!"]
+const WOOD_LINES: Array[String] = ["Timber!", "Chop chop!", "More wood for the village!", "Sorry, tree.",
+	"I'm a lumber-shroom!"]
+const HELP_LINES: Array[String] = ["Need a hand, Mayor?", "I'll help!", "Coming, Mayor!", "Leave some for me!",
+	"Teamwork!"]

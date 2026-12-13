@@ -166,3 +166,5 @@ signal sfx_cue(kind: StringName, world_position: Vector2)
 # --- v0.8 [DUEL] signals: add below ---
 
 # --- v0.8 [JOBS] signals: add below ---
+## How many villagers farm / chop wood by day changed (the rest are free).
+signal villager_jobs_changed(farmers: int, woodcutters: int)

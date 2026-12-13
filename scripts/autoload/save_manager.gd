@@ -154,7 +154,11 @@ func _migrate(data: Dictionary) -> Dictionary:
 		gs7["building_levels"] = gs7.get("building_levels", {})
 		data["game_state"] = gs7
 		data["version"] = 7
-	# Next format change: add "if version < 8:" here.
+	if version < 8:
+		# v8 added villager jobs (game_state.villager_jobs). Old saves get an even
+		# split of every villager (GameState.from_save_dict); nothing to convert.
+		data["version"] = 8
+	# Next format change: add "if version < 9:" here.
 	if version > GameConfig.SAVE_VERSION:
 		push_warning("Save is from a newer version of the game (%d)." % version)
 	return data

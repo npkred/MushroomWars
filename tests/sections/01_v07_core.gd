@@ -38,7 +38,7 @@ func run(t) -> void:
 	# Save v7 round trip.
 	t.check(sm.save_game(), "save v7")
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameConfig.SAVE_PATH))
-	t.check(int(saved.version) == 7 and int(saved.game_state.village_level) == 2, "save has the village level")
+	t.check(int(saved.version) == GameConfig.SAVE_VERSION and int(saved.game_state.village_level) == 2, "save has the village level")
 	gs.reset()
 	t.check(sm.load_game() and gs.village_level == 2 and gs.get_building_level(site.site_id) == 2, "village + building levels load")
 	hut.max_level = old_max

@@ -46,6 +46,7 @@ func reset() -> void:
 	upgrade_levels = {}
 	owned_weapons = [WeaponCatalog.STARTING_WEAPON]
 	equipped_weapon = WeaponCatalog.STARTING_WEAPON
+	reset_villager_jobs()
 	is_game_over = false
 	emit_all()
 
@@ -57,6 +58,7 @@ func emit_all() -> void:
 	Events.wood_changed.emit(wood)
 	Events.weapon_equipped.emit(equipped_weapon)
 	Events.village_level_changed.emit(village_level, false)
+	_emit_villager_jobs()
 
 
 # --- Coins & flowers -----------------------------------------------------------
@@ -709,6 +711,75 @@ func get_range_coins(score: int) -> int:
 
 # --- v0.8 [JOBS] villager jobs (vars and derived stats): add below ---
 
+## Day jobs of your villagers: job name -> how many do it (the rest are free).
+## Saved. Kept in step with the population by fit_villager_jobs().
+const VILLAGER_JOBS: Array[StringName] = [&"farm", &"wood"]
+var villager_jobs: Dictionary = {&"farm": 0, &"wood": 0}
+## The population villager_jobs were last fitted to (newcomers get a job).
+var villager_jobs_population: int = 0
+
+func get_villager_job_count(job: StringName) -> int:
+	return int(villager_jobs.get(job, 0))
+
+## Villagers with no job (they wander and chat).
+func get_free_villagers() -> int:
+	return maxi(0, get_population() - get_villager_job_count(&"farm") - get_villager_job_count(&"wood"))
+
+## Sets how many villagers do `job` (clamped to the villagers not on the other job).
+## Returns true if the number changed.
+func set_villager_job_count(job: StringName, count: int) -> bool:
+	if not job in VILLAGER_JOBS:
+		return false
+	var others := 0
+	for j in VILLAGER_JOBS:
+		if j != job:
+			others += get_villager_job_count(j)
+	var n := clampi(count, 0, maxi(0, get_population() - others))
+	if n == get_villager_job_count(job):
+		return false
+	villager_jobs[job] = n
+	_emit_villager_jobs()
+	return true
+
+func change_villager_job(job: StringName, delta: int) -> bool:
+	return set_villager_job_count(job, get_villager_job_count(job) + delta)
+
+## Matches the jobs to the population: newcomers join the job with fewer people
+## (farm first), and jobs shrink (wood first) when there are fewer villagers.
+func fit_villager_jobs() -> void:
+	var pop := get_population()
+	var changed := false
+	if pop > villager_jobs_population:
+		var added := pop - villager_jobs_population
+		var stay_free := floori(added * GameConfig.VILLAGER_NEWCOMER_FREE_SHARE)
+		for i in added - stay_free:
+			if get_free_villagers() <= 0:
+				break
+			var job: StringName = &"farm" if get_villager_job_count(&"farm") <= get_villager_job_count(&"wood") else &"wood"
+			villager_jobs[job] = get_villager_job_count(job) + 1
+			changed = true
+	while get_villager_job_count(&"farm") + get_villager_job_count(&"wood") > pop:
+		var job: StringName = &"wood" if get_villager_job_count(&"wood") > 0 else &"farm"
+		villager_jobs[job] = get_villager_job_count(job) - 1
+		changed = true
+	villager_jobs_population = pop
+	if changed:
+		_emit_villager_jobs()
+
+## Every villager on a job, split as evenly as fit_villager_jobs() would.
+func reset_villager_jobs() -> void:
+	villager_jobs = {&"farm": 0, &"wood": 0}
+	villager_jobs_population = 0
+	fit_villager_jobs()
+
+func _emit_villager_jobs() -> void:
+	Events.villager_jobs_changed.emit(get_villager_job_count(&"farm"), get_villager_job_count(&"wood"))
+
+## How fast villagers farm / chop (grows with the village level).
+func get_villager_work_speed() -> float:
+	return 1.0 + GameConfig.VILLAGER_WORK_SPEED_PER_LEVEL * maxi(0, village_level - 1)
+
+
 # --- v0.7 end of derived stats ---
 
 
@@ -725,6 +796,8 @@ func to_save_dict() -> Dictionary:
 		"village": village.duplicate(),
 		"village_level": village_level,
 		"building_levels": building_levels.duplicate(),
+		"villager_jobs": {"farm": get_villager_job_count(&"farm"), "wood": get_villager_job_count(&"wood"),
+			"population": villager_jobs_population},
 		"day_number": day_number,
 		"upgrade_levels": levels,
 		"owned_weapons": owned_weapons.map(func(w: StringName) -> String: return String(w)),
@@ -761,5 +834,13 @@ func from_save_dict(data: Dictionary) -> void:
 	equipped_weapon = StringName(data.get("equipped_weapon", String(WeaponCatalog.STARTING_WEAPON)))
 	if not owns_weapon(equipped_weapon):
 		equipped_weapon = WeaponCatalog.STARTING_WEAPON
+	# v8: villager jobs. Older saves: every villager gets a job (even split).
+	var jobs: Dictionary = data.get("villager_jobs", {})
+	if jobs.is_empty():
+		reset_villager_jobs()
+	else:
+		villager_jobs = {&"farm": maxi(0, int(jobs.get("farm", 0))), &"wood": maxi(0, int(jobs.get("wood", 0)))}
+		villager_jobs_population = maxi(0, int(jobs.get("population", get_population())))
+		fit_villager_jobs()
 	is_game_over = false
 	emit_all()
