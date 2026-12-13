@@ -7,6 +7,11 @@ extends StaticBody2D
 ##          It is rebuilt (bigger) every dawn.
 ## The collision shape is only the FOOTPRINT (base of the house), so characters
 ## bump into the walls but can walk behind the cap (y-sorting draws them behind).
+##
+## Art (v0.6): `texture` is the classic sprite (set in overworld.tscn); if a
+## pre-rendered HD version exists next to it in `hd/` (tools/render_buildings.py)
+## it is used instead, with its ground shadow, night glow and damage looks:
+## cracked / wrecked by HP ratio (GameConfig.HOUSE_*_BELOW) and a ruin when destroyed.
 
 ## Emitted with whoever hit the house (used by the neighbor to defend).
 signal damaged_by(attacker: Node)
@@ -24,7 +29,15 @@ signal damaged_by(attacker: Node)
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var window_light: PointLight2D = $WindowLight
 
+enum Look { INTACT, CRACKED, WRECKED, RUIN }
+const LOOK_SUFFIXES := ["", "_dmg1", "_dmg2", "_ruin"]
+
 var _destroyed: bool = false
+## Current Look (what the sprite shows).
+var damage_state: int = Look.INTACT
+## One entry per Look: {tex, glow, shadow, scale}. A single entry = no HD art.
+var _looks: Array[Dictionary] = []
+var _quiet: bool = true
 
 const BAR_SIZE := Vector2(120, 14)
 const TEAM_BAR_COLORS := {
@@ -51,6 +64,7 @@ func _ready() -> void:
 	Events.day_started.connect(_on_day_started)
 	Events.upgrade_purchased.connect(_on_upgrade_purchased)
 	_on_health_changed(health.current_health, health.max_health)
+	_quiet = false
 
 
 ## Places the sprite so the node origin sits at the bottom-centre (the stem).
@@ -58,18 +72,78 @@ func _apply_texture() -> void:
 	var s := get_node_or_null("Sprite2D") as Sprite2D
 	if s == null or texture == null:
 		return
-	s.texture = texture
-	s.centered = false
-	var size := texture.get_size()
-	s.offset = Vector2(-floorf(size.x / 2.0), -size.y)
+	_load_looks()
+	_show_look(damage_state)
 	var bar := get_node_or_null("HealthBar") as ProgressBar
 	if bar:
+		var top: float = _looks[0].tex.get_size().y * _looks[0].scale
 		bar.size = BAR_SIZE
-		bar.position = Vector2(-BAR_SIZE.x / 2.0, -size.y - 24.0)
+		bar.position = Vector2(-BAR_SIZE.x / 2.0, -top - 24.0)
 		var fill := bar.get_theme_stylebox("fill").duplicate() as StyleBoxFlat
 		if fill:
 			fill.bg_color = TEAM_BAR_COLORS[team]
 			bar.add_theme_stylebox_override("fill", fill)
+
+
+func _load_looks() -> void:
+	_looks.clear()
+	var hd := BuildingArt.hd_path(texture.resource_path)
+	var base := BuildingArt.load_tex(hd)
+	if base == null or hd == texture.resource_path:
+		_looks.append({"tex": texture, "glow": null, "shadow": null, "scale": 1.0})
+		return
+	var base_shadow := BuildingArt.load_tex(BuildingArt.variant(hd, "_shadow"))
+	for suffix in LOOK_SUFFIXES:
+		var path := BuildingArt.variant(hd, suffix)
+		var tex := BuildingArt.load_tex(path)
+		var shadow := BuildingArt.load_tex(BuildingArt.variant(path, "_shadow"))
+		_looks.append({
+			"tex": tex if tex else base,
+			"glow": BuildingArt.load_tex(BuildingArt.variant(path, "_glow")),
+			"shadow": shadow if shadow else base_shadow,
+			"scale": BuildingArt.SCALE,
+		})
+
+
+func has_hd_art() -> bool:
+	return _looks.size() > 1
+
+
+func _show_look(look: int) -> void:
+	var s := get_node_or_null("Sprite2D") as Sprite2D
+	if s == null or _looks.is_empty():
+		return
+	var data: Dictionary = _looks[mini(look, _looks.size() - 1)]
+	BuildingArt.place(s, data.tex, data.scale)
+	BuildingArt.place_glow(get_node_or_null("Sprite2D/Glow") as Sprite2D, s, data.glow)
+	BuildingArt.place_shadow(get_node_or_null("Shadow") as Sprite2D, data.shadow)
+	# Old art has no ruin: grey it out instead.
+	s.modulate = Color(0.35, 0.35, 0.35) if look == Look.RUIN and not has_hd_art() else Color.WHITE
+
+
+func _look_for_health() -> int:
+	if _destroyed:
+		return Look.RUIN
+	var ratio: float = health.get_ratio()
+	if ratio < GameConfig.HOUSE_WRECKED_BELOW:
+		return Look.WRECKED
+	if ratio < GameConfig.HOUSE_CRACKED_BELOW:
+		return Look.CRACKED
+	return Look.INTACT
+
+
+## Swaps the damage look to match HP; a puff of splinters when it gets worse.
+func _refresh_look() -> void:
+	var look := _look_for_health()
+	if look == damage_state:
+		return
+	var worse := look > damage_state
+	damage_state = look
+	_show_look(look)
+	if worse and not _quiet and look != Look.RUIN and is_inside_tree():
+		Fx.burst(get_parent(), global_position + Vector2(randf_range(-50, 50), -120), &"wood", Color.WHITE, 1.4)
+		Fx.burst(get_parent(), global_position + Vector2(0, -90), &"poof")
+		Fx.pop(sprite, 0.06)
 
 
 func take_damage(amount: int, attacker: Node = null) -> void:
@@ -105,12 +179,13 @@ func _get_max_hp() -> int:
 func _on_health_changed(current: int, maximum: int) -> void:
 	health_bar.max_value = maximum
 	health_bar.value = current
+	_refresh_look()
 	Events.house_health_changed.emit(team, current, maximum)
 
 
 func _on_died() -> void:
 	_destroyed = true
-	sprite.modulate = Color(0.35, 0.35, 0.35)
+	_refresh_look()
 	window_light.visible = false
 	for i in 3:
 		Fx.burst(get_parent(), global_position + Vector2(randf_range(-70, 70), randf_range(-140, -20)), &"poof")
@@ -137,9 +212,9 @@ func _on_day_started(_day: int) -> void:
 	else:
 		# The neighbor rebuilds, a bit stronger each day.
 		_destroyed = false
-		sprite.modulate = Color.WHITE
 		window_light.visible = true
 		health.setup(_get_max_hp())
+		_refresh_look()
 
 
 func _on_upgrade_purchased(id: StringName, _level: int) -> void:
@@ -156,7 +231,9 @@ func save_data() -> Dictionary:
 
 
 func load_data(data: Dictionary) -> void:
-	health.setup(_get_max_hp(), int(data.get("hp", _get_max_hp())))
+	_quiet = true
 	_destroyed = bool(data.get("destroyed", false)) and team == GameConfig.Team.BLUE
-	sprite.modulate = Color(0.35, 0.35, 0.35) if _destroyed else Color.WHITE
+	health.setup(_get_max_hp(), int(data.get("hp", _get_max_hp())))
+	_refresh_look()
 	window_light.visible = not _destroyed
+	_quiet = false

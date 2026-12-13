@@ -1,7 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scenes/village/blue_camp/blue_camp.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/village/hut_blue.png" id="2_hut"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/hd/hut_blue.png" id="2_hut"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/hd/hut_blue_shadow.png" id="3_shadow_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/hd/hut_blue_glow.png" id="4_glow_tex"]
+[ext_resource type="Script" path="res://scenes/buildings/common/ground_shadow.gd" id="5_shadow"]
+[ext_resource type="Script" path="res://scenes/buildings/common/night_glow.gd" id="6_glow"]
 [ext_resource type="Script" path="res://scripts/components/night_light.gd" id="90_light"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hut"]
@@ -14,11 +18,24 @@ script = ExtResource("1_script")
 [node name="Hut1" type="Node2D" parent="."]
 position = Vector2(1400, 705)
 
+[node name="Shadow" type="Sprite2D" parent="Hut1"]
+z_index = -3
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_shadow_tex")
+script = ExtResource("5_shadow")
+
 [node name="Sprite2D" type="Sprite2D" parent="Hut1"]
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_hut")
 centered = false
-offset = Vector2(-150, -300)
+offset = Vector2(-137, -235)
+
+[node name="Glow" type="Sprite2D" parent="Hut1/Sprite2D"]
+texture = ExtResource("4_glow_tex")
+centered = false
+offset = Vector2(-137, -235)
+script = ExtResource("6_glow")
+flicker = 0.08
 
 [node name="Body" type="StaticBody2D" parent="Hut1"]
 collision_layer = 0
@@ -31,11 +48,24 @@ shape = SubResource("RectangleShape2D_hut")
 [node name="Hut2" type="Node2D" parent="."]
 position = Vector2(1590, 725)
 
+[node name="Shadow" type="Sprite2D" parent="Hut2"]
+z_index = -3
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_shadow_tex")
+script = ExtResource("5_shadow")
+
 [node name="Sprite2D" type="Sprite2D" parent="Hut2"]
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_hut")
 centered = false
-offset = Vector2(-150, -300)
+offset = Vector2(-137, -235)
+
+[node name="Glow" type="Sprite2D" parent="Hut2/Sprite2D"]
+texture = ExtResource("4_glow_tex")
+centered = false
+offset = Vector2(-137, -235)
+script = ExtResource("6_glow")
+flicker = 0.08
 
 [node name="Body" type="StaticBody2D" parent="Hut2"]
 collision_layer = 0
@@ -48,11 +78,24 @@ shape = SubResource("RectangleShape2D_hut")
 [node name="Hut3" type="Node2D" parent="."]
 position = Vector2(1480, 880)
 
+[node name="Shadow" type="Sprite2D" parent="Hut3"]
+z_index = -3
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_shadow_tex")
+script = ExtResource("5_shadow")
+
 [node name="Sprite2D" type="Sprite2D" parent="Hut3"]
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_hut")
 centered = false
-offset = Vector2(-150, -300)
+offset = Vector2(-137, -235)
+
+[node name="Glow" type="Sprite2D" parent="Hut3/Sprite2D"]
+texture = ExtResource("4_glow_tex")
+centered = false
+offset = Vector2(-137, -235)
+script = ExtResource("6_glow")
+flicker = 0.08
 
 [node name="Body" type="StaticBody2D" parent="Hut3"]
 collision_layer = 0
