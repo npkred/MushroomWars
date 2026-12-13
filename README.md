@@ -2,7 +2,7 @@
 
 > Farm by day. Fight by night.
 
-![title](docs/screenshots/01_title.png)
+![title](docs/screenshots/01_title.jpg)
 
 You are a **red mushroom**. Next door lives an **evil blue mushroom**.
 During the **day** you grow flowers and sell them at the shop for coins, then
@@ -18,21 +18,21 @@ Built with **Godot 4.5** (GDScript, GL Compatibility renderer).
 
 | Day: plant, water, harvest | The neighbor's farm |
 |---|---|
-| ![day](docs/screenshots/02_day_farming.png) | ![neighbor farm](docs/screenshots/02b_neighbor_farm.png) |
+| ![day](docs/screenshots/02_day_farming.jpg) | ![neighbor farm](docs/screenshots/02b_neighbor_farm.jpg) |
 | **Night: the neighbor attacks** | **Shop** |
-| ![night](docs/screenshots/03_night_neighbor_attacks.png) | ![shop](docs/screenshots/04_shop.png) |
+| ![night](docs/screenshots/03_night_neighbor_attacks.jpg) | ![shop](docs/screenshots/04_shop.jpg) |
 | **Bow and arrows** | **Inside the shop** |
-| ![bow](docs/screenshots/06_bow_arrow.png) | ![shop interior](docs/screenshots/07_shop_interior.png) |
+| ![bow](docs/screenshots/06_bow_arrow.jpg) | ![shop interior](docs/screenshots/07_shop_interior.jpg) |
 | **Your house** | **Neighbor's house (night only)** |
-| ![your house](docs/screenshots/08_red_house_interior.png) | ![neighbor house](docs/screenshots/09_blue_house_interior_night.png) |
+| ![your house](docs/screenshots/08_red_house_interior.jpg) | ![neighbor house](docs/screenshots/09_blue_house_interior_night.jpg) |
 | **Watering: meters, info tag, hold E** | **Your village and helpers** |
-| ![watering](docs/screenshots/10_watering.png) | ![village](docs/screenshots/11_village.png) |
+| ![watering](docs/screenshots/10_watering.jpg) | ![village](docs/screenshots/11_village.jpg) |
 | **Build menu** | **Night: his minions raid you** |
-| ![build menu](docs/screenshots/12_build_menu.png) | ![minions](docs/screenshots/13_night_minions.png) |
+| ![build menu](docs/screenshots/12_build_menu.jpg) | ![minions](docs/screenshots/13_night_minions.jpg) |
 | **Golden flowers + daily goals** | **Blood moon** |
-| ![golden](docs/screenshots/14_golden_flowers_goal.png) | ![blood moon](docs/screenshots/15_blood_moon_banner.png) |
+| ![golden](docs/screenshots/14_golden_flowers_goal.jpg) | ![blood moon](docs/screenshots/15_blood_moon_banner.jpg) |
 | **Crits and combos** | **Night report** |
-| ![combo](docs/screenshots/16_crits_combo.png) | ![report](docs/screenshots/17_night_report.png) |
+| ![combo](docs/screenshots/16_crits_combo.jpg) | ![report](docs/screenshots/17_night_report.jpg) |
 
 ---
 
