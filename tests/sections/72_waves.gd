@@ -2,7 +2,7 @@ extends RefCounted
 ## v0.7 G2 Waves: tonight's plan scales, waves spawn + clear (events, coins),
 ## raiders (KO kind, gunner bullets hurt you and can be dodged, bomber blast
 ## hurts buildings, a KO'd bomber's bomb hurts the blue side, shields block
-## bullets from the front and break), the neighbor's gun from night 3, dawn.
+## bullets from the front and break), the neighbor's gun from night 2 (v0.8, NORMAL; was 3), dawn.
 ## Deterministic: waves only run with enabled_override = 1 and a tiny
 ## timing_scale; the neighbor stands still unless a check needs him.
 
@@ -173,10 +173,10 @@ func run(t) -> void:
 	t.check(shield.health.current_health < shield_hp, "without it, bullets hurt")
 	shield.take_damage(9999, player)
 
-	# --- The neighbor's gun (night 3 on) --------------------------------------------
+	# --- The neighbor's gun (night 2 on, NORMAL) -------------------------------------
 	t.check(not neighbor.has_gun(), "no gun on night 1")
-	gs.day_number = 3
-	t.check(neighbor.has_gun(), "the neighbor has a gun from night 3")
+	gs.day_number = 2
+	t.check(neighbor.has_gun(), "the neighbor has a gun from night 2")
 	player.global_position = ARENA
 	neighbor.global_position = ARENA + Vector2(260, 0)
 	neighbor.state = 1  # MARCH

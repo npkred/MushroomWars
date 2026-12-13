@@ -384,11 +384,12 @@ func is_blood_moon() -> bool:
 func get_reward_multiplier() -> int:
 	return GameConfig.BLOOD_MOON_REWARD_MULT if is_blood_moon() else 1
 
+## v0.8: KO coins x the difficulty reward multiplier too (harder pays more).
 func get_neighbor_ko_reward() -> int:
-	return GameConfig.NEIGHBOR_KO_REWARD_COINS * get_reward_multiplier()
+	return _ko_reward(GameConfig.NEIGHBOR_KO_REWARD_COINS)
 
 func get_minion_ko_reward() -> int:
-	return GameConfig.MINION_KO_REWARD_COINS * get_reward_multiplier()
+	return _ko_reward(GameConfig.MINION_KO_REWARD_COINS)
 
 func get_raid_reward() -> int:
 	return GameConfig.RAID_REWARD_COINS * get_reward_multiplier()
@@ -402,11 +403,12 @@ func get_night_star_coins(night: int) -> int:
 func get_goal_sweep_bonus() -> int:
 	return GameConfig.GOAL_SWEEP_BONUS + GameConfig.GOAL_SWEEP_BONUS_PER_DAY * (day_number - 1)
 
+## v0.8: blood moon x difficulty (GameState.difficulty).
 func _enemy_hp_multiplier() -> float:
-	return GameConfig.BLOOD_MOON_ENEMY_HP_MULT if is_blood_moon() else 1.0
+	return (GameConfig.BLOOD_MOON_ENEMY_HP_MULT if is_blood_moon() else 1.0) * get_difficulty_hp_mult()
 
 func _enemy_damage_multiplier() -> float:
-	return GameConfig.BLOOD_MOON_ENEMY_DAMAGE_MULT if is_blood_moon() else 1.0
+	return (GameConfig.BLOOD_MOON_ENEMY_DAMAGE_MULT if is_blood_moon() else 1.0) * get_difficulty_damage_mult()
 
 func get_player_speed() -> float:
 	return Arcade.modify(GameConfig.PLAYER_SPEED + get_upgrade_value(&"player_boots"), &"move_speed")
@@ -464,17 +466,18 @@ func get_minion_damage() -> int:
 
 ## MEGA BLUE, the blood-moon boss. He only appears under a blood moon, so the
 ## blood-moon multipliers always apply to him.
+## (v0.8: x the difficulty multipliers too.)
 func get_boss_max_hp() -> int:
 	return roundi((GameConfig.BOSS_BASE_HP + GameConfig.BOSS_HP_PER_NIGHT * (day_number - 1)) \
-		* GameConfig.BLOOD_MOON_ENEMY_HP_MULT)
+		* GameConfig.BLOOD_MOON_ENEMY_HP_MULT * get_difficulty_hp_mult())
 
 ## Damage of one boss move (`base` from GameConfig.BOSS_*_DAMAGE) tonight.
 func get_boss_move_damage(base: int) -> int:
 	return roundi((base + GameConfig.BOSS_DAMAGE_PER_NIGHT * (day_number - 1)) \
-		* GameConfig.BLOOD_MOON_ENEMY_DAMAGE_MULT)
+		* GameConfig.BLOOD_MOON_ENEMY_DAMAGE_MULT * get_difficulty_damage_mult())
 
 func get_boss_reward() -> int:
-	return GameConfig.BOSS_REWARD_COINS * get_reward_multiplier()
+	return _ko_reward(GameConfig.BOSS_REWARD_COINS)
 
 func get_blue_house_max_hp() -> int:
 	return GameConfig.BLUE_HOUSE_BASE_HP + GameConfig.BLUE_HOUSE_HP_PER_DAY * (day_number - 1)
@@ -552,7 +555,7 @@ func get_raider_damage(kind: StringName) -> int:
 		+ int(GameConfig.RAIDER_DAMAGE_PER_NIGHT.get(kind, 1)) * (day_number - 1)) * _enemy_damage_multiplier())
 
 func get_raider_ko_reward(kind: StringName) -> int:
-	return int(GameConfig.RAIDER_KO_COINS.get(kind, 4)) * get_reward_multiplier()
+	return _ko_reward(int(GameConfig.RAIDER_KO_COINS.get(kind, 4)))
 
 ## Bullets in one gunner burst tonight.
 func get_gunner_burst() -> int:
@@ -566,13 +569,13 @@ func get_raider_shield_hits() -> int:
 func get_dropped_bomb_damage() -> int:
 	return GameConfig.DROPPED_BOMB_DAMAGE + GameConfig.DROPPED_BOMB_DAMAGE_PER_NIGHT * (day_number - 1)
 
-## The neighbor carries a gun from NEIGHBOR_GUN_FROM_NIGHT on.
+## The neighbor carries a gun from get_neighbor_gun_from_night() on (v0.8: per difficulty).
 func neighbor_has_gun() -> bool:
-	return day_number >= GameConfig.NEIGHBOR_GUN_FROM_NIGHT
+	return day_number >= get_neighbor_gun_from_night()
 
 func get_neighbor_gun_damage() -> int:
 	return roundi((GameConfig.NEIGHBOR_GUN_DAMAGE + GameConfig.NEIGHBOR_GUN_DAMAGE_PER_NIGHT \
-		* maxi(0, day_number - GameConfig.NEIGHBOR_GUN_FROM_NIGHT)) * _enemy_damage_multiplier())
+		* maxi(0, day_number - get_neighbor_gun_from_night())) * _enemy_damage_multiplier())
 
 # --- v0.7 [V1 VILLAGE] derived stats: add below ---
 ## Beds in the Town Hall itself (grows with the village level).
@@ -708,6 +711,148 @@ func get_range_coins(score: int) -> int:
 	return clampi(roundi(score * GameConfig.RANGE_COINS_PER_POINT), 0, GameConfig.RANGE_COINS_MAX)
 
 # --- v0.8 [DUEL] difficulty + tougher neighbor (vars and derived stats): add below ---
+
+## DIFFICULTY (GameConfig.Difficulty). A global setting, not part of the save: read
+## from GameConfig.SETTINGS_PATH ([gameplay] difficulty) when the game starts, written
+## by set_difficulty(); reset() (new game) keeps it. Scripted (-s) runs (tests, shots)
+## never touch the file and start on NORMAL.
+var difficulty: int = _initial_difficulty()
+## Tests: >= 0 replaces the neighbor's dodge chance. -1 = per difficulty, except 0
+## while Arcade.paused (scripted runs), so random dodges never break exact checks.
+var neighbor_dodge_chance_override: float = -1.0
+
+
+func set_difficulty(value: int) -> void:
+	difficulty = clampi(value, 0, GameConfig.Difficulty.size() - 1)
+	if not _is_scripted_run():
+		write_difficulty_setting(GameConfig.SETTINGS_PATH, difficulty)
+	Events.difficulty_changed.emit(difficulty)
+
+
+func get_difficulty_name(level: int = -1) -> String:
+	return GameConfig.DIFFICULTY_NAMES[_difficulty_index(level)]
+
+
+func get_difficulty_description(level: int = -1) -> String:
+	return GameConfig.DIFFICULTY_DESCRIPTIONS[_difficulty_index(level)]
+
+
+## [gameplay] difficulty from a settings file (NORMAL if there is none).
+func read_difficulty_setting(path: String) -> int:
+	var cfg := ConfigFile.new()
+	if cfg.load(path) != OK:
+		return GameConfig.DIFFICULTY_DEFAULT
+	return clampi(int(cfg.get_value("gameplay", "difficulty", GameConfig.DIFFICULTY_DEFAULT)),
+		0, GameConfig.Difficulty.size() - 1)
+
+
+## Writes [gameplay] difficulty, keeping the file's other sections (Audio's volumes).
+func write_difficulty_setting(path: String, value: int) -> bool:
+	var cfg := ConfigFile.new()
+	cfg.load(path)
+	cfg.set_value("gameplay", "difficulty", value)
+	return cfg.save(path) == OK
+
+
+func _initial_difficulty() -> int:
+	if _is_scripted_run():
+		return GameConfig.DIFFICULTY_DEFAULT
+	return read_difficulty_setting(GameConfig.SETTINGS_PATH)
+
+
+## Same test as Arcade._is_scripted_run() (that autoload may not exist yet when
+## this one is created): a -s script is the main loop.
+static func _is_scripted_run() -> bool:
+	var loop := Engine.get_main_loop()
+	return loop != null and loop.get_script() != null
+
+
+func _difficulty_index(level: int = -1) -> int:
+	return clampi(difficulty if level < 0 else level, 0, GameConfig.Difficulty.size() - 1)
+
+
+func get_difficulty_hp_mult(level: int = -1) -> float:
+	return GameConfig.DIFFICULTY_ENEMY_HP_MULT[_difficulty_index(level)]
+
+
+func get_difficulty_damage_mult(level: int = -1) -> float:
+	return GameConfig.DIFFICULTY_ENEMY_DAMAGE_MULT[_difficulty_index(level)]
+
+
+func get_difficulty_reward_mult(level: int = -1) -> float:
+	return GameConfig.DIFFICULTY_REWARD_MULT[_difficulty_index(level)]
+
+
+## KO / boss coins: base x blood moon x difficulty.
+func _ko_reward(base: int) -> int:
+	return maxi(1, roundi(base * get_reward_multiplier() * get_difficulty_reward_mult()))
+
+
+## The neighbor's duel numbers tonight (GameConfig "[DUEL]").
+func get_neighbor_gun_from_night() -> int:
+	return GameConfig.DUEL_GUN_FROM_NIGHT[_difficulty_index()]
+
+
+func get_neighbor_windup_sec() -> float:
+	return GameConfig.NEIGHBOR_WINDUP_SEC * GameConfig.DUEL_WINDUP_MULT[_difficulty_index()]
+
+
+func get_neighbor_dodge_chance() -> float:
+	if neighbor_dodge_chance_override >= 0.0:
+		return neighbor_dodge_chance_override
+	if Arcade.paused:
+		return 0.0
+	return GameConfig.DUEL_DODGE_CHANCE[_difficulty_index()]
+
+
+## Hits in one melee attack (1 = no follow-up swings).
+func get_neighbor_combo_hits() -> int:
+	return GameConfig.DUEL_COMBO_HITS[_difficulty_index()]
+
+
+## Seconds between lunges (0 = he doesn't lunge).
+func get_neighbor_lunge_cooldown() -> float:
+	return GameConfig.DUEL_LUNGE_COOLDOWN[_difficulty_index()]
+
+
+func get_neighbor_lunge_windup_sec() -> float:
+	return GameConfig.DUEL_LUNGE_WINDUP_SEC[_difficulty_index()]
+
+
+func get_neighbor_lunge_damage() -> int:
+	return maxi(1, roundi(get_neighbor_damage() * GameConfig.DUEL_LUNGE_DAMAGE_MULT))
+
+
+func neighbor_strafes() -> bool:
+	return GameConfig.DUEL_STRAFE[_difficulty_index()]
+
+
+## Spore bombs tonight? (DUEL_BOMB_FROM_NIGHT, -1 = never on this difficulty.)
+func neighbor_throws_bombs() -> bool:
+	var from: int = GameConfig.DUEL_BOMB_FROM_NIGHT[_difficulty_index()]
+	return from >= 0 and day_number >= from
+
+
+func get_neighbor_bomb_cooldown() -> float:
+	return GameConfig.DUEL_BOMB_COOLDOWN[_difficulty_index()]
+
+
+func get_neighbor_bomb_damage() -> int:
+	return roundi((GameConfig.DUEL_BOMB_DAMAGE + GameConfig.DUEL_BOMB_DAMAGE_PER_NIGHT * (day_number - 1)) \
+		* _enemy_damage_multiplier())
+
+
+func get_neighbor_gun_aim_sec() -> float:
+	return GameConfig.NEIGHBOR_GUN_AIM_SEC * GameConfig.DUEL_GUN_AIM_MULT[_difficulty_index()]
+
+
+## How much of a moving target's travel he aims ahead (0 = straight at you).
+func get_neighbor_gun_lead() -> float:
+	return GameConfig.DUEL_GUN_LEAD[_difficulty_index()]
+
+
+func neighbor_can_enrage() -> bool:
+	return GameConfig.DUEL_RAGE[_difficulty_index()]
 
 # --- v0.8 [JOBS] villager jobs (vars and derived stats): add below ---
 

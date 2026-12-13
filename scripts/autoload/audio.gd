@@ -266,6 +266,10 @@ const CUE_SOUNDS := {
 	&"ui_open": [&"ui_open", 0.0, false], &"ui_close": [&"ui_close", 0.0, false],
 	&"ui_tab": [&"ui_tab", 0.0, false], &"ui_buy": [&"ui_buy", 0.0, false],
 	&"ui_deny": [&"ui_deny", 0.0, false], &"ui_upgrade": [&"ui_upgrade", 0.0, false],
+	# v0.8 DUEL (the neighbor's tricks; existing sounds)
+	&"neighbor_dodge": [&"dodge", -1.0, true], &"neighbor_lunge_windup": [&"boss_windup", -7.0, true],
+	&"neighbor_lunge": [&"swing", -1.0, true], &"neighbor_bomb_throw": [&"swing", -4.0, true],
+	&"neighbor_rage": [&"boss_roar", -5.0, true],
 }
 ## Cue -> how far away it may still be heard (an alert: ALERT_FLOOR_DB at worst,
 ## never dropped). Danger and loot you should walk to.

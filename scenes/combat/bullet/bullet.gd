@@ -200,6 +200,9 @@ func _on_hit(collider: Node, at: Vector2) -> bool:
 	var source := _source()
 	if team == GameConfig.Team.RED:
 		if Combat.can_hit_now(target, source):
+			if Combat.is_evading(target):  # v0.8: he rolled out of the way: fly on
+				Combat.whiff(target)
+				return false
 			if explosion_radius > 0.0:
 				_direct = target
 				return true

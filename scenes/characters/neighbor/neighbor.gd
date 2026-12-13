@@ -21,6 +21,11 @@ extends CharacterBody2D
 ## GUNNER_AIM_LOCK_SEC) and fires a burst of slow blue bullets
 ## (Raider.fire_blue_bullet, gun_fired &"neighbor_gun"). A crit push cancels
 ## the aim. Never as MEGA BLUE. The gun nodes are made in code (_make_gun).
+## v0.8 [DUEL]: a smarter, tougher duelist. His tricks (dodge roll with i-frames,
+## combos, lunge, strafing, spore bombs, rage) live in the NeighborDuel child
+## (neighbor_duel.gd, made in code as "Duel"); this script hooks it in (see the
+## "v0.8 duel tactics" section at the end). Wind-up, gun aim time and gun lead
+## follow the difficulty (GameState.get_neighbor_*()). None of it as MEGA BLUE.
 
 enum State { HOME, MARCH, ATTACK_HOUSE, CHASE_PLAYER, RETREAT, KNOCKED_OUT, FARM }
 
@@ -70,6 +75,8 @@ var _gun_cooldown: float = 0.0
 var _gun_aim: float = 0.0
 var _gun_target: Node2D = null
 var _gun_dir: Vector2 = Vector2.LEFT
+## v0.8: the spot the laser tracks (the target + his lead).
+var _gun_aim_point: Vector2 = Vector2.ZERO
 var _gun_burst_left: int = 0
 var _gun_burst_index: int = 0
 var _gun_burst_t: float = 0.0
@@ -78,6 +85,10 @@ var _gun_shown: float = 0.0
 var _gun: Sprite2D = null
 var _gun_laser: AIM_LASER = null
 var _look: CharacterLook = null
+## v0.8 [DUEL]: total aim time of the current aim (per difficulty).
+var _gun_aim_total: float = GameConfig.NEIGHBOR_GUN_AIM_SEC
+## v0.8 [DUEL]: his tricks (neighbor_duel.gd).
+var duel: NeighborDuel = null
 
 
 func _ready() -> void:
@@ -87,6 +98,7 @@ func _ready() -> void:
 	health.health_changed.connect(_on_health_changed)
 	Events.night_started.connect(_on_night_started)
 	Events.day_started.connect(_on_day_started)
+	_make_duel()
 	_reset_stats()
 	_make_gun()
 	# Defend his own house when the player raids it. Deferred so the house
@@ -101,6 +113,8 @@ func _physics_process(delta: float) -> void:
 	if boss != null:
 		boss.physics_step(delta)
 		return
+	if duel.physics_step(delta):  # v0.8: a roll / lunge / throw owns his body
+		return
 	if step_knockback(delta) and _windup <= 0.0:
 		return
 	if _gun_step(delta):
@@ -113,12 +127,14 @@ func _physics_process(delta: float) -> void:
 		return
 	var player := _get_player()
 	var red_house := _get_red_house()
+	if duel.try_start_move():  # v0.8: lunge or spore bomb
+		return
 
 	match state:
 		State.HOME:
 			_wander_time += delta
 			var wander := home_position + Vector2(sin(_wander_time * 0.7) * 40.0, 0)
-			_move_toward(wander, GameConfig.NEIGHBOR_SPEED * 0.3)
+			_move_toward(wander, _speed() * 0.3)
 			if TimeManager.is_day():
 				_farm_think -= delta
 				if _farm_think <= 0.0:
@@ -136,7 +152,7 @@ func _physics_process(delta: float) -> void:
 		State.MARCH:
 			if _player_in_aggro(player):
 				_start_chase(player)
-			elif _move_toward(red_house.get_attack_point(), GameConfig.NEIGHBOR_SPEED):
+			elif _move_toward(red_house.get_attack_point(), _speed()):
 				state = State.ATTACK_HOUSE
 		State.ATTACK_HOUSE:
 			if _player_in_aggro(player):
@@ -144,7 +160,7 @@ func _physics_process(delta: float) -> void:
 			elif red_house.is_destroyed():
 				state = State.RETREAT
 			elif _attack_cooldown <= 0.0:
-				_attack_cooldown = GameConfig.NEIGHBOR_ATTACK_COOLDOWN
+				_attack_cooldown = GameConfig.NEIGHBOR_ATTACK_COOLDOWN * duel.cooldown_mult()
 				Fx.pop(sprite, 0.2)
 				red_house.take_damage(GameState.get_neighbor_damage(), self)
 		State.CHASE_PLAYER:
@@ -153,11 +169,11 @@ func _physics_process(delta: float) -> void:
 					or global_position.distance_to(target.global_position) > GameConfig.NEIGHBOR_AGGRO_RANGE * 1.6:
 				_chase_target = null
 				state = State.MARCH
-			elif _move_toward(target.global_position, GameConfig.NEIGHBOR_SPEED, GameConfig.NEIGHBOR_ATTACK_RANGE):
+			elif _move_toward(target.global_position, _speed(), GameConfig.NEIGHBOR_ATTACK_RANGE, duel.strafe_side(target)):
 				if _attack_cooldown <= 0.0:
 					_start_windup(target)
 		State.RETREAT:
-			if _move_toward(home_position, GameConfig.NEIGHBOR_SPEED):
+			if _move_toward(home_position, _speed()):
 				state = State.HOME
 		State.KNOCKED_OUT:
 			pass
@@ -174,9 +190,10 @@ func step_knockback(delta: float) -> bool:
 	return true
 
 
-## Leans back and glows for NEIGHBOR_WINDUP_SEC, then swings (_release_attack).
-func _start_windup(target: Node2D) -> void:
-	_windup = GameConfig.NEIGHBOR_WINDUP_SEC
+## Leans back and glows for NEIGHBOR_WINDUP_SEC (x the difficulty's DUEL_WINDUP_MULT;
+## `seconds` > 0 = a combo follow-up's short tell), then swings (_release_attack).
+func _start_windup(target: Node2D, seconds: float = -1.0) -> void:
+	_windup = seconds if seconds > 0.0 else GameState.get_neighbor_windup_sec()
 	_windup_target = target
 	var facing := -1.0 if sprite.flip_h else 1.0
 	if _windup_tween:
@@ -188,16 +205,19 @@ func _start_windup(target: Node2D) -> void:
 
 func _release_attack() -> void:
 	_windup = 0.0
-	_attack_cooldown = GameConfig.NEIGHBOR_ATTACK_COOLDOWN
 	_reset_windup_look(true)
 	var target = _windup_target
 	_windup_target = null
-	if not is_instance_valid(target) or not target.visible:
-		return
-	if global_position.distance_to(target.global_position) <= GameConfig.NEIGHBOR_ATTACK_RANGE * GameConfig.WINDUP_REACH_MULT:
+	if is_instance_valid(target) and target.visible \
+			and global_position.distance_to(target.global_position) <= GameConfig.NEIGHBOR_ATTACK_RANGE * GameConfig.WINDUP_REACH_MULT:
 		target.take_damage(GameState.get_neighbor_damage(), self)
-	else:
+		# v0.8: a combo goes on with a quick follow-up swing (no cooldown in between).
+		if duel.next_combo_swing(target):
+			return
+	elif is_instance_valid(target) and target.visible:
 		Audio.play(&"swing", -4.0, 0.8)
+	duel.end_combo()
+	_attack_cooldown = GameConfig.NEIGHBOR_ATTACK_COOLDOWN * duel.cooldown_mult()
 
 
 func _cancel_windup() -> void:
@@ -205,6 +225,7 @@ func _cancel_windup() -> void:
 		_windup = 0.0
 		_windup_target = null
 		_attack_cooldown = GameConfig.NEIGHBOR_ATTACK_COOLDOWN * 0.5
+		duel.end_combo()
 		_reset_windup_look(false)
 		Fx.float_text(get_parent(), global_position, "INTERRUPTED!", Color(1, 0.85, 0.4))
 
@@ -212,7 +233,7 @@ func _cancel_windup() -> void:
 func _reset_windup_look(swing: bool) -> void:
 	if _windup_tween:
 		_windup_tween.kill()
-	sprite.modulate = Color.WHITE
+	sprite.modulate = base_tint()
 	var facing := -1.0 if sprite.flip_h else 1.0
 	_windup_tween = create_tween()
 	if swing:
@@ -228,10 +249,13 @@ func apply_knockback(push: Vector2) -> void:
 	if boss != null:
 		_knockback += push * GameConfig.BOSS_KNOCKBACK_TAKEN
 		return
+	if is_evading():
+		return
 	_knockback += push
 	if push.length() >= GameConfig.CRIT_KNOCKBACK * 0.9:
 		_cancel_windup()
 		_cancel_gun(true)
+		duel.interrupt()
 
 
 func _connect_to_house() -> void:
@@ -241,12 +265,13 @@ func _connect_to_house() -> void:
 
 
 ## Moves toward target. Returns true once within stop_distance.
-func _move_toward(target: Vector2, speed: float, stop_distance: float = 8.0) -> bool:
+## v0.8: `side` is added to the heading (his zig-zag while strafing).
+func _move_toward(target: Vector2, speed: float, stop_distance: float = 8.0, side: Vector2 = Vector2.ZERO) -> bool:
 	var to_target := target - global_position
 	if to_target.length() <= stop_distance:
 		velocity = Vector2.ZERO
 		return true
-	var dir := to_target.normalized()
+	var dir := (to_target.normalized() + side).normalized()
 	if _detour_time > 0.0:
 		_detour_time -= get_physics_process_delta_time()
 		dir = (dir + Vector2(0, -1.5)).normalized()
@@ -276,6 +301,9 @@ func _look_for_farm_job() -> void:
 
 func take_damage(amount: int, attacker: Node = null) -> void:
 	if state == State.KNOCKED_OUT:
+		return
+	if is_evading():  # v0.8: rolling with i-frames (guards, thorns... miss too)
+		on_hit_evaded()
 		return
 	if attacker and attacker.is_in_group("red_helper") and state in [State.MARCH, State.ATTACK_HOUSE]:
 		_start_chase(attacker as Node2D)
@@ -313,6 +341,7 @@ func get_extra_height() -> float:
 func _maybe_hulk_out() -> void:
 	if boss == null and GameState.is_blood_moon() and _boss_beaten_night != GameState.day_number:
 		_cancel_gun(false)
+		duel.reset()  # v0.8: no tricks (or rage) as MEGA BLUE
 		boss = BOSS_BRAIN.new()
 		boss.name = "BossBrain"
 		add_child(boss)
@@ -340,6 +369,7 @@ func _player_in_aggro(player: Player) -> bool:
 
 
 func _reset_stats() -> void:
+	duel.calm()  # v0.8: rage lasts one life
 	health.setup(boss.get_max_hp() if boss != null else GameState.get_neighbor_max_hp())
 
 
@@ -348,6 +378,8 @@ func _on_health_changed(current: int, maximum: int) -> void:
 	health_bar.value = current
 	if boss != null:
 		boss.on_health_changed(current, maximum)
+	else:
+		duel.on_health_changed(current, maximum)  # v0.8: rage below DUEL_RAGE_AT
 
 
 func _on_died() -> void:
@@ -356,6 +388,8 @@ func _on_died() -> void:
 	ko_power = _hit_power
 	_windup = 0.0
 	_knockback = Vector2.ZERO
+	duel.stop_moves()
+	duel.end_combo()
 	_reset_windup_look(false)
 	_cancel_gun(false)
 	var was_boss := boss != null
@@ -385,6 +419,7 @@ func _on_died() -> void:
 	global_position = home_position
 	_maybe_hulk_out()
 	_reset_stats()
+	duel.on_night_started()
 	visible = true
 	Fx.burst(get_parent(), global_position + Vector2(0, -26), &"dust")
 	state = State.MARCH if TimeManager.is_night() else State.HOME
@@ -394,6 +429,7 @@ func _on_night_started(_day: int) -> void:
 	if state != State.KNOCKED_OUT:
 		_maybe_hulk_out()
 		_reset_stats()
+		duel.on_night_started()
 		state = State.MARCH
 
 
@@ -401,6 +437,7 @@ func _on_day_started(_day: int) -> void:
 	var was_boss := boss != null
 	_calm_down(not TimeManager.resuming and state != State.KNOCKED_OUT)
 	_windup = 0.0
+	duel.reset()
 	_reset_windup_look(false)
 	_cancel_gun(false)
 	if state != State.KNOCKED_OUT:
@@ -456,12 +493,14 @@ func _gun_step(delta: float) -> bool:
 		_gun_aim -= delta
 		var locked := _gun_aim <= GameConfig.GUNNER_AIM_LOCK_SEC
 		if not locked and is_instance_valid(_gun_target) and _gun_target.visible:
-			_gun_dir = (_gun_target.global_position - global_position).normalized()
+			# v0.8: he aims where you're going (the laser shows it).
+			_gun_aim_point = _gun_target.global_position + duel.gun_lead(_gun_target)
+			_gun_dir = (_gun_aim_point - global_position).normalized()
 		_pose_gun()
 		var length := GameConfig.RAIDER_BULLET_RANGE
 		if is_instance_valid(_gun_target):
-			length = clampf(global_position.distance_to(_gun_target.global_position), 40.0, length)
-		var progress := 1.0 - _gun_aim / GameConfig.NEIGHBOR_GUN_AIM_SEC
+			length = clampf(global_position.distance_to(_gun_aim_point), 40.0, length)
+		var progress := 1.0 - _gun_aim / _gun_aim_total
 		_gun_laser.aim(_gun_muzzle(), global_position, _gun_dir, length, progress, locked)
 		if _gun_aim <= 0.0:
 			_gun_laser.clear()
@@ -469,7 +508,7 @@ func _gun_step(delta: float) -> bool:
 			_gun_burst_index = 0
 			_fire_gun()
 		return true
-	if _windup > 0.0 or _gun_cooldown > 0.0 or not has_gun():
+	if _windup > 0.0 or _gun_cooldown > 0.0 or not has_gun() or duel.is_busy():
 		return false
 	if state not in [State.MARCH, State.ATTACK_HOUSE, State.CHASE_PLAYER]:
 		return false
@@ -480,7 +519,9 @@ func _gun_step(delta: float) -> bool:
 	if d < GameConfig.NEIGHBOR_GUN_MIN_RANGE or d > GameConfig.NEIGHBOR_GUN_RANGE:
 		return false
 	_gun_target = player
-	_gun_aim = GameConfig.NEIGHBOR_GUN_AIM_SEC
+	_gun_aim_total = GameState.get_neighbor_gun_aim_sec()
+	_gun_aim = _gun_aim_total
+	_gun_aim_point = player.global_position
 	_gun_dir = (player.global_position - global_position).normalized()
 	_gun.visible = true
 	Fx.pop(_gun, 0.3)
@@ -501,7 +542,7 @@ func _fire_gun() -> void:
 	# Recoil kick on the gun.
 	_gun.rotation += -0.35 * (-1.0 if _gun_dir.x < 0.0 else 1.0)
 	if _gun_burst_left <= 0:
-		_gun_cooldown = GameConfig.NEIGHBOR_GUN_COOLDOWN * randf_range(0.9, 1.2)
+		_gun_cooldown = GameConfig.NEIGHBOR_GUN_COOLDOWN * randf_range(0.9, 1.2) * duel.cooldown_mult()
 		_gun_shown = 0.6
 		_attack_cooldown = maxf(_attack_cooldown, 0.4)
 
@@ -559,3 +600,41 @@ func _get_red_house() -> House:
 
 func _get_blue_house() -> House:
 	return get_tree().get_first_node_in_group("blue_house") as House
+
+
+# --- v0.8 duel tactics (DUEL stream; the tricks themselves: neighbor_duel.gd) -------
+
+func _make_duel() -> void:
+	duel = NeighborDuel.new()
+	duel.name = "Duel"
+	add_child(duel)
+
+
+## Walk speed (v0.8: x1.2 while enraged).
+func _speed() -> float:
+	return GameConfig.NEIGHBOR_SPEED * duel.speed_mult()
+
+
+## True while he dodge-rolls (CharacterLook shows the roll frame).
+func is_rolling() -> bool:
+	return duel != null and duel.is_rolling()
+
+
+## True during his roll's i-frames: Combat lets your hits whiff (Combat.is_evading).
+func is_evading() -> bool:
+	return duel != null and boss == null and duel.is_evading()
+
+
+## Combat.whiff(): a hit passed through him while he rolled.
+func on_hit_evaded() -> void:
+	duel.on_hit_evaded()
+
+
+## True while enraged (below DUEL_RAGE_AT HP, once per life).
+func is_enraged() -> bool:
+	return duel != null and duel.enraged
+
+
+## His resting colour: red while enraged.
+func base_tint() -> Color:
+	return duel.base_tint() if duel != null and boss == null else Color.WHITE

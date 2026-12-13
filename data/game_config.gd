@@ -30,7 +30,7 @@ const FLOWERS_PER_SPOT := 2
 ## Coins for flattening the neighbor's house during a night raid.
 const RAID_REWARD_COINS := 60
 ## Coins for knocking out the neighbor.
-const NEIGHBOR_KO_REWARD_COINS := 12
+const NEIGHBOR_KO_REWARD_COINS := 15  # v0.8: was 12 (he fights harder now)
 
 # --- Farming --------------------------------------------------------------------
 ## Seconds per growth stage (seeded -> sprout -> growing -> budding -> bloom).
@@ -54,16 +54,16 @@ const BLUE_HOUSE_BASE_HP := 150
 const BLUE_HOUSE_HP_PER_DAY := 40
 
 # --- Neighbor (blue mushroom) ---------------------------------------------------
-const NEIGHBOR_BASE_HP := 60
-const NEIGHBOR_HP_PER_NIGHT := 15
-const NEIGHBOR_BASE_DAMAGE := 6
+const NEIGHBOR_BASE_HP := 80  # v0.8: was 60
+const NEIGHBOR_HP_PER_NIGHT := 20  # v0.8: was 15
+const NEIGHBOR_BASE_DAMAGE := 7  # v0.8: was 6
 const NEIGHBOR_DAMAGE_PER_NIGHT := 2
-const NEIGHBOR_SPEED := 160.0
-const NEIGHBOR_ATTACK_COOLDOWN := 0.9
+const NEIGHBOR_SPEED := 172.0  # v0.8: was 160
+const NEIGHBOR_ATTACK_COOLDOWN := 0.8  # v0.8: was 0.9
 const NEIGHBOR_ATTACK_RANGE := 55.0
 ## Neighbor stops marching and chases you when you get this close.
-const NEIGHBOR_AGGRO_RANGE := 200.0
-const NEIGHBOR_RESPAWN_SEC := 9.0
+const NEIGHBOR_AGGRO_RANGE := 260.0  # v0.8: was 200
+const NEIGHBOR_RESPAWN_SEC := 7.0  # v0.8: was 9
 ## How often (s) the neighbor checks his farm for work during the day.
 const NEIGHBOR_FARM_THINK_SEC := 1.5
 ## Time (s) he spends planting / watering / harvesting one spot.
@@ -116,7 +116,7 @@ const MINION_HP_PER_NIGHT := 8
 const MINION_BASE_DAMAGE := 3
 const MINION_DAMAGE_PER_NIGHT := 1
 const MINION_ATTACK_COOLDOWN := 1.1
-const MINION_AGGRO_RANGE := 160.0
+const MINION_AGGRO_RANGE := 200.0  # v0.8: was 160 (his minions join a fight)
 const MINION_KO_REWARD_COINS := 6
 ## He hires one helper for each one you have (decided at dawn), and at least
 ## one every NEIGHBOR_HIRE_EVERY_DAYS days anyway, up to NEIGHBOR_MAX_HELPERS.
@@ -670,7 +670,8 @@ const RAIDER_SHIELD_HITS_PER_2_NIGHTS := 1
 
 ## THE NEIGHBOR'S GUN: from this night on he shoots bursts between melee attacks (not as
 ## MEGA BLUE). Aim tell (laser) first, then a burst of slow bullets.
-const NEIGHBOR_GUN_FROM_NIGHT := 3
+## v0.8: per difficulty now (DUEL_GUN_FROM_NIGHT); this is the NORMAL value.
+const NEIGHBOR_GUN_FROM_NIGHT := 2  # v0.8: was 3
 const NEIGHBOR_GUN_RANGE := 380.0
 const NEIGHBOR_GUN_MIN_RANGE := 100.0
 const NEIGHBOR_GUN_COOLDOWN := 3.0
@@ -887,6 +888,101 @@ const _S1_AUDIO_SECTION := true
 
 # --- v0.8 [DUEL] tougher neighbor, difficulty setting: add below ---
 const _V08_DUEL_SECTION := true
+## DIFFICULTY (GameState.difficulty): a GLOBAL setting in user://settings.cfg, section
+## "gameplay", key "difficulty" (not in the save file; a new game keeps it). Scripted
+## (-s) runs never read or write it and always start on NORMAL.
+## Every array below is indexed by GameConfig.Difficulty.
+enum Difficulty { EASY, NORMAL, HARD, BRUTAL }
+const DIFFICULTY_DEFAULT := Difficulty.NORMAL
+const SETTINGS_PATH := "user://settings.cfg"
+const DIFFICULTY_NAMES: Array[String] = ["EASY", "NORMAL", "HARD", "BRUTAL"]
+const DIFFICULTY_DESCRIPTIONS: Array[String] = [
+	"A gentler neighbor: weaker, slow tells, no tricks. Farm in peace.",
+	"The real duel: he dodges, lunges, combos and lobs spore bombs.",
+	"Tougher and quicker: more HP and damage, more dodges. Pays more.",
+	"He reads your every move. Hardest fights, biggest rewards.",
+]
+## Every enemy (the neighbor, his minions, raiders, MEGA BLUE, his gun and spore bombs):
+## HP and damage multipliers; KO / boss coins multiplier (harder pays more).
+## Blood-moon multipliers stack on top.
+const DIFFICULTY_ENEMY_HP_MULT: Array[float] = [0.8, 1.0, 1.25, 1.5]
+const DIFFICULTY_ENEMY_DAMAGE_MULT: Array[float] = [0.75, 1.0, 1.2, 1.4]
+const DIFFICULTY_REWARD_MULT: Array[float] = [0.8, 1.0, 1.25, 1.5]
+
+## THE NEIGHBOR'S DUEL TACTICS (scenes/characters/neighbor/neighbor_duel.gd). Every move
+## has a tell. None of it runs while he is MEGA BLUE; on EASY he fights like v0.7.
+## His melee wind-up (NEIGHBOR_WINDUP_SEC) x this.
+const DUEL_WINDUP_MULT: Array[float] = [1.3, 1.0, 0.85, 0.72]
+## DODGE ROLL: when you shoot at him (the shot line passes within DUEL_DODGE_SHOT_LANE px,
+## up to DUEL_DODGE_SHOT_RANGE away) or swing at him (within your reach + DUEL_DODGE_SWING_MARGIN),
+## he may roll sideways (chance per difficulty; a failed roll waits DUEL_DODGE_RETRY_SEC)
+## with i-frames: hits during the roll whiff ("DODGE!").
+const DUEL_DODGE_CHANCE: Array[float] = [0.0, 0.3, 0.45, 0.6]
+const DUEL_DODGE_COOLDOWN := 1.6
+const DUEL_DODGE_RETRY_SEC := 0.4
+const DUEL_DODGE_SEC := 0.25
+const DUEL_DODGE_SPEED := 520.0
+const DUEL_DODGE_IFRAMES_SEC := 0.3
+const DUEL_DODGE_SHOT_LANE := 46.0
+const DUEL_DODGE_SHOT_RANGE := 560.0
+const DUEL_DODGE_SWING_MARGIN := 26.0
+## COMBOS: a landed wound-up hit is followed by quick swings (short tell) while you stay
+## in reach: total hits per attack.
+const DUEL_COMBO_HITS: Array[int] = [1, 2, 3, 3]
+const DUEL_COMBO_WINDUP_SEC := 0.18
+## LUNGE: at DUEL_LUNGE_MIN_RANGE..DUEL_LUNGE_MAX_RANGE px in a chase he crouches and glows
+## over a ground lane (the tell, DUEL_LUNGE_WINDUP_SEC), then dashes to where you stood
+## (+ DUEL_LUNGE_OVERSHOOT px) and hits you if you're within DUEL_LUNGE_HIT_RADIUS.
+## Cooldown per difficulty (0 = never). Damage = his melee damage x DUEL_LUNGE_DAMAGE_MULT.
+const DUEL_LUNGE_COOLDOWN: Array[float] = [0.0, 4.5, 3.6, 2.8]
+const DUEL_LUNGE_WINDUP_SEC: Array[float] = [0.45, 0.45, 0.4, 0.36]
+const DUEL_LUNGE_MIN_RANGE := 90.0
+const DUEL_LUNGE_MAX_RANGE := 230.0
+const DUEL_LUNGE_OVERSHOOT := 40.0
+const DUEL_LUNGE_SPEED := 860.0
+const DUEL_LUNGE_HIT_RADIUS := 34.0
+const DUEL_LUNGE_DAMAGE_MULT := 1.25
+const DUEL_LUNGE_KNOCKBACK := 380.0
+## Stands still this long after a lunge (your free hits).
+const DUEL_LUNGE_RECOVER_SEC := 0.4
+## STRAFE: chasing you while you hold a gun and he can't attack yet (cooldown), he
+## zig-zags: up to DUEL_STRAFE_WEAVE x sideways, DUEL_STRAFE_HZ weaves a second.
+const DUEL_STRAFE: Array[bool] = [false, true, true, true]
+const DUEL_STRAFE_WEAVE := 0.95
+const DUEL_STRAFE_HZ := 0.85
+## SPORE BOMB: from this night on (-1 = never), with a cooldown, when you're
+## DUEL_BOMB_MIN_RANGE..DUEL_BOMB_MAX_RANGE away he lobs a bomb at you (+ a lead of your
+## velocity x DUEL_BOMB_LEAD_SEC). A ground ring shows the blast radius during the flight
+## and the fuse; then it blows up the red side in the ring (you, villagers, buildings).
+## Damage = base + per night after the first, x the enemy damage multipliers.
+const DUEL_BOMB_FROM_NIGHT: Array[int] = [-1, 2, 2, 1]
+const DUEL_BOMB_COOLDOWN: Array[float] = [7.0, 7.0, 6.0, 5.0]
+const DUEL_BOMB_MIN_RANGE := 150.0
+const DUEL_BOMB_MAX_RANGE := 420.0
+const DUEL_BOMB_WINDUP_SEC := 0.3
+const DUEL_BOMB_FLIGHT_SEC := 0.6
+const DUEL_BOMB_FUSE_SEC := 0.9
+const DUEL_BOMB_RADIUS := 80.0
+const DUEL_BOMB_LEAD_SEC := 0.3
+const DUEL_BOMB_DAMAGE := 12
+const DUEL_BOMB_DAMAGE_PER_NIGHT := 2
+const DUEL_BOMB_KNOCKBACK := 420.0
+## HIS GUN: from this night on (NORMAL = NEIGHBOR_GUN_FROM_NIGHT); aim time x mult (the
+## laser still locks for the last GUNNER_AIM_LOCK_SEC); he leads a moving target by your
+## velocity x bullet travel time x lead.
+const DUEL_GUN_FROM_NIGHT: Array[int] = [3, 2, 2, 2]
+const DUEL_GUN_AIM_MULT: Array[float] = [1.15, 1.0, 0.85, 0.78]
+const DUEL_GUN_LEAD: Array[float] = [0.0, 0.5, 0.8, 1.0]
+const DUEL_GUN_MAX_LEAD := 220.0
+## After a lunge or a throw his other tricks wait this long (no barrage).
+const DUEL_MOVE_GAP_SEC := 0.7
+## RAGE: below this HP fraction he enrages once per life (red, steaming): faster, and his
+## cooldowns (attack, lunge, bomb, gun, dodge) x DUEL_RAGE_COOLDOWN_MULT.
+const DUEL_RAGE: Array[bool] = [false, true, true, true]
+const DUEL_RAGE_AT := 0.4
+const DUEL_RAGE_SPEED_MULT := 1.2
+const DUEL_RAGE_COOLDOWN_MULT := 0.75
+const DUEL_RAGE_TINT := Color(1.4, 0.68, 0.62)
 
 # --- v0.8 [JOBS] villagers help you work: add below ---
 const _V08_JOBS_SECTION := true
