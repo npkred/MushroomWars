@@ -102,8 +102,8 @@ func get_status() -> String:
 	var parts := PackedStringArray()
 	parts.append("BLASTER" if is_gun_out() else "FISTS")
 	if body.has_gun() and not gun_mode:
-		parts.append("%s: blaster" % Controls.p2_prompt(&"switch_weapon"))
-	parts.append("BOMB READY" if _bomb_cooldown <= 0.0 else "BOMB %ds" % ceili(_bomb_cooldown))
+		parts.append(tr("%s: blaster") % Controls.p2_prompt(&"switch_weapon"))
+	parts.append("BOMB READY" if _bomb_cooldown <= 0.0 else tr("BOMB %ds") % ceili(_bomb_cooldown))
 	if body.is_enraged():
 		parts.append("ENRAGED")
 	return " | ".join(parts)

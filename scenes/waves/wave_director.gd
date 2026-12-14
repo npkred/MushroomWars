@@ -208,7 +208,7 @@ func _warn_next_wave() -> void:
 		return
 	Events.sfx_cue.emit(&"wave_horn", Vector2(GameConfig.RAIDER_SPAWN_X, 720.0))
 	var last := wave == plan.size() and plan.size() > 1
-	Events.callout.emit("FINAL WAVE!" if last else "WAVE %d!" % wave, &"ko")
+	Events.callout.emit("FINAL WAVE!" if last else tr("WAVE %d!") % wave, &"ko")
 	_warning_in = GameConfig.WAVE_WARNING_SEC * timing_scale
 
 
@@ -226,7 +226,7 @@ func _start_wave() -> void:
 	if tip != "":
 		Events.show_message.emit(tip)
 	else:
-		Events.show_message.emit("Wave %d of %d: %d raiders from the east!" % [wave, plan.size(), kinds.size()])
+		Events.show_message.emit(tr("Wave %d of %d: %d raiders from the east!") % [wave, plan.size(), kinds.size()])
 	if wave < plan.size():
 		_next_wave_in = _slot * timing_scale
 
@@ -281,7 +281,7 @@ func _wave_cleared(wave: int) -> void:
 		_all_cleared()
 		return
 	Events.callout.emit("WAVE CLEARED!", &"hit")
-	Events.show_message.emit("Wave %d cleared! +%d coins" % [wave, coins])
+	Events.show_message.emit(tr("Wave %d cleared! +%d coins") % [wave, coins])
 	# Beat the current wave fast = the next one comes sooner.
 	if wave == current_wave and current_wave < plan.size():
 		var breather := GameConfig.WAVE_BREATHER_SEC * timing_scale
@@ -298,7 +298,7 @@ func _all_cleared() -> void:
 	Events.all_waves_cleared.emit(night, bonus)
 	Events.progress_made.emit(&"all_waves_cleared", 1)
 	Events.callout.emit("VILLAGE DEFENDED!", &"epic")
-	Events.show_message.emit("All %d waves beaten! Village bonus +%d coins" % [plan.size(), bonus])
+	Events.show_message.emit(tr("All %d waves beaten! Village bonus +%d coins") % [plan.size(), bonus])
 
 
 func _on_day_started(_day: int) -> void:

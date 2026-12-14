@@ -274,8 +274,8 @@ func _refresh() -> void:
 	if _cards_box == null:
 		return
 	var price := GameState.get_flower_price()
-	sell_label.text = "%d FLOWERS  x%d" % [GameState.flowers, price]
-	sell_button.text = "SELL +%d" % (GameState.flowers * price) if GameState.flowers > 0 else "SELL ALL"
+	sell_label.text = tr("%d FLOWERS  x%d") % [GameState.flowers, price]
+	sell_button.text = tr("SELL +%d") % (GameState.flowers * price) if GameState.flowers > 0 else "SELL ALL"
 	sell_button.disabled = GameState.flowers == 0
 	for t in TABS:
 		(tabs[t.id] as MenuTab).count = _count_affordable(t.id)
@@ -419,7 +419,7 @@ func _weapon_traits(w: WeaponData) -> Array:
 	if w.pellets > 1:
 		t.append(["SPREAD", Color(1, 0.55, 0.4)])
 	if w.pierce > 0:
-		t.append(["PIERCE %d" % (w.pierce + 1), Color(0.5, 0.85, 1)])
+		t.append([tr("PIERCE %d") % (w.pierce + 1), Color(0.5, 0.85, 1)])
 	if w.explosion_radius > 0.0:
 		t.append(["BOOM", Color(1, 0.45, 0.3)])
 	if w.spin_up_sec > 0.0:
@@ -439,7 +439,7 @@ func _upgrade_spec(u: UpgradeData) -> Dictionary:
 	var next_text := _format_upgrade(fmt, u, level + 1)
 	var s := {
 		"id": u.id, "kind": &"upgrade", "title": u.display_name, "desc": u.description, "desc_lines": 4,
-		"tag": "LEVEL %d/%d" % [level, u.max_level], "accent": UiKit.accent(tab_key),
+		"tag": tr("LEVEL %d/%d") % [level, u.max_level], "accent": UiKit.accent(tab_key),
 		"art": u.icon if u.icon else UPGRADE_ART.get(u.id, UiKit.STAR), "art_scale": 1.0,
 		"pips": Vector2i(level, u.max_level), "price": Vector2i(cost, 0), "ok_coins": GameState.coins >= cost,
 		"stats": [{"label": fmt[0], "value": float(level) / u.max_level,
@@ -456,7 +456,7 @@ func _upgrade_spec(u: UpgradeData) -> Dictionary:
 func _format_upgrade(fmt: Array, u: UpgradeData, level: int) -> String:
 	var mult: float = fmt[2]
 	if mult < 0.0:
-		return "Lv %d" % level
+		return tr("Lv %d") % level
 	var v := u.get_value(mini(level, u.max_level)) * mult
 	if u.id == &"farm_more_fields":
 		v = mini(level, u.max_level)
@@ -471,12 +471,12 @@ func _town_hall_spec() -> Dictionary:
 	var s := {
 		"id": &"town_hall", "kind": &"town_hall", "title": "Town Hall",
 		"desc": "Your house runs the village. Each level unlocks new lots, buildings and guns.",
-		"tag": "VILLAGE LV %d" % level, "accent": UiKit.accent(&"town"), "art": TOWN_HALL_ART, "art_scale": 0.5,
+		"tag": tr("VILLAGE LV %d") % level, "accent": UiKit.accent(&"town"), "art": TOWN_HALL_ART, "art_scale": 0.5,
 		"pips": Vector2i(level, GameConfig.VILLAGE_MAX_LEVEL), "price": cost,
 		"ok_coins": GameState.coins >= cost.x, "ok_wood": GameState.wood >= cost.y,
 		"stats": [{"label": "HP", "value": float(level) / GameConfig.VILLAGE_MAX_LEVEL,
 			"next": -1.0 if maxed else float(level + 1) / GameConfig.VILLAGE_MAX_LEVEL, "text": str(hp_now)}],
-		"compare": [] if maxed else ["Lv %d" % level, "Lv %d" % (level + 1)],
+		"compare": [] if maxed else [tr("Lv %d") % level, tr("Lv %d") % (level + 1)],
 		"state": &"maxed" if maxed else &"upgrade",
 	}
 	if maxed:
@@ -509,19 +509,19 @@ func _weapon_action(card: ItemCard, id: StringName) -> void:
 		card.bounce(0.8)
 		card.stamp("EQUIPPED!", MetaStyle.YELLOW)
 		UiKit.cue(&"ui_buy")
-		say("The %s it is." % w.display_name)
+		say(tr("The %s it is.") % tr(w.display_name))
 		_refresh()
 		return
 	var lock := GameState.get_weapon_lock_problem(id)
 	if lock != "":
-		_deny(card, lock.to_upper(), Controls.fill_prompt("That one needs a Town Hall Lv %d. Press T to grow your village!" % w.unlock_village_level))
+		_deny(card, lock.to_upper(), Controls.fill_prompt(tr("That one needs a Town Hall Lv %d. Press T to grow your village!") % w.unlock_village_level))
 		return
 	if GameState.coins < w.cost:
-		_deny(card, "NEED %d MORE" % (w.cost - GameState.coins), "Come back with %d more coins, friend." % (w.cost - GameState.coins))
+		_deny(card, tr("NEED %d MORE") % (w.cost - GameState.coins), tr("Come back with %d more coins, friend.") % (w.cost - GameState.coins))
 		return
 	if GameState.buy_weapon(id):
 		_celebrate(card, Vector2i(w.cost, 0), "SOLD!")
-		Events.show_message.emit("Bought the %s! (1-6 or Q switch weapons)" % w.display_name)
+		Events.show_message.emit(tr("Bought the %s! (1-6 or Q switch weapons)") % tr(w.display_name))
 	_refresh()
 
 
@@ -533,11 +533,11 @@ func _upgrade_action(card: ItemCard, id: StringName) -> void:
 		return
 	var cost := GameState.get_upgrade_cost(id)
 	if GameState.coins < cost:
-		_deny(card, "NEED %d MORE" % (cost - GameState.coins), "Come back with %d more coins, friend." % (cost - GameState.coins))
+		_deny(card, tr("NEED %d MORE") % (cost - GameState.coins), tr("Come back with %d more coins, friend.") % (cost - GameState.coins))
 		return
 	if GameState.buy_upgrade(id):
-		_celebrate(card, Vector2i(cost, 0), "LV %d!" % GameState.get_upgrade_level(id))
-		Events.show_message.emit("Bought %s!" % u.display_name)
+		_celebrate(card, Vector2i(cost, 0), tr("LV %d!") % GameState.get_upgrade_level(id))
+		Events.show_message.emit(tr("Bought %s!") % tr(u.display_name))
 	_refresh()
 
 
@@ -549,16 +549,16 @@ func _town_hall_action(card: ItemCard) -> void:
 		return
 	if problem != "":
 		var cost := GameState.get_village_upgrade_cost()
-		var need := "NEED %d MORE" % (cost.x - GameState.coins) if GameState.coins < cost.x else "NEED %d WOOD" % (cost.y - GameState.wood)
-		_deny(card, need, "The Town Hall needs %d coins and %d wood. Chop some trees!" % [cost.x, cost.y])
+		var need := tr("NEED %d MORE") % (cost.x - GameState.coins) if GameState.coins < cost.x else tr("NEED %d WOOD") % (cost.y - GameState.wood)
+		_deny(card, need, tr("The Town Hall needs %d coins and %d wood. Chop some trees!") % [cost.x, cost.y])
 		return
 	var paid := GameState.get_village_upgrade_cost()
 	if GameState.upgrade_village():
-		_celebrate(card, paid, "LV %d!" % GameState.village_level)
+		_celebrate(card, paid, tr("LV %d!") % GameState.village_level)
 		UiKit.cue(&"ui_upgrade")
 		fx.confetti(Rect2(panel_rect.position, Vector2(panel_rect.size.x, 200)), 70)
-		say("Village level %d! New stuff in the shop!" % GameState.village_level)
-		Events.show_message.emit("Town Hall upgraded to Lv %d!" % GameState.village_level)
+		say(tr("Village level %d! New stuff in the shop!") % GameState.village_level)
+		Events.show_message.emit(tr("Town Hall upgraded to Lv %d!") % GameState.village_level)
 	_refresh()
 
 
@@ -593,7 +593,7 @@ func _on_card_hovered(card: ItemCard) -> void:
 	var s := card.spec
 	match s.get("state"):
 		&"locked":
-			say("Locked! %s first." % String(s.get("lock", "")).capitalize())
+			say(tr("Locked! %s first.") % String(s.get("lock", "")).capitalize())
 		&"maxed":
 			say("Maxed out. The best there is!")
 		&"equipped":
@@ -603,11 +603,11 @@ func _on_card_hovered(card: ItemCard) -> void:
 		_:
 			var price: Vector2i = s.get("price", Vector2i.ZERO)
 			if not s.get("ok_coins", true):
-				say("%s: %d coins. You're %d short." % [s.title, price.x, price.x - GameState.coins])
+				say(tr("%s: %d coins. You're %d short.") % [s.title, price.x, price.x - GameState.coins])
 			elif not s.get("ok_wood", true):
-				say("%s needs %d wood. Chop chop!" % [s.title, price.y])
+				say(tr("%s needs %d wood. Chop chop!") % [s.title, price.y])
 			else:
-				say("%s! Only %d coins. A steal!" % [s.title, price.x])
+				say(tr("%s! Only %d coins. A steal!") % [s.title, price.x])
 
 
 func _on_sell_pressed() -> void:
@@ -619,8 +619,8 @@ func _on_sell_pressed() -> void:
 	fx.fly(from, wallet_point(&"coins"), clampi(flowers, 4, 18), UiKit.COIN, _on_coin_landed)
 	fx.float_text(from + Vector2(0, -30), "+%d" % earned, UiKit.GOLD, 40)
 	sell_button.scale = Vector2(1.25, 1.25)
-	say("Lovely flowers! %d coins for you." % earned)
-	Events.show_message.emit("Sold flowers for %d coins!" % earned)
+	say(tr("Lovely flowers! %d coins for you.") % earned)
+	Events.show_message.emit(tr("Sold flowers for %d coins!") % earned)
 
 
 ## Q / E and LB / RB come through _tab_step(); Tab here; Y (pad) sells all flowers.

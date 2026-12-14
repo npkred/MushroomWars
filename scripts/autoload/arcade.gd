@@ -491,7 +491,7 @@ func _on_combo_changed(count: int) -> void:
 		add_score(GameConfig.SCORE_COMBO_MILESTONE * (count / GameConfig.COMBO_MILESTONE_EVERY), _player_pos(), &"combo")
 		add_heat(GameConfig.MULT_PER_COMBO_MILESTONE)
 	if count % GameConfig.CALLOUT_COMBO_EVERY == 0:
-		shout("COMBO x%d!" % count, &"epic")
+		shout(tr("COMBO x%d!") % count, &"epic")
 
 
 func _on_enemy_knocked_out(enemy: Node, world_position: Vector2, kind: StringName) -> void:

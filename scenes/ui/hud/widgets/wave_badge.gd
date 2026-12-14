@@ -63,7 +63,7 @@ func _on_wave_cleared(p_wave: int, p_total: int) -> void:
 	total = maxi(p_total, p_wave)
 	cleared = p_wave
 	left = 0
-	_flash_now("WAVE %d CLEARED!" % p_wave)
+	_flash_now(tr("WAVE %d CLEARED!") % p_wave)
 	visible = true
 
 
@@ -123,7 +123,7 @@ func _draw() -> void:
 	else:
 		# Skull-ish swords icon + "WAVE n / m".
 		draw_texture_rect(UiKit.SWORDS, Rect2(Vector2(r.position.x + 8, -h / 2.0 + 6), Vector2(h - 12, h - 12)), false)
-		UiKit.text(self, UiKit.TITLE_FONT, Vector2(r.position.x + h, -6), "WAVE %d / %d" % [wave, total], 28, Color.WHITE, 8)
+		UiKit.text(self, UiKit.TITLE_FONT, Vector2(r.position.x + h, -6), tr("WAVE %d / %d") % [wave, total], 28, Color.WHITE, 8)
 		# Pips per wave.
 		var px := r.end.x - 16.0 - (total - 1) * 22.0
 		for i in total:
@@ -135,6 +135,6 @@ func _draw() -> void:
 		# Raiders left.
 		var bar := Rect2(Vector2(r.position.x + h, 4), Vector2(w - h - 16, 20))
 		UiKit.draw_bar(self, bar, float(left) / maxf(1.0, enemies), red.lightened(0.15))
-		var txt := "%d RAIDER%s LEFT" % [left, "" if left == 1 else "S"]
+		var txt := tr("%d RAIDER%s LEFT") % [left, "" if left == 1 else "S"]
 		UiKit.text(self, UiKit.TITLE_FONT, bar.position + Vector2(0, 16), txt, 16, Color.WHITE, 5, HORIZONTAL_ALIGNMENT_CENTER, bar.size.x)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

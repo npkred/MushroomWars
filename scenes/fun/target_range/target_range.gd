@@ -172,15 +172,15 @@ func get_interact_prompt() -> String:
 		State.COUNTDOWN, State.PLAYING:
 			return "Shoot the targets! (aim up at the booth)"
 		State.RESULT:
-			return "Target Range: score %d" % score
+			return tr("Target Range: score %d") % score
 	if _best_ranged_weapon() == &"":
 		return "Target Range: bring a gun or a bow (shop)"
 	match get_round_kind():
 		&"paid":
-			return "[E] Target Range: play! (up to %d coins, best %d)" % [GameConfig.RANGE_COINS_MAX, get_best()]
+			return tr("[E] Target Range: play! (up to %d coins, best %d)") % [GameConfig.RANGE_COINS_MAX, get_best()]
 		&"practice":
-			return "[E] Target Range: practice round (best %d)" % get_best()
-	return "Target Range: come back tomorrow! (best %d)" % get_best()
+			return tr("[E] Target Range: practice round (best %d)") % get_best()
+	return tr("Target Range: come back tomorrow! (best %d)") % get_best()
 
 
 func set_highlighted(on: bool) -> void:
@@ -400,7 +400,7 @@ func get_multiplier() -> int:
 func _update_board() -> void:
 	var mult := get_multiplier()
 	var secs := ceili(maxf(0.0, time_left))
-	board.text = "%d PTS  %s%ds" % [score, ("x%d  " % mult) if mult > 1 else "", secs]
+	board.text = tr("%d PTS  %s%ds") % [score, ("x%d  " % mult) if mult > 1 else "", secs]
 	board.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35) if secs <= 5 else Color(1.0, 0.93, 0.7))
 
 
@@ -432,15 +432,15 @@ func end_round() -> void:
 		_local_best = maxi(_local_best, score)
 	Events.sfx_cue.emit(&"range_end", global_position)
 	Events.fun_event_ended.emit(&"target_range", last_record)
-	var line := "SCORE %d!" % score
+	var line := tr("SCORE %d!") % score
 	_show_big(line, Color(1.0, 0.86, 0.3), 2.4)
 	var details: Array[String] = []
 	if shots >= hits and shots > 0:
-		details.append("%d%% hits" % roundi(100.0 * hits / shots))
+		details.append(tr("%d%% hits") % roundi(100.0 * hits / shots))
 	if best_streak >= GameConfig.RANGE_STREAK_STEP:
-		details.append("streak %d" % best_streak)
-	details.append("+%d coins" % last_coins if round_kind == &"paid" else "practice")
-	Events.show_message.emit("Target Range: %d points (%s)." % [score, ", ".join(details)])
+		details.append(tr("streak %d") % best_streak)
+	details.append(tr("+%d coins") % last_coins if round_kind == &"paid" else "practice")
+	Events.show_message.emit(tr("Target Range: %d points (%s).") % [score, ", ".join(details)])
 	if last_record and score > 0:
 		Events.callout.emit("NEW RECORD!", &"epic")
 		Fx.burst(get_parent(), global_position + Vector2(0, -120), &"confetti", Color.WHITE, 1.4)

@@ -140,13 +140,13 @@ func presence_state() -> Dictionary:
 	match GameState.session_mode:
 		&"versus":
 			token = "#Versus"
-			text = "Day %s: red vs blue (local versus)" % day
+			text = tr("Day %s: red vs blue (local versus)") % day
 		&"coop":
 			token = "#CoopNight" if night else "#CoopDay"
 			text += " (local co-op)"
 	if night and GameState.session_mode != &"versus" and GameState.is_blood_moon_night(GameState.day_number):
 		token = "#BloodMoon"
-		text = "Night %s: BLOOD MOON" % day
+		text = tr("Night %s: BLOOD MOON") % day
 	return {"steam_display": token, "day": day, "status": text}
 
 
@@ -183,7 +183,7 @@ func _start_steam() -> void:
 	var ok := false
 	if result is Dictionary:
 		ok = int(result.get("status", -1)) == 0
-		status = "" if ok else "Steam init failed: %s" % result.get("verbal", result)
+		status = "" if ok else tr("Steam init failed: %s") % result.get("verbal", result)
 	else:
 		ok = bool(result)
 		status = "" if ok else "Steam init failed (is Steam running?)"

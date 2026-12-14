@@ -528,7 +528,7 @@ func _work(delta: float) -> void:
 		return
 	var wood := (target as WoodTree).chop()
 	if wood > 0:
-		Fx.float_text(get_parent(), global_position, "+%d wood" % wood, Color(1.0, 0.85, 0.5))
+		Fx.float_text(get_parent(), global_position, tr("+%d wood") % wood, Color(1.0, 0.85, 0.5))
 		_end_job(true)
 
 
@@ -655,7 +655,7 @@ func _on_died() -> void:
 	state = State.KO
 	hush()
 	Fx.burst(get_parent(), global_position + Vector2(0, -16), &"poof", Color.WHITE, 0.6)
-	Events.show_message.emit("%s got knocked out! Back on their feet at dawn." % display_name)
+	Events.show_message.emit(tr("%s got knocked out! Back on their feet at dawn.") % display_name)
 	await Fx.node_timer(self, 0.6)
 	if state == State.KO:
 		visible = false

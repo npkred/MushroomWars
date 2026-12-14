@@ -244,11 +244,11 @@ func apply_powerup(id: StringName, player: Node2D) -> void:
 			if health:
 				var amount := roundi(health.max_health * GameConfig.HEAL_CAP_FRACTION)
 				health.heal(amount)
-				Fx.float_text(player.get_parent(), pos + Vector2(0, -16), "+%d HP" % amount, Color(0.55, 1.0, 0.55))
+				Fx.float_text(player.get_parent(), pos + Vector2(0, -16), tr("+%d HP") % amount, Color(0.55, 1.0, 0.55))
 			Fx.burst(player.get_parent(), pos + Vector2(0, -30), &"sparkle", Color(1.0, 0.6, 0.75), 1.6)
 		&"spore_bomb":
 			spore_blast(pos, player)
-	Fx.float_text(player.get_parent(), pos + Vector2(0, -34), String(def.name).to_upper(), Color(def.color).lerp(Color.WHITE, 0.35))
+	Fx.float_text(player.get_parent(), pos + Vector2(0, -34), tr(String(def.name)).to_upper(), Color(def.color).lerp(Color.WHITE, 0.35))
 	Events.powerup_collected.emit(id)
 	Events.callout.emit(String(def.callout), def.style)
 

@@ -243,7 +243,7 @@ func harvest() -> int:
 		Events.coin_burst.emit(global_position + Vector2(0, -20), coins)
 		Fx.burst(parent, global_position + Vector2(0, -20), &"golden")
 		Fx.burst(parent, global_position + Vector2(0, -20), &"coins")
-		Fx.float_text(parent, global_position + Vector2(0, -20), "GOLDEN! +%d coins" % coins, Color(1, 0.85, 0.3))
+		Fx.float_text(parent, global_position + Vector2(0, -20), tr("GOLDEN! +%d coins") % coins, Color(1, 0.85, 0.3))
 		Fx.shake(0.2)
 		Events.progress_made.emit(&"golden", 1)
 		Events.golden_flower_harvested.emit(global_position, coins)
@@ -345,16 +345,16 @@ func get_interact_prompt() -> String:
 		return "Neighbor's garden"
 	match stage:
 		Stage.EMPTY:
-			return "[E] Plant a seed (%d coin)" % GameConfig.SEED_COST
+			return tr("[E] Plant a seed (%d coin)") % GameConfig.SEED_COST
 		Stage.BLOOMING:
 			return "[E] Harvest flowers"
 	if is_thirsty():
-		return "[E] Water plant (%s) - hold E to water them all" % get_stage_name()
+		return tr("[E] Water plant (%s) - hold E to water them all") % get_stage_name()
 	var pct := int(progress / GameConfig.GROWTH_STAGE_SEC * 100.0)
 	var note := "  (sleeping until morning)" if TimeManager.is_night() and not GameConfig.GROWS_AT_NIGHT else ""
 	if can_water():
-		return "[E] Top up water (%ds left)  -  %s %d%%%s" % [ceili(water), get_stage_name(), pct, note]
-	return "%s %d%%  -  water for %ds more%s" % [get_stage_name(), pct, ceili(water), note]
+		return tr("[E] Top up water (%ds left)  -  %s %d%%%s") % [ceili(water), get_stage_name(), pct, note]
+	return tr("%s %d%%  -  water for %ds more%s") % [get_stage_name(), pct, ceili(water), note]
 
 
 func interact(player: Node) -> void:
@@ -370,7 +370,7 @@ func interact(player: Node) -> void:
 	elif stage == Stage.BLOOMING:
 		var amount := harvest()
 		GameState.add_flowers(amount)
-		Fx.float_text(_fx_parent(), global_position, "+%d flowers" % amount, FLOWER_TEXT_COLOR)
+		Fx.float_text(_fx_parent(), global_position, tr("+%d flowers") % amount, FLOWER_TEXT_COLOR)
 		_play_player_action(player, &"harvest", GameConfig.HARVEST_SEC)
 	elif can_water():
 		water_plant()
@@ -390,8 +390,8 @@ func _interact_with_neighbor_spot(player: Node) -> void:
 		var amount := harvest()
 		GameState.add_flowers(amount)
 		Events.progress_made.emit(&"steal", amount)
-		Fx.float_text(_fx_parent(), global_position, "Stole %d!" % amount, Color(0.6, 0.75, 1.0))
-		Events.show_message.emit("Stole %d blue flowers! They sell just as well." % amount)
+		Fx.float_text(_fx_parent(), global_position, tr("Stole %d!") % amount, Color(0.6, 0.75, 1.0))
+		Events.show_message.emit(tr("Stole %d blue flowers! They sell just as well.") % amount)
 		_play_player_action(player, &"harvest", GameConfig.HARVEST_SEC)
 	elif stage == Stage.BLOOMING:
 		Events.show_message.emit("Not in daylight! He'd see you. Come back at night.")
@@ -523,7 +523,7 @@ func _draw_info_tag() -> void:
 	_tag.draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))
 	var box := Rect2(-96, -190, 192, 70) if is_growing() else Rect2(-96, -172, 192, 52)
 	_tag.draw_style_box(_tag_style(), box)
-	var title := "GOLDEN BLOOM" if golden else get_stage_name()
+	var title := tr("GOLDEN BLOOM" if golden else get_stage_name())
 	if is_growing():
 		title += "  %d/4" % int(stage)
 	var title_color := Color(1, 0.85, 0.3) if golden else Color(1, 0.98, 0.92)

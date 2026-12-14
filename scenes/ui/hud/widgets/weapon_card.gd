@@ -163,7 +163,7 @@ func _draw() -> void:
 	var fs := UiKit.fit_size(UiKit.TITLE_FONT, weapon.display_name, 30, name_w, 18)
 	UiKit.text(self, UiKit.TITLE_FONT, Vector2(x, card.position.y + 44), weapon.display_name, fs, Color.WHITE, 8)
 	var dmg := GameState.get_weapon_damage(weapon)
-	var dmg_text := "DMG %d" % dmg if weapon.pellets <= 1 else "DMG %dx%d" % [dmg, weapon.pellets]
+	var dmg_text := tr("DMG %d") % dmg if weapon.pellets <= 1 else tr("DMG %dx%d") % [dmg, weapon.pellets]
 	UiKit.draw_pill(self, Vector2(x + 50, card.position.y + 70), dmg_text, 17, accent, UiKit.INK, Vector2(10, 3))
 	# v0.9: the buttons of the device in use (Controls), readable on a Steam Deck (18 px).
 	var hint: String

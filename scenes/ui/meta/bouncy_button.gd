@@ -60,7 +60,8 @@ func _draw() -> void:
 		draw_style_box(sb, r)
 	if subtitle != "":
 		var fs := 22
-		var w := SUB_FONT.get_string_size(subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var sub := tr(subtitle)
+		var w := SUB_FONT.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var pos := Vector2((size.x - w) / 2.0, size.y - 22)
-		draw_string_outline(SUB_FONT, pos, subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0, 0, 0, 0.6))
-		draw_string(SUB_FONT, pos, subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 0.9, 0.95))
+		draw_string_outline(SUB_FONT, pos, sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0, 0, 0, 0.6))
+		draw_string(SUB_FONT, pos, sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 0.9, 0.95))

@@ -358,7 +358,7 @@ func _section_header(cat: StringName) -> Control:
 func _refresh_build() -> void:
 	var kind := _lot_kind()
 	title_label.text = "BUILD A DEFENSE" if kind == &"defense" else "BUILD IN YOUR VILLAGE"
-	_lot_label.text = "%s LOT  -  TOWN HALL LV %d" % ["DEFENSE" if kind == &"defense" else "VILLAGE", GameState.village_level]
+	_lot_label.text = tr("%s LOT  -  TOWN HALL LV %d") % ["DEFENSE" if kind == &"defense" else "VILLAGE", GameState.village_level]
 	_lot_hint.text = "Defenses guard your village against the night waves." if kind == &"defense" \
 			else Controls.fill_prompt("Huts bring a mushroom helper. Chop trees for wood ([E] on a tree).")
 	var ids := get_offered_ids()
@@ -374,13 +374,13 @@ func _refresh_build() -> void:
 func _spec_for(data: BuildingData) -> Dictionary:
 	var problem := GameState.get_build_problem(data.id)
 	var hd := BuildingArt.load_tex(BuildingArt.hd_path(data.texture.resource_path)) if data.texture else null
-	var info: Array = [[UiKit.HEART, "%d HP" % data.max_hp]]
+	var info: Array = [[UiKit.HEART, tr("%d HP") % data.max_hp]]
 	if data.housing > 0:
 		info.append([UiKit.VILLAGER, "+%d" % data.housing])
 	elif data.job != GameConfig.HelperJob.NONE:
 		info.append([HELPER_ICON, "HELPER"])
 	if data.max_level > 1:
-		info.append([UiKit.STAR, "LV 1-%d" % data.max_level])
+		info.append([UiKit.STAR, tr("LV 1-%d") % data.max_level])
 	var owned := GameState.count_buildings(data.id)
 	var s := {
 		"id": data.id, "title": data.display_name, "desc": data.description, "desc_lines": 3,
@@ -391,7 +391,7 @@ func _spec_for(data: BuildingData) -> Dictionary:
 		"info": info, "state": &"build",
 	}
 	if owned > 0:
-		s.ribbon = "YOU HAVE %d" % owned
+		s.ribbon = tr("YOU HAVE %d") % owned
 		s.ribbon_color = Color(0.35, 0.55, 0.85)
 	if problem.begins_with("Needs"):
 		s.state = &"locked"
@@ -420,10 +420,10 @@ func _refresh_upgrade() -> void:
 		hp = int(site.get("hp"))
 	stage.wrecked = site != null and site.has_method("is_wrecked") and site.is_wrecked()
 	stage.hp_ratio = float(hp) / maxf(1.0, max_hp)
-	stage.hp_text = "HP %d / %d" % [hp, max_hp]
+	stage.hp_text = tr("HP %d / %d") % [hp, max_hp]
 	_up_name.text = data.display_name
 	_up_desc.text = data.description
-	_up_level_label.text = "LEVEL %d" % level
+	_up_level_label.text = tr("LEVEL %d") % level
 	_up_pips.set_meta(&"level", level)
 	_up_pips.set_meta(&"max", maxi(1, data.max_level))
 	_up_pips.queue_redraw()
@@ -449,7 +449,7 @@ func _refresh_upgrade() -> void:
 		MetaStyle.style_button(upgrade_button, MetaStyle.PURPLE, 50, 20)
 	else:
 		_up_cost_holder.add_child(UiKit.cost_box(cost, 36, GameState.coins >= cost.x, GameState.wood >= cost.y))
-		upgrade_button.text = "UPGRADE TO LV %d" % (level + 1)
+		upgrade_button.text = tr("UPGRADE TO LV %d") % (level + 1)
 		MetaStyle.style_button(upgrade_button, MetaStyle.GREEN if problem == "" else Color(0.45, 0.36, 0.3), 50, 20)
 	_up_problem.text = "" if maxed else problem
 	if stage.wrecked:
@@ -478,15 +478,15 @@ func _draw_ladder() -> void:
 			r = r.grow(2.0 + sin(t * 3.0))
 		_ladder.draw_style_box(UiKit.box(bg, 16, rim, 4 if (done or is_next) else 2), r)
 		var fc := Color.WHITE if (done or is_next) else Color(1, 1, 1, 0.45)
-		UiKit.text(_ladder, UiKit.TITLE_FONT, r.position + Vector2(0, 40), "LV %d" % lv, 32, fc, 7, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+		UiKit.text(_ladder, UiKit.TITLE_FONT, r.position + Vector2(0, 40), tr("LV %d") % lv, 32, fc, 7, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 		var hp := data.max_hp + data.hp_per_level * i
-		UiKit.text(_ladder, UiKit.BODY_FONT, r.position + Vector2(0, 78), "%d HP" % hp, 22, Color(UiKit.CREAM, 0.9 if (done or is_next) else 0.45), 5, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+		UiKit.text(_ladder, UiKit.BODY_FONT, r.position + Vector2(0, 78), tr("%d HP") % hp, 22, Color(UiKit.CREAM, 0.9 if (done or is_next) else 0.45), 5, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 		if data.housing > 0:
-			UiKit.text(_ladder, UiKit.BODY_FONT, r.position + Vector2(0, 104), "%d villagers" % (data.housing * lv), 20, Color(UiKit.CREAM, 0.8 if (done or is_next) else 0.4), 5, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+			UiKit.text(_ladder, UiKit.BODY_FONT, r.position + Vector2(0, 104), tr("%d villagers") % (data.housing * lv), 20, Color(UiKit.CREAM, 0.8 if (done or is_next) else 0.4), 5, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 		if done:
 			UiKit.draw_pill(_ladder, Vector2(r.get_center().x, r.end.y - 18), "DONE" if lv < level else "NOW", 16, UiKit.GOLD, UiKit.INK, Vector2(12, 5))
 		elif lv > GameState.village_level:
-			UiKit.draw_pill(_ladder, Vector2(r.get_center().x, r.end.y - 18), "TOWN HALL %d" % lv, 15, Color(0.5, 0.2, 0.18), Color.WHITE, Vector2(12, 5))
+			UiKit.draw_pill(_ladder, Vector2(r.get_center().x, r.end.y - 18), tr("TOWN HALL %d") % lv, 15, Color(0.5, 0.2, 0.18), Color.WHITE, Vector2(12, 5))
 		elif is_next:
 			UiKit.draw_pill(_ladder, Vector2(r.get_center().x, r.end.y - 18), "NEXT", 16, UiKit.OK, UiKit.INK, Vector2(12, 5))
 
@@ -513,9 +513,9 @@ func _on_card_pressed(card: ItemCard) -> void:
 		UiKit.cue(&"ui_deny")
 		var short := problem.to_upper()
 		if problem == "Not enough coins":
-			short = "NEED %d MORE" % (data.coin_cost - GameState.coins)
+			short = tr("NEED %d MORE") % (data.coin_cost - GameState.coins)
 		elif problem == "Not enough wood":
-			short = "NEED %d WOOD" % (data.wood_cost - GameState.wood)
+			short = tr("NEED %d WOOD") % (data.wood_cost - GameState.wood)
 		fx.float_text(card.get_art_center(), short, UiKit.DENY, 30)
 		return
 	if not GameState.build(site_id, id):
@@ -529,7 +529,7 @@ func _on_card_pressed(card: ItemCard) -> void:
 	if data.wood_cost > 0:
 		fx.fly(wallet_point(&"wood"), card.get_footer_center(), clampi(data.wood_cost / 4, 3, 10), UiKit.WOOD)
 	fx.burst(card.get_art_center(), Color(0.7, 1, 0.5), 18, 150.0)
-	Events.show_message.emit("Built a %s!" % data.display_name)
+	Events.show_message.emit(tr("Built a %s!") % tr(data.display_name))
 	_closing = true
 	var tw := create_tween()
 	tw.tween_interval(GameConfig.U1_BUILT_CLOSE_SEC)
@@ -557,9 +557,9 @@ func _on_upgrade_pressed() -> void:
 		stage.celebrate()
 		fx.burst(to, UiKit.GOLD, 20, 220.0)
 		fx.confetti(Rect2(stage.get_global_rect().position, Vector2(stage.size.x, 100)), 50)
-		fx.float_text(to + Vector2(0, -120), "LEVEL %d!" % GameState.get_building_level(site_id), UiKit.GOLD, 64)
+		fx.float_text(to + Vector2(0, -120), tr("LEVEL %d!") % GameState.get_building_level(site_id), UiKit.GOLD, 64)
 		UiKit.cue(&"ui_upgrade")
-		Events.show_message.emit("%s upgraded to Lv %d!" % [data.display_name, GameState.get_building_level(site_id)])
+		Events.show_message.emit(tr("%s upgraded to Lv %d!") % [tr(data.display_name), GameState.get_building_level(site_id)])
 	_refresh()
 
 

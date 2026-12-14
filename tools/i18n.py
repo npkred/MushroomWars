@@ -7,7 +7,7 @@ with `%` formatting wraps the template in `tr()`. The `Loc` autoload loads
 `assets/i18n/<code>.json` ({"_language": "Deutsch", "strings": {english: translated}})
 into the TranslationServer.
 
-    python3 tools/i18n.py extract            # -> assets/i18n/source.json (all strings + where)
+    python3 tools/i18n.py extract            # -> tools/i18n_source.json (all strings + where)
     python3 tools/i18n.py status             # translated / missing per language
     python3 tools/i18n.py missing de [N]     # JSON of up to N untranslated strings for de
     python3 tools/i18n.py merge de part.json # add translations from a JSON object {en: de}
@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 I18N = ROOT / "assets" / "i18n"
-SOURCE = I18N / "source.json"
+SOURCE = ROOT / "tools" / "i18n_source.json"  # not shipped (tools/ has a .gdignore)
 SCAN_DIRS = ["scenes", "scripts", "data"]
 
 GD_STRING = re.compile(r'(?<![&^\w"])"((?:[^"\\\n]|\\.)*)"')
@@ -62,7 +62,11 @@ def looks_like_text(s):
         return False
     if re.fullmatch(r"#?[0-9a-fA-F]{3,8}", s):
         return False
+    if re.search(r"\\[\[\](){}?*+.^$|dwsb]", s):          # regexes
+        return False
     bare = FORMAT_SPEC.sub("", s)
+    if re.fullmatch(r"[a-z0-9_\-]+", bare):                # ids like fun-day-%d
+        return False
     if re.fullmatch(r"[a-z0-9_]+", bare) or re.fullmatch(r"[A-Za-z]+_[A-Za-z0-9_]*", bare):
         return False                                        # ids with a number: tree_%s
     if re.fullmatch(r"[a-z0-9_]+", s):                      # identifiers, actions, groups
@@ -113,6 +117,8 @@ def scan():
     return found
 
 
+## Lines whose formatted string is never shown: node names, seeds, regexes.
+NOT_SHOWN = re.compile(r'\.name\s*=|\.seed\s*=|\.hash\(\)|RegEx|\bStringName\(')
 WRAP = re.compile(r'(?<![\w&^"])("(?:[^"\\\n]|\\.)*%[-+ 0#]*\d*(?:\.\d+)?[sdif](?:[^"\\\n]|\\.)*")(\s*%\s)')
 
 
@@ -132,6 +138,8 @@ def wrap(apply):
                     is_static = False
                 stripped = line.strip()
                 if stripped.startswith("#") or line.rstrip().endswith("# i18n-skip") or SKIP_LINE.search(line):
+                    continue
+                if NOT_SHOWN.search(line):
                     continue
 
                 def repl(m):

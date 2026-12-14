@@ -49,7 +49,7 @@ func show_count(count: int) -> void:
 	var heat := clampf(count / 20.0, 0.0, 1.0)
 	var col := Color(1, 1, 0.95).lerp(Color(1, 0.85, 0.25), minf(heat * 2.0, 1.0)).lerp(Color(1, 0.3, 0.2), maxf(heat * 2.0 - 1.0, 0.0))
 	_number.add_theme_color_override("font_color", col)
-	_bonus.text = "+%d coins!" % GameConfig.COMBO_COINS if count % GameConfig.COMBO_COIN_EVERY == 0 else ""
+	_bonus.text = tr("+%d coins!") % GameConfig.COMBO_COINS if count % GameConfig.COMBO_COIN_EVERY == 0 else ""
 	modulate.a = 1.0
 	scale = Vector2(1.45, 1.45)
 	rotation = randf_range(-0.12, 0.12)

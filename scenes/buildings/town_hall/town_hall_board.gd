@@ -10,7 +10,7 @@ func _ready() -> void:
 
 
 func get_interact_prompt() -> String:
-	return "[E] Town Hall Lv %d  -  %d/%d villagers" % [GameState.village_level,
+	return tr("[E] Town Hall Lv %d  -  %d/%d villagers") % [GameState.village_level,
 		GameState.get_population(), GameState.get_population_capacity()]
 
 

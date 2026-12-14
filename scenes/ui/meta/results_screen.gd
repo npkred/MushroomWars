@@ -368,7 +368,7 @@ func _make_ribbon() -> Control:
 		sb.anti_aliasing = true
 		ribbon.draw_style_box(sb, r)
 		var fs := 40
-		var text := "NEW HIGH SCORE!"
+		var text := ribbon.tr("NEW HIGH SCORE!")
 		var w := MetaStyle.TITLE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var pos := Vector2((r.size.x - w) / 2.0, r.size.y / 2.0 + fs * 0.36)
 		ribbon.draw_string_outline(MetaStyle.TITLE_FONT, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 10, MetaStyle.INK)
@@ -414,7 +414,7 @@ func _fill() -> void:
 	_victory = bool(results.get("victory", false))
 	_reason_label.text = reason
 	var save := SaveManager.peek_save()
-	_play_again.subtitle = ("Retry from day %d" % int(save.day)) if not save.is_empty() else "Fresh start"
+	_play_again.subtitle = (tr("Retry from day %d") % int(save.day)) if not save.is_empty() else "Fresh start"
 	_stamp.text = TAUNTS[absi(read_int(results, "day")) % TAUNTS.size()]
 	_fill_run()
 	_high_label.text = MetaStyle.thousands(read_int(results, "high_score"))
@@ -428,7 +428,7 @@ func _fill() -> void:
 		badge.tooltip_text = String(MedalCatalog.get_medal(id).get("name", id))
 		badge.mouse_filter = Control.MOUSE_FILTER_PASS
 		_medal_box.add_child(badge)
-	var count_text := "Medals: %d / %d" % [Medals.get_unlocked_count(), MedalCatalog.size()]
+	var count_text := tr("Medals: %d / %d") % [Medals.get_unlocked_count(), MedalCatalog.size()]
 	_medal_hint.text = (count_text if not run_medals.is_empty() else "None this time. Next run!   " + count_text)
 	_fill_so_close()
 
@@ -445,7 +445,7 @@ func _fill_run() -> void:
 		_stamp.add_theme_color_override("font_color", Color(0.55, 1.0, 0.5))
 		var text: String = WIN_REASONS.get(won_by, WIN_REASONS.final_night)
 		if grudge > 0:
-			text += "  (Grudge %d)" % grudge
+			text += tr("  (Grudge %d)") % grudge
 		_reason_label.text = text if reason == "" else reason
 	else:
 		_title.text = "GAME OVER"
@@ -475,10 +475,10 @@ func _fill_run() -> void:
 			if part is Array and (part as Array).size() >= 2:
 				lines.append("%s  +%d" % [str(part[0]), int(part[1])])
 	_legacy_box.tooltip_text = "\n".join(lines)
-	_legacy_lines.text = ("Total to spend: %s" % MetaStyle.thousands(read_int(results, "legacy_total"))) \
+	_legacy_lines.text = (tr("Total to spend: %s") % MetaStyle.thousands(read_int(results, "legacy_total"))) \
 		if results.has("legacy_total") else ""
 	_grudge_ribbon.visible = unlocked > 0
-	_grudge_ribbon.text = "GRUDGE %d UNLOCKED!" % unlocked
+	_grudge_ribbon.text = tr("GRUDGE %d UNLOCKED!") % unlocked
 	# The victory needs the room for its medals; "so close" is the loss's hook.
 	_close_box.visible = not _victory
 	# Buttons: KEEP PLAYING / NEW RUN / TITLE after a win.

@@ -83,9 +83,9 @@ func sync_population(announce: bool) -> void:
 		for i in range(villagers.size() - added, villagers.size()):
 			names.append(villagers[i].display_name)
 		if added == 1:
-			Events.show_message.emit("%s moved into your village!" % names[0])
+			Events.show_message.emit(tr("%s moved into your village!") % names[0])
 		else:
-			Events.show_message.emit("%d new villagers moved in: %s!" % [added, ", ".join(names)])
+			Events.show_message.emit(tr("%d new villagers moved in: %s!") % [added, ", ".join(names)])
 	if TimeManager.is_night():
 		_assign_militia()
 	GameState.fit_villager_jobs()
@@ -221,9 +221,9 @@ func collect_tax() -> int:
 	var at := hall.global_position + Vector2(0, -120) if hall else Vector2.ZERO
 	Events.coin_burst.emit(at, tax)
 	Events.sfx_cue.emit(&"tax_collected", at)
-	Events.show_message.emit("Tax day! %d villagers paid %d coins." % [villagers.size(), tax])
+	Events.show_message.emit(tr("Tax day! %d villagers paid %d coins.") % [villagers.size(), tax])
 	if hall:
-		Fx.float_text(get_parent(), at, "+%d tax" % tax, Color(1.0, 0.86, 0.3))
+		Fx.float_text(get_parent(), at, tr("+%d tax") % tax, Color(1.0, 0.86, 0.3))
 	var speakers := 0
 	for v in villagers:
 		if speakers >= GameConfig.VILLAGER_MAX_BUBBLES:

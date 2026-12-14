@@ -319,7 +319,7 @@ func _pull_initial_state() -> void:
 		_on_house_health_changed(house.team, house.health.current_health, house.health.max_health)
 	_on_phase_time_changed(TimeManager.time_left, TimeManager.get_phase_length())
 	if TimeManager.is_day():
-		show_banner("DAY %d" % GameState.day_number, "Plant, water, harvest, sell!", Color(1, 0.9, 0.5))
+		show_banner(tr("DAY %d") % GameState.day_number, "Plant, water, harvest, sell!", Color(1, 0.9, 0.5))
 	else:
 		_on_night_started(GameState.day_number, true)
 
@@ -329,18 +329,18 @@ func _refresh_goals() -> void:
 
 
 func _on_goal_completed(text: String, reward: int) -> void:
-	show_toast("GOAL!  %s  +%d" % [text, reward], Color(0.6, 1, 0.5))
+	show_toast(tr("GOAL!  %s  +%d") % [text, reward], Color(0.6, 1, 0.5))
 
 
 func _on_goals_swept(bonus: int) -> void:
-	show_toast("ALL GOALS DONE!  +%d" % bonus, Color(1, 0.85, 0.3), true)
+	show_toast(tr("ALL GOALS DONE!  +%d") % bonus, Color(1, 0.85, 0.3), true)
 
 
 func _on_village_level_changed(level: int, upgraded: bool) -> void:
-	village_chip.set_text("LV %d" % level)
+	village_chip.set_text(tr("LV %d") % level)
 	if upgraded:
 		village_chip.bump(village_chip.gain_color)
-		show_toast("TOWN HALL LV %d!" % level, Color(1, 0.85, 0.3), true)
+		show_toast(tr("TOWN HALL LV %d!") % level, Color(1, 0.85, 0.3), true)
 
 
 func _on_population_changed(team: int, count: int, capacity: int) -> void:
@@ -353,11 +353,11 @@ func _on_population_changed(team: int, count: int, capacity: int) -> void:
 
 func _building_name(site_id: String) -> String:
 	var data := GameState.get_building_at(site_id)
-	return data.display_name if data else "A building"
+	return tr(data.display_name if data else "A building")
 
 
 func _on_building_wrecked(site_id: String) -> void:
-	show_toast("%s WRECKED!" % _building_name(site_id).to_upper(), Color(1, 0.4, 0.32), true)
+	show_toast(tr("%s WRECKED!") % _building_name(site_id).to_upper(), Color(1, 0.4, 0.32), true)
 
 
 ## "Guard Hut is under attack!" once in a while when a building loses HP.
@@ -373,7 +373,7 @@ func _on_building_health_changed(site_id: String, current: int, _maximum: int) -
 		return
 	_attack_alerts[site_id] = now
 	_last_attack_alert = now
-	show_toast("%s is under attack!" % _building_name(site_id), Color(1, 0.7, 0.35))
+	show_toast(tr("%s is under attack!") % _building_name(site_id), Color(1, 0.7, 0.35))
 
 
 func _on_area_changed(interior: Node) -> void:
@@ -395,7 +395,7 @@ func _update_helpers() -> void:
 	var mine := get_tree().get_nodes_in_group("red_helper").size()
 	var his := get_tree().get_nodes_in_group("minion").size()
 	reveal.set_wanted(helpers_chip, mine + his > 0)
-	helpers_chip.set_text("%d vs %d" % [mine, his])
+	helpers_chip.set_text(tr("%d vs %d") % [mine, his])
 
 
 func _on_phase_time_changed(time_left: float, _phase_length: float) -> void:
@@ -406,7 +406,7 @@ func _on_phase_time_changed(time_left: float, _phase_length: float) -> void:
 func _on_day_started(day: int) -> void:
 	if TimeManager.resuming:
 		return
-	show_banner("DAY %d" % day, "Your house was patched up. Game saved!", Color(1, 0.9, 0.5))
+	show_banner(tr("DAY %d") % day, "Your house was patched up. Game saved!", Color(1, 0.9, 0.5))
 
 
 func _on_night_started(day: int, force: bool = false) -> void:
@@ -418,7 +418,7 @@ func _on_night_started(day: int, force: bool = false) -> void:
 	elif GameState.is_blood_moon_night(day):
 		show_banner("BLOOD MOON", "Enemies hit harder... and pay double!", Color(1, 0.3, 0.3))
 	else:
-		show_banner("NIGHT %d" % day, "Defend your house - raid his!", Color(0.65, 0.75, 1))
+		show_banner(tr("NIGHT %d") % day, "Defend your house - raid his!", Color(0.65, 0.75, 1))
 
 
 func _on_house_health_changed(team: int, current: int, maximum: int) -> void:
@@ -462,7 +462,7 @@ func _style_pause_menu() -> void:
 ## Day, score, level, medals + a (different) tip every time you pause.
 func _refresh_pause_info() -> void:
 	var night := "Night" if TimeManager.is_night() else "Day"
-	%PauseStats.text = "%s %d   -   Score %s   -   Level %d   -   Medals %d/%d" % [night, GameState.day_number,
+	%PauseStats.text = tr("%s %d   -   Score %s   -   Level %d   -   Medals %d/%d") % [night, GameState.day_number,
 			MetaStyle.thousands(Arcade.score), Arcade.level, Medals.get_unlocked_count(), MedalCatalog.size()]
 	_tip_index = (_tip_index + 1 + randi() % (PAUSE_TIPS.size() - 1)) % PAUSE_TIPS.size()
 	var tip: String = PAUSE_TIPS[_tip_index]
@@ -596,12 +596,12 @@ func _refresh_controls_hint() -> void:
 		var s := Controls.prompt(action)
 		return "Esc" if s == "Escape" else s
 	if Controls.using_pad(1):
-		hint.text = "L-stick move   R-stick aim   %s attack   %s reload   %s weapon   %s roll   %s interact   %s town   %s pause" % [
+		hint.text = tr("L-stick move   R-stick aim   %s attack   %s reload   %s weapon   %s roll   %s interact   %s town   %s pause") % [
 			p.call(&"attack"), p.call(&"reload"), p.call(&"switch_weapon"), p.call(&"dodge"),
 			p.call(&"interact"), p.call(&"open_town"), p.call(&"pause")]
 	else:
 		var move := "%s%s%s%s" % [p.call(&"move_up"), p.call(&"move_left"), p.call(&"move_down"), p.call(&"move_right")]
-		hint.text = "%s move   Mouse aim   Click/%s attack   %s reload   1-6/%s weapon   %s roll   %s interact   %s town   %s mute   %s pause" % [
+		hint.text = tr("%s move   Mouse aim   Click/%s attack   %s reload   1-6/%s weapon   %s roll   %s interact   %s town   %s mute   %s pause") % [
 			move, p.call(&"attack"), p.call(&"reload"), p.call(&"switch_weapon"), p.call(&"dodge"),
 			p.call(&"interact"), p.call(&"open_town"), p.call(&"toggle_mute"), p.call(&"pause")]
 

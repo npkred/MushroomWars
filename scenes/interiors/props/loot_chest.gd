@@ -16,7 +16,7 @@ func _ready() -> void:
 
 
 func get_interact_prompt() -> String:
-	return "Empty..." if looted else "[E] Grab his coins (+%d)" % GameState.get_chest_loot()
+	return "Empty..." if looted else tr("[E] Grab his coins (+%d)") % GameState.get_chest_loot()
 
 
 func interact(_player: Node) -> void:
@@ -27,7 +27,7 @@ func interact(_player: Node) -> void:
 	GameState.add_coins(amount)
 	Events.coin_burst.emit(global_position + Vector2(0, -16), amount)
 	_set_looted(true)
-	Events.show_message.emit("You swiped %d coins from his chest!" % amount)
+	Events.show_message.emit(tr("You swiped %d coins from his chest!") % amount)
 
 
 func _set_looted(value: bool) -> void:

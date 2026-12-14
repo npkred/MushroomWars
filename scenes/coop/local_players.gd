@@ -241,7 +241,7 @@ func _update_banner() -> void:
 	if _wants_join():
 		var as_what := "the blue neighbor" if GameState.session_mode == &"versus" else "your buddy"
 		banner.show_join("PLAYER 2: press A on a controller",
-			"to play as %s  (or Enter: shared keyboard)" % as_what)
+			tr("to play as %s  (or Enter: shared keyboard)") % as_what)
 	else:
 		banner.hide_join()
 
@@ -306,7 +306,7 @@ func _pad_lost(device: int) -> void:
 		get_tree().paused = true
 		_paused_for_pad = true
 	banner.show_alert("PLAYER 2'S CONTROLLER IS GONE",
-		"Plug it back in, or press A on another controller.\nPlayer 1: %s = play on alone." % Controls.prompt(&"pause"))
+		tr("Plug it back in, or press A on another controller.\nPlayer 1: %s = play on alone.") % Controls.prompt(&"pause"))
 
 
 func _clear_lost() -> void:
@@ -435,7 +435,7 @@ func cycle_mode() -> void:
 func _update_pause_button() -> void:
 	if not is_instance_valid(_pause_button):
 		return
-	var text := "PLAYER 2: %s" % MODE_NAMES.get(GameState.session_mode, "OFF")
+	var text := tr("PLAYER 2: %s") % MODE_NAMES.get(GameState.session_mode, "OFF")
 	if GameState.is_two_player() and not Controls.has_player2():
 		text += " (press A)"
 	_pause_button.text = text

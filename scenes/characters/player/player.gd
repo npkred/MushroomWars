@@ -758,7 +758,7 @@ func select_slot(slot: int) -> void:
 	var data := WeaponCatalog.get_by_id(id)
 	if not GameState.owns_weapon(id):
 		if data:
-			Fx.float_text(get_parent(), global_position, "No %s yet!" % data.display_name, Color(1.0, 0.75, 0.6))
+			Fx.float_text(get_parent(), global_position, tr("No %s yet!") % tr(data.display_name), Color(1.0, 0.75, 0.6))
 		return
 	if GameState.equipped_weapon == id:
 		if _previous_id != &"" and _previous_id != id and GameState.owns_weapon(_previous_id):

@@ -55,7 +55,7 @@ func show_report(report: Dictionary) -> void:
 		if earned:
 			star_nodes.append(star)
 
-	var stats := "Damage dealt %d   -   Knockouts %d   -   Best combo %d" % [report.damage, report.kos, report.best_combo]
+	var stats := tr("Damage dealt %d   -   Knockouts %d   -   Best combo %d") % [report.damage, report.kos, report.best_combo]
 	_content.add_child(_label(stats, 20, Color(0.9, 0.86, 0.8), false))
 	if report.get("record_combo", false) and int(report.best_combo) >= 5:
 		_content.add_child(_label("NEW BEST COMBO!", 22, Color(1, 0.6, 0.3)))
@@ -67,7 +67,7 @@ func show_report(report: Dictionary) -> void:
 	coin.custom_minimum_size = Vector2(44, 44)
 	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	reward.add_child(_label("+%d coins" % report.coins, 40, Color(1, 0.88, 0.35)))
+	reward.add_child(_label(tr("+%d coins") % report.coins, 40, Color(1, 0.88, 0.35)))
 	reward.add_child(coin)
 	_content.add_child(reward)
 

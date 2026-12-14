@@ -206,7 +206,7 @@ func _draw() -> void:
 	var tfs := UiKit.fit_size(TITLE_FONT, title, 30, w - PAD * 2.0 - 8.0)
 	UiKit.text(self, TITLE_FONT, Vector2(PAD, y), title, tfs, Color.WHITE if not locked else Color(0.75, 0.72, 0.7), 8, HORIZONTAL_ALIGNMENT_CENTER, w - PAD * 2.0)
 	y += 8.0
-	var desc: String = spec.get("desc", "")
+	var desc: String = tr(spec.get("desc", ""))
 	var desc_lines: int = spec.get("desc_lines", 3)
 	if desc != "":
 		var dfs := 17

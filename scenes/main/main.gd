@@ -67,4 +67,4 @@ func _on_house_destroyed(team: int) -> void:
 	if team == GameConfig.Team.RED:
 		GameState.is_game_over = true
 		TimeManager.stop()
-		Events.game_over.emit("The evil blue neighbor flattened your house on night %d!" % GameState.day_number)
+		Events.game_over.emit(tr("The evil blue neighbor flattened your house on night %d!") % GameState.day_number)

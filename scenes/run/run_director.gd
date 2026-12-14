@@ -73,7 +73,7 @@ func _on_house_destroyed(team: int) -> void:
 		Events.callout.emit("STRIKE THREE!", &"epic")
 		win(&"strikes")
 	else:
-		Events.callout.emit("STRIKE %d!" % GameState.run_strikes, &"epic")
+		Events.callout.emit(tr("STRIKE %d!") % GameState.run_strikes, &"epic")
 
 
 func _on_boss_defeated() -> void:
