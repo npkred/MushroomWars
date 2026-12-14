@@ -135,6 +135,6 @@ func _draw() -> void:
 		# Raiders left.
 		var bar := Rect2(Vector2(r.position.x + h, 4), Vector2(w - h - 16, 20))
 		UiKit.draw_bar(self, bar, float(left) / maxf(1.0, enemies), red.lightened(0.15))
-		var txt := tr("%d RAIDER%s LEFT") % [left, "" if left == 1 else "S"]
+		var txt := (tr("%d RAIDER LEFT") if left == 1 else tr("%d RAIDERS LEFT")) % left
 		UiKit.text(self, UiKit.TITLE_FONT, bar.position + Vector2(0, 16), txt, 16, Color.WHITE, 5, HORIZONTAL_ALIGNMENT_CENTER, bar.size.x)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

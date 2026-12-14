@@ -93,7 +93,10 @@
   "%d px": [
    "scenes/ui/shop_menu/shop_menu.gd:47"
   ],
-  "%d RAIDER%s LEFT": [
+  "%d RAIDER LEFT": [
+   "scenes/ui/hud/widgets/wave_badge.gd:138"
+  ],
+  "%d RAIDERS LEFT": [
    "scenes/ui/hud/widgets/wave_badge.gd:138"
   ],
   "%d villagers": [
@@ -189,7 +192,10 @@
   "*waves*": [
    "scenes/village/villager/village_lines.gd:49"
   ],
-  "+%d bonus flower%s": [
+  "+%d bonus flower": [
+   "data/perks/perk_effects.gd:289"
+  ],
+  "+%d bonus flowers": [
    "data/perks/perk_effects.gd:289"
   ],
   "+%d coin": [

@@ -134,8 +134,10 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [ ] Grudge ideas that need other files: +1 perk choice, fewer dawn repairs, a faster MEGA BLUE
 - [ ] Two players: player 1's HUD spans both halves (move P1 bars into the left half); score pops,
       coin flyers and positional sound follow player 1's view; MEGA BLUE for a versus player 2
-- [ ] Translations: native-speaker review; text built by joining words (plural "s", lot kinds)
-      still mixes English into some lines
+- [ ] Translations: native-speaker review of es / pt_BR / fr / de / it (machine-quality first pass, checked
+      with screenshots in de and fr). Plurals are whole strings (one/many); languages with more plural
+      forms would need Godot's plural API. Painted art keeps English words (FOR SALE / SHOP signs,
+      TARGET RANGE booth).
 - [ ] Brighter dawn fireworks (cosmetic unlock)
 
 ## Ideas for later versions

@@ -286,7 +286,7 @@ func _on_progress_made(kind: StringName, amount: int) -> void:
 			var extra := GameConfig.EXTRA_FLOWERS_PER_HARVEST * Arcade.perk_count(&"green_thumb")
 			if extra > 0:
 				GameState.add_flowers(extra)
-				_float_at_player(tr("+%d bonus flower%s") % [extra, "s" if extra > 1 else ""], Color(1.0, 0.6, 0.65))
+				_float_at_player((tr("+%d bonus flowers") if extra > 1 else tr("+%d bonus flower")) % extra, Color(1.0, 0.6, 0.65))
 		&"sell":
 			var bonus := roundi(amount * GameConfig.HAGGLER_BONUS * Arcade.perk_count(&"haggler"))
 			if bonus > 0:
