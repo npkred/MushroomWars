@@ -117,7 +117,7 @@ func _draw() -> void:
 
 
 func _draw_numbers(bar: Rect2) -> void:
-	var text := "%d / %d XP" % [_xp, _to_next]
+	var text := tr("%d / %d XP") % [_xp, _to_next]
 	var size_px := 17
 	var tw := BODY_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
 	var pos := Vector2(bar.end.x - 32.0 - tw, bar.position.y - 10.0)
@@ -125,7 +125,7 @@ func _draw_numbers(bar: Rect2) -> void:
 	draw_string(BODY_FONT, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, Color(0.92, 0.82, 1.0))
 	if _gain_age < 1.0 and _gain_text_points > 0:
 		var a := clampf((1.0 - _gain_age) / 0.4, 0.0, 1.0)
-		var gain := "+%d XP" % _gain_text_points
+		var gain := tr("+%d XP") % _gain_text_points
 		var gw := TITLE_FONT.get_string_size(gain, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		var gp := Vector2(bar.end.x - 32.0 - gw, bar.position.y - 34.0 - 26.0 * _gain_age)
 		draw_string_outline(TITLE_FONT, gp, gain, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 8, Color(INK, a))
@@ -155,7 +155,7 @@ func _draw_badge(center: Vector2) -> void:
 	draw_circle(Vector2.ZERO, BADGE_RADIUS * 0.84, INK)
 	draw_circle(Vector2.ZERO, BADGE_RADIUS * 0.78, FILL_A.lerp(Color.WHITE, 0.6 * _level_burst))
 	draw_circle(Vector2(0, -8), BADGE_RADIUS * 0.58, Color(1, 1, 1, 0.14))
-	var lv := "LV"
+	var lv := tr("LV")
 	var lw := BODY_FONT.get_string_size(lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 	draw_string_outline(BODY_FONT, Vector2(-lw / 2.0, -12), lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, INK)
 	draw_string(BODY_FONT, Vector2(-lw / 2.0, -12), lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)

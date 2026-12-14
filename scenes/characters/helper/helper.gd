@@ -283,7 +283,7 @@ func _chop_trees(delta: float) -> void:
 			_swing_tool()
 			var wood := tree.chop()
 			if wood > 0:
-				Fx.float_text(get_parent(), global_position, "+%d wood" % wood, Color(1.0, 0.85, 0.5))
+				Fx.float_text(get_parent(), global_position, tr("+%d wood") % wood, Color(1.0, 0.85, 0.5))
 				_release_target()
 
 
@@ -514,9 +514,9 @@ func _on_died() -> void:
 		Events.coin_burst.emit(global_position + Vector2(0, -20), reward)
 		Fx.burst(get_parent(), global_position + Vector2(0, -20), &"coins", Color.WHITE, 0.6)
 		Events.progress_made.emit(&"minion_ko", 1)
-		Events.show_message.emit("Knocked out a blue minion! +%d coins" % reward)
+		Events.show_message.emit(tr("Knocked out a blue minion! +%d coins") % reward)
 	else:
-		Events.show_message.emit("%s the %s got knocked out!" % [display_name, get_job_name()])
+		Events.show_message.emit(tr("%s the %s got knocked out!") % [display_name, tr(get_job_name())])
 	if summoned:
 		# Boss minions don't come back (the ragdoll already flew off with its looks).
 		remove_from_group("enemy")

@@ -119,7 +119,7 @@ func get_build_problem(building_id: StringName) -> String:
 	if data.max_count > 0 and count_buildings(building_id) >= data.max_count:
 		return "You already have one"
 	if data.unlock_village_level > village_level:
-		return "Needs Town Hall Lv %d" % data.unlock_village_level
+		return tr("Needs Town Hall Lv %d") % data.unlock_village_level
 	if coins < data.coin_cost:
 		return "Not enough coins"
 	if wood < data.wood_cost:
@@ -170,7 +170,7 @@ func get_building_upgrade_problem(site_id: String) -> String:
 		return "Max level"
 	# A building can't outgrow the Town Hall.
 	if level + 1 > village_level:
-		return "Needs Town Hall Lv %d" % (level + 1)
+		return tr("Needs Town Hall Lv %d") % (level + 1)
 	var cost := get_building_upgrade_cost(site_id)
 	if coins < cost.x:
 		return "Not enough coins"
@@ -288,7 +288,7 @@ func get_weapon_lock_problem(id: StringName) -> String:
 	if data == null:
 		return "Unknown weapon"
 	if data.unlock_village_level > village_level:
-		return "Needs Town Hall Lv %d" % data.unlock_village_level
+		return tr("Needs Town Hall Lv %d") % data.unlock_village_level
 	return ""
 
 

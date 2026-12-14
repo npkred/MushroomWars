@@ -72,7 +72,7 @@ func _draw() -> void:
 	box.set_border_width_all(4)
 	box.set_corner_radius_all(14)
 	draw_style_box(box, plate)
-	var title := ("DAY %d" if is_day else ("BLOOD MOON %d" if blood else "NIGHT %d")) % day
+	var title := tr("DAY %d" if is_day else ("BLOOD MOON %d" if blood else "NIGHT %d")) % day
 	var title_width := plate.size.x - 84.0
 	var size_px := 30
 	while size_px > 14 and TITLE_FONT.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x > title_width:

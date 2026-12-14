@@ -421,7 +421,7 @@ func _draw_art(art: Control, kind: String) -> void:
 			art.draw_texture_rect(HEART, Rect2(Vector2(s.x - 70, 18), Vector2(46, 46)), false)
 		"arcade":
 			var combo := 1 + int(_t * 4.0) % 25
-			_text(art, "x%d COMBO!" % combo, Vector2(22, 54), 38, Color(1, 0.55, 0.85), sin(_t * 3.0) * 0.05)
+			_text(art, tr("x%d COMBO!") % combo, Vector2(22, 54), 38, Color(1, 0.55, 0.85), sin(_t * 3.0) * 0.05)
 			_text(art, "SCORE " + MetaStyle.thousands(int(_t * 731.0) % 100000), Vector2(22, 104), 34, MetaStyle.GOLD)
 			for i in 4:
 				var medal: Dictionary = [{"tier": &"bronze", "icon": &"bolt"}, {"tier": &"silver", "icon": &"boom"},
@@ -438,7 +438,7 @@ func _draw_art(art: Control, kind: String) -> void:
 			_sprite(art, RED_SHROOM, Vector2(70, s.y * 0.86 - bob), 1.3)
 			var mega_scale := 2.6 + 0.08 * sin(_t * 3.0)
 			_sprite(art, BLUE_SHROOM, Vector2(220, s.y * 0.92), -mega_scale, Color(0.75, 0.85, 1.25))
-			_text(art, "NIGHT %d/%d" % [_nights, _nights], Vector2(14, 34), 26, Color(1, 0.6, 0.5))
+			_text(art, tr("NIGHT %d/%d") % [_nights, _nights], Vector2(14, 34), 26, Color(1, 0.6, 0.5))
 			var pop := 1.0 + 0.15 * absf(sin(_t * 5.0))
 			_text(art, "MEGA BLUE!", Vector2(150, s.y - 14), int(30 * pop), Color(0.6, 0.8, 1.0), -0.08)
 		"strikes":
@@ -466,7 +466,7 @@ func _draw_art(art: Control, kind: String) -> void:
 				art.draw_rect(r, MetaStyle.INK, false, 2.0)
 			var top := Vector2(16 + level * 29 + 12, s.y - 16 - (16.0 + level * 15.0))
 			art.draw_texture_rect(SKULL, Rect2(top - Vector2(20, 46), Vector2(40, 40)), false)
-			_text(art, "GRUDGE %d" % level, Vector2(18, 40), 32, Color(0.85, 0.7, 1.0))
+			_text(art, tr("GRUDGE %d") % level, Vector2(18, 40), 32, Color(0.85, 0.7, 1.0))
 		"legacy":
 			for i in 6:
 				var k := fmod(_t * 0.5 + i / 6.0, 1.0)
@@ -549,6 +549,7 @@ func _draw_pad(art: Control, c: Vector2, k: float, pulse: bool) -> void:
 
 
 func _text(art: Control, text: String, pos: Vector2, fs: int, color: Color, tilt: float = 0.0) -> void:
+	text = tr(text)
 	art.draw_set_transform(pos, tilt, Vector2.ONE)
 	art.draw_string_outline(MetaStyle.TITLE_FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 10, MetaStyle.INK)
 	art.draw_string(MetaStyle.TITLE_FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)

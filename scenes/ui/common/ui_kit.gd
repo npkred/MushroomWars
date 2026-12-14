@@ -66,6 +66,7 @@ static func accent(key: StringName) -> Color:
 ## aligned inside [pos.x, pos.x + width].
 static func text(ci: CanvasItem, font: Font, pos: Vector2, s: String, font_size: int, color: Color,
 		outline: int = 0, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0) -> void:
+	s = String(TranslationServer.translate(s))
 	if outline > 0:
 		ci.draw_string_outline(font, pos, s, align, width, font_size, outline, INK)
 	ci.draw_string(font, pos, s, align, width, font_size, color)
@@ -73,6 +74,7 @@ static func text(ci: CanvasItem, font: Font, pos: Vector2, s: String, font_size:
 
 ## Biggest font size <= font_size at which `s` fits in max_width.
 static func fit_size(font: Font, s: String, font_size: int, max_width: float, min_size: int = 12) -> int:
+	s = String(TranslationServer.translate(s))
 	var fs := font_size
 	while fs > min_size and font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_width:
 		fs -= 1
@@ -170,6 +172,7 @@ static func draw_pips(ci: CanvasItem, center: Vector2, level: int, maximum: int,
 ## A rounded pill with text, centred on `center`. Returns its rect.
 static func draw_pill(ci: CanvasItem, center: Vector2, s: String, font_size: int, bg: Color, fg: Color = INK,
 		pad: Vector2 = Vector2(16, 6)) -> Rect2:
+	s = String(TranslationServer.translate(s))
 	var w := TITLE_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + pad.x * 2.0
 	var h := font_size + pad.y * 2.0
 	var r := Rect2(center - Vector2(w, h) / 2.0, Vector2(w, h))

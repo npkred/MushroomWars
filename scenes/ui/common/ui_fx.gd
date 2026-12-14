@@ -77,7 +77,7 @@ func confetti(area: Rect2, count: int = 90) -> void:
 
 ## Text that pops up and floats away ("-40", "NOT ENOUGH COINS").
 func float_text(at: Vector2, s: String, color: Color, font_size: int = 34) -> void:
-	_parts.append({"kind": &"text", "pos": at, "t": 0.0, "life": 1.1, "color": color, "size": font_size, "text": s})
+	_parts.append({"kind": &"text", "pos": at, "t": 0.0, "life": 1.1, "color": color, "size": font_size, "text": tr(s)})
 	queue_redraw()
 
 

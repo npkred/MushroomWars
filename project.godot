@@ -30,6 +30,7 @@ config/custom_user_dir_name="ShroomFeud"
 
 Boot="*res://scripts/autoload/boot.gd"
 Events="*res://scripts/autoload/events.gd"
+Loc="*res://scripts/autoload/loc.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 TimeManager="*res://scripts/autoload/time_manager.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"

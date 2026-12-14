@@ -594,7 +594,7 @@ func start_capture(action: StringName, slot: int) -> void:
 	var b: Button = key_buttons[action][slot]
 	b.text = "PRESS..."
 	_style_key_button(b, true)
-	_note("Press the new key for %s (Esc cancels, Delete clears)." % Controls.ACTION_LABELS.get(action, String(action)))
+	_note(tr("Press the new key for %s (Esc cancels, Delete clears).") % Controls.ACTION_LABELS.get(action, String(action)))
 
 
 func cancel_capture() -> void:
@@ -614,11 +614,11 @@ func bind_captured(physical: int) -> void:
 	var lost := Controls.set_key(action, slot, physical)
 	var key := Controls.key_name(physical)
 	if physical == KEY_NONE:
-		_note("%s: key %d cleared." % [Controls.ACTION_LABELS.get(action, ""), slot + 1])
+		_note(tr("%s: key %d cleared.") % [Controls.ACTION_LABELS.get(action, ""), slot + 1])
 	elif lost != &"":
-		_note("%s is now %s (taken from %s)." % [key, Controls.ACTION_LABELS.get(action, ""), Controls.ACTION_LABELS.get(lost, "")])
+		_note(tr("%s is now %s (taken from %s).") % [key, Controls.ACTION_LABELS.get(action, ""), Controls.ACTION_LABELS.get(lost, "")])
 	else:
-		_note("%s is now %s." % [key, Controls.ACTION_LABELS.get(action, "")])
+		_note(tr("%s is now %s.") % [key, Controls.ACTION_LABELS.get(action, "")])
 	Audio.play(&"click")
 	_sync_controls()
 
@@ -652,6 +652,7 @@ func _sync_controls() -> void:
 ## a button that shows them all again (next new game). Saved by Onboarding in
 ## settings.cfg [tutorial] / [hints] (memory only in scripted runs).
 var tutorial_button: BouncyButton
+var language_button: Button
 var replay_button: BouncyButton
 
 
@@ -699,5 +700,33 @@ func _sync_onb() -> void:
 
 
 # --- v0.9 [LOC] language row (lead, after the merge) ---
-func _loc_rows(_column: VBoxContainer) -> void:
-	pass
+## LANGUAGE: one button that steps through the languages the game has (Loc.available).
+## Language names are never translated.
+func _loc_rows(column: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.name = "LanguageRow"
+	row.add_theme_constant_override("separation", 14)
+	column.add_child(row)
+	var l := MetaStyle.label("LANGUAGE", 32, MetaStyle.CREAM, true, 8)
+	l.custom_minimum_size = Vector2(270, 0)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(l)
+	language_button = MetaStyle.make_button("<  English  >", MetaStyle.PURPLE, 26, Vector2(330, 64))
+	language_button.name = "LanguageButton"
+	language_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	language_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	language_button.pressed.connect(func() -> void:
+		var codes := Loc.available
+		var next := codes[(codes.find(Loc.language) + 1) % codes.size()]
+		Loc.set_language(next)
+		Audio.play(&"click")
+		_sync_language())
+	row.add_child(language_button)
+	_sync_language()
+
+
+func _sync_language() -> void:
+	if language_button == null:
+		return
+	language_button.text = "<  %s  >" % Loc.display_name(Loc.language)
+	language_button.disabled = Loc.available.size() < 2

@@ -415,10 +415,10 @@ func _on_died() -> void:
 	Events.progress_made.emit(&"neighbor_ko", 1)
 	if was_boss:
 		Events.progress_made.emit(&"boss_ko", 1)
-		Events.show_message.emit("MEGA BLUE is down! +%d coins" % reward)
+		Events.show_message.emit(tr("MEGA BLUE is down! +%d coins") % reward)
 		_calm_down(false)
 	else:
-		Events.show_message.emit("Neighbor knocked out! +%d coins" % reward)
+		Events.show_message.emit(tr("Neighbor knocked out! +%d coins") % reward)
 	await Fx.node_timer(self, GameConfig.NEIGHBOR_RESPAWN_SEC)
 	global_position = home_position
 	_maybe_hulk_out()

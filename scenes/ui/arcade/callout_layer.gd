@@ -43,6 +43,7 @@ func is_calm() -> bool:
 
 
 func show_callout(text: String, style: StringName) -> void:
+	text = tr(text)
 	var calm := is_calm()
 	if calm and not style in LOUD_STYLES:
 		return

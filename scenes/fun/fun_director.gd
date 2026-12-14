@@ -233,7 +233,7 @@ func give_loot(kind: StringName, pos: Vector2) -> StringName:
 			GameState.wood += wood
 			Events.wood_changed.emit(GameState.wood)
 			Fx.burst(parent, top, &"wood", Color.WHITE, 1.4)
-			Fx.float_text(parent, top, "+%d WOOD" % wood, Color(0.95, 0.75, 0.45))
+			Fx.float_text(parent, top, tr("+%d WOOD") % wood, Color(0.95, 0.75, 0.45))
 		&"powerup":
 			var mayhem := get_tree().get_first_node_in_group("mayhem")
 			if mayhem == null:
@@ -263,7 +263,7 @@ func give_loot(kind: StringName, pos: Vector2) -> StringName:
 			Events.weapon_purchased.emit(id)
 			GameState.equip_weapon(id)
 			Fx.burst(parent, top, &"confetti", Color.WHITE, 1.5)
-			Fx.float_text(parent, top, "FREE %s!" % data.display_name.to_upper(), Color(1.0, 0.9, 0.4))
+			Fx.float_text(parent, top, tr("FREE %s!") % tr(data.display_name).to_upper(), Color(1.0, 0.9, 0.4))
 			Events.callout.emit("FREE GUN!!", &"epic")
 		_:
 			return _give_coins(pos, 1, "")
@@ -274,7 +274,7 @@ func _give_coins(pos: Vector2, mult: int, shout: String) -> StringName:
 	var coins := GameState.get_crate_coins() * mult
 	GameState.add_coins(coins)
 	Events.coin_burst.emit(pos + Vector2(0, -30), coins)
-	Fx.float_text(_world(), pos + Vector2(0, -40), "+%d COINS" % coins, Color(1.0, 0.86, 0.3))
+	Fx.float_text(_world(), pos + Vector2(0, -40), tr("+%d COINS") % coins, Color(1.0, 0.86, 0.3))
 	if shout != "":
 		Arcade.shout(shout, &"epic")
 	return &"coins"

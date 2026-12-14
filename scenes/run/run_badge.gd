@@ -57,17 +57,17 @@ func refresh() -> void:
 	var night := GameState.day_number
 	sub_text = ""
 	if GameState.run_won:
-		main_text = "ENDLESS  -  NIGHT %d" % night
+		main_text = tr("ENDLESS  -  NIGHT %d") % night
 		sub_text = "HE MOVED OUT!" if not GameState.run_endless else ""
 	elif GameState.is_final_night(night):
 		if TimeManager.is_night():
 			main_text = "FINAL NIGHT"
 			sub_text = "Survive till dawn!"
 		else:
-			main_text = "NIGHT %d / %d" % [night, GameState.run_nights]
+			main_text = tr("NIGHT %d / %d") % [night, GameState.run_nights]
 			sub_text = "FINAL NIGHT TONIGHT!"
 	else:
-		main_text = "NIGHT %d / %d" % [mini(night, GameState.run_nights), GameState.run_nights]
+		main_text = tr("NIGHT %d / %d") % [mini(night, GameState.run_nights), GameState.run_nights]
 	queue_redraw()
 
 
@@ -156,6 +156,7 @@ func _draw() -> void:
 
 
 func _text(font: Font, pos: Vector2, width: float, text: String, fs: int, color: Color, align: HorizontalAlignment) -> void:
+	text = tr(text)
 	draw_string_outline(font, pos, text, align, width, fs, maxi(4, fs / 4), MetaStyle.INK)
 	draw_string(font, pos, text, align, width, fs, color)
 

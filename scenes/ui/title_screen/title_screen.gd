@@ -98,11 +98,11 @@ func _ready() -> void:
 static func continue_text(info: Dictionary) -> String:
 	var day := int(info.get("day", 1))
 	var nights := int(info.get("nights", GameConfig.RUN_NIGHTS))
-	var text := ("Endless  -  day %d" % day) if bool(info.get("won", false)) else ("Night %d / %d" % [mini(day, nights), nights])
+	var text := (String(TranslationServer.translate("Endless  -  day %d")) % day) if bool(info.get("won", false)) else (String(TranslationServer.translate("Night %d / %d")) % [mini(day, nights), nights])
 	var grudge := int(info.get("grudge", 0))
 	if grudge > 0:
-		text += "  -  grudge %d" % grudge
-	return text + "  -  %d coins" % int(info.get("coins", 0))
+		text += String(TranslationServer.translate("  -  grudge %d")) % grudge
+	return text + String(TranslationServer.translate("  -  %d coins")) % int(info.get("coins", 0))
 
 
 func _on_legacy_changed(_points: int) -> void:
@@ -110,7 +110,7 @@ func _on_legacy_changed(_points: int) -> void:
 
 
 func _refresh_legacy_button() -> void:
-	legacy_button.text = "LEGACY  %d" % Legacy.points if Legacy.points > 0 else "LEGACY"
+	legacy_button.text = tr("LEGACY  %d") % Legacy.points if Legacy.points > 0 else "LEGACY"
 
 
 func _process(delta: float) -> void:
@@ -326,8 +326,8 @@ func _add_new_sticker() -> void:
 		for row in [["NEW!", -18.0, 40, MetaStyle.RED], ["WIN THE", 14.0, 24, MetaStyle.INK], ["FEUD!", 40.0, 24, MetaStyle.INK]]:
 			var fs: int = row[2]
 			if row[0] == "NEW!":
-				sticker.draw_string_outline(MetaStyle.TITLE_FONT, Vector2(-90, row[1]), row[0], HORIZONTAL_ALIGNMENT_CENTER, 180, fs, 8, MetaStyle.INK)
-			sticker.draw_string(MetaStyle.TITLE_FONT, Vector2(-90, row[1]), row[0], HORIZONTAL_ALIGNMENT_CENTER, 180, fs, row[3])
+				sticker.draw_string_outline(MetaStyle.TITLE_FONT, Vector2(-90, row[1]), sticker.tr(row[0]), HORIZONTAL_ALIGNMENT_CENTER, 180, fs, 8, MetaStyle.INK)
+			sticker.draw_string(MetaStyle.TITLE_FONT, Vector2(-90, row[1]), sticker.tr(row[0]), HORIZONTAL_ALIGNMENT_CENTER, 180, fs, row[3])
 		sticker.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
 	_sticker = sticker
 
@@ -354,8 +354,8 @@ func _add_demo_ribbon() -> void:
 		ribbon.draw_rect(Rect2(r.position + Vector2(0, 8), Vector2(r.size.x, 4)), Color(1, 1, 1, 0.35))
 		ribbon.draw_rect(Rect2(r.position + Vector2(0, r.size.y - 12), Vector2(r.size.x, 4)), Color(1, 1, 1, 0.35))
 		var fs := 46
-		ribbon.draw_string_outline(MetaStyle.TITLE_FONT, Vector2(-300, 17), "DEMO", HORIZONTAL_ALIGNMENT_CENTER, 600, fs, 10, MetaStyle.INK)
-		ribbon.draw_string(MetaStyle.TITLE_FONT, Vector2(-300, 17), "DEMO", HORIZONTAL_ALIGNMENT_CENTER, 600, fs, Color(1, 0.97, 0.85))
+		ribbon.draw_string_outline(MetaStyle.TITLE_FONT, Vector2(-300, 17), ribbon.tr("DEMO"), HORIZONTAL_ALIGNMENT_CENTER, 600, fs, 10, MetaStyle.INK)
+		ribbon.draw_string(MetaStyle.TITLE_FONT, Vector2(-300, 17), ribbon.tr("DEMO"), HORIZONTAL_ALIGNMENT_CENTER, 600, fs, Color(1, 0.97, 0.85))
 		ribbon.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
 
 

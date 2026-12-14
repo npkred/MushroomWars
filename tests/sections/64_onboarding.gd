@@ -247,6 +247,8 @@ func run(t) -> void:
 	var toggle: Button = panel.find_child("TutorialHintsButton", true, false) if panel else null
 	var replay: Button = panel.find_child("ReplayTutorialButton", true, false) if panel else null
 	t.check(toggle != null and replay != null and toggle.focus_mode != Control.FOCUS_NONE, "settings has TUTORIAL HINTS + REPLAY (focusable)")
+	var lang_button: Button = panel.find_child("LanguageButton", true, false) if panel else null
+	t.check(lang_button != null and lang_button.text.contains("English"), "settings has a LANGUAGE button (English in tests)")
 	if toggle:
 		var settings_events: Array = []
 		var on_setting := func(on: bool) -> void: settings_events.append(on)

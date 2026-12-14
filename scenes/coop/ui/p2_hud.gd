@@ -103,7 +103,7 @@ func _status_line() -> String:
 		return ""
 	if target.has_method(&"is_knocked_out") and target.call(&"is_knocked_out"):
 		if target.has_method(&"get_respawn_left"):
-			return "KNOCKED OUT - back in %d s" % ceili(float(target.call(&"get_respawn_left")))
+			return tr("KNOCKED OUT - back in %d s") % ceili(float(target.call(&"get_respawn_left")))
 		return "KNOCKED OUT - back soon"
 	if mode == &"versus":
 		var pilot = target.get(&"pilot")
@@ -114,13 +114,13 @@ func _status_line() -> String:
 	if weapon.kind != WeaponData.Kind.GUN:
 		return weapon.display_name
 	if target.call(&"is_reloading"):
-		return "%s  reloading..." % weapon.display_name
+		return tr("%s  reloading...") % tr(weapon.display_name)
 	return "%s  %d / %d" % [weapon.display_name, int(target.call(&"get_ammo")), GameState.get_magazine_size(weapon)]
 
 
 func _prompt_line() -> String:
 	if mode == &"versus":
-		return "P1 %d  :  %d P2" % [p1_points, p2_points]
+		return tr("P1 %d  :  %d P2") % [p1_points, p2_points]
 	if is_instance_valid(target) and target.has_method(&"get_prompt"):
 		return str(target.call(&"get_prompt"))
 	return ""

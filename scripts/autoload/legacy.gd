@@ -76,7 +76,7 @@ func get_buy_problem(id: StringName) -> String:
 	if is_unlocked(id):
 		return "Owned"
 	if points < int(unlock.cost):
-		return "Need %d more points" % (int(unlock.cost) - points)
+		return tr("Need %d more points") % (int(unlock.cost) - points)
 	return ""
 
 
@@ -165,23 +165,23 @@ static func points_for_run(nights: int, kos: int, strikes: int, bosses: int, won
 		grudge: int, reward_mult: float = 1.0) -> Dictionary:
 	var parts: Array = []
 	if nights > 0:
-		parts.append(["Nights survived x%d" % nights, nights * GameConfig.LEGACY_POINTS_PER_NIGHT])
+		parts.append([String(TranslationServer.translate("Nights survived x%d")) % nights, nights * GameConfig.LEGACY_POINTS_PER_NIGHT])
 	var ko_points := kos / GameConfig.LEGACY_KOS_PER_POINT
 	if ko_points > 0:
-		parts.append(["Knockouts (%d)" % kos, ko_points])
+		parts.append([String(TranslationServer.translate("Knockouts (%d)")) % kos, ko_points])
 	if strikes > 0:
-		parts.append(["Strikes x%d" % strikes, strikes * GameConfig.LEGACY_POINTS_PER_STRIKE])
+		parts.append([String(TranslationServer.translate("Strikes x%d")) % strikes, strikes * GameConfig.LEGACY_POINTS_PER_STRIKE])
 	if bosses > 0:
-		parts.append(["MEGA BLUE beaten x%d" % bosses, bosses * GameConfig.LEGACY_POINTS_PER_BOSS])
+		parts.append([String(TranslationServer.translate("MEGA BLUE beaten x%d")) % bosses, bosses * GameConfig.LEGACY_POINTS_PER_BOSS])
 	if won:
-		parts.append(["Feud won (grudge %d)" % grudge if grudge > 0 else "Feud won",
+		parts.append([String(TranslationServer.translate("Feud won (grudge %d)")) % grudge if grudge > 0 else "Feud won",
 			GameConfig.LEGACY_WIN_POINTS + GameConfig.LEGACY_WIN_POINTS_PER_GRUDGE * grudge])
 	var total := 0
 	for part in parts:
 		total += int(part[1])
 	if not is_equal_approx(reward_mult, 1.0) and total > 0:
 		var scaled := roundi(total * reward_mult)
-		parts.append(["Difficulty x%s" % str(snappedf(reward_mult, 0.01)), scaled - total])
+		parts.append([String(TranslationServer.translate("Difficulty x%s")) % str(snappedf(reward_mult, 0.01)), scaled - total])
 		total = scaled
 	return {"points": maxi(0, total), "breakdown": parts}
 

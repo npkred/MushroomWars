@@ -239,3 +239,8 @@ signal onboarding_setting_changed(enabled: bool)
 signal controls_changed
 
 # --- v0.9 [SHIP] signals: add below ---
+
+
+# --- v0.9 [LOC] languages ---
+## The game language changed (Loc.set_language): rebuild text made in code.
+signal language_changed(code: String)

@@ -826,7 +826,7 @@ func _on_died() -> void:
 	visible = false
 	$CollisionShape2D.set_deferred("disabled", true)
 	Events.local_player_downed.emit(PLAYER)
-	Events.show_message.emit("Player 2 got knocked out! Back at the Town Hall in %d s..." % roundi(GameConfig.BUDDY_RESPAWN_SEC))
+	Events.show_message.emit(tr("Player 2 got knocked out! Back at the Town Hall in %d s...") % roundi(GameConfig.BUDDY_RESPAWN_SEC))
 	await Fx.node_timer(self, GameConfig.BUDDY_RESPAWN_SEC)
 	respawn()
 

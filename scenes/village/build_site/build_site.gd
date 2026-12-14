@@ -91,15 +91,15 @@ func get_interact_prompt() -> String:
 	var data := get_building()
 	if data == null:
 		if not is_unlocked():
-			return "Locked lot: opens at Town Hall Lv %d" % unlock_level
+			return tr("Locked lot: opens at Town Hall Lv %d") % unlock_level
 		return "[E] Build a defense here" if lot_kind == &"defense" else "[E] Build here"
 	var title := data.display_name
 	if data.max_level > 1:
-		title += " Lv %d" % get_level()
+		title += tr(" Lv %d") % get_level()
 	if _wrecked:
-		return "%s is wrecked! Repaired at dawn" % title
+		return tr("%s is wrecked! Repaired at dawn") % title
 	if data.id == &"market_stall" and GameState.flowers > 0:
-		return "[E] Sell %d flowers at the stall (+%d)" % [GameState.flowers, GameState.flowers * GameState.get_flower_price()]
+		return tr("[E] Sell %d flowers at the stall (+%d)") % [GameState.flowers, GameState.flowers * GameState.get_flower_price()]
 	var action := "[E] Upgrade" if get_level() < data.max_level else "[E] Info"
 	if helper:
 		var names: Array[String] = []
@@ -107,19 +107,19 @@ func get_interact_prompt() -> String:
 			names.append(h.display_name)
 		return "%s  -  %s (%s)" % [action, title, " & ".join(names)]
 	if data.id == &"market_stall":
-		return "%s  -  %s (sells your leftover flowers at dusk)" % [action, title]
+		return tr("%s  -  %s (sells your leftover flowers at dusk)") % [action, title]
 	return "%s  -  %s" % [action, title]
 
 
 func interact(_player: Node) -> void:
 	var data := get_building()
 	if data == null and not is_unlocked():
-		Events.show_message.emit("This lot opens at Town Hall Lv %d." % unlock_level)
+		Events.show_message.emit(tr("This lot opens at Town Hall Lv %d.") % unlock_level)
 	elif data == null:
 		Events.open_build_menu_requested.emit(site_id)
 	elif data.id == &"market_stall" and GameState.flowers > 0:
 		var earned := GameState.sell_all_flowers()
-		Events.show_message.emit("Sold flowers for %d coins!" % earned)
+		Events.show_message.emit(tr("Sold flowers for %d coins!") % earned)
 	else:
 		# Built: the build menu shows the upgrade panel for this site (U1).
 		Events.open_build_menu_requested.emit(site_id)
@@ -232,7 +232,7 @@ func _sync_helpers(announce: bool) -> void:
 		helpers.append(h)
 		Events.helper_hired.emit(GameConfig.Team.RED, data.job)
 		if announce:
-			Events.show_message.emit("%s the %s moved into the village!" % [h.display_name, h.get_job_name()])
+			Events.show_message.emit(tr("%s the %s moved into the village!") % [tr(h.display_name), tr(h.get_job_name())])
 	helper = helpers[0] if not helpers.is_empty() else null
 	for h in helpers:
 		h.set_gear(GameState.get_hut_work_speed(site_id), GameState.get_building_gun(site_id))
@@ -249,7 +249,7 @@ func _on_night_started(_day: int) -> void:
 	if data and data.id == &"market_stall" and GameState.flowers > 0:
 		var count := GameState.flowers
 		var earned := GameState.sell_all_flowers()
-		Events.show_message.emit("Your market stall sold %d leftover flowers for %d coins." % [count, earned])
+		Events.show_message.emit(tr("Your market stall sold %d leftover flowers for %d coins.") % [count, earned])
 
 
 # --- v0.7: building scene, levels, HP, damage looks --------------------------------
@@ -328,7 +328,7 @@ func _wreck() -> void:
 	_refresh_damage_look()
 	_refresh_pips()
 	Events.building_wrecked.emit(site_id)
-	Events.show_message.emit("Your %s was wrecked! It gets rebuilt at dawn." % get_display_name())
+	Events.show_message.emit(tr("Your %s was wrecked! It gets rebuilt at dawn.") % tr(get_display_name()))
 
 
 func _on_building_upgraded(upgraded_site: String, level: int) -> void:
@@ -347,7 +347,7 @@ func _on_building_upgraded(upgraded_site: String, level: int) -> void:
 	Fx.burst(get_parent(), global_position + Vector2(0, -get_top() * 0.6), &"sparkle")
 	Fx.burst(get_parent(), global_position + Vector2(0, -get_top() * 0.8), &"confetti", Color.WHITE, 0.6)
 	Fx.burst(get_parent(), global_position + Vector2(0, -10), &"build")
-	Fx.float_text(get_parent(), global_position + Vector2(0, -get_top() + 40), "%s Lv %d!" % [get_display_name(), level], Color(1.0, 0.85, 0.3))
+	Fx.float_text(get_parent(), global_position + Vector2(0, -get_top() + 40), tr("%s Lv %d!") % [tr(get_display_name()), level], Color(1.0, 0.85, 0.3))
 	_flash_pips()
 
 

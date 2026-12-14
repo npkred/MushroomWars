@@ -241,7 +241,7 @@ func _make_card(unlock: Dictionary) -> Button:
 func refresh() -> void:
 	points_label.text = MetaStyle.thousands(Legacy.points)
 	var best := "-" if Legacy.best_grudge_won < 0 else str(Legacy.best_grudge_won)
-	stats_label.text = "Runs %d   Wins %d   Best win at grudge %s   Grudge unlocked %d / %d   Unlocks %d / %d" % [
+	stats_label.text = tr("Runs %d   Wins %d   Best win at grudge %s   Grudge unlocked %d / %d   Unlocks %d / %d") % [
 		Legacy.runs, Legacy.wins, best, Legacy.grudge_unlocked, GameConfig.GRUDGE_MAX,
 		Legacy.get_unlocked_count(), GameConfig.LEGACY_UNLOCKS.size()]
 	for unlock in GameConfig.LEGACY_UNLOCKS:
@@ -266,7 +266,7 @@ func _refresh_card(card: Button, unlock: Dictionary) -> void:
 		border = Color(0.36, 0.78, 0.26)
 		bg = Color(0.12, 0.2, 0.1, 0.97)
 	else:
-		state.text = "%d POINTS" % int(unlock.cost)
+		state.text = tr("%d POINTS") % int(unlock.cost)
 		state.add_theme_color_override("font_color", MetaStyle.GOLD if affordable else Color(1, 0.45, 0.4))
 		if affordable:
 			border = MetaStyle.GOLD.darkened(0.15)

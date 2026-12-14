@@ -77,7 +77,7 @@ func hire_up_to_target(announce: bool) -> void:
 		Events.helper_hired.emit(GameConfig.Team.BLUE, GameConfig.HelperJob.MINION)
 		hired += 1
 	if announce and hired > 0:
-		Events.show_message.emit("The blue neighbor hired %s! He has %d now." % ["a minion" if hired == 1 else "%d minions" % hired, minions.size()])
+		Events.show_message.emit(tr("The blue neighbor hired %s! He has %d now.") % ["a minion" if hired == 1 else tr("%d minions") % hired, minions.size()])
 
 
 func _on_day_started(_day: int) -> void:
@@ -109,7 +109,7 @@ func _sync_level(announce: bool) -> void:
 	if changed:
 		Events.blue_village_level_changed.emit(level)
 	if announce and grew:
-		Events.show_message.emit("The blue village grew to Lv %d! More huts, more minions..." % level)
+		Events.show_message.emit(tr("The blue village grew to Lv %d! More huts, more minions...") % level)
 		Events.sfx_cue.emit(&"village_upgrade", global_position + Vector2(1500, 760))
 
 

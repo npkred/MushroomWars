@@ -68,7 +68,7 @@ func get_chop_point() -> Vector2:
 
 func get_interact_prompt() -> String:
 	if is_standing():
-		return "[E] Chop tree (%d/%d)  +%d wood  -  hold E to keep chopping" % [chops, GameConfig.CHOPS_PER_TREE, GameConfig.WOOD_PER_TREE]
+		return tr("[E] Chop tree (%d/%d)  +%d wood  -  hold E to keep chopping") % [chops, GameConfig.CHOPS_PER_TREE, GameConfig.WOOD_PER_TREE]
 	return "Stump (grows back tomorrow)"
 
 
@@ -87,7 +87,7 @@ func interact(player: Node) -> void:
 		player.play_action(&"chop", global_position + Vector2(0, -20), GameConfig.CHOP_SEC)
 	var wood := chop()
 	if wood > 0:
-		Fx.float_text(get_parent(), global_position + Vector2(0, -40), "Timber! +%d wood" % wood, Color(1.0, 0.85, 0.5))
+		Fx.float_text(get_parent(), global_position + Vector2(0, -40), tr("Timber! +%d wood") % wood, Color(1.0, 0.85, 0.5))
 
 
 ## One chop. Returns the wood gained (0 until the tree falls).

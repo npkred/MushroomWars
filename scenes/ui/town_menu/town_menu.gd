@@ -277,7 +277,7 @@ func _refresh_jobs() -> void:
 	if _free_label == null:
 		return
 	var free := GameState.get_free_villagers()
-	_free_label.text = "FREE %d" % free
+	_free_label.text = tr("FREE %d") % free
 	for job in job_controls:
 		var c: Dictionary = job_controls[job]
 		var n := GameState.get_villager_job_count(job)
@@ -327,8 +327,8 @@ func _refresh() -> void:
 		hp = int(house.health.current_health)
 		max_hp = int(house.health.max_health)
 	stage.hp_ratio = float(hp) / maxf(1.0, max_hp)
-	stage.hp_text = "HP %d / %d" % [hp, max_hp]
-	_level_label.text = "VILLAGE LV %d" % level
+	stage.hp_text = tr("HP %d / %d") % [hp, max_hp]
+	_level_label.text = tr("VILLAGE LV %d") % level
 	_pips.set_meta(&"level", level)
 	_pips.set_meta(&"max", GameConfig.VILLAGE_MAX_LEVEL)
 	_pips.queue_redraw()
@@ -345,7 +345,7 @@ func _refresh() -> void:
 	else:
 		var cost := GameState.get_village_upgrade_cost()
 		_cost_holder.add_child(UiKit.cost_box(cost, 34, GameState.coins >= cost.x, GameState.wood >= cost.y))
-		upgrade_button.text = "UPGRADE TO LV %d" % (level + 1)
+		upgrade_button.text = tr("UPGRADE TO LV %d") % (level + 1)
 		MetaStyle.style_button(upgrade_button, MetaStyle.GREEN if problem == "" else Color(0.45, 0.36, 0.3), 44, 20)
 		_problem.text = problem
 		_problem.add_theme_color_override("font_color", UiKit.DENY)
@@ -373,13 +373,13 @@ func get_unlocks(next: int) -> Array[Dictionary]:
 			var k := str(s.get("lot_kind"))
 			lots[k] = int(lots.get(k, 0)) + 1
 	for k in lots:
-		out.append({"icon": LOT_ICON, "name": "+%d %s lot%s" % [lots[k], k.capitalize(), "s" if lots[k] > 1 else ""], "kind": "LAND"})
+		out.append({"icon": LOT_ICON, "name": tr("+%d %s lot%s") % [lots[k], k.capitalize(), "s" if lots[k] > 1 else ""], "kind": "LAND"})
 	var any_levels := false
 	for d in BuildingCatalog.all():
 		any_levels = any_levels or d.max_level >= next
 	if any_levels:
-		out.append({"icon": UiKit.STAR, "name": "Buildings up to Lv %d" % next, "kind": "UPGRADES"})
-	out.append({"icon": UiKit.HEART, "name": "+%d Town Hall HP" % GameConfig.TOWN_HALL_HP_PER_LEVEL, "kind": "TOUGHER"})
+		out.append({"icon": UiKit.STAR, "name": tr("Buildings up to Lv %d") % next, "kind": "UPGRADES"})
+	out.append({"icon": UiKit.HEART, "name": tr("+%d Town Hall HP") % GameConfig.TOWN_HALL_HP_PER_LEVEL, "kind": "TOUGHER"})
 	return out
 
 
@@ -403,7 +403,7 @@ func _refresh_unlocks(next: int) -> void:
 					unlock_tiles.append(tile)
 		return
 	_unlock_grid.columns = 1
-	_unlock_title.text = "LV %d UNLOCKS" % next
+	_unlock_title.text = tr("LV %d UNLOCKS") % next
 	for u in get_unlocks(next):
 		var tile := _unlock_tile(u)
 		_unlock_grid.add_child(tile)
@@ -415,7 +415,7 @@ func _refresh_unlocks(next: int) -> void:
 	for lv in range(next + 1, GameConfig.VILLAGE_MAX_LEVEL + 1):
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
-		var badge := MetaStyle.label("LV %d" % lv, 26, UiKit.GOLD, true, 6)
+		var badge := MetaStyle.label(tr("LV %d") % lv, 26, UiKit.GOLD, true, 6)
 		badge.custom_minimum_size = Vector2(70, 0)
 		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		row.add_child(badge)
@@ -495,14 +495,14 @@ func _refresh_population() -> void:
 		var n := get_tree().get_nodes_in_group("red_helper").size()
 		pop = Vector2i(n, n)
 	if pop.y > 0:
-		_pop_label.text = "VILLAGERS  %d / %d" % [pop.x, pop.y]
+		_pop_label.text = tr("VILLAGERS  %d / %d") % [pop.x, pop.y]
 		_pop_bar.max_value = pop.y
 		_pop_bar.value = pop.x
 		_pop_bar.visible = true
 	else:
-		_pop_label.text = "VILLAGERS  %d" % pop.x
+		_pop_label.text = tr("VILLAGERS  %d") % pop.x
 		_pop_bar.visible = false
-	_blue_label.text = "Blue village: Lv %d" % blue_level if blue_level > 0 else "Blue village: watching you..."
+	_blue_label.text = tr("Blue village: Lv %d") % blue_level if blue_level > 0 else "Blue village: watching you..."
 
 
 func _refresh_buildings() -> void:
@@ -574,7 +574,7 @@ func _building_row(id: String) -> Control:
 	hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hp_bar.add_theme_stylebox_override("fill", UiKit.box(Color(0.4, 0.9, 0.35) if not wrecked else UiKit.DENY, 6, UiKit.INK, 2))
 	v.add_child(hp_bar)
-	var tag := MetaStyle.label("WRECKED" if wrecked else "LV %d" % level, 26, UiKit.DENY if wrecked else UiKit.GOLD, true, 7)
+	var tag := MetaStyle.label("WRECKED" if wrecked else tr("LV %d") % level, 26, UiKit.DENY if wrecked else UiKit.GOLD, true, 7)
 	tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hb.add_child(tag)
 	b.pressed.connect(_open_building.bind(id))
@@ -609,7 +609,7 @@ func _on_upgrade_pressed() -> void:
 	stage.celebrate()
 	fx.burst(to, UiKit.GOLD, 24, 260.0)
 	fx.confetti(Rect2(panel_rect.position, Vector2(panel_rect.size.x, 120)), 110)
-	fx.float_text(to + Vector2(0, -150), "VILLAGE LV %d!" % GameState.village_level, UiKit.GOLD, 72)
+	fx.float_text(to + Vector2(0, -150), tr("VILLAGE LV %d!") % GameState.village_level, UiKit.GOLD, 72)
 	UiKit.cue(&"ui_upgrade")
 	_refresh()
 	for i in unlock_tiles.size():

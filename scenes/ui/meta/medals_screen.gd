@@ -124,7 +124,7 @@ func _build_header() -> Control:
 	title_col.add_child(title)
 	var count := Medals.get_unlocked_count()
 	var pct := roundi(Medals.get_completion() * 100.0)
-	var sub := MetaStyle.label("%d / %d unlocked   -   %d%% complete" % [count, MedalCatalog.size(), pct], 28, MetaStyle.CREAM, false, 6)
+	var sub := MetaStyle.label(tr("%d / %d unlocked   -   %d%% complete") % [count, MedalCatalog.size(), pct], 28, MetaStyle.CREAM, false, 6)
 	sub.name = "CompletionLabel"
 	title_col.add_child(sub)
 	var bar := ProgressBar.new()
@@ -145,7 +145,7 @@ func _build_header() -> Control:
 	var tiers := VBoxContainer.new()
 	tiers.add_theme_constant_override("separation", 2)
 	row.add_child(tiers)
-	var points := MetaStyle.label("MEDAL POINTS  %d / %d" % [Medals.get_points(), Medals.get_max_points()], 26, MetaStyle.GOLD, true, 7)
+	var points := MetaStyle.label(tr("MEDAL POINTS  %d / %d") % [Medals.get_points(), Medals.get_max_points()], 26, MetaStyle.GOLD, true, 7)
 	points.name = "PointsLabel"
 	tiers.add_child(points)
 	var tier_row := HBoxContainer.new()

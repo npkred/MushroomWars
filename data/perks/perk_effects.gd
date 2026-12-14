@@ -286,12 +286,12 @@ func _on_progress_made(kind: StringName, amount: int) -> void:
 			var extra := GameConfig.EXTRA_FLOWERS_PER_HARVEST * Arcade.perk_count(&"green_thumb")
 			if extra > 0:
 				GameState.add_flowers(extra)
-				_float_at_player("+%d bonus flower%s" % [extra, "s" if extra > 1 else ""], Color(1.0, 0.6, 0.65))
+				_float_at_player(tr("+%d bonus flower%s") % [extra, "s" if extra > 1 else ""], Color(1.0, 0.6, 0.65))
 		&"sell":
 			var bonus := roundi(amount * GameConfig.HAGGLER_BONUS * Arcade.perk_count(&"haggler"))
 			if bonus > 0:
 				GameState.add_coins(bonus)
-				_float_at_player("Haggled +%d coins" % bonus, Color(1, 0.85, 0.3))
+				_float_at_player(tr("Haggled +%d coins") % bonus, Color(1, 0.85, 0.3))
 		&"wood":
 			var extra := Arcade.perk_count(&"lumberjack")
 			if extra > 0:
@@ -309,7 +309,7 @@ func _on_day_started(_day: int) -> void:
 	var interest := mini(GameConfig.PIGGY_MAX_PER_STACK * stacks, roundi(GameState.coins * GameConfig.PIGGY_INTEREST * stacks))
 	if interest > 0:
 		GameState.add_coins(interest)
-		Events.show_message.emit("Piggy Bank: +%d coins interest!" % interest)
+		Events.show_message.emit(tr("Piggy Bank: +%d coins interest!") % interest)
 
 
 ## Sprinkler Hat: every tick, water the thirstiest of your plants near you.

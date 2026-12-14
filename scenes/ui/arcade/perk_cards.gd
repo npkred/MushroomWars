@@ -245,7 +245,7 @@ func _draw() -> void:
 	# Header: LEVEL UP! slams in.
 	var t := _header_age
 	var s := lerpf(2.4, 1.0, ease(minf(1.0, t / 0.18), 0.5)) if t < 0.18 else 1.0 + 0.03 * sin(_time * 3.0)
-	var title := "LEVEL UP!"
+	var title := tr("LEVEL UP!")
 	var size_px := 104
 	var w := TITLE_FONT.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
 	draw_set_transform(Vector2(size.x / 2.0, 146), -0.04, Vector2(s, s))
@@ -255,12 +255,12 @@ func _draw() -> void:
 	draw_string_outline(TITLE_FONT, p, title, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, 22, Color(PURPLE, a))
 	draw_string(TITLE_FONT, p, title, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, Color(GOLD, a))
 	draw_set_transform(Vector2.ZERO)
-	var sub := "LEVEL %d  -  PICK A PERK" % _level
+	var sub := tr("LEVEL %d  -  PICK A PERK") % _level
 	_centered(BODY_FONT, Vector2(size.x / 2.0, 238), sub, 30, Color(1, 0.95, 0.85, a), 8, a)
 	if Controls.using_pad():
 		_draw_pad_hint(Vector2(size.x / 2.0, CARD_TOP + CARD_HEIGHT + 44), a)
 	else:
-		var keys := "Press 1 / 2 / 3%s  or click a card" % (" / 4" if _cards.size() > 3 else "")
+		var keys := tr("Press 1 / 2 / 3%s  or click a card") % (" / 4" if _cards.size() > 3 else "")
 		_centered(BODY_FONT, Vector2(size.x / 2.0, CARD_TOP + CARD_HEIGHT + 52), keys, 26, Color(1, 1, 1, 0.8 * a), 7, a)
 	if Arcade.pending_perks > 0 and _chosen < 0:
 		_draw_more_sticker(Vector2(size.x / 2.0 + w / 2.0 + 96.0, 128), Arcade.pending_perks, a)
@@ -268,7 +268,7 @@ func _draw() -> void:
 
 ## "[D-pad] pick   [A] take it" with the pad's glyphs, centred on `c`.
 func _draw_pad_hint(c: Vector2, a: float) -> void:
-	var parts := [[&"ui_nav", "pick"], [&"ui_accept", "take it"]]
+	var parts := [[&"ui_nav", tr("pick")], [&"ui_accept", tr("take it")]]
 	var gh := 44.0
 	var fs := 26
 	var widths: Array[float] = []
@@ -306,7 +306,7 @@ func _draw_more_sticker(c: Vector2, count: int, a: float) -> void:
 	var bw := TITLE_FONT.get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
 	draw_string_outline(TITLE_FONT, Vector2(-bw / 2.0, 8), big, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, 8, Color(INK, a))
 	draw_string(TITLE_FONT, Vector2(-bw / 2.0, 8), big, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Color(1, 0.45, 0.2, a))
-	var small := "MORE!"
+	var small := tr("MORE!")
 	var sw := TITLE_FONT.get_string_size(small, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 	draw_string(TITLE_FONT, Vector2(-sw / 2.0, 32), small, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(INK, a))
 	draw_set_transform(Vector2.ZERO)
@@ -459,7 +459,7 @@ class PerkCard extends Control:
 		draw_circle(c, ICON_R - 10.0, _rarity_color.darkened(0.25))
 		draw_circle(c + Vector2(-18, -24), ICON_R * 0.45, Color(1, 1, 1, 0.08))
 		# Rarity pill.
-		var label := String(rarity).to_upper()
+		var label := tr(String(rarity).to_upper())
 		var lw := TITLE_FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 		var pill := Rect2(size.x / 2.0 - lw / 2.0 - 16, -16, lw + 32, 34)
 		var pill_box := StyleBoxFlat.new()
@@ -494,7 +494,7 @@ class PerkCard extends Control:
 		var owned := Arcade.perk_count(perk.get("id", &""))
 		var y := size.y - 46.0
 		if owned == 0:
-			var tag := "NEW!"
+			var tag := tr("NEW!")
 			var tw := TITLE_FONT.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
 			var tag_pos := Vector2(size.x / 2.0 - tw / 2.0, y + 9)
 			draw_string_outline(TITLE_FONT, tag_pos, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 8, INK)
@@ -515,6 +515,6 @@ class PerkCard extends Control:
 			else:
 				draw_circle(p, 7.5, Color(0.3, 0.26, 0.28))
 		if owned > 0:
-			var text := "OWNED %d/%d" % [owned, max_stacks]
+			var text := tr("OWNED %d/%d") % [owned, max_stacks]
 			var tw := BODY_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 			draw_string(BODY_FONT, Vector2(size.x / 2.0 - tw / 2.0, pip_y - 18), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1, 1, 1, 0.65))

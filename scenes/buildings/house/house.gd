@@ -230,7 +230,7 @@ func _on_died() -> void:
 		GameState.add_coins(reward)
 		Events.coin_burst.emit(global_position + Vector2(0, -80), reward)
 		Fx.burst(get_parent(), global_position + Vector2(0, -80), &"coins", Color.WHITE, 2.5)
-		Events.show_message.emit("You flattened the neighbor's house! +%d coins" % reward)
+		Events.show_message.emit(tr("You flattened the neighbor's house! +%d coins") % reward)
 
 
 func _on_day_started(_day: int) -> void:
@@ -271,7 +271,7 @@ func _on_village_level_changed(_level: int, upgraded: bool) -> void:
 		Fx.burst(get_parent(), global_position + Vector2(0, -top * 0.6), &"confetti", Color.WHITE, 1.6)
 		Fx.burst(get_parent(), global_position + Vector2(0, -top * 0.8), &"sparkle", Color.WHITE, 1.4)
 		Fx.burst(get_parent(), global_position + Vector2(0, -10), &"build", Color.WHITE, 1.4)
-		Fx.float_text(get_parent(), global_position + Vector2(0, -top - 40), "Town Hall Lv %d!" % GameState.village_level, Color(1.0, 0.85, 0.3))
+		Fx.float_text(get_parent(), global_position + Vector2(0, -top - 40), tr("Town Hall Lv %d!") % GameState.village_level, Color(1.0, 0.85, 0.3))
 		Fx.shake(0.3)
 
 

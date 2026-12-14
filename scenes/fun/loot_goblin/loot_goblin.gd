@@ -222,7 +222,7 @@ func _knock_out() -> void:
 	Events.sfx_cue.emit(&"goblin_coin", pos)
 	Fx.burst(parent, pos + Vector2(0, -30), &"golden", Color.WHITE, 2.0)
 	Fx.burst(parent, pos + Vector2(0, -30), &"coins", Color.WHITE, 1.6)
-	Fx.float_text(parent, pos + Vector2(0, -12), "JACKPOT +%d" % jackpot, Color(1.0, 0.86, 0.3))
+	Fx.float_text(parent, pos + Vector2(0, -12), tr("JACKPOT +%d") % jackpot, Color(1.0, 0.86, 0.3))
 	Events.callout.emit("GOBLIN GOT!", &"epic")
 	health_bar.visible = false
 	# Mayhem launches a ragdoll copy of the sprite: emit while still visible.
