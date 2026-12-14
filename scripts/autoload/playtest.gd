@@ -86,14 +86,14 @@ func _ready() -> void:
 	Events.house_destroyed.connect(_on_house_destroyed)
 	Events.building_wrecked.connect(func(site: String) -> void:
 		_bump("buildings_wrecked")
-		note("building wrecked: %s" % site))
+		note("building wrecked: %s" % site))  # i18n-skip
 	Events.wave_started.connect(_on_wave_started)
 	Events.wave_cleared.connect(_on_wave_cleared)
 	Events.all_waves_cleared.connect(func(_night: int, bonus: int) -> void:
 		if not _phase.is_empty():
 			_phase["all_waves_cleared"] = true
 			_phase["waves_bonus"] = bonus
-		note("all waves cleared (+%d)" % bonus))
+		note("all waves cleared (+%d)" % bonus))  # i18n-skip
 	Events.night_report_ready.connect(_on_night_report)
 	Events.progress_made.connect(_on_progress_made)
 	Events.menu_visibility_changed.connect(_on_menu_visibility_changed)
@@ -103,11 +103,11 @@ func _ready() -> void:
 	Events.game_over.connect(_on_game_over)
 	Events.medal_unlocked.connect(func(id: StringName) -> void:
 		_count_session("medals")
-		note("medal %s" % id))
-	Events.level_up.connect(func(level: int) -> void: note("level up -> %d" % level))
-	Events.perk_chosen.connect(func(id: StringName) -> void: note("perk %s" % id))
-	Events.boss_spawned.connect(func(_b: Node) -> void: note("MEGA BLUE appears"))
-	Events.boss_defeated.connect(func() -> void: note("MEGA BLUE defeated"))
+		note("medal %s" % id))  # i18n-skip
+	Events.level_up.connect(func(level: int) -> void: note("level up -> %d" % level))  # i18n-skip
+	Events.perk_chosen.connect(func(id: StringName) -> void: note("perk %s" % id))  # i18n-skip
+	Events.boss_spawned.connect(func(_b: Node) -> void: note("MEGA BLUE appears"))  # i18n-skip
+	Events.boss_defeated.connect(func() -> void: note("MEGA BLUE defeated"))  # i18n-skip
 	Events.explosion.connect(_on_explosion)
 	Events.neighbor_tactic.connect(func(kind: StringName, _p: Vector2) -> void:
 		_last_tactic = kind
@@ -115,13 +115,13 @@ func _ready() -> void:
 	Events.session_mode_changed.connect(func(mode: StringName) -> void:
 		if not session.is_empty():
 			session["mode"] = String(mode)
-			note("mode -> %s" % mode))
-	Events.local_player_joined.connect(func(p: int, d: int) -> void: note("player %d joined (pad %d)" % [p, d]))
-	Events.local_player_left.connect(func(p: int) -> void: note("player %d left" % p))
+			note("mode -> %s" % mode))  # i18n-skip
+	Events.local_player_joined.connect(func(p: int, d: int) -> void: note("player %d joined (pad %d)" % [p, d]))  # i18n-skip
+	Events.local_player_left.connect(func(p: int) -> void: note("player %d left" % p))  # i18n-skip
 	Events.demo_ended.connect(func(nights: int) -> void:
 		if not session.is_empty():
 			session["demo_ended"] = true
-		note("demo ended after %d nights" % nights)
+		note("demo ended after %d nights" % nights)  # i18n-skip
 		write_now())
 
 
@@ -220,7 +220,7 @@ func begin_session() -> void:
 	}
 	session_path = log_dir.path_join("run_%s.json" % id)
 	last_session_path = session_path
-	note("session start (%s, day %d)" % [session.started_as, GameState.day_number])
+	note("session start (%s, day %d)" % [session.started_as, GameState.day_number])  # i18n-skip
 	write_now()
 
 
@@ -233,7 +233,7 @@ func end_session(reason: String) -> void:
 		reason = "demo_end"
 	elif reason == "left_world" and not (session.get("game_over", {}) as Dictionary).is_empty():
 		reason = "game_over"
-	note("session end: %s" % reason)
+	note("session end: %s" % reason)  # i18n-skip
 	_close_menu_clock()
 	_close_phase()
 	var player := get_tree().get_first_node_in_group("player") as Node2D
@@ -313,7 +313,7 @@ func _on_phase_started(day: int, kind: StringName) -> void:
 	var resuming := TimeManager.resuming
 	if kind == &"day" and not resuming and not _phase.is_empty() and _phase.kind == "night":
 		_phase["town_hall_hp_at_dawn"] = [_house_hp, _house_max]
-		note("dawn: Town Hall %d/%d" % [_house_hp, _house_max])
+		note("dawn: Town Hall %d/%d" % [_house_hp, _house_max])  # i18n-skip
 	_close_phase()
 	_phase = {
 		"kind": String(kind),
@@ -332,7 +332,7 @@ func _on_phase_started(day: int, kind: StringName) -> void:
 		"all_waves_cleared": false, "menu_sec": 0.0, "progress": {},
 	}
 	if not resuming:
-		note("%s %d begins" % [kind, day])
+		note("%s %d begins" % [kind, day])  # i18n-skip
 	write_now()
 
 
@@ -422,7 +422,7 @@ func _purchase(kind: String, id: String, level: int) -> void:
 		"kind": kind, "id": id, "level": level, "coins": coins, "wood": wood,
 	})
 	_bump("purchases")
-	note("bought %s %s%s (%dc %dw)" % [kind, id, (" lv%d" % level) if level > 1 else "", coins, wood])
+	note("bought %s %s%s (%dc %dw)" % [kind, id, (" lv%d" % level) if level > 1 else "", coins, wood])  # i18n-skip
 
 
 func _on_progress_made(kind: StringName, amount: int) -> void:
@@ -447,7 +447,7 @@ func _on_player_knocked_out() -> void:
 		"t": snappedf(_play_sec, 0.1), "phase": _phase_label(), "day": GameState.day_number,
 		"cause": cause, "position": _player_position(),
 	})
-	note("you were knocked out (%s)" % cause)
+	note("you were knocked out (%s)" % cause)  # i18n-skip
 
 
 func _on_enemy_knocked_out(enemy: Node, _pos: Vector2, kind: StringName) -> void:
@@ -526,7 +526,7 @@ func _on_house_health_changed(team: int, current: int, maximum: int) -> void:
 func _on_house_destroyed(team: int) -> void:
 	if team == GameConfig.Team.BLUE:
 		_bump("blue_house_flattened")
-		note("you flattened his house")
+		note("you flattened his house")  # i18n-skip
 
 
 func _on_wave_started(wave: int, total: int, enemies: int) -> void:
@@ -538,7 +538,7 @@ func _on_wave_started(wave: int, total: int, enemies: int) -> void:
 		"start_sec": snappedf(_play_sec, 0.1), "cleared": false, "clear_sec": -1.0,
 		"blood_moon": GameState.is_blood_moon(),
 	})
-	note("wave %d/%d (%d raiders)" % [wave, total, enemies])
+	note("wave %d/%d (%d raiders)" % [wave, total, enemies])  # i18n-skip
 
 
 func _on_wave_cleared(wave: int, total: int) -> void:
@@ -552,7 +552,7 @@ func _on_wave_cleared(wave: int, total: int) -> void:
 			w["cleared"] = true
 			w["clear_sec"] = snappedf(_play_sec - float(w.start_sec), 0.1)
 			break
-	note("wave %d/%d cleared" % [wave, total])
+	note("wave %d/%d cleared" % [wave, total])  # i18n-skip
 
 
 func _on_night_report(report: Dictionary) -> void:
@@ -570,7 +570,7 @@ func _on_game_over(reason: String) -> void:
 		return
 	session["game_over"] = {"reason": reason, "day": GameState.day_number,
 		"t": snappedf(_play_sec, 0.1), "phase": _phase_label()}
-	note("GAME OVER: %s" % reason)
+	note("GAME OVER: %s" % reason)  # i18n-skip
 	write_now()
 
 
@@ -616,7 +616,7 @@ func _visible_menu() -> String:
 		for menu_name in ["ShopMenu", "BuildMenu", "TownMenu"]:
 			var layer := scene.get_node_or_null(menu_name) as CanvasLayer
 			if layer and layer.visible:
-				return menu_name.trim_suffix("Menu").to_lower()
+				return menu_name.trim_suffix("Menu").to_lower()  # i18n-skip
 	return "pause"
 
 
@@ -657,7 +657,7 @@ func save_feedback(text: String, fun: int) -> String:
 		return ""
 	if not session.is_empty():
 		(session.feedback as Array).append(note_data)
-		note("F8 feedback (fun %d)" % note_data.fun)
+		note("F8 feedback (fun %d)" % note_data.fun)  # i18n-skip
 		write_now()
 	return path
 

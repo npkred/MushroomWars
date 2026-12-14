@@ -132,7 +132,7 @@ func _build() -> void:
 	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
 	_title.add_theme_constant_override("shadow_offset_y", 8)
 	column.add_child(_title)
-	var sub := MetaStyle.label("You reached the end of the %s demo." % GameConfig.GAME_TITLE, 38, MetaStyle.CREAM, true, 9)
+	var sub := MetaStyle.label(tr("You reached the end of the %s demo.") % GameConfig.GAME_TITLE, 38, MetaStyle.CREAM, true, 9)
 	sub.name = "Subtitle"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(sub)
@@ -159,7 +159,7 @@ func _build() -> void:
 	inner.add_child(MetaStyle.label("IN THE FULL GAME", 32, MetaStyle.GOLD, true, 8))
 	var run_nights := soft_config_int("RUN_NIGHTS", 10)
 	for line in FULL_GAME_LINES:
-		var text: String = line % run_nights if "%d" in line else line
+		var text: String = tr(line) % run_nights if "%d" in line else tr(line)
 		var l := MetaStyle.label("•  " + text, 27, MetaStyle.CREAM, false, 6)
 		inner.add_child(l)
 	var saved := MetaStyle.label("Your village is saved: the full game picks up right where you left off.", 24, Color(0.75, 1, 0.7), false, 6)
@@ -255,7 +255,7 @@ func _draw() -> void:
 # --- Buttons ------------------------------------------------------------------------
 
 func _on_wishlist() -> void:
-	Playtest.note("demo end: WISHLIST clicked")
+	Playtest.note("demo end: WISHLIST clicked")  # i18n-skip
 	Platform.open_store_page()
 	status_label.text = "Opening the store page... thank you!"
 

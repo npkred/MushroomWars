@@ -18,7 +18,8 @@ into the TranslationServer.
 Heuristics (extract): .tscn text/tooltip/placeholder/title properties, .tres
 display_name/description, and string literals in .gd files under scenes/, scripts/ and
 data/ that look like words (not paths, node names, identifiers, signals, action names,
-print/push_* messages). `# i18n-skip` at the end of a line skips its strings.
+print/push_* messages). `# i18n-skip` at the end of a line skips its strings;
+`# i18n-text` takes every string on the line (lowercase words the heuristics skip).
 """
 import json
 import re
@@ -41,7 +42,8 @@ SKIP_LINE = re.compile(
     r"get_theme_|has_theme_|ProjectSettings|get_value|set_value|has_section_key|is_in_group|"
     r"get_nodes_in_group|get_first_node_in_group|add_to_group|tween_property|tween_method)\b")
 FORMAT_SPEC = re.compile(r"%[-+ 0#]*\d*(?:\.\d+)?[sdifxXc%v]|\{[a-z_0-9]*\}")
-PLACEHOLDER = re.compile(r"%[-+ 0#]*\d*(?:\.\d+)?[sdifxXcv]|\{[a-z_0-9]*\}")
+# "%%" is a literal percent sign; "60% vom" is not a placeholder (no space flag in Godot's %).
+PLACEHOLDER = re.compile(r"%%|%[-+0#]*\d*(?:\.\d+)?[sdifxXcv]|\{[a-z_0-9]*\}")
 
 
 def unescape(s):
@@ -104,7 +106,10 @@ def scan():
                         continue
                     code = line.split(" #")[0] if '"' not in line.split(" #")[-1] else line
                     for m in GD_STRING.finditer(code):
-                        add(m.group(1), f"{rel}:{n}")
+                        if line.rstrip().endswith("# i18n-text"):   # forced: words the heuristics skip
+                            found.setdefault(unescape(m.group(1)), []).append(f"{rel}:{n}")
+                        else:
+                            add(m.group(1), f"{rel}:{n}")
             elif path.suffix == ".tscn":
                 for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                     m = TSCN_PROP.match(line)

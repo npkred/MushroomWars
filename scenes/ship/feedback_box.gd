@@ -110,7 +110,7 @@ func _build() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(row)
 	for i in 5:
-		var b := MetaStyle.make_button("%d  %s" % [i + 1, FUN_WORDS[i]], FUN_COLORS[i], 24, Vector2(158, 64))
+		var b := MetaStyle.make_button("%d  %s" % [i + 1, tr(FUN_WORDS[i])], FUN_COLORS[i], 24, Vector2(158, 64))
 		b.name = "Fun%d" % (i + 1)
 		b.pressed.connect(pick_fun.bind(i + 1))
 		row.add_child(b)
@@ -158,4 +158,4 @@ func _refresh_fun() -> void:
 		var b := fun_buttons[i]
 		var chosen := fun == i + 1
 		b.modulate = Color.WHITE if (fun == 0 or chosen) else Color(1, 1, 1, 0.45)
-		b.text = ("> %d  %s <" if chosen else "%d  %s") % [i + 1, FUN_WORDS[i]]
+		b.text = ("> %d  %s <" if chosen else "%d  %s") % [i + 1, tr(FUN_WORDS[i])]

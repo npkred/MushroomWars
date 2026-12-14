@@ -435,7 +435,7 @@ func cycle_mode() -> void:
 func _update_pause_button() -> void:
 	if not is_instance_valid(_pause_button):
 		return
-	var text := tr("PLAYER 2: %s") % MODE_NAMES.get(GameState.session_mode, "OFF")
+	var text := tr("PLAYER 2: %s") % tr(MODE_NAMES.get(GameState.session_mode, "OFF"))
 	if GameState.is_two_player() and not Controls.has_player2():
 		text += " (press A)"
 	_pause_button.text = text

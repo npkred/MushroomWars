@@ -32,6 +32,7 @@ const KNOWN := {
 const EXTRA_STRINGS := [
 	"Empty", "Seeded", "Sprout", "Growing", "Budding", "Blooming",
 	"COMMON", "RARE", "EPIC", "LEGENDARY",
+	"farmhand", "woodcutter", "guard", "minion", "helper",  # i18n-text
 ]
 
 ## The language in use ("en", "de"...).

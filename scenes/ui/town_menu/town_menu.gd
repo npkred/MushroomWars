@@ -373,7 +373,13 @@ func get_unlocks(next: int) -> Array[Dictionary]:
 			var k := str(s.get("lot_kind"))
 			lots[k] = int(lots.get(k, 0)) + 1
 	for k in lots:
-		out.append({"icon": LOT_ICON, "name": tr("+%d %s lot%s") % [lots[k], k.capitalize(), "s" if lots[k] > 1 else ""], "kind": "LAND"})
+		var many: bool = lots[k] > 1
+		var lot_text: String
+		if k == "defense":
+			lot_text = "+%d Defense lots" if many else "+%d Defense lot"
+		else:
+			lot_text = "+%d Village lots" if many else "+%d Village lot"
+		out.append({"icon": LOT_ICON, "name": tr(lot_text) % lots[k], "kind": "LAND"})
 	var any_levels := false
 	for d in BuildingCatalog.all():
 		any_levels = any_levels or d.max_level >= next

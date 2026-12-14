@@ -148,7 +148,7 @@
    "scenes/village/red_village/red_village.gd:86"
   ],
   "%s needs %d wood. Chop chop!": [
-   "scenes/ui/shop_menu/shop_menu.gd:608"
+   "scenes/ui/shop_menu/shop_menu.gd:609"
   ],
   "%s reload   %s swap": [
    "scenes/ui/hud/widgets/weapon_card.gd:171"
@@ -172,10 +172,10 @@
    "scenes/ui/hud/hud.gd:360"
   ],
   "%s! Only %d coins. A steal!": [
-   "scenes/ui/shop_menu/shop_menu.gd:610"
+   "scenes/ui/shop_menu/shop_menu.gd:611"
   ],
   "%s: %d coins. You're %d short.": [
-   "scenes/ui/shop_menu/shop_menu.gd:606"
+   "scenes/ui/shop_menu/shop_menu.gd:607"
   ],
   "%s: blaster": [
    "scenes/coop/versus/neighbor_pilot.gd:105"
@@ -188,9 +188,6 @@
   ],
   "*waves*": [
    "scenes/village/villager/village_lines.gd:49"
-  ],
-  "+%d %s lot%s": [
-   "scenes/ui/town_menu/town_menu.gd:376"
   ],
   "+%d bonus flower%s": [
    "data/perks/perk_effects.gd:289"
@@ -208,6 +205,12 @@
   "+%d coins!": [
    "scenes/ui/hud/widgets/combo_counter.gd:52"
   ],
+  "+%d Defense lot": [
+   "scenes/ui/town_menu/town_menu.gd:379"
+  ],
+  "+%d Defense lots": [
+   "scenes/ui/town_menu/town_menu.gd:379"
+  ],
   "+%d flowers": [
    "scenes/farm/crop_spot/crop_spot.gd:373"
   ],
@@ -219,7 +222,13 @@
    "scenes/village/red_village/red_village.gd:226"
   ],
   "+%d Town Hall HP": [
-   "scenes/ui/town_menu/town_menu.gd:382"
+   "scenes/ui/town_menu/town_menu.gd:388"
+  ],
+  "+%d Village lot": [
+   "scenes/ui/town_menu/town_menu.gd:381"
+  ],
+  "+%d Village lots": [
+   "scenes/ui/town_menu/town_menu.gd:381"
   ],
   "+%d wood": [
    "scenes/characters/helper/helper.gd:286",
@@ -454,13 +463,13 @@
    "scenes/interiors/props/loot_chest.gd:24"
   ],
   "Already in your hands. Go get 'em!": [
-   "scenes/ui/shop_menu/shop_menu.gd:505"
+   "scenes/ui/shop_menu/shop_menu.gd:506"
   ],
   "Already yours. Click to take it out.": [
-   "scenes/ui/shop_menu/shop_menu.gd:602"
+   "scenes/ui/shop_menu/shop_menu.gd:603"
   ],
   "AMMO": [
-   "scenes/ui/shop_menu/shop_menu.gd:404"
+   "scenes/ui/shop_menu/shop_menu.gd:405"
   ],
   "AMMO UP!": [
    "scenes/fun/fun_director.gd:253"
@@ -490,7 +499,7 @@
    "data/buildings/armory.tres"
   ],
   "ARROWS": [
-   "scenes/ui/shop_menu/shop_menu.gd:416"
+   "scenes/ui/shop_menu/shop_menu.gd:417"
   ],
   "Arrows": [
    "scripts/autoload/controls.gd:96"
@@ -513,7 +522,7 @@
    "data/perks/perk_catalog.gd:36"
   ],
   "AUTO": [
-   "scenes/ui/shop_menu/shop_menu.gd:418"
+   "scenes/ui/shop_menu/shop_menu.gd:419"
   ],
   "Azura": [
    "scenes/village/villager/village_lines.gd:9"
@@ -560,6 +569,7 @@
    "scenes/ui/arcade/score_panel.gd:147"
   ],
   "Best combo": [
+   "scenes/ship/demo_end_screen.gd:17",
    "scenes/ui/meta/results_screen.gd:46"
   ],
   "BEST DAY": [
@@ -590,7 +600,7 @@
    "data/upgrades/farm_bigger_harvest.tres"
   ],
   "Biggest Town Hall in the land!": [
-   "scenes/ui/shop_menu/shop_menu.gd:548"
+   "scenes/ui/shop_menu/shop_menu.gd:549"
   ],
   "Bksp": [
    "scripts/autoload/controls.gd:101"
@@ -626,7 +636,7 @@
    "scenes/mayhem/boss/boss_brain.gd:126"
   ],
   "Blooming": [
-   "scripts/autoload/loc.gd:32"
+   "scripts/autoload/loc.gd:33"
   ],
   "Blue is the best color. Science.": [
    "scenes/village/villager/village_lines.gd:59"
@@ -635,10 +645,10 @@
    "scenes/coop/ui/p2_hud.gd:94"
   ],
   "Blue village: Lv %d": [
-   "scenes/ui/town_menu/town_menu.gd:505"
+   "scenes/ui/town_menu/town_menu.gd:511"
   ],
   "Blue village: watching you...": [
-   "scenes/ui/town_menu/town_menu.gd:505"
+   "scenes/ui/town_menu/town_menu.gd:511"
   ],
   "Blue was here. Wait, no, that's mold.": [
    "scenes/village/villager/village_lines.gd:45"
@@ -680,7 +690,7 @@
    "scenes/village/villager/village_lines.gd:59"
   ],
   "BOOM": [
-   "scenes/ui/shop_menu/shop_menu.gd:424"
+   "scenes/ui/shop_menu/shop_menu.gd:425"
   ],
   "Boom Tube": [
    "data/weapons/rocket.tres"
@@ -691,6 +701,9 @@
   "Boomstick": [
    "data/weapons/shotgun.tres"
   ],
+  "Boring": [
+   "scenes/ship/feedback_box.gd:10"
+  ],
   "BOSS": [
    "scenes/ui/arcade/score_panel.gd:224"
   ],
@@ -698,10 +711,10 @@
    "scripts/autoload/arcade.gd:516"
   ],
   "Bought %s!": [
-   "scenes/ui/shop_menu/shop_menu.gd:540"
+   "scenes/ui/shop_menu/shop_menu.gd:541"
   ],
   "Bought the %s! (1-6 or Q switch weapons)": [
-   "scenes/ui/shop_menu/shop_menu.gd:524"
+   "scenes/ui/shop_menu/shop_menu.gd:525"
   ],
   "Bouncy Cap": [
    "data/perks/perk_catalog.gd:38"
@@ -731,7 +744,7 @@
    "data/game_config.gd:898"
   ],
   "Budding": [
-   "scripts/autoload/loc.gd:32"
+   "scripts/autoload/loc.gd:33"
   ],
   "BUDDY": [
    "scenes/coop/ui/p2_hud.gd:94"
@@ -760,10 +773,10 @@
   ],
   "BUILDING": [
    "scenes/ui/town_menu/town_menu.gd:369",
-   "scenes/ui/town_menu/town_menu.gd:400"
+   "scenes/ui/town_menu/town_menu.gd:406"
   ],
   "Buildings up to Lv %d": [
-   "scenes/ui/town_menu/town_menu.gd:381"
+   "scenes/ui/town_menu/town_menu.gd:387"
   ],
   "Built a %s!": [
    "scenes/ui/build_menu/build_menu.gd:532"
@@ -824,7 +837,10 @@
    "scenes/village/villager/village_lines.gd:36"
   ],
   "Can't make it any better than that!": [
-   "scenes/ui/shop_menu/shop_menu.gd:532"
+   "scenes/ui/shop_menu/shop_menu.gd:533"
+  ],
+  "CANCEL  (Esc)": [
+   "scenes/ship/feedback_box.gd:138"
   ],
   "Cap Rifle": [
    "data/weapons/rifle.tres"
@@ -900,7 +916,7 @@
    "scenes/ui/tutorial/tutorial.gd:78"
   ],
   "CLOSE UP": [
-   "scenes/ui/shop_menu/shop_menu.gd:412"
+   "scenes/ui/shop_menu/shop_menu.gd:413"
   ],
   "Clout": [
    "data/perks/perk_catalog.gd:98"
@@ -941,8 +957,8 @@
    "scenes/ui/meta/how_to_play.gd:44"
   ],
   "Come back with %d more coins, friend.": [
-   "scenes/ui/shop_menu/shop_menu.gd:520",
-   "scenes/ui/shop_menu/shop_menu.gd:536"
+   "scenes/ui/shop_menu/shop_menu.gd:521",
+   "scenes/ui/shop_menu/shop_menu.gd:537"
   ],
   "COMING LATER": [
    "scenes/ui/town_menu/town_menu.gd:159"
@@ -951,7 +967,7 @@
    "scenes/village/villager/village_lines.gd:67"
   ],
   "COMMON": [
-   "scripts/autoload/loc.gd:33"
+   "scripts/autoload/loc.gd:34"
   ],
   "Conscientious Objector": [
    "data/medals/medal_catalog.gd:90"
@@ -1094,7 +1110,7 @@
    "scenes/ui/title_screen/title_screen.gd:358"
   ],
   "Deutsch": [
-   "scripts/autoload/loc.gd:25"
+   "scripts/autoload/loc.gd:26"
   ],
   "Did anyone see my left shoe?": [
    "scenes/village/villager/village_lines.gd:45"
@@ -1109,7 +1125,7 @@
    "scripts/autoload/legacy.gd:184"
   ],
   "DMG": [
-   "scenes/ui/shop_menu/shop_menu.gd:397"
+   "scenes/ui/shop_menu/shop_menu.gd:398"
   ],
   "DMG %d": [
    "scenes/ui/hud/widgets/weapon_card.gd:166"
@@ -1167,6 +1183,9 @@
   "Drink up, little flower!": [
    "scenes/village/villager/village_lines.gd:63"
   ],
+  "e.g. Night 2: the gunners killed me before I saw them.": [
+   "scenes/ship/feedback_box.gd:124"
+  ],
   "Each card makes you stronger for the rest of this run. Rarer cards show up at higher levels.": [
    "scenes/ui/tutorial/tutorial.gd:96"
   ],
@@ -1189,7 +1208,7 @@
    "scenes/ui/hud/widgets/weapon_card.gd:238"
   ],
   "Empty": [
-   "scripts/autoload/loc.gd:32"
+   "scripts/autoload/loc.gd:33"
   ],
   "Empty lot": [
    "scenes/village/build_site/build_site.gd:86"
@@ -1216,7 +1235,7 @@
    "data/perks/perk_catalog.gd:46"
   ],
   "English": [
-   "scripts/autoload/loc.gd:21"
+   "scripts/autoload/loc.gd:22"
   ],
   "Enoki": [
    "scenes/characters/helper/helper.gd:27"
@@ -1237,7 +1256,7 @@
    "scenes/ui/tutorial/tutorial.gd:52"
   ],
   "EPIC": [
-   "scripts/autoload/loc.gd:33"
+   "scripts/autoload/loc.gd:34"
   ],
   "EQUIP": [
    "scenes/ui/common/item_card.gd:329"
@@ -1246,7 +1265,7 @@
    "scenes/ui/common/item_card.gd:332"
   ],
   "EQUIPPED!": [
-   "scenes/ui/shop_menu/shop_menu.gd:510"
+   "scenes/ui/shop_menu/shop_menu.gd:511"
   ],
   "Esc": [
    "scenes/ui/hud/hud.gd:597",
@@ -1261,7 +1280,7 @@
    "scripts/autoload/controls.gd:101"
   ],
   "Español": [
-   "scripts/autoload/loc.gd:22"
+   "scripts/autoload/loc.gd:23"
   ],
   "Eternal Spore": [
    "data/medals/medal_catalog.gd:55"
@@ -1288,7 +1307,7 @@
    "data/medals/medal_catalog.gd:84"
   ],
   "EVERYTHING UNLOCKED!": [
-   "scenes/ui/town_menu/town_menu.gd:392"
+   "scenes/ui/town_menu/town_menu.gd:398"
   ],
   "Excellent choice, my spore-y friend.": [
    "scenes/ui/shop_menu/shop_menu.gd:63"
@@ -1325,6 +1344,9 @@
   ],
   "Farm more, chop a tree for wood, explore. Night falls when the clock runs out.": [
    "scenes/ui/tutorial/tutorial.gd:58"
+  ],
+  "farmhand": [
+   "scripts/autoload/loc.gd:35"
   ],
   "Farmhand Hut": [
    "data/buildings/farmhand_hut.tres"
@@ -1440,7 +1462,7 @@
    "scenes/ui/hud/widgets/night_report.gd:12"
   ],
   "Français": [
-   "scripts/autoload/loc.gd:24"
+   "scripts/autoload/loc.gd:25"
   ],
   "FREE %d": [
    "scenes/ui/town_menu/town_menu.gd:280"
@@ -1472,6 +1494,9 @@
   "FULLSCREEN: ON": [
    "scenes/ui/meta/settings_panel.gd:207",
    "scenes/ui/meta/settings_panel.gd:319"
+  ],
+  "Fun": [
+   "scenes/ship/feedback_box.gd:10"
   ],
   "FUN": [
    "scenes/ui/build_menu/build_menu.gd:13",
@@ -1586,6 +1611,9 @@
   "GOT IT!": [
    "scenes/ui/meta/how_to_play.gd:246"
   ],
+  "Great!": [
+   "scenes/ship/feedback_box.gd:10"
+  ],
   "GREAT!": [
    "scenes/ui/tutorial/tutorial.gd:415"
   ],
@@ -1603,7 +1631,7 @@
    "scenes/village/villager/village_lines.gd:64"
   ],
   "Growing": [
-   "scripts/autoload/loc.gd:32"
+   "scripts/autoload/loc.gd:33"
   ],
   "GROWTH": [
    "scenes/ui/shop_menu/shop_menu.gd:43"
@@ -1622,6 +1650,12 @@
   ],
   "GRUDGE LEVELS": [
    "scenes/ui/meta/how_to_play.gd:51"
+  ],
+  "Grudge levels, legacy unlocks and medals to chase": [
+   "scenes/ship/demo_end_screen.gd:24"
+  ],
+  "guard": [
+   "scripts/autoload/loc.gd:35"
   ],
   "Guard Hut": [
    "scenes/ui/build_menu/build_menu.gd:215",
@@ -1711,13 +1745,16 @@
   ],
   "HEAVY": [
    "scenes/ui/shop_menu/shop_menu.gd:26",
-   "scenes/ui/shop_menu/shop_menu.gd:428"
+   "scenes/ui/shop_menu/shop_menu.gd:429"
   ],
   "HEHEHE": [
    "scenes/fun/loot_goblin/loot_goblin.gd:39"
   ],
   "HELPER": [
    "scenes/ui/build_menu/build_menu.gd:381"
+  ],
+  "helper": [
+   "scripts/autoload/loc.gd:35"
   ],
   "Here's my tax!": [
    "scenes/village/villager/village_lines.gd:55"
@@ -1803,6 +1840,9 @@
   "Housewarming": [
    "data/game_config.gd:1112"
   ],
+  "How fun is it right now?": [
+   "scenes/ship/feedback_box.gd:107"
+  ],
   "HOW TO PLAY": [
    "scenes/ui/hud/hud.tscn:371",
    "scenes/ui/meta/how_to_play.gd:198",
@@ -1813,7 +1853,7 @@
   ],
   "HP": [
    "scenes/ui/shop_menu/shop_menu.gd:41",
-   "scenes/ui/shop_menu/shop_menu.gd:477"
+   "scenes/ui/shop_menu/shop_menu.gd:478"
   ],
   "HP %d / %d": [
    "scenes/ui/build_menu/build_menu.gd:423",
@@ -1868,6 +1908,9 @@
   "IN HAND": [
    "scenes/ui/shop_menu/shop_menu.gd:370"
   ],
+  "IN THE FULL GAME": [
+   "scenes/ship/demo_end_screen.gd:159"
+  ],
   "In the menu": [
    "scripts/autoload/platform.gd:135"
   ],
@@ -1915,7 +1958,7 @@
    "scenes/world/door/door.gd:16"
   ],
   "Italiano": [
-   "scripts/autoload/loc.gd:26"
+   "scripts/autoload/loc.gd:27"
   ],
   "JACKPOT +%d": [
    "scenes/fun/loot_goblin/loot_goblin.gd:225"
@@ -2003,6 +2046,7 @@
    "scenes/characters/helper/helper.gd:517"
   ],
   "Knockouts": [
+   "scenes/ship/demo_end_screen.gd:14",
    "scenes/ui/meta/results_screen.gd:45"
   ],
   "Knockouts (%d)": [
@@ -2028,7 +2072,7 @@
    "scenes/ui/hud/hud.gd:599"
   ],
   "LAND": [
-   "scenes/ui/town_menu/town_menu.gd:376"
+   "scenes/ui/town_menu/town_menu.gd:382"
   ],
   "Land %d critical hits": [
    "data/goals/goal_catalog.gd:48"
@@ -2080,7 +2124,7 @@
    "scenes/ui/meta/results_screen.gd:314"
   ],
   "LEGENDARY": [
-   "scripts/autoload/loc.gd:33"
+   "scripts/autoload/loc.gd:34"
   ],
   "Let 3 loot goblins get away.": [
    "data/medals/medal_catalog.gd:92"
@@ -2090,7 +2134,7 @@
    "scenes/ui/meta/results_screen.gd:47"
   ],
   "LEVEL": [
-   "scenes/ui/shop_menu/shop_menu.gd:436"
+   "scenes/ui/shop_menu/shop_menu.gd:437"
   ],
   "LEVEL %d": [
    "scenes/ui/build_menu/build_menu.gd:426"
@@ -2102,7 +2146,7 @@
    "scenes/ui/build_menu/build_menu.gd:560"
   ],
   "LEVEL %d/%d": [
-   "scenes/ui/shop_menu/shop_menu.gd:442"
+   "scenes/ui/shop_menu/shop_menu.gd:443"
   ],
   "LEVEL 1": [
    "scenes/ui/build_menu/build_menu.gd:225"
@@ -2126,6 +2170,9 @@
   "Lobs explosive spore shells far across the field. Slow, but it flattens whole groups. Lv 3: twin tubes.": [
    "data/buildings/mortar.tres"
   ],
+  "Local co-op and versus: raid your friend's farm tonight": [
+   "scenes/ship/demo_end_screen.gd:25"
+  ],
   "Lock and Load": [
    "data/medals/medal_catalog.gd:68"
   ],
@@ -2142,7 +2189,7 @@
    "scenes/village/build_site/build_site.gd:94"
   ],
   "Locked! %s first.": [
-   "scenes/ui/shop_menu/shop_menu.gd:596"
+   "scenes/ui/shop_menu/shop_menu.gd:597"
   ],
   "Long live the Mayor!": [
    "scenes/village/villager/village_lines.gd:50"
@@ -2172,7 +2219,7 @@
    "data/medals/medal_catalog.gd:88"
   ],
   "Lovely flowers! %d coins for you.": [
-   "scenes/ui/shop_menu/shop_menu.gd:622"
+   "scenes/ui/shop_menu/shop_menu.gd:623"
   ],
   "Lovely village, Mayor!": [
    "scenes/village/villager/village_lines.gd:49"
@@ -2204,24 +2251,25 @@
    "scenes/village/blue_camp/blue_camp.gd:178",
    "scenes/world/decor/prop_scatter.gd:680"
   ],
+  "Lv %d": [
+   "scenes/ship/demo_end_screen.gd:89",
+   "scenes/ui/shop_menu/shop_menu.gd:437",
+   "scenes/ui/shop_menu/shop_menu.gd:460",
+   "scenes/ui/shop_menu/shop_menu.gd:480",
+   "scenes/ui/shop_menu/shop_menu.gd:480"
+  ],
   "LV %d": [
    "scenes/ui/build_menu/build_menu.gd:481",
    "scenes/ui/hud/hud.gd:340",
-   "scenes/ui/town_menu/town_menu.gd:418",
-   "scenes/ui/town_menu/town_menu.gd:577"
-  ],
-  "Lv %d": [
-   "scenes/ui/shop_menu/shop_menu.gd:436",
-   "scenes/ui/shop_menu/shop_menu.gd:459",
-   "scenes/ui/shop_menu/shop_menu.gd:479",
-   "scenes/ui/shop_menu/shop_menu.gd:479"
+   "scenes/ui/town_menu/town_menu.gd:424",
+   "scenes/ui/town_menu/town_menu.gd:583"
   ],
   "LV %d UNLOCKS": [
-   "scenes/ui/town_menu/town_menu.gd:406"
+   "scenes/ui/town_menu/town_menu.gd:412"
   ],
   "LV %d!": [
-   "scenes/ui/shop_menu/shop_menu.gd:539",
-   "scenes/ui/shop_menu/shop_menu.gd:557"
+   "scenes/ui/shop_menu/shop_menu.gd:540",
+   "scenes/ui/shop_menu/shop_menu.gd:558"
   ],
   "LV 1-%d": [
    "scenes/ui/build_menu/build_menu.gd:383"
@@ -2236,10 +2284,10 @@
    "scenes/ui/build_menu/build_menu.gd:437"
   ],
   "MAX LEVEL": [
-   "scenes/ui/shop_menu/shop_menu.gd:483"
+   "scenes/ui/shop_menu/shop_menu.gd:484"
   ],
   "Max level": [
-   "scenes/ui/shop_menu/shop_menu.gd:546",
+   "scenes/ui/shop_menu/shop_menu.gd:547",
    "scripts/autoload/game_state.gd:170",
    "scripts/autoload/game_state.gd:212"
   ],
@@ -2248,13 +2296,13 @@
    "scenes/ui/town_menu/town_menu.gd:341"
   ],
   "MAXED": [
-   "scenes/ui/shop_menu/shop_menu.gd:451"
+   "scenes/ui/shop_menu/shop_menu.gd:452"
   ],
   "MAXED OUT!": [
    "scripts/autoload/arcade.gd:671"
   ],
   "Maxed out. The best there is!": [
-   "scenes/ui/shop_menu/shop_menu.gd:598"
+   "scenes/ui/shop_menu/shop_menu.gd:599"
   ],
   "MAXED!": [
    "scenes/ui/common/item_card.gd:338"
@@ -2292,6 +2340,9 @@
   "MEGA BLUE  -  ENRAGED!": [
    "scenes/mayhem/ui/boss_bar.gd:105"
   ],
+  "MEGA BLUE and one more raid wave. Hold on!": [
+   "scenes/ui/hud/hud.gd:417"
+  ],
   "MEGA BLUE beaten x%d": [
    "scripts/autoload/legacy.gd:175"
   ],
@@ -2300,6 +2351,9 @@
   ],
   "MEGA BLUE is down! +%d coins": [
    "scenes/characters/neighbor/neighbor.gd:418"
+  ],
+  "MEGA BLUE under the blood moon, all six guns, every defense": [
+   "scenes/ship/demo_end_screen.gd:23"
   ],
   "MEGA BLUE!": [
    "scenes/mayhem/boss/boss_brain.gd:125",
@@ -2319,6 +2373,9 @@
   ],
   "MEGA MEGA BLUE": [
    "data/game_config.gd:1069"
+  ],
+  "Meh": [
+   "scenes/ship/feedback_box.gd:10"
   ],
   "MELEE": [
    "scenes/ui/shop_menu/shop_menu.gd:15",
@@ -2342,6 +2399,9 @@
   ],
   "MINE NOW!": [
    "scenes/fun/loot_goblin/loot_goblin.gd:39"
+  ],
+  "minion": [
+   "scripts/autoload/loc.gd:35"
   ],
   "MISSED ME!": [
    "scripts/autoload/arcade.gd:57"
@@ -2415,9 +2475,6 @@
   "Mushroom Town": [
    "data/medals/medal_catalog.gd:74"
   ],
-  "Mushroom Wars": [
-   "data/game_config.gd:1025"
-  ],
   "MUSIC": [
    "scenes/ui/meta/settings_panel.gd:17"
   ],
@@ -2450,26 +2507,19 @@
   ],
   "NEED %d MORE": [
    "scenes/ui/build_menu/build_menu.gd:516",
-   "scenes/ui/shop_menu/shop_menu.gd:520",
-   "scenes/ui/shop_menu/shop_menu.gd:536",
-   "scenes/ui/shop_menu/shop_menu.gd:552"
+   "scenes/ui/shop_menu/shop_menu.gd:521",
+   "scenes/ui/shop_menu/shop_menu.gd:537",
+   "scenes/ui/shop_menu/shop_menu.gd:553"
   ],
   "Need %d more points": [
    "scripts/autoload/legacy.gd:79"
   ],
   "NEED %d WOOD": [
    "scenes/ui/build_menu/build_menu.gd:518",
-   "scenes/ui/shop_menu/shop_menu.gd:552"
+   "scenes/ui/shop_menu/shop_menu.gd:553"
   ],
   "Need a hand, Mayor?": [
    "scenes/village/villager/village_lines.gd:67"
-  ],
-  "Needs": [
-   "scenes/ui/build_menu/build_menu.gd:396"
-  ],
-  "Needs ": [
-   "scenes/ui/build_menu/build_menu.gd:398",
-   "scenes/ui/shop_menu/shop_menu.gd:377"
   ],
   "Needs Town Hall Lv %d": [
    "scripts/autoload/game_state.gd:122",
@@ -2504,7 +2554,7 @@
   ],
   "NEW GUN": [
    "scenes/ui/town_menu/town_menu.gd:365",
-   "scenes/ui/town_menu/town_menu.gd:400"
+   "scenes/ui/town_menu/town_menu.gd:406"
   ],
   "NEW HIGH SCORE!": [
    "scenes/ui/meta/results_screen.gd:371",
@@ -2600,6 +2650,7 @@
    "scenes/ui/arcade/score_panel.gd:220"
   ],
   "Nights survived": [
+   "scenes/ship/demo_end_screen.gd:12",
    "scenes/ui/meta/results_screen.gd:43"
   ],
   "Nights survived x%d": [
@@ -2615,7 +2666,7 @@
    "scenes/coop/versus/neighbor_pilot.gd:259"
   ],
   "No buildings yet.\nPress E on an empty lot to build one!": [
-   "scenes/ui/town_menu/town_menu.gd:516"
+   "scenes/ui/town_menu/town_menu.gd:522"
   ],
   "No extra rules: the neighbor as you know him.": [
    "scenes/ui/legacy/new_run_panel.gd:305"
@@ -2707,6 +2758,9 @@
    "scenes/coop/local_players.gd:438",
    "scenes/ui/legacy/legacy_screen.gd:261"
   ],
+  "OK": [
+   "scenes/ship/feedback_box.gd:10"
+  ],
   "old ": [
    "scripts/autoload/controls.gd:368"
   ],
@@ -2758,6 +2812,9 @@
   ],
   "Open a supply crate": [
    "data/goals/goal_catalog.gd:38"
+  ],
+  "Opening the store page... thank you!": [
+   "scenes/ship/demo_end_screen.gd:260"
   ],
   "Or are we getting smaller?": [
    "scenes/village/villager/village_lines.gd:16"
@@ -2850,6 +2907,9 @@
   "Pick a grudge level 0-10 when you start a run. Win at level N to unlock N+1. Every level adds one nasty twist.": [
    "scenes/ui/meta/how_to_play.gd:52"
   ],
+  "Pick a score or write a line first.": [
+   "scenes/ship/feedback_box.gd:61"
+  ],
   "Pick CO-OP or VERSUS when you start a new run, then player 2 presses A on a controller.": [
    "scenes/ui/meta/how_to_play.gd:62"
   ],
@@ -2857,7 +2917,7 @@
    "data/perks/perk_catalog.gd:42"
   ],
   "PIERCE %d": [
-   "scenes/ui/shop_menu/shop_menu.gd:422"
+   "scenes/ui/shop_menu/shop_menu.gd:423"
   ],
   "Piggy Bank": [
    "data/perks/perk_catalog.gd:74"
@@ -2935,6 +2995,9 @@
   "PLAYERS": [
    "scenes/ui/legacy/new_run_panel.gd:226"
   ],
+  "PLAYTEST FEEDBACK": [
+   "scenes/ship/feedback_box.gd:104"
+  ],
   "Pleasure doing business!": [
    "scenes/ui/shop_menu/shop_menu.gd:60"
   ],
@@ -2964,7 +3027,7 @@
    "scenes/village/villager/village_lines.gd:7"
   ],
   "Português (Brasil)": [
-   "scripts/autoload/loc.gd:23"
+   "scripts/autoload/loc.gd:24"
   ],
   "POWER-UP!": [
    "scenes/fun/fun_director.gd:246"
@@ -3012,6 +3075,7 @@
    "data/perks/perk_catalog.gd:36"
   ],
   "QUIT": [
+   "scenes/ship/demo_end_screen.gd:183",
    "scenes/ui/title_screen/title_screen.tscn:202"
   ],
   "Quit to the title in the middle of a night.": [
@@ -3071,16 +3135,16 @@
    "data/medals/medal_catalog.gd:75"
   ],
   "RANGE": [
-   "scenes/ui/shop_menu/shop_menu.gd:400"
+   "scenes/ui/shop_menu/shop_menu.gd:401"
   ],
   "RANGED": [
    "scenes/ui/shop_menu/shop_menu.gd:25"
   ],
   "RARE": [
-   "scripts/autoload/loc.gd:33"
+   "scripts/autoload/loc.gd:34"
   ],
   "RATE": [
-   "scenes/ui/shop_menu/shop_menu.gd:399"
+   "scenes/ui/shop_menu/shop_menu.gd:400"
   ],
   "RB": [
    "scenes/ui/meta/how_to_play.gd:87",
@@ -3089,7 +3153,7 @@
    "scripts/autoload/controls.gd:64"
   ],
   "REACH": [
-   "scenes/ui/shop_menu/shop_menu.gd:400"
+   "scenes/ui/shop_menu/shop_menu.gd:401"
   ],
   "Reach a %d-hit combo": [
    "data/goals/goal_catalog.gd:49"
@@ -3207,6 +3271,9 @@
   "Scavenger": [
    "data/game_config.gd:1105"
   ],
+  "Score": [
+   "scenes/ship/demo_end_screen.gd:13"
+  ],
   "SCORE": [
    "scenes/ui/arcade/score_panel.gd:140",
    "scenes/ui/meta/results_screen.gd:217"
@@ -3245,7 +3312,7 @@
    "scenes/ui/meta/settings_panel.gd:687"
   ],
   "Seeded": [
-   "scripts/autoload/loc.gd:32"
+   "scripts/autoload/loc.gd:33"
   ],
   "Seeds only grow while they're wet. Water the dry plant.": [
    "scenes/ui/tutorial/tutorial.gd:41"
@@ -3276,7 +3343,10 @@
    "data/buildings/market_stall.tres"
   ],
   "SEMI-AUTO": [
-   "scenes/ui/shop_menu/shop_menu.gd:418"
+   "scenes/ui/shop_menu/shop_menu.gd:419"
+  ],
+  "SEND  (Ctrl+Enter)": [
+   "scenes/ship/feedback_box.gd:134"
   ],
   "Serial Evictor": [
    "data/medals/medal_catalog.gd:100"
@@ -3409,11 +3479,11 @@
    "scenes/ui/meta/results_screen.gd:23"
   ],
   "Sold flowers for %d coins!": [
-   "scenes/ui/shop_menu/shop_menu.gd:623",
+   "scenes/ui/shop_menu/shop_menu.gd:624",
    "scenes/village/build_site/build_site.gd:122"
   ],
   "SOLD!": [
-   "scenes/ui/shop_menu/shop_menu.gd:523"
+   "scenes/ui/shop_menu/shop_menu.gd:524"
   ],
   "SOLD! No refunds!": [
    "scenes/ui/shop_menu/shop_menu.gd:59"
@@ -3471,7 +3541,7 @@
    "data/perks/perk_catalog.gd:46"
   ],
   "SPIN-UP": [
-   "scenes/ui/shop_menu/shop_menu.gd:426"
+   "scenes/ui/shop_menu/shop_menu.gd:427"
   ],
   "Spins up, then shreds: two hundred rounds of pure mayhem. Heavy: you walk slower.": [
    "data/weapons/minigun.tres"
@@ -3522,13 +3592,13 @@
    "scenes/village/villager/village_lines.gd:8"
   ],
   "SPREAD": [
-   "scenes/ui/shop_menu/shop_menu.gd:420"
+   "scenes/ui/shop_menu/shop_menu.gd:421"
   ],
   "Sprinkler Hat": [
    "data/perks/perk_catalog.gd:90"
   ],
   "Sprout": [
-   "scripts/autoload/loc.gd:32"
+   "scripts/autoload/loc.gd:33"
   ],
   "SQUASHED!": [
    "scripts/autoload/arcade.gd:59"
@@ -3656,9 +3726,6 @@
   "Survive a night without landing a single hit.": [
    "data/medals/medal_catalog.gd:90"
   ],
-  "Survive till dawn and he moves out for good!": [
-   "scenes/ui/hud/hud.gd:417"
-  ],
   "Survive till dawn!": [
    "scenes/run/run_badge.gd:65"
   ],
@@ -3725,8 +3792,11 @@
   "Tesla Shroom": [
    "data/buildings/tesla_shroom.tres"
   ],
+  "THANKS FOR PLAYING!": [
+   "scenes/ship/demo_end_screen.gd:129"
+  ],
   "That one needs a Town Hall Lv %d. Press T to grow your village!": [
-   "scenes/ui/shop_menu/shop_menu.gd:517"
+   "scenes/ui/shop_menu/shop_menu.gd:518"
   ],
   "That's just Gary composting.": [
    "scenes/village/villager/village_lines.gd:23"
@@ -3735,10 +3805,10 @@
    "scenes/village/villager/village_lines.gd:22"
   ],
   "That's what you're holding right now.": [
-   "scenes/ui/shop_menu/shop_menu.gd:600"
+   "scenes/ui/shop_menu/shop_menu.gd:601"
   ],
   "The %s it is.": [
-   "scenes/ui/shop_menu/shop_menu.gd:512"
+   "scenes/ui/shop_menu/shop_menu.gd:513"
   ],
   "The blue guy shops elsewhere. Losers.": [
    "scenes/ui/shop_menu/shop_menu.gd:56"
@@ -3780,7 +3850,7 @@
    "scenes/fun/target_range/target_range.gd:216"
   ],
   "The Town Hall needs %d coins and %d wood. Chop some trees!": [
-   "scenes/ui/shop_menu/shop_menu.gd:553"
+   "scenes/ui/shop_menu/shop_menu.gd:554"
   ],
   "These need a drink.": [
    "scenes/village/villager/village_lines.gd:64"
@@ -3861,6 +3931,7 @@
    "scenes/ui/hud/hud.gd:29"
   ],
   "TITLE": [
+   "scenes/ship/demo_end_screen.gd:179",
    "scenes/ui/meta/results_screen.gd:284"
   ],
   "to play as %s  (or Enter: shared keyboard)": [
@@ -3885,8 +3956,8 @@
    "scenes/village/blue_camp/blue_camp.gd:23"
   ],
   "TOUGHER": [
-   "scenes/ui/town_menu/town_menu.gd:382",
-   "scenes/ui/town_menu/town_menu.gd:423"
+   "scenes/ui/town_menu/town_menu.gd:388",
+   "scenes/ui/town_menu/town_menu.gd:429"
   ],
   "Tougher and quicker: more HP and damage, more dodges. Pays more.": [
    "data/game_config.gd:902"
@@ -3911,7 +3982,7 @@
    "scenes/ui/meta/how_to_play.gd:76",
    "scenes/ui/meta/how_to_play.gd:88",
    "scenes/ui/meta/settings_panel.gd:515",
-   "scenes/ui/shop_menu/shop_menu.gd:472",
+   "scenes/ui/shop_menu/shop_menu.gd:473",
    "scenes/ui/tutorial/tutorial.gd:74"
   ],
   "TOWN HALL": [
@@ -3921,6 +3992,16 @@
   "TOWN HALL %d": [
    "scenes/ui/build_menu/build_menu.gd:489"
   ],
+  "Town Hall level": [
+   "scenes/ship/demo_end_screen.gd:15"
+  ],
+  "TOWN HALL LV %d": [
+   "scenes/ui/build_menu/build_menu.gd:398",
+   "scenes/ui/shop_menu/shop_menu.gd:377"
+  ],
+  "Town Hall Lv %d": [
+   "scenes/ui/shop_menu/shop_menu.gd:378"
+  ],
   "Town Hall Lv %d!": [
    "scenes/buildings/house/house.gd:274"
   ],
@@ -3928,7 +4009,7 @@
    "scenes/ui/hud/hud.gd:343"
   ],
   "Town Hall upgraded to Lv %d!": [
-   "scenes/ui/shop_menu/shop_menu.gd:561"
+   "scenes/ui/shop_menu/shop_menu.gd:562"
   ],
   "Town Planner": [
    "data/medals/medal_catalog.gd:66"
@@ -4021,7 +4102,7 @@
    "data/goals/goal_catalog.gd:42"
   ],
   "UPGRADES": [
-   "scenes/ui/town_menu/town_menu.gd:381"
+   "scenes/ui/town_menu/town_menu.gd:387"
   ],
   "USE / FARM": [
    "scripts/autoload/controls.gd:122"
@@ -4054,7 +4135,7 @@
    "scenes/waves/wave_director.gd:300"
   ],
   "Village level %d! New stuff in the shop!": [
-   "scenes/ui/shop_menu/shop_menu.gd:560"
+   "scenes/ui/shop_menu/shop_menu.gd:561"
   ],
   "Village life is the best life.": [
    "scenes/village/villager/village_lines.gd:45"
@@ -4063,11 +4144,11 @@
    "scenes/ui/build_menu/build_menu.gd:138"
   ],
   "VILLAGE LV %d": [
-   "scenes/ui/shop_menu/shop_menu.gd:474",
+   "scenes/ui/shop_menu/shop_menu.gd:475",
    "scenes/ui/town_menu/town_menu.gd:331"
   ],
   "VILLAGE LV %d!": [
-   "scenes/ui/town_menu/town_menu.gd:612"
+   "scenes/ui/town_menu/town_menu.gd:618"
   ],
   "VILLAGE LV 1": [
    "scenes/ui/town_menu/town_menu.gd:117"
@@ -4076,13 +4157,14 @@
    "scenes/village/villager/villager.gd:46"
   ],
   "Villagers": [
+   "scenes/ship/demo_end_screen.gd:16",
    "scenes/ui/build_menu/build_menu.gd:439"
   ],
   "VILLAGERS  %d": [
-   "scenes/ui/town_menu/town_menu.gd:503"
+   "scenes/ui/town_menu/town_menu.gd:509"
   ],
   "VILLAGERS  %d / %d": [
-   "scenes/ui/town_menu/town_menu.gd:498"
+   "scenes/ui/town_menu/town_menu.gd:504"
   ],
   "VILLAGERS 0": [
    "scenes/ui/town_menu/town_menu.gd:190"
@@ -4165,7 +4247,7 @@
   ],
   "WEAPON": [
    "scenes/ui/town_menu/town_menu.gd:365",
-   "scenes/ui/town_menu/town_menu.gd:400"
+   "scenes/ui/town_menu/town_menu.gd:406"
   ],
   "Weapons": [
    "scenes/ui/meta/how_to_play.gd:72",
@@ -4191,6 +4273,9 @@
   ],
   "What do you call a sad mushroom?": [
    "scenes/village/villager/village_lines.gd:32"
+  ],
+  "What happened? Confusing, too hard, too easy, boring, great?": [
+   "scenes/ship/feedback_box.gd:119"
   ],
   "What's the plan for tonight?": [
    "scenes/village/villager/village_lines.gd:35"
@@ -4232,7 +4317,7 @@
    "scenes/village/villager/village_lines.gd:21"
   ],
   "WIDE SWING": [
-   "scenes/ui/shop_menu/shop_menu.gd:414"
+   "scenes/ui/shop_menu/shop_menu.gd:415"
   ],
   "Win at grudge %d to unlock grudge %d (%s). Wins at higher grudge pay more legacy points.": [
    "scenes/ui/legacy/new_run_panel.gd:314"
@@ -4261,8 +4346,17 @@
   "Win the feud: he moves out.": [
    "data/medals/medal_catalog.gd:97"
   ],
+  "Win the feud: hold out for %d nights, or flatten his house three times": [
+   "scenes/ship/demo_end_screen.gd:22"
+  ],
+  "WISHLIST NOW": [
+   "scenes/ship/demo_end_screen.gd:174"
+  ],
   "Woo-hoo!": [
    "scenes/village/villager/village_lines.gd:50"
+  ],
+  "woodcutter": [
+   "scripts/autoload/loc.gd:35"
   ],
   "Woodcutter Hut": [
    "data/buildings/woodcutter_hut.tres"
@@ -4280,7 +4374,7 @@
    "scenes/village/villager/village_lines.gd:55"
   ],
   "WRECKED": [
-   "scenes/ui/town_menu/town_menu.gd:577"
+   "scenes/ui/town_menu/town_menu.gd:583"
   ],
   "Wrecked buildings are repaired for free at dawn.": [
    "scenes/ui/build_menu/build_menu.gd:269"
@@ -4328,6 +4422,9 @@
   "You made it! The Town Hall levels up your village: new guns, buildings and lots.": [
    "scenes/ui/tutorial/tutorial.gd:73"
   ],
+  "You reached the end of the %s demo.": [
+   "scenes/ship/demo_end_screen.gd:135"
+  ],
   "You saw the dawn after the Final Night. He packed his bags!": [
    "scenes/ui/meta/results_screen.gd:28"
   ],
@@ -4347,7 +4444,7 @@
    "scenes/coop/local_players.gd:242"
   ],
   "Your house runs the village. Each level unlocks new lots, buildings and guns.": [
-   "scenes/ui/shop_menu/shop_menu.gd:473"
+   "scenes/ui/shop_menu/shop_menu.gd:474"
   ],
   "Your house was destroyed.": [
    "scenes/ui/hud/hud.tscn:426"
@@ -4390,6 +4487,9 @@
   ],
   "Your village is as big as it gets!": [
    "scenes/ui/town_menu/town_menu.gd:343"
+  ],
+  "Your village is saved: the full game picks up right where you left off.": [
+   "scenes/ship/demo_end_screen.gd:165"
   ],
   "YOUR VILLAGERS ARE WORKING": [
    "scenes/ui/tutorial/tutorial.gd:86"

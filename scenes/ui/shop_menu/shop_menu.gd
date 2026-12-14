@@ -374,7 +374,8 @@ func _weapon_spec(w: WeaponData) -> Dictionary:
 		s.ribbon = "OWNED"
 	elif lock != "":
 		s.state = &"locked"
-		s.lock = lock.replace("Needs ", "").to_upper()
+		s.lock = tr("TOWN HALL LV %d") % w.unlock_village_level
+		s.lock_hint = tr("Town Hall Lv %d") % w.unlock_village_level
 	else:
 		s.state = &"buy"
 	return s
@@ -593,7 +594,7 @@ func _on_card_hovered(card: ItemCard) -> void:
 	var s := card.spec
 	match s.get("state"):
 		&"locked":
-			say(tr("Locked! %s first.") % String(s.get("lock", "")).capitalize())
+			say(tr("Locked! %s first.") % String(s.get("lock_hint", s.get("lock", ""))))
 		&"maxed":
 			say("Maxed out. The best there is!")
 		&"equipped":

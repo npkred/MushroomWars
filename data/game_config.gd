@@ -1022,7 +1022,7 @@ const GAME_TAGLINE := "Farm by day. Raid your neighbor by night."
 const STORE_URL := ""
 ## Godot's old per-name user folders (before custom_user_dir_name). Boot copies their
 ## files (save, medals, records, settings) into the new folder once.
-const OLD_USER_DIR_NAMES: Array[String] = ["Mushroom Wars"]
+const OLD_USER_DIR_NAMES: Array[String] = ["Mushroom Wars"]  # i18n-skip
 ## Local players (Controls, GameState.session_mode).
 const MAX_LOCAL_PLAYERS := 2
 ## Gamepad sticks: movement deadzone (InputMap) and the right-stick aim deadzone.

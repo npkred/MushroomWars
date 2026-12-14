@@ -76,10 +76,11 @@ func run_sections() -> void:
 		if f.ends_with(".gd"):
 			files.append(f)
 	files.sort()
-	# SMOKE_ONLY=75_fun (any part of a file name) runs just the matching sections.
+	# SMOKE_ONLY=75_fun (any part of a file name; several with commas: 03_loc,62_ui) runs
+	# just the matching sections.
 	var only := OS.get_environment("SMOKE_ONLY")
 	for f in files:
-		if only != "" and not f.contains(only):
+		if only != "" and not Array(only.split(",", false)).any(func(p: String) -> bool: return f.contains(p.strip_edges())):
 			continue
 		print("Section ", f.get_basename())
 		var section: Object = load("res://tests/sections/" + f).new()

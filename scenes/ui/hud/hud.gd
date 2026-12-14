@@ -461,7 +461,7 @@ func _style_pause_menu() -> void:
 
 ## Day, score, level, medals + a (different) tip every time you pause.
 func _refresh_pause_info() -> void:
-	var night := "Night" if TimeManager.is_night() else "Day"
+	var night := tr("Night") if TimeManager.is_night() else tr("Day")
 	%PauseStats.text = tr("%s %d   -   Score %s   -   Level %d   -   Medals %d/%d") % [night, GameState.day_number,
 			MetaStyle.thousands(Arcade.score), Arcade.level, Medals.get_unlocked_count(), MedalCatalog.size()]
 	_tip_index = (_tip_index + 1 + randi() % (PAUSE_TIPS.size() - 1)) % PAUSE_TIPS.size()

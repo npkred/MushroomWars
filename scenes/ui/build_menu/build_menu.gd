@@ -393,9 +393,9 @@ func _spec_for(data: BuildingData) -> Dictionary:
 	if owned > 0:
 		s.ribbon = tr("YOU HAVE %d") % owned
 		s.ribbon_color = Color(0.35, 0.55, 0.85)
-	if problem.begins_with("Needs"):
+	if data.unlock_village_level > GameState.village_level:
 		s.state = &"locked"
-		s.lock = problem.replace("Needs ", "").to_upper()
+		s.lock = tr("TOWN HALL LV %d") % data.unlock_village_level
 	elif problem == "You already have one":
 		s.state = &"owned"
 		s.button = "ONLY ONE"
