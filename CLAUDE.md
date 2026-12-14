@@ -122,8 +122,8 @@ showing the overworld and the flower-growing animation).
 - New tests: `tests/sections/NN_name.gd` with `func run(t)` (run by the smoke test); shots in `tests/shots/`.
 - MEGA BLUE = a `BossBrain` child on the Neighbor on blood-moon nights (not a scene); KO kind `&"boss"`.
 - Glowing fx use `MayhemFx.make_unshaded()`; `NightGlow` divides out the night `CanvasModulate`.
-- Canvas layers: -1 sky, 0 world, 2 ScreenFx, 3 HUD, 4 arcade, 5 shop/build/TownMenu, 6 meta,
-  7 pause popups + settings + MayhemUI, 20 door fade.
+- Canvas layers: -1 sky, 0 world, 1 P2 split view, 2 ScreenFx, 3 HUD/RunBadge/P2Hud, 4 arcade, 5 shop/build/TownMenu,
+  6 meta + tutorial, 7 pause popups + settings + MayhemUI, 8 demo end, 19 P2 banner, 20 door fade, 30 F8 feedback box.
 - `SMOKE_ONLY=<part of a section file name>` runs only matching test sections (full suite: minutes, timeout 420 s).
 - Guns fire `Bullet.spawn(..., team)`: ray-cast at feet level, drawn 26 px higher, fat lanes; RED masks enemies + buildings, BLUE your side + buildings.
 - Hit rules stay in `Combat`: `try_hit` (red side), `try_hit_red` (blue side), `try_hit_defense`. Shake/hit-stop/score only if `Combat.is_player()`.
@@ -159,3 +159,5 @@ showing the overworld and the flower-growing animation).
   Big banners go through `Events.banner_requested` (one queue), not your own overlay.
 - Logo / icon / splash / store art come from `tools/render_store_art.py` (reads the title from GameConfig; keep it in
   sync with `TitleLogo`): rerun it after a rename.
+- `Main/Demo` (DemoGate) ends demo builds (`GameConfig.DEMO_LAST_NIGHT`, feature tag "demo") and owns the playtest session;
+  F8 = playtest feedback (playtest/debug builds). `override.cfg` only ever exists while `tools/make_trailer.sh` records.

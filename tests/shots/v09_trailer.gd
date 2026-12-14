@@ -588,6 +588,15 @@ func _victory() -> void:
 	if run and run.has_method("trailer_victory"):
 		await beat("victory", "full")
 		await run.trailer_victory()
+		# The results live on MetaOverlay (hidden in every other beat); its medal toasts stay off.
+		var meta := main.get_node_or_null("MetaOverlay") as CanvasLayer
+		if meta:
+			meta.visible = true
+			for c in meta.get_children():
+				if c is CanvasLayer:
+					c.visible = true
+			if meta.get("_toast_root") is CanvasItem:
+				meta._toast_root.visible = false
 		await wait(4.0)
 		end_beat()
 		return

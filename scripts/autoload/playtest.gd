@@ -206,7 +206,7 @@ func begin_session() -> void:
 		"mode": String(GameState.session_mode),
 		"difficulty": GameState.difficulty,
 		"difficulty_name": GameState.get_difficulty_name(),
-		"grudge": soft_int(GameState, ["grudge_level", "grudge"], 0),
+		"grudge": soft_int(GameState, ["run_grudge", "grudge_level", "grudge"], 0),
 		"phases": [],
 		"purchases": [],
 		"deaths": [],

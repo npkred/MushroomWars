@@ -23,15 +23,21 @@ How the code is put together. If you add a system, signal or folder, update this
 ## Autoloads (global singletons), in load order
 | Name | File | Job |
 |------|------|-----|
+| `Boot` | `scripts/autoload/boot.gd` | v0.9: first autoload. Copies the old "Mushroom Wars" user files into the fixed `ShroomFeud` folder once (`user://migrated.cfg`) |
 | `Events` | `scripts/autoload/events.gd` | Signal bus |
+| `Loc` | `scripts/autoload/loc.gd` | v0.9: languages. Finds `assets/i18n/*.json`, picks the best match for the OS locale (or `GAME_LANG`), `set_language()`, saves it in settings.cfg `[general] language` |
 | `GameState` | `scripts/autoload/game_state.gd` | Coins, flowers, wood, day, upgrade levels, weapons, village, derived stats |
 | `TimeManager` | `scripts/autoload/time_manager.gd` | Day/night phase + timer |
 | `SaveManager` | `scripts/autoload/save_manager.gd` | JSON save/load, autosave at dawn, migrations |
 | `DisplaySettings` | `scripts/autoload/display_settings.gd` | Fullscreen by default, F11 toggles |
 | `Progress` | `scripts/autoload/progress.gd` | Daily goals (v0.7: also crates, goblin, range, build, Town Hall, gun hits/KOs, waves), combo counter, records, night report (stars) |
 | `Arcade` | `scripts/autoload/arcade.gd` | Score + multiplier, XP + levels, perks, timed buffs, callouts, global high score, the **stat-modifier registry**. Child node `PerkEffects` runs the special perks |
-| `Medals` | `scripts/autoload/medals.gd` | 57 medals tracked from `Events`, lifetime counters, global `user://medals.json` |
+| `Medals` | `scripts/autoload/medals.gd` | 66 medals tracked from `Events`, lifetime counters, global `user://medals.json` |
 | `Audio` | `scripts/autoload/audio.gd` | Mixer (Master > Music, SFX buses incl. `SFX_L` / `SFX_R` / `SFX_FAR*` for positional sound, limiter, ducking, 32 voices with per-sound rules, round-robin takes), every sound reaction to `Events` + `sfx_cue`, music (boss > siege > night > day), volume API, mute (M). Off when headless (`Audio.simulate` runs the bookkeeping for tests) |
+| `Controls` | `scripts/autoload/controls.gd` | v0.9: who plays with which device. Pad events added to the actions at runtime, `p2_*` actions, `get_move(player)`, `is_pressed(player, a)`, `prompt()` / `glyph()` / `fill_prompt()` (button hints), rebinding (settings.cfg `[controls]`), rumble, pad menu navigation (`_tick_nav`), joining player 2 |
+| `Legacy` | `scripts/autoload/legacy.gd` | v0.9: meta progression between runs in `user://legacy.json`: legacy points (`pay_run()`), unlocks (`GameConfig.LEGACY_UNLOCKS`), grudge ladder. `persist` off in scripted runs |
+| `Platform` | `scripts/autoload/platform.gd` | v0.9: Steam glue through GodotSteam ONLY if it is installed and `GameConfig.STEAM_APP_ID` is set: achievements (= medals), leaderboard, rich presence, overlay pause, `is_steam_deck()`. See `docs/STEAM.md` |
+| `Playtest` | `scripts/autoload/playtest.gd` | v0.9: playtest logs (`user://playtest/run_<stamp>.json`, debug and "playtest" builds only) and the F8 feedback box. `tools/playtest_report.py` sums the logs up |
 
 ## Stat modifiers (v0.6)
 Every derived stat in `GameState` ends in `Arcade.modify(base, stat)`:
@@ -61,7 +67,7 @@ state mods (e.g. Berserker below 40% HP).
 | `BuildingCatalog` | `data/buildings/building_catalog.gd` | List of all buildings (lazy-loaded); defenses and the Target Range are appended at the end |
 | `PerkCatalog` | `data/perks/perk_catalog.gd` | 37 perks (id, name, text, rarity, max stacks, icon, mods, special) |
 | `PerkEffects` | `data/perks/perk_effects.gd` | Child of Arcade: special perks (spore blasts, chain sparks, lifesteal, sprinkler aura...) as an Events listener |
-| `MedalCatalog` | `data/medals/medal_catalog.gd` | 57 medals (tier, icon, stat + target, secret), tier colours and points |
+| `MedalCatalog` | `data/medals/medal_catalog.gd` | 66 medals (tier, icon, stat + target, secret), tier colours and points |
 | `WoodTree` | `scenes/world/tree/wood_tree.gd` | Choppable tree, regrows at dawn (saveable, key = node name); HD look picked from the name |
 | `BuildSite` | `scenes/village/build_site/build_site.gd` | A lot (`VillageSite*` / `DefenseSite*`): `lot_kind`, `unlock_level`, `accepts(data)`, `is_unlocked()`. Shows the building's per-level art (`<tex>_lv<N>`, `_ruin`), owns its HP (`take_damage`, `is_wrecked()`, dawn repair), the solid footprint `body`, the damage shader / smoke / fire / HP bar, `LevelPips`, its helpers (`GameState.get_hut_workers()`). Instances `BuildingData.scene_path` as child `BuildingScene` and calls `setup(site)` / `set_level(level)` |
 | `Helper` | `scenes/characters/helper/helper.gd` | Mushroom helper, `team` + `job` (FARMER, WOODCUTTER, GUARD, MINION); `summoned` for the boss's temporary minions; `set_gear(speed, gun)` (hut level: faster workers, armed guards) |
@@ -123,6 +129,31 @@ state mods (e.g. Berserker below 40% HP).
 | `NeighborDuel` | `scenes/characters/neighbor/neighbor_duel.gd` | The `Duel` child of the Neighbor: dodge roll (i-frames: `is_evading()`), combos, lunge, strafe, spore bomb, gun lead, rage. `physics_step()` drives his body while a move runs. Off as MEGA BLUE, by day and on EASY |
 | `SporeBomb` | `scenes/characters/neighbor/spore_bomb.gd` | His lobbed bomb: arc, ground ring during the fuse, `Events.explosion(..., Team.BLUE)` + `blast_red_side()` through `Combat.try_hit_red` |
 
+### v0.9 classes
+| Class | File | What it is |
+|-------|------|-----------|
+| `Buddy` | `scenes/coop/buddy/buddy.gd` | Co-op player 2: a second red mushroom (yellow-orange cap) driven by `Controls` (player 2). Melee + guns, dodge, farming, downed / respawn (`local_player_downed` / `_respawned`), `p2_health_changed` |
+| `NameTag` | `scenes/coop/name_tag.gd` | "P1" / "P2" pill over a character's head in a 2-player game |
+| `SplitScreen` | `scenes/coop/split_screen/split_screen.gd` | Two-player split screen: a `SubViewport` sharing the world for player 2's camera, shown on the right half (CanvasLayer 1, `split_view.gdshader`) |
+| `P2Banner`, `P2Hud` | `scenes/coop/ui/` | The join flow messages (layer 19) and player 2's HUD panel (bottom-right, layer 3; versus score) |
+| `NeighborPilot` | `scenes/coop/versus/neighbor_pilot.gd` | Versus: player 2 drives the blue neighbor (a child of the Neighbor; `Neighbor.is_piloted()` turns his AI tricks off) |
+| `RunBadge` | `scenes/run/run_badge.gd` | The run badge under the day clock: night N / 12, strikes, FINAL NIGHT, VICTORY / ENDLESS |
+| `DawnFireworks` | `scenes/run/dawn_fireworks.gd` | Legacy cosmetic: rockets over the Town Hall at dawn |
+| `LegacyScreen`, `NewRunPanel` | `scenes/ui/legacy/` | Title screen: legacy points + unlock shop + record; the NEW RUN panel (grudge level, unlock picks, mode: solo / co-op / versus) |
+| `HudReveal` | `scenes/ui/hud/hud_reveal.gd` | Hides HUD parts in a new game and shows them one at a time as the tutorial reaches them |
+| `Onboarding` | `scenes/ui/tutorial/onboarding.gd` | Static: tutorial / hint settings in settings.cfg `[onboarding]` (never in the save) |
+| `TutorialBubble`, `TutorialPointer` | `scenes/ui/tutorial/` | The coach bubble (tutorial steps and first-time hints) and the bouncing arrow + highlight at the target |
+| `ButtonGlyph`, `PromptBar` | `scenes/ui/common/` | The picture of an action's button on the current device (keycap, mouse, pad); a row of button hints for menu footers |
+| `DemoGate`, `DemoEndScreen` | `scenes/ship/` | `Main/Demo`: ends the demo build after `DEMO_LAST_NIGHT` (`demo_ended`) with the wishlist screen (layer 8), and owns the playtest session hooks |
+
+### v0.9 scene scripts (no `class_name`)
+| Script | What |
+|--------|------|
+| `scenes/run/run_director.gd` | `Main/Run`: the run. Strikes when the Town Hall falls (3 = game over), the Final Night (12 by default), victory (`set_run_won()`, `Legacy.pay_run()`, then `Events.run_won` -> MetaOverlay), endless after a win, legacy cosmetics. `trailer_victory()` for the trailer only |
+| `scenes/coop/local_players.gd` | `Main/Players`: player 2. Join / leave (`Controls`), spawns the Buddy (co-op) or the NeighborPilot (versus), the split screen, P2 HUD, versus score |
+| `scenes/ui/tutorial/tutorial.gd` | `Main/Tutorial`: the guided first day + night (steps, bubble, pointer, HUD reveal), first-time hints later on, skip |
+| `scenes/ship/feedback_box.gd` | The F8 playtest feedback box (CanvasLayer 30, owned by `Playtest`) |
+
 ### v0.7 scene scripts (no `class_name`)
 | Script | What |
 |--------|------|
@@ -151,7 +182,8 @@ state mods (e.g. Berserker below 40% HP).
 ## Scene tree at runtime
 ```
 root
-├── Events / GameState / TimeManager / SaveManager / DisplaySettings / Progress / Arcade / Medals / Audio   (autoloads)
+├── Boot / Events / Loc / GameState / TimeManager / SaveManager / DisplaySettings / Progress / Arcade / Medals / Audio
+│   / Controls / Legacy / Platform / Playtest   (autoloads)
 │                                                     (Arcade has a PerkEffects child)
 └── Main (scenes/main/main.tscn)                      main.gd: tint (WorldMood.tint()), game over, F5 save
     ├── Overworld (scenes/world/overworld.tscn)
@@ -202,6 +234,10 @@ root
     ├── ShopMenu              CanvasLayer 5 (GameMenu, process_mode ALWAYS, pauses the tree; UI built in code)
     ├── BuildMenu             CanvasLayer 5 (GameMenu, pauses the tree; UI built in code)
     ├── TownMenu              CanvasLayer 5 (GameMenu, pauses the tree; UI built in code)
+    ├── Run                   Node (run_director.gd, scenes/run/run_director.tscn): strikes, Final Night, victory; RunBadge on CanvasLayer 3
+    ├── Players               Node (local_players.gd): player 2 (Buddy or NeighborPilot), SplitScreen (layer 1), P2Hud (layer 3), P2Banner (layer 19)
+    ├── Tutorial              Node (tutorial.gd): guided first day/night + hints; bubble/pointer on CanvasLayer 6
+    ├── Demo                  Node (DemoGate): demo ending (DemoEndScreen, layer 8) + playtest session hooks
     └── DoorFade              CanvasLayer 20, black ColorRect for door transitions
 ```
 Interiors are rooms in the same world, far right of the map (decision 0007): the
@@ -210,6 +246,9 @@ their shooter in YSort; raiders run in from x 1975 (just past the east edge).
 
 Flow: `title_screen.tscn` (main scene in project settings) -> Play / Continue / New Game -> `main.tscn`.
 Game over -> results screen -> PLAY AGAIN (reload the last save) / NEW GAME / TITLE.
+v0.9: NEW GAME (and PLAY without a save) opens the NEW RUN panel first (grudge, unlocks, solo / co-op /
+versus): `GameState.prepare_run()` + `session_mode`, consumed by the next `reset()`. A won run shows the
+VICTORY results (KEEP GOING = endless, NEW RUN, TITLE).
 The title screen builds its backdrop in code: `Atmosphere.make_sky_material()` for the
 sky and a Sprite2D with `terrain.gdshader` showing world x 0..1920 at 1:1.
 
@@ -290,6 +329,24 @@ sky and a Sprite2D with `terrain.gdshader` showing world x 0..1920 at 1:1.
 | `fun_event_started(kind, world_position)` / `fun_event_ended(kind, success)` | Main/Fun, supply crate, loot goblin, Target Range. Kinds `supply_drop`, `loot_goblin`, `target_range` | Audio, Medals (goblin escapes) |
 | `menu_visibility_changed(menu_open)` | GameMenu (shop, build, town menus), HUD (pause) | Player (no firing while open), DefenseBase / DefenseRangePreview (rings), Audio (music low-pass) |
 | `sfx_cue(kind, world_position)` | Every v0.7 stream. Kinds: G1 `dry_fire, shell_drop, minigun_spin, weapon_swap`; G2 `raider_warcry, bomber_fuse, raider_spawn, wave_horn`; V1 `villager_chatter, villager_cheer, hammer, tax_collected, village_upgrade`; V2 `mortar_whistle, turret_build, barricade_hit, tesla_zap`; F1 `plane_flyby, crate_land, crate_open, goblin_laugh, goblin_coin, target_pop, target_hit, range_start, range_end`; U1 `ui_open, ui_close, ui_tab, ui_buy, ui_deny, ui_upgrade` | Audio (`CUE_SOUNDS`; an unknown kind prints once and stays silent) |
+| **v0.9** | | |
+| `session_mode_changed(mode)` | GameState (`&"solo"`, `&"coop"`, `&"versus"`) | Main/Players, Playtest |
+| `local_player_joined(player, device)` / `local_player_left(player)` | Controls (join / leave, pad unplugged) | Main/Players, Playtest |
+| `input_device_changed(player, is_pad)` | Controls (the player's last input switched between pad and keyboard/mouse) | ButtonGlyph, PromptBar, HUD, WeaponCard, HowToPlay, TitleScreen, Tutorial (hint text) |
+| `controls_changed` | Controls (a key was rebound / reset) | ButtonGlyph, PromptBar, SettingsPanel, TitleScreen, WeaponCard |
+| `run_changed` / `run_strike(strikes, night)` / `run_endless_started` | GameState (run state) | RunBadge |
+| `run_won(how)` | Main/Run (after the victory delay; the tree is paused) | MetaOverlay (VICTORY results) |
+| `legacy_changed(points)` | Legacy | TitleScreen, LegacyScreen |
+| `local_player_downed(player)` / `local_player_respawned(player)` | Buddy | tests |
+| `p2_health_changed(current, maximum)` | Buddy | P2Hud |
+| `versus_score_changed(p1, p2)` | Main/Players | P2Hud |
+| `split_screen_changed(on)` | Main/Players | tests |
+| `tutorial_step_changed(step, index, total)` / `tutorial_finished(skipped)` / `first_hint_shown(id)` | Main/Tutorial | HUD (hides the controls hint during the tutorial), tests |
+| `hud_reveal_started` / `hud_reveal_requested(part)` / `hud_part_revealed(part)` | Main/Tutorial / HudReveal | HudReveal |
+| `banner_requested(title, subtitle, color)` | anyone with a big banner | HUD (one banner queue; the HUD's own day/night banners use it too) |
+| `onboarding_setting_changed(enabled)` | SettingsPanel | Main/Tutorial |
+| `demo_ended(nights)` | DemoGate | Playtest |
+| `language_changed(code)` | `Loc.set_language()` | (Labels and Buttons re-translate themselves; hand-drawn text calls `tr()` every draw) |
 
 Note: `TimeManager.begin()` (new game / load) DOES emit `day_started` / `night_started`
 for the current phase, with `TimeManager.resuming == true` while it does. Anything that
@@ -326,6 +383,9 @@ stingers, records, night results for medals) checks `TimeManager.resuming` first
 | `terrain` | Terrain | GrassField (mask), tests |
 | `meta_overlay`, `results_screen_host` | MetaOverlay | HUD hides its old game-over panel when a results host exists |
 | `shake_camera` | the player's Camera2D | `Fx.shake()` |
+| `local_players` | Main/Players | Find player 2's owner from anywhere |
+| `buddy` | Buddy (co-op player 2) | Find player 2's character, tests |
+| `tutorial` | Main/Tutorial | HUD, HudReveal, tests |
 
 Prop scatter also reads `red_plot`, `blue_plot`, `red_house`, `blue_house`, `tree`,
 `build_site`, `interactable` and `blue_camp` to skip props that would land on them.
@@ -373,6 +433,11 @@ bump into walls but can walk behind a cap. The neighbor steers upward for
 `dodge` (Shift, K), `pause` (Esc), `quick_save` (F5), `toggle_fullscreen` (F11), `toggle_mute` (M),
 `debug_skip_phase` (F9, debug builds only). v0.7: `reload` (R), `weapon_1`..`weapon_6` (1-6,
 the guns in `WeaponCatalog.SLOTS`), `open_town` (T).
+v0.9: `weapon_prev` (pad LB), `ui_tab_prev` / `ui_tab_next` (Q / E, pad LB / RB), and every player-1 action
+again as `p2_<action>` for player 2 (no events until a pad joins). Gamepad events are added to the actions at
+runtime by `Controls` (`PAD_LAYOUT`), never in project.godot; pads reach `ui_*` directions only through
+`Controls._tick_nav` (key-like repeat). Rebound keys are kept in settings.cfg `[controls]`.
+F8 = playtest feedback box (playtest builds only).
 Guns aim at the mouse while it moved in the last `GUN_MOUSE_AIM_SEC`, else along the walk
 direction (+ aim assist). The shop reads Q/E for its tabs while it is open.
 Perk cards read keys directly (no actions): 1-4 or the mouse pick a card; arrows / A-D +
@@ -383,13 +448,17 @@ Enter / Space / E work once you used the keyboard to highlight one.
 |-------|------|
 | -1 | Sky (Atmosphere's SkyLayer) |
 | 0 | The world (tinted by NightTint) |
+| 1 | Player 2's half of the split screen (SplitScreen, v0.9) |
 | 2 | ScreenFx vignette. The grading `WorldEnvironment` touches layers up to here, never the UI |
-| 3 | HUD |
+| 3 | HUD, RunBadge, P2Hud |
 | 4 | ArcadeOverlay (score, XP bar, pops, callouts, perk cards) |
 | 5 | ShopMenu, BuildMenu, TownMenu (all `GameMenu`s) |
-| 6 | MetaOverlay (medal toasts, results screen) |
+| 6 | MetaOverlay (medal toasts, results screen), Tutorial (bubble, pointer) |
 | 7 | Pause-menu popups (medals, how to play, settings) from the HUD; MayhemUI (coin flyers, boss bar, screen flash) |
+| 8 | DemoEndScreen (demo builds) |
+| 19 | P2Banner (join messages) |
 | 20 | DoorFade |
+| 30 | F8 feedback box (Playtest) |
 
 ## Global files (`user://`, not in the save)
 | File | Owner | What | Tests |
@@ -397,10 +466,13 @@ Enter / Space / E work once you used the keyboard to highlight one.
 | `savegame.json` | SaveManager | The run (see SAVE_SYSTEM.md) | Shared: run checks alone |
 | `medals.json` | Medals | `{"version", "unlocked": {id: unix time}, "stats": {...}}` | `Medals.persist = false` |
 | `arcade_records.json` | Arcade | `{"high_score", "best_level", "best_day"}`; the title reads it | `Arcade.persist` is off in scripted (`-s`) runs |
-| `settings.cfg` | Audio, GameState (v0.8) | `[audio] muted, master_volume, music_volume, sfx_volume`; `[gameplay] difficulty` (0-3, `GameConfig.Difficulty`) | `Audio.settings_path` can point elsewhere; scripted runs never read or write the difficulty |
+| `settings.cfg` | Audio, GameState (v0.8), Loc, Controls, Onboarding, DisplaySettings (v0.9) | `[audio] muted, master_volume, music_volume, sfx_volume`; `[gameplay] difficulty` (0-3, `GameConfig.Difficulty`); v0.9: `[general] language`, `[controls]` keys_<action>, aim_assist, vibration, `[tutorial]` + `[hints]` (onboarding) | `Audio.settings_path` can point elsewhere; scripted runs never read or write the difficulty or the language |
+| `legacy.json` | Legacy (v0.9) | `{"points", "unlocked", "grudge_unlocked", record...}` | `Legacy.persist` is off in scripted runs |
+| `playtest/run_<stamp>.json` | Playtest (v0.9) | One log per session (debug / playtest builds) | Off in scripted runs |
+| `migrated.cfg` | Boot (v0.9) | Remembers that the old "Mushroom Wars" files were copied once | - |
 
-All runs of the project share these (same project name), including parallel test runs
-in other worktrees.
+All runs of the project share these (fixed folder `custom_user_dir_name = "ShroomFeud"`), including parallel
+test runs in other worktrees.
 
 ## Tests
 - `tools/run_checks.sh`: boots the real game (fails on any SCRIPT ERROR), then runs
@@ -414,6 +486,8 @@ in other worktrees.
   v0.7 sections: `01_v07_core` (groundwork contracts), `12_guns`, `22_village`,
   `24_defenses`, `62_ui`, `72_waves`, `75_fun`, `82_audio_v07`.
   v0.8 sections: `14_neighbor_duel`, `23_villager_jobs`.
+  v0.9 sections: `02_v09_core` (groundwork contracts), `03_loc`, `05_id`, `30_run`, `40_vs`,
+  `64_onboarding`, `66_pad`, `90_ship`.
   The difficulty is NORMAL in scripted runs, and the neighbor's dodge chance is 0 while
   `Arcade.paused` unless `GameState.neighbor_dodge_chance_override >= 0`.
 - `SMOKE_ONLY=<part of a file name>` (env var) runs only the matching sections, e.g.
@@ -427,7 +501,7 @@ in other worktrees.
   (bullets move per physics frame), not `t.wait_frames()`. Menus pause the tree: inside a
   menu wait with `wait_frames()` / `wait_sec()` (SceneTree timers), not node timers.
 - Screenshots: `tests/screenshot_tour.gd` (whole game) and `tests/shots/<stream>.gd`
-  (one per v0.6 and v0.7 stream; run with xvfb, see the header of each file; under xvfb the
+  (one per v0.6 - v0.9 stream; run with xvfb, see the header of each file; under xvfb the
   game runs at a few fps, so the v0.7 scripts wait in game time).
 
 ## Juice conventions
