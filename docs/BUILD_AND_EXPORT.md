@@ -129,7 +129,7 @@ trailer; search `marketing/` for the old name.
   at the top of `trailer_cut.py`; `--cut-only` re-cuts without recording). All
   git-ignored. Recording takes 10-25 min (about 4 frames per second on a laptop CPU).
 - **Store screenshots**: `xvfb-run -a -s "-screen 0 1920x1080x24" <godot> --rendering-driver opengl3 --fixed-fps 30 --path . -s res://tests/shots/v09_store_shots.gd`
-  writes 10 curated 1920x1080 PNGs to `marketing/screenshots/` (drop `xvfb-run ...` on
+  writes 10 curated 1920x1080 JPGs (quality 95) to `marketing/screenshots/` (drop `xvfb-run ...` on
   a desktop).
 - Store copy, press kit, launch plan: `marketing/STORE_PAGE.md`, `PRESS_KIT.md`,
   `LAUNCH_PLAN.md`. Capsules/key art: ID's `tools/render_store_art.py`.

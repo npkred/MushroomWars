@@ -89,6 +89,10 @@ func set_hud(mode: String) -> void:
 			var c := arcade.get_node_or_null(n) as CanvasItem
 			if c:
 				c.visible = mode == "full"
+	# The run badge ("NIGHT 4 / 12") is HUD: it goes with it.
+	var run_layer := main.get_node_or_null("Run/RunLayer") as CanvasLayer
+	if run_layer:
+		run_layer.visible = mode == "full"
 	# Medal toasts / other streams' hint bubbles never belong in a trailer.
 	for n in ["MetaOverlay", "Tutorial"]:
 		var node := main.get_node_or_null(n)
@@ -311,6 +315,7 @@ func setup_world() -> void:
 	gs.set_villager_job_count(&"farm", ceili(pop * 0.5))
 	gs.set_villager_job_count(&"wood", maxi(0, pop - gs.get_villager_job_count(&"farm") - 2))
 	gs.day_number = 4
+	events.run_changed.emit()  # the run badge reads the day
 	tm.time_left = 60.0
 	await equip(&"pistol")
 	await wait(2.0)  # villagers walk out to work

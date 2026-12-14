@@ -33,9 +33,17 @@ Built with **Godot 4.7** (GDScript, GL Compatibility renderer). Every picture is
 rendered by Python tools in `tools/`, every sound is synthesized by `tools/make_sounds.py`.
 "Shroom Feud" is a working title (decision 0018).
 
-<!-- GALLERY -->
+| | |
+|---|---|
+| ![Your village by day](marketing/screenshots/01_village_day.jpg) | ![Farming and a golden bloom](marketing/screenshots/02_farm_golden.jpg) |
+| **Day:** grow the village, put villagers to work | **Farm:** plant, water, harvest (golden blooms pay extra) |
+| ![The mushroom shop](marketing/screenshots/04_gun_shop.jpg) | ![A night raid wave](marketing/screenshots/05_night_wave.jpg) |
+| **Shop:** six guns, melee, hero, farm and town upgrades | **Night:** raid waves hit your defenses |
+| ![Rocket blast](marketing/screenshots/06_rocket_blast.jpg) | ![Blood moon: MEGA BLUE](marketing/screenshots/10_mega_blue.jpg) |
+| **Raid back:** blow up his side of the road | **Blood moon:** MEGA BLUE comes for you |
 
-*v0.9 store screenshots (`tests/shots/v09_store_shots.gd`, staged with the trailer script).
+*v0.9 store screenshots (all 10 in `marketing/screenshots/`, made by `tests/shots/v09_store_shots.gd`,
+staged with the trailer script).
 Screenshots of v0.1 to v0.8 are kept in `docs/screenshots/` for the record; they show the
 old name and the old faces. Per-feature look checks come from the scripts in `tests/shots/`.*
 
