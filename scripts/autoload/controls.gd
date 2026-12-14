@@ -365,6 +365,8 @@ func glyph(action: StringName, player: int = 1, device: int = 0) -> Texture2D:
 ## Swaps the default keys written in a hint ("[E] Plant", "hold E", "press T") for the
 ## button the player uses now: "[A] Plant" with a pad, "[F] Plant" after rebinding.
 func fill_prompt(text: String, player: int = 1) -> String:
+	# v0.9 LOC: translate first (the English text is the key; translations keep the "[E]" tokens).
+	text = tr(text)
 	if text.is_empty() or not (text.contains("[") or text.contains("old ") or text.contains("ress ")):
 		return text
 	if _token_regex == null:

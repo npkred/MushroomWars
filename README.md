@@ -1,89 +1,43 @@
-# Mushroom Wars
+# Shroom Feud
 
-> Farm by day. Fight by night.
+> Farm by day. Feud by night.
 
-![title](docs/screenshots/01_title.jpg)
+![Shroom Feud](marketing/steam/library_hero.png)
 
-You are a **red mushroom**. Next door lives an **evil blue mushroom**.
-During the **day** you grow flowers and sell them at the shop for coins, then
-spend those coins on upgrades for your **house**, your **farm** and yourself.
-At **night** the neighbor comes to wreck your house. Defend it, and raid
-his house for bonus coins. Chop wood, buy more fields and build a village of
-**mushroom helpers** that farm, chop and guard for you, while the neighbor
-hires minions of his own. Every morning brings new **goals**, every night ends
-with a **star report**, some flowers bloom **golden**, and every 5th night
-is a **blood moon**, when the neighbor hulks out into the boss **MEGA BLUE**.
+You are a **red mushroom**. Next door lives an **evil blue mushroom**, and this valley
+isn't big enough for the two of you. By **day** you grow flowers, sell them, chop wood
+and build up your **village**. By **night** he and his raiders come for your **Town Hall**:
+hold the line with six guns, a sword, a dodge roll and your defenses, then raid him back.
 
-Since v0.6 it plays like an old Flash/Miniclip game: everything scores points
-times a **multiplier** you have to keep hot, **XP** fills levels, every level-up
-lets you pick **1 of 3 perk cards** (37 perks), enemies fly off spinning when you
-knock them out, coins fly into your counter, enemies drop **power-ups** at night,
-**40 medals** pop up as you play, and a **results screen** with your high score
-waits at game over. Every sprite is **pre-rendered 3D** art, and every mushroom
-has its own cartoon face (the brows do the acting).
+**A run lasts 12 nights** (about half an hour). Survive the **Final Night** under the
+blood moon, or flatten his house on three different nights, and the feud is won. Every
+run, win or lose, pays **legacy points** for unlocks, and every win opens the next of
+ten **grudge levels**. Play it **solo**, in **local co-op** (a second mushroom joins you)
+or **versus** (your friend IS the neighbor), in split screen.
 
-Since v0.7 it's **mushroom villages at war**: days (70 s) and nights (50 s) are
-shorter and the money comes faster. Your house is the **Town Hall** (5 levels).
-Each level unlocks new buildings, lots and guns. Build homes for **villagers**
-who pay tax, an **Armory** that arms them as a night militia, and **defenses**:
-Spore Turret, Spike Barricade, Puffball Mortar, Tesla Shroom. At night the blue
-village sends **raid waves** (grunts, gunners, bombers, shield bearers). Fight
-them with **six guns**: pistol, shotgun, SMG, rifle, rocket launcher, minigun.
-They have mouse aim, reloads, recoil and screen shake. By day, catch **supply drops**, chase
-the **loot goblin** and beat your record at the **Target Range**. The shop,
-build menu and new Town Hall menu are card-based and pause the game.
+What's in it:
+- **Farm and build**: plant, water, harvest, golden flowers, five fields, a Town Hall with
+  5 levels, villagers who pay tax and work your fields, huts, homes, an armory, a market,
+  a target range, and four defenses (turret, barricade, mortar, tesla shroom).
+- **Fight**: fists, sword, bow and six guns (pistol to minigun) with mouse or twin-stick
+  aim; raid waves of grunts, gunners, bombers and shield bearers; a neighbor who dodges,
+  lunges and lobs spore bombs; **MEGA BLUE** on blood-moon nights.
+- **Arcade spice**: score and multiplier, XP and 37 perk cards, KO launches, power-ups,
+  supply drops, a loot goblin, daily goals, night stars and 66 medals.
+- **Made to be picked up**: a guided first day and night, a HUD that grows with you, full
+  **gamepad** support with matching button prompts, key rebinding, Steam Deck friendly,
+  EASY to BRUTAL difficulty, and **6 languages** (English, Español, Português (Brasil),
+  Français, Deutsch, Italiano).
 
-Since v0.8 the neighbor fights like a **rival**: he dodge-rolls your shots,
-chains combos, lunges, lobs spore bombs and enrages, and you pick the
-**difficulty** (EASY / NORMAL / HARD / BRUTAL, in Settings). Your **villagers
-help you work**: by day they farm your fields and chop trees, near you first. Set
-how many do each job in the Town Hall menu (**T**).
+Built with **Godot 4.7** (GDScript, GL Compatibility renderer). Every picture is
+rendered by Python tools in `tools/`, every sound is synthesized by `tools/make_sounds.py`.
+"Shroom Feud" is a working title (decision 0018).
 
-Built with **Godot 4.7** (GDScript, GL Compatibility renderer).
+<!-- GALLERY -->
 
-| **v0.7: your village by day** | **The Town Hall and its defenses** |
-|---|---|
-| ![village](docs/screenshots/22_v07_village_day.jpg) | ![town hall](docs/screenshots/23_v07_town_hall_defenses.jpg) |
-| **Night raid: the minigun** | **Rocket into the crowd** |
-| ![night raid](docs/screenshots/24_v07_night_raid_minigun.jpg) | ![rocket](docs/screenshots/25_v07_rocket.jpg) |
-| **The gun shop** | **The Town Hall menu** |
-| ![gun shop](docs/screenshots/26_v07_shop_guns.jpg) | ![town menu](docs/screenshots/27_v07_town_menu.jpg) |
-| **Build a defense** | **Loot goblin** |
-| ![build defense](docs/screenshots/28_v07_build_defense.jpg) | ![goblin](docs/screenshots/29_v07_loot_goblin.jpg) |
-
-| **v0.8: the neighbor lunges (watch the lane)** | **His spore bomb: get out of the ring** |
-|---|---|
-| ![lunge](docs/screenshots/30_v08_lunge.jpg) | ![spore bomb](docs/screenshots/31_v08_spore_bomb.jpg) |
-| **Villagers help on your field** | **DAY JOBS in the Town Hall menu** |
-| ![villagers farming](docs/screenshots/32_v08_villagers_farming.jpg) | ![day jobs](docs/screenshots/33_v08_day_jobs.jpg) |
-
-Earlier versions:
-
-| **Day: plant, water, harvest** | **The neighbor's farm** |
-|---|---|
-| ![day](docs/screenshots/02_day_farming.jpg) | ![neighbor farm](docs/screenshots/02b_neighbor_farm.jpg) |
-| **Night: the neighbor attacks** | **Shop** |
-| ![night](docs/screenshots/03_night_neighbor_attacks.jpg) | ![shop](docs/screenshots/04_shop.jpg) |
-| **Bow and arrows** | **Inside the shop** |
-| ![bow](docs/screenshots/06_bow_arrow.jpg) | ![shop interior](docs/screenshots/07_shop_interior.jpg) |
-| **Your house** | **Neighbor's house (night only)** |
-| ![your house](docs/screenshots/08_red_house_interior.jpg) | ![neighbor house](docs/screenshots/09_blue_house_interior_night.jpg) |
-| **Watering: meters, info tag, hold E** | **Your village and helpers** |
-| ![watering](docs/screenshots/10_watering.jpg) | ![village](docs/screenshots/11_village.jpg) |
-| **Build menu** | **Night: his minions raid you** |
-| ![build menu](docs/screenshots/12_build_menu.jpg) | ![minions](docs/screenshots/13_night_minions.jpg) |
-| **Golden flowers + daily goals** | **Blood moon** |
-| ![golden](docs/screenshots/14_golden_flowers_goal.jpg) | ![blood moon](docs/screenshots/15_blood_moon_banner.jpg) |
-| **Crits and combos** | **Night report** |
-| ![combo](docs/screenshots/16_crits_combo.jpg) | ![report](docs/screenshots/17_night_report.jpg) |
-
-| **MEGA BLUE: dodge the shockwave** | **Level up: pick a perk** |
-| ![mega blue](docs/screenshots/18_mega_blue_shockwave.jpg) | ![perk cards](docs/screenshots/19_perk_cards.jpg) |
-| **Medals** | **The whole valley by day** |
-| ![medals](docs/screenshots/20_medals.jpg) | ![wide day](docs/screenshots/21_wide_day.jpg) |
-
-*Screenshots 22-29 are from v0.7.0 (`tests/shots/v07_tour.gd`, `u1_ui.gd`, `f1_fun.gd`), the
-rest from v0.6.0. More (per feature) come from the scripts in `tests/shots/` (see the header of each file).*
+*v0.9 store screenshots (`tests/shots/v09_store_shots.gd`, staged with the trailer script).
+Screenshots of v0.1 to v0.8 are kept in `docs/screenshots/` for the record; they show the
+old name and the old faces. Per-feature look checks come from the scripts in `tests/shots/`.*
 
 ---
 
@@ -109,10 +63,17 @@ rest from v0.6.0. More (per feature) come from the scripts in `tests/shots/` (se
 | M | Mute / unmute sound |
 | F5 (in game) | Quick save |
 | F11 | Toggle fullscreen (the game starts fullscreen) |
-| Esc | Pause menu (medals, how to play, save & quit) / close shop, medals, how to play |
+| Esc | Pause menu (medals, how to play, settings, player 2, save & quit) / close any menu |
 | 1 2 3 (4) / mouse | **Level up!** pick a perk card. Arrows / A-D + Enter / Space / E also work once you highlight a card with the keyboard |
 | Any key / click | Skip the score tally on the results screen |
+| F8 | *Playtest and debug builds:* write a feedback note (it goes into the playtest log) |
 | F9 | *Debug builds only:* skip to next day/night phase |
+
+**Gamepad** (Xbox names; PlayStation and Switch pads work the same): left stick / D-pad move, right stick aims,
+RT or X attack, A use (hold to repeat), B or LT dodge roll, Y reload, RB / LB next / previous weapon,
+BACK Town Hall menu, START pause. In menus: D-pad / stick to move, A select, B back, LB / RB tabs.
+**Player 2** joins with A / START on a second pad (or Enter on a shared keyboard: arrows, `.` attack, `/` roll).
+Keys can be rebound in Settings > CONTROLS.
 
 ## Where is everything?
 
@@ -133,7 +94,12 @@ rest from v0.6.0. More (per feature) come from the scripts in `tests/shots/` (se
 | Replace or add art | [`docs/ART_AND_ASSETS.md`](docs/ART_AND_ASSETS.md) (rendered by the Python tools in [`tools/`](tools/)) |
 | Draw new art in OpenToonz | [`docs/OPENTOONZ_PIPELINE.md`](docs/OPENTOONZ_PIPELINE.md) |
 | Know how saving works | [`docs/SAVE_SYSTEM.md`](docs/SAVE_SYSTEM.md) |
-| Build a playable .exe | [`docs/BUILD_AND_EXPORT.md`](docs/BUILD_AND_EXPORT.md) |
+| Build a playable .exe (full, demo, playtest builds) | [`docs/BUILD_AND_EXPORT.md`](docs/BUILD_AND_EXPORT.md), `tools/export_builds.sh` |
+| Translate or fix a translation | [`assets/i18n/`](assets/i18n/) + `python3 tools/i18n.py` (see the top of the file) |
+| Steam (achievements, leaderboard, Deck) | [`docs/STEAM.md`](docs/STEAM.md) |
+| Read the playtest logs | `python3 tools/playtest_report.py <folder>` |
+| Store page, press kit, launch plan, trailer | [`marketing/`](marketing/), `tools/make_trailer.sh` |
+| Change runs, legacy unlocks, grudge levels | [`data/game_config.gd`](data/game_config.gd) (v0.9 [RUN] section) + [`docs/swarm/v09-run.md`](docs/swarm/v09-run.md) |
 | See what's next | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
 | See what changed | [`CHANGELOG.md`](CHANGELOG.md) and [`docs/DEVLOG.md`](docs/DEVLOG.md) |
 | Remember why we did something | [`docs/decisions/`](docs/decisions/) |
@@ -149,6 +115,7 @@ MushroomWars/
 │   ├── sprites/{terrain,mayhem,ui/medals,ui/icons,fx}/
 │   ├── shaders/           terrain, overworld sky, grass, sway, vignette
 │   ├── audio/{music,sfx}/
+│   ├── i18n/              Translations: <language>.json (English is the key)
 │   └── fonts/
 ├── data/                  Game data: tuning numbers, upgrades, weapons, buildings, goals, perks, medals
 ├── scenes/                Every scene, with its script right next to it
@@ -161,13 +128,17 @@ MushroomWars/
 │   ├── buildings/         house/, shop/, town_sign/, common/ (HD art helpers, shadows, night glow)
 │   ├── farm/              farm_plot/ (soil + spots), crop_spot/ (one plant)
 │   ├── mayhem/            KO launches, coin flights, power-ups, MEGA BLUE boss
-│   └── ui/                hud/, arcade/ (score, XP, perk cards), meta/ (medals, results, menus), shop_menu/, build_menu/, title_screen/
+│   ├── run/               v0.9: the run (Final Night, strikes, victory), run badge, dawn fireworks
+│   ├── coop/              v0.9: player 2 (buddy, versus pilot), split screen, P2 HUD
+│   ├── ship/              v0.9: demo ending, F8 feedback box
+│   └── ui/                hud/, arcade/, meta/ (medals, results, settings), legacy/, tutorial/, common/ (menu kit, button glyphs), shop_menu/, build_menu/, town_menu/, title_screen/
 ├── scripts/               Code shared by many scenes
-│   ├── autoload/          Global singletons (Events, GameState, TimeManager, SaveManager, DisplaySettings, Progress, Arcade, Medals, Audio)
+│   ├── autoload/          Global singletons (Boot, Events, Loc, GameState, TimeManager, SaveManager, DisplaySettings, Progress, Arcade, Medals, Audio, Controls, Legacy, Platform, Playtest)
 │   ├── components/        Reusable nodes (HealthComponent, CharacterLook, BodyAnimator, ShakeCamera, NightLight)
 │   └── utils/             Helpers (Fx juice, Combat hit rules)
 ├── tests/                 Smoke test, sections/ (one test file per system), shots/ (screenshot scripts)
-├── docs/                  All design + technical notes (Godot ignores this folder); docs/swarm/ = v0.6 + v0.7 build notes
+├── docs/                  All design + technical notes (Godot ignores this folder); docs/swarm/ = build notes per version
+├── marketing/             Store page, press kit, launch plan, store art, screenshots (Godot ignores this folder)
 ├── reference/             Original sketch video + frames (Godot ignores this folder)
 └── tools/                 Art renderers, sound generator, sprite extraction, checks (Godot ignores this folder)
 ```
@@ -181,7 +152,7 @@ GODOT=/path/to/godot tools/run_checks.sh
 Boots the game looking for script errors, then runs the headless smoke test
 (`tests/smoke_test.gd`, which also runs every `tests/sections/*.gd`). Ends with
 `All checks passed`. Run it alone: every run of the project shares the same
-`user://` folder (save, medals, high score).
+`user://` folder (save, medals, high score, legacy, settings).
 
 Regenerate the art or sounds with the tools in `tools/` (`render_*.py`,
 `make_medal_art.py`, `make_sounds.py`; Python 3 with numpy, scipy and Pillow), see

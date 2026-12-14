@@ -32,7 +32,7 @@ SOURCE = ROOT / "tools" / "i18n_source.json"  # not shipped (tools/ has a .gdign
 SCAN_DIRS = ["scenes", "scripts", "data"]
 
 GD_STRING = re.compile(r'(?<![&^\w"])"((?:[^"\\\n]|\\.)*)"')
-TSCN_PROP = re.compile(r'^(text|tooltip_text|placeholder_text|title) = "((?:[^"\\]|\\.)*)"\s*$')
+TSCN_PROP = re.compile(r'^(text|tooltip_text|placeholder_text|title|prompt|locked_prompt|display_name) = "((?:[^"\\]|\\.)*)"\s*$')
 TRES_PROP = re.compile(r'^(display_name|description) = "((?:[^"\\]|\\.)*)"\s*$', re.S)
 SKIP_LINE = re.compile(
     r"\b(print|printerr|print_debug|push_error|push_warning|assert|get_node|get_node_or_null|"

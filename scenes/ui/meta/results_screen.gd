@@ -443,7 +443,7 @@ func _fill_run() -> void:
 		_title.add_theme_color_override("font_color", WIN_TITLE_COLOR)
 		_stamp.text = WIN_STAMPS.get(won_by, "FEUD WON!")
 		_stamp.add_theme_color_override("font_color", Color(0.55, 1.0, 0.5))
-		var text: String = WIN_REASONS.get(won_by, WIN_REASONS.final_night)
+		var text: String = tr(WIN_REASONS.get(won_by, WIN_REASONS.final_night))
 		if grudge > 0:
 			text += tr("  (Grudge %d)") % grudge
 		_reason_label.text = text if reason == "" else reason
