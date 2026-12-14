@@ -73,7 +73,7 @@ You are the little red mushroom, mayor of a little red mushroom village. Next do
 A day is 70 seconds, a night 50. One more day is always just two minutes away. The game saves at every dawn. Full controller support (v0.9), difficulty from EASY to BRUTAL.
 ```
 
-GIF slots (made by `tools/trailer_cut.py`, 616 px wide, into `marketing/trailer/`):
+GIF slots (made by `tools/trailer_cut.py`, up to 616 px wide and 3 MB, into `marketing/trailer/`):
 `gif_rocket.gif` (top: the hook), `gif_village.gif` (day), `gif_ko_launch.gif` (night).
 Re-record after the art merge (`tools/make_trailer.sh`), check each file is under ~3 MB.
 

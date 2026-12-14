@@ -4,7 +4,7 @@ extends "res://tests/shots/v09_trailer.gd"
 ## and grabbed at the peak of the action (the explosion, the launch, the slam wind-up).
 ##   xvfb-run -a -s "-screen 0 1920x1080x24" godot --rendering-driver opengl3 --fixed-fps 30 \
 ##       --path . -s res://tests/shots/v09_store_shots.gd [-- <out dir>]
-## Default output: marketing/screenshots/ (01_village_day.png ... 10_raid_house.png).
+## Default output: marketing/screenshots/ (01_village_day.png ... 10_mega_blue.png).
 ## Re-run after art changes; pick the order on the store page (STORE_PAGE.md suggests one).
 
 var shot_count := 0

@@ -9,7 +9,7 @@ Input: the folder tools/make_trailer.sh records into (default marketing/trailer/
 Output (default marketing/trailer/, all git-ignored):
   trailer_draft.mp4        1920x1080 H.264, captions + soundtrack from assets/audio/music
   clip_<name>.mp4          1080x1920 vertical clips (TikTok / Shorts / Reels), 15-30 s
-  gif_<name>.gif           616 px wide store-page GIFs (Steam description width)
+  gif_<name>.gif           store-page GIFs, 616 px wide (Steam description width), <= 3 MB
   frames/                  contact frames from every output, to eyeball the cut
 
     python3 tools/trailer_cut.py                         # everything
@@ -113,6 +113,10 @@ GIFS = [
     ("ko_launch", "ko_launch", 0.3, 2.3),
     ("village", "day_village", 0.6, 3.4),
 ]
+# GIF encodes tried in turn, (fps, width), until one fits GIF_MAX_MB (keeps the store page
+# light; Steam shows description images at most 616 px wide).
+GIF_TRIES = [(15, 616), (12, 616), (12, 540), (10, 480)]
+GIF_MAX_MB = 3.0
 
 
 # --- Helpers ----------------------------------------------------------------------------
@@ -254,11 +258,15 @@ def cut(foot: Footage, segments: list, music: list, out_path: str, layout: str, 
 def gif(foot: Footage, name: str, beat: str, t_in: float, length: float, out_dir: str) -> None:
     start, length = foot.span(beat, t_in, length)
     out = os.path.join(out_dir, f"gif_{name}.gif")
-    run(["ffmpeg", "-y", "-v", "error", "-ss", f"{start:.3f}", "-t", f"{length:.3f}", "-i", rel(foot.avi),
-         "-filter_complex", "fps=15,scale=616:-1:flags=lanczos,split[a][b];"
-         "[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
-         "-loop", "0", rel(out)])
-    print(f"-> {shown(out)}  ({length:.1f} s, {os.path.getsize(out) / 1e6:.1f} MB)")
+    for fps, width in GIF_TRIES:
+        run(["ffmpeg", "-y", "-v", "error", "-ss", f"{start:.3f}", "-t", f"{length:.3f}", "-i", rel(foot.avi),
+             "-filter_complex", f"fps={fps},scale={width}:-1:flags=lanczos,split[a][b];"
+             "[a]palettegen=max_colors=160:stats_mode=diff[p];"
+             "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
+             "-loop", "0", rel(out)])
+        if os.path.getsize(out) <= GIF_MAX_MB * 1e6:
+            break
+    print(f"-> {shown(out)}  ({length:.1f} s, {fps} fps, {width} px, {os.path.getsize(out) / 1e6:.1f} MB)")
 
 
 def contact_frames(video: str, frames_dir: str, every: float) -> None:
