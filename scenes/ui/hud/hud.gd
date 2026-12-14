@@ -414,7 +414,7 @@ func _on_night_started(day: int, force: bool = false) -> void:
 	if TimeManager.resuming and not force:
 		return
 	if GameState.is_final_night(day):
-		show_banner("FINAL NIGHT", "Survive till dawn and he moves out for good!", Color(1, 0.55, 0.2))
+		show_banner("FINAL NIGHT", "MEGA BLUE and one more raid wave. Hold on!", Color(1, 0.55, 0.2))
 	elif GameState.is_blood_moon_night(day):
 		show_banner("BLOOD MOON", "Enemies hit harder... and pay double!", Color(1, 0.3, 0.3))
 	else:

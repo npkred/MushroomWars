@@ -252,7 +252,7 @@ func run(t) -> void:
 	t.check(medals.is_unlocked(&"village_3") and medals.is_unlocked(&"village_5"), "village level medals")
 	for i in 3:
 		events.fun_event_ended.emit(&"loot_goblin", false)
-	t.check(medals.is_unlocked(&"goblin_escapes"), "secret: LOL BYE")
+	t.check(medals.is_unlocked(&"goblin_escapes"), "secret: Slippery Customers")
 	medals._last_player_attack_msec = -100000  # (your gun shot in the goals part above)
 	events.gun_fired.emit(&"turret_mg", player.global_position + Vector2(400, 0), red)
 	events.enemy_knocked_out.emit(neighbor, neighbor.global_position, &"raider")
