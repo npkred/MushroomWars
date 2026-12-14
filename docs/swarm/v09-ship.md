@@ -158,8 +158,8 @@ door fade): add them to the CLAUDE.md canvas-layer line.
    CLAUDE.md gotchas: "`Main/Demo` owns the playtest session: begin in `_ready`, end in
    `_exit_tree`"; "F8 = playtest feedback (debug / `playtest` builds)"; "`override.cfg` is
    only ever the trailer's temporary file".
-9. After the merge: `GODOT=<godot> tools/make_trailer.sh` (needs ffmpeg; ~10-25 min to
-   record), the store shots, `tools/export_builds.sh` with `ZIP=1`, and play the Web Demo
+9. After the merge: `GODOT=<godot> tools/make_trailer.sh` (needs ffmpeg; 13-28 min to
+   record here under xvfb, ~1.1 GB raw AVI, then a few minutes to cut), the store shots, `tools/export_builds.sh` with `ZIP=1`, and play the Web Demo
    in a browser once.
 
 ## What's left for the user (also in `marketing/LAUNCH_PLAN.md` section 0)
