@@ -11,7 +11,8 @@ extends Node
 ## A missing string simply shows in English.
 ##
 ## The chosen language is global (settings.cfg [general] language). The first start
-## picks the system language when the game has it. Scripted (-s) runs stay English.
+## picks the system language when the game has it. Scripted (-s) runs stay English
+## unless the environment variable GAME_LANG names a language (screenshot checks).
 
 const DIR := "res://assets/i18n/"
 const SECTION := "general"
@@ -48,6 +49,11 @@ func _ready() -> void:
 		wanted = read_setting(GameConfig.SETTINGS_PATH)
 		if wanted == "":
 			wanted = best_match(OS.get_locale())
+	# GAME_LANG=de (environment) forces a language, also in scripted runs: screenshot
+	# scripts check the layout of a translation that way.
+	var forced := OS.get_environment("GAME_LANG")
+	if forced != "":
+		wanted = forced
 	set_language(wanted, false)
 
 
