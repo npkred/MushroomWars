@@ -20,7 +20,7 @@ lets you pick **1 of 3 perk cards** (37 perks), enemies fly off spinning when yo
 knock them out, coins fly into your counter, enemies drop **power-ups** at night,
 **40 medals** pop up as you play, and a **results screen** with your high score
 waits at game over. Every sprite is **pre-rendered 3D** art, and every mushroom
-has a smug rage-comic "troll" face (original drawings, not the Trollface image).
+has its own cartoon face (the brows do the acting).
 
 Since v0.7 it's **mushroom villages at war**: days (70 s) and nights (50 s) are
 shorter and the money comes faster. Your house is the **Town Hall** (5 levels).

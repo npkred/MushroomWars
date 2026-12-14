@@ -2,7 +2,8 @@
 
 Since v0.6 almost all game art is **pre-rendered** by Python tools in `tools/`
 (numpy, scipy, PIL): lit, textured "3D" sprites with a thin dark outline, and
-rage-comic "troll" faces on the mushrooms (decision 0014). v0.7 added six more tools
+expressive cartoon faces on the mushrooms (decision 0014; since v0.9 our own face style,
+decision 0018). v0.7 added six more tools
 (guns, raiders, village, defenses, fun, UI icons) built on the same renderers and sun. The older art (cut from
 the sketch video, or placeholders) is listed further down; most of it is unused now.
 **Making new art in OpenToonz:** see [`OPENTOONZ_PIPELINE.md`](OPENTOONZ_PIPELINE.md).
@@ -25,9 +26,13 @@ Raw art goes in `art_source/`, game-ready art in `assets/`.
   writes its own output folder.
 - After a run: `godot --headless --path . --import` (twice when there are new files),
   and commit the PNGs with their `.import` files.
-- **Faces:** original drawings in the rage-comic spirit (huge crescent grin, squinted
-  eyes, arched brows, crease lines), painted in face space and wrapped onto the head.
-  Not traced from, and not a copy of, the Trollface image.
+- **Faces (v0.9):** our own cartoon style from a parts library in
+  `tools/render_characters.py` (`# --- Face parts`): big eyes with slanted lids, thick
+  brows that carry the emotion, small mouths (smirk, gritted, laugh, yell, frown...),
+  extras (blush, freckles, mustache, sweat, vein). Painted as a 512 px decal in face space
+  and wrapped onto the head. Sized for GAME scale (eyes ~0.27 x 0.34 of the face, mouths
+  low): check new faces with `tests/shots/v09_id.gd`, not a big preview. No meme faces
+  (the v0.6-v0.8 rage-comic grins are gone). Details: `docs/swarm/v09-id.md`.
 
 ### Tools
 | Tool | Writes | Run | Time |
@@ -44,7 +49,9 @@ Raw art goes in `art_source/`, game-ready art in `assets/`.
 | `tools/render_village.py` (v0.7) | `sprites/village/hd/` (hut/home/armory/stall levels + ruins, locked and defense lots, board, blue camp decor), `sprites/buildings/hd/house_red_lv<2..5>*` (imports `render_buildings.py`) | `python3 tools/render_village.py [home lot ...] [--preview]` (`RENDER_WORKERS=n`) | ~3-4 min |
 | `tools/render_defenses.py` (v0.7) | `sprites/defenses/` + `sprites/defenses/hd/`; the generated block in `scenes/village/defenses/defense_art.gd` (full runs only) | `python3 tools/render_defenses.py [turret mortar ...] [--preview DIR]` | ~1-2 min |
 | `tools/render_fun.py` (v0.7) | `sprites/fun/` + `sprites/fun/hd/`, `sprites/characters/hd/goblin.png`, the v0.7 medal badges in `sprites/ui/medals/` | `python3 tools/render_fun.py [goblin crate parachute target range plane medal] [--preview DIR]` | ~1-2 min |
-| `tools/make_ui_art.py` (v0.7) | `sprites/ui/hd/*.png` (menu/HUD icons) | `python3 tools/make_ui_art.py [--sheet out.png]` | seconds |
+| `tools/make_ui_art.py` (v0.7) | `sprites/ui/hd/*.png` (menu/HUD icons; v0.9 also the button glyphs `pad_*`, `key_cap`, `mouse_*`) | `python3 tools/make_ui_art.py [--sheet out.png]` | seconds |
+| `tools/render_store_art.py` (v0.9) | `assets/branding/` (icon 1024 / 256 / `.ico`, boot splash, logo) + `marketing/steam/` (header, small, main, vertical, library capsules, library hero + logo, page background, community icon) + `marketing/itch/cover.png`. Reads the title from `GameConfig`; the logo matches `TitleLogo` | `python3 tools/render_store_art.py [logo icon splash header ...] [--cache DIR] [--preview DIR]` | ~5 min |
+| `tools/export_achievements.py` (v0.9) | `marketing/steam/achievements/` (CSV + 64 px achieved / locked icons from the medal art) | `python3 tools/export_achievements.py` | seconds |
 
 ### Characters (`render_characters.py`)
 Ray-marched SDF mushrooms: soft shadows, AO, glowing cap edges, bumpy cap with raised
@@ -57,6 +64,9 @@ expressions in `paint_face(style, expr)`.
 | `boss_mega_blue.png` | 3520x320 | 10 of 352x320 (no roll) | (176, 314) = `SHEET_FEET` in `boss_brain.gd` |
 | `portrait_player.png`, `portrait_neighbor.png`, `portrait_player_strike.png`, `portrait_neighbor_windup.png` | 480x432 | single image for menus (the title uses the two idle ones; the strike/windup ones are spare) | (240, 420) |
 
+v0.9 added `buddy.png` + `portrait_buddy.png` (co-op player 2: yellow-orange cap, freckles,
+wide-eyed laugh; `&"buddy"` in `CharacterLook.CHARACTERS`).
+
 v0.7 added villagers to this tool: `villager_red_1..6.png` and `villager_blue_1..3.png` (same
 11-frame layout; new face styles cheery / sleepy / toothy / elder / derp; hats: straw, flower,
 top hat, beanie, helmet; windup = cheer pose, strike = aim pose). Rerender one with
@@ -64,7 +74,7 @@ top hat, beanie, helmet; windup = cheer pose, strike = aim pose). Rerender one w
 
 Frames: 0 idle_a, 1 idle_b (eyebrow waggle), 2-5 walk, 6 windup, 7 strike (boss: slam),
 8 hurt, 9 KO, 10 roll. Faces: `smug` (idle/walk), `smug_b`, `rage` (windup/strike),
-`pain` (hurt), `ko` (X / spiral eyes, tongue out), `roll`. Shown at scale 0.5 (helpers
+`pain` (hurt), `ko` (X / spiral eyes, wavy mouth), `roll`, `cheer`. Shown at scale 0.5 (helpers
 0.375), offset (-80, -140). `CharacterLook` sets texture, offset and scale; don't set
 `hframes` on a character sprite. The boss sheet already has the 2.2x size: don't scale it.
 
@@ -136,7 +146,8 @@ Imports A1's mushroom model, light rig, face painter and ray marcher and adds ge
   Bomber: windup/strike = fuse about to blow.
 - `characters/hd/raider_blaster.png` (96x48, grip at (22, 30); the neighbor's gun) and
   `raider_bomb.png` (64x64, bottom-centre; the dropped bomb).
-- Faces: brute, sniper, maniac, stoic (original rage-comic grins). Raider FX (laser, shot glow,
+- Faces: brute (unibrow, stubble, gap teeth), sniper (squint, scar), maniac (mismatched
+  eyes, sweat), stoic (flat heavy brows, eye scar). Raider FX (laser, shot glow,
   fuse spark, bomb blast) are drawn in code (`scenes/characters/raider/fx/`).
 
 ### Village (`render_village.py`, v0.7)

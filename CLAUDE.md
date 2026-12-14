@@ -4,7 +4,8 @@ Read this first in every new session. It exists so nothing important is forgotte
 between sessions, builds or compiles.
 
 ## What this is
-"Mushroom Wars", a Godot 4.7 GDScript 2D game (moved up from 4.5 in v0.7.1, decision 0016). The player (red mushroom) farms flowers
+"Shroom Feud" (working title since v0.9; was "Mushroom Wars"; the name lives in `GameConfig.GAME_TITLE*`), a Godot 4.7
+GDScript 2D game (moved up from 4.5 in v0.7.1, decision 0016). The player (red mushroom) farms flowers
 by day, sells them at the shop, buys house/farm/player upgrades, and fights the
 evil blue mushroom neighbor at night (defend own house + raid his).
 Original concept art: `reference/mushroomgamesketchup.mp4` (1920x1080, 5 frames
@@ -55,9 +56,13 @@ showing the overworld and the flower-growing animation).
 - v0.8.0: harder neighbor (`NeighborDuel` child: dodge, combo, lunge, strafe, spore bomb, rage),
   EASY..BRUTAL difficulty (global, settings.cfg), villager day jobs + DAY JOBS panel. Save format v8.
   Notes `docs/swarm/v08-duel.md`, decision 0017.
+- v0.9.0: "Ready for the store" swarm (6 streams, notes `docs/swarm/v09-*.md`, decision 0018): new name + own face
+  style + store art, runs end (12 nights / 3 strikes) with legacy unlocks and grudge 0-10, local co-op / versus
+  (split screen), guided tutorial + HUD reveal, gamepad + Steam (GodotSteam, optional), demo + export + trailer kit,
+  languages (en es pt_BR fr de it). Save format v9.
 - Art is rendered by the Python tools in `tools/` (`docs/ART_AND_ASSETS.md`, decision 0014);
   hand-made OpenToonz art can replace any file (`docs/OPENTOONZ_PIPELINE.md`).
-- Next up: see `docs/ROADMAP.md` (v0.8.x: balance pass from real play, small polish).
+- Next up: see `docs/ROADMAP.md` (v0.9.x: playtests, balance from the playtest logs, store page).
 
 ## Gotchas
 - `docs/`, `reference/`, `tools/` contain a `.gdignore` so Godot does not import them.
@@ -109,7 +114,7 @@ showing the overworld and the flower-growing animation).
 - `ScreenFx` owns the only `WorldEnvironment` (grading up to canvas layer 2, never the HUD).
 - Perk cards pause the tree; scripted (`-s`) runs turn off `Arcade.persist` and
   `Arcade.offer_perks` automatically. Special perks live in `PerkEffects`, not in gameplay scripts.
-- Global `user://` files (`medals.json`, `arcade_records.json`, `settings.cfg`) and the save are
+- Global `user://` files (`medals.json`, `arcade_records.json`, `settings.cfg`, `legacy.json`) and the save are
   shared by every run, also parallel test runs in other worktrees: run the checks alone.
 - Waits owned by a node: `await Fx.node_timer(self, sec)`, not `get_tree().create_timer()` (pending
   timers and static caches at exit = "ObjectDB instances leaked"; caches drop in `_exit_tree`).
@@ -136,3 +141,21 @@ showing the overworld and the flower-growing animation).
 - Engine is Godot 4.7.2: test with that binary. A Git conflict in `project.godot` makes Godot show "Missing
   Project"; `tools/run_checks.sh` fails on leftover conflict markers.
 - Raiders leave with `vanish()` or a KO (both emit `gone` for the WaveDirector), never a bare `queue_free()`.
+- `user://` is a fixed folder (`custom_user_dir_name = "ShroomFeud"`): renaming the game never moves saves. `Boot`
+  (first autoload) copied the old "Mushroom Wars" files once (`user://migrated.cfg`).
+- Text: the English string is the key. Wrap `%` templates in `tr()` (`TranslationServer.translate()` in static funcs),
+  call `tr()` where text is drawn by hand; Labels/Buttons translate themselves. After text changes run
+  `python3 tools/i18n.py extract`, then `missing <lang>` / `merge` / `check`. Language files: `assets/i18n/<code>.json`.
+- Key hints are written with the DEFAULT keys ("[E] Plant", "press T") and shown through `Controls.fill_prompt()` (pad
+  buttons / rebound keys). Pads reach `ui_*` directions only via `Controls._tick_nav`: never add pad events to them.
+  New screens give focus on open and release it on close.
+- Player 2 code asks `Controls` (`get_move(2)`, `is_pressed(2, a)`), polled per physics frame: tests press `p2_*`
+  actions and wait PHYSICS frames. Versus: the neighbor's AI tricks are off while `Neighbor.is_piloted()`; no MEGA BLUE.
+- Canvas-item shaders (4.7 compat): `COLOR` in `fragment()` already holds the texture; pass the vertex colour through
+  a `varying` instead of `texture(TEXTURE, UV) * COLOR` (see `split_view.gdshader`).
+- Runs: `GameState.prepare_run()` is consumed by the next `reset()` (tests always get a plain grudge-0 run); legacy
+  "stat" unlocks are Arcade state mods; `Legacy.persist` is off in scripted runs. Final Night = `is_final_night()`.
+- The tutorial and first-time hints are off in scripted runs unless `Tutorial.enabled_override` / `hints_override`.
+  Big banners go through `Events.banner_requested` (one queue), not your own overlay.
+- Logo / icon / splash / store art come from `tools/render_store_art.py` (reads the title from GameConfig; keep it in
+  sync with `TitleLogo`): rerun it after a rename.

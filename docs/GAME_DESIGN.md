@@ -1,4 +1,6 @@
-# Mushroom Wars: Game Design Document
+# Shroom Feud: Game Design Document
+
+(Working title since v0.9; until v0.8 the game was called "Mushroom Wars".)
 
 *Living document. Update it whenever the design changes, and note the change in `DEVLOG.md`.*
 
@@ -46,6 +48,11 @@ over to smash his house. An old Miniclip top-down shooter meets a base builder (
 | Esc | Pause (settings: volume, fullscreen) |
 | M / F11 / F5 | Mute / fullscreen / quick save |
 
+Keys can be rebound in Settings > CONTROLS (v0.9). **Gamepad** (v0.9, Xbox names): left stick
+move, right stick aim, RT / X attack, A use (hold to repeat), B / LT roll, Y reload, RB / LB
+next / previous weapon, BACK Town Hall menu, START pause. In menus: D-pad / stick move the
+focus, A select, B back, LB / RB tabs. Button prompts follow the device you use.
+
 ## Hooks (v0.5): why you play "one more day"
 - **Daily goals**: every morning 2 day goals (plant, water, harvest, sell, chop,
   golden flowers) + 1 night goal (KO him, raid damage, crits, combo, dodges,
@@ -71,8 +78,8 @@ The feel of an old Flash/Miniclip game: something pops, dings or levels up every
   stat perks (+damage, +HP, faster attacks...) and special ones (knock-outs explode,
   hits chain sparks, lifesteal, a sprinkler hat that waters for you, interest at dawn).
   Rarer cards get likelier the higher your level.
-- **Callouts**: big comic text for crits, KOs, raids and fails ("SPLAT!", "OWNED!",
-  "U MAD?", "PROBLEM?", "EPIC FAIL"), plus floating score pops.
+- **Callouts**: big comic text for crits, KOs, raids and fails ("SPLAT!", "BONKED!",
+  "GET OFF MY LAWN!", "FACEPLANT!"), plus floating score pops.
 - **Medals**: 57 medals since v0.7 (bronze, silver, gold, platinum; 10 secret) for lifetime feats:
   1,000 flowers, 100 KOs, a flawless night, beating MEGA BLUE, poking the title logo...
   They are global (all runs count) with a "MEDAL GET!" toast and a medals screen.
@@ -148,6 +155,43 @@ Hard but fair: every trick has a tell (glow, lane, ring, laser), and he never do
 his own wind-ups, so there's always a punish window. The difficulty setting (EASY / NORMAL /
 HARD / BRUTAL) scales every enemy, turns the tricks up or off, and pays more coins when
 it's harder.
+
+## A run with an ending (v0.9)
+A run is **12 nights** (~30 minutes on NORMAL). Blood moons on nights 5 and 10 are the
+mid-run exams; night 12 is the **Final Night**: a blood moon with MEGA BLUE plus one more
+raid wave, announced the day before and at dusk. A run badge under the clock shows
+"NIGHT 4 / 12", the grudge level and three little houses that get crossed out as you
+**strike** (flatten his house on a new night). Three strikes win early.
+
+**Legacy** (between runs): every run pays legacy points (nights, KOs, strikes, MEGA BLUEs, a
+win, all scaled by difficulty). The LEGACY screen on the title spends them on 15 unlocks:
+starting gear (coins, wood, a pistol, a Mushroom Home, a perk pick, Town Hall Lv 2), small
+stat boosts, rules (a tougher Town Hall, a cheaper first upgrade) and cosmetics (golden or
+purple cap, dawn fireworks). A run keeps the unlocks it started with.
+
+**Grudge levels 0-10** (chosen in the new-run panel; a win at level N opens N+1) stack one
+modifier each: tougher enemies, his blaster from night 1, cheaper flowers, extra waves,
+harder hits, stingy KO coins, angrier mobs, a meaner MEGA BLUE, a weaker Town Hall and,
+at 10, a blood moon every third night. Difficulty (EASY..BRUTAL) stays the accessibility
+setting; grudge is the replay ladder.
+
+## Two players (v0.9)
+Pick SOLO / CO-OP / VERSUS in the new-run panel or the pause menu, then player 2 presses A
+on a second pad (or Enter for the shared keyboard). The screen splits in two.
+- **Co-op:** player 2 is the **Buddy**, a yellow-cap mushroom who farms, chops, opens doors,
+  shoots and rolls, and gets back up at the Town Hall after a knockout.
+- **Versus:** player 2 **is the blue neighbor** at night: walk, swing (with his glowing tell),
+  roll, lob spore bombs, and fire his blaster once he has it. Points for knockouts, wrecked
+  buildings and the Town Hall ("BLUE WINS!"); player 1 scores by knocking him out.
+- Steam Remote Play Together works because the friend's controller arrives as a local pad.
+
+## The first ten minutes (v0.9)
+A guided tutorial walks a new player through day 1, night 1 and day 2 (walk, plant, water,
+harvest, sell, buy, defend, the Town Hall and day jobs), driven by real actions. The world
+waits during the farm steps. The HUD starts small and adds each part when it first matters.
+Banners, toasts and messages queue instead of piling up. One-time hints explain the big
+"firsts" (first gun, first blood moon, first perk, first wrecked building). Everything can
+be skipped, and the tutorial can be replayed from the settings.
 
 ## Villagers at work (v0.8)
 Your villagers aren't just tax payers: by day they farm your fields and chop trees, and they
@@ -351,9 +395,9 @@ Since v0.7 the shop shows them in HERO / FARM / TOWN tabs (TOWN also has the Tow
 ## Win / lose
 - **Lose:** your house (the Town Hall) reaches 0 HP. The results screen shows your score and medals;
   PLAY AGAIN reloads the last dawn autosave, NEW GAME starts fresh.
-- **Win:** none yet. The long-term goals are the high score, best level / day, a
-  Lv 5 village and the 57 medals. Ideas are in `ROADMAP.md`: survive N nights, or the neighbor moves out
-  after his house is flattened X times.
+- **Win (v0.9):** survive the **Final Night** (night 12) with the Town Hall standing, or flatten his
+  house on **3 different nights**. Either way he moves out ("HE MOVED OUT!"). Then KEEP PLAYING
+  (endless), start a new run, or go to the title. See "A run with an ending" below.
 
 ## Camera
 The camera follows you, zoomed in 2x, and the game runs fullscreen (F11 toggles).
@@ -363,9 +407,10 @@ Buildings are solid: you walk around them or behind them.
 v0.1-v0.5: hand-drawn, thick black outlines, flat saturated colours (see `reference/`).
 Since v0.6: **pre-rendered 3D** sprites (like late-90s pre-rendered games): lit, textured,
 detailed, with a thin dark outline, all lit by one sun from the upper left (decision 0014).
-The mushrooms have exaggerated, smug **rage-comic "troll" faces** (smug, rage, pain, KO):
-original drawings in that spirit, never the actual Trollface image. The joke is the
-contrast: a realistic body with a meme-comic face.
+The mushrooms have exaggerated cartoon faces (smug, rage, pain, KO, cheer) in our own style
+(v0.9, decision 0018): big eyes, thick brows that carry the emotion, small mouths; the hero
+smirks, the neighbor hides a smug smirk under a bushy mustache. The joke is the contrast: a
+realistic body with a cartoon face. No meme faces or meme catchphrases.
 Silly, not scary. Loud and bouncy like an old Miniclip game.
 
 ## Open questions

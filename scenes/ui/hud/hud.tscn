@@ -22,7 +22,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/hd/villager.png" id="20_villager"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_hint"]
-font_size = 17
+font_size = 20
 font_color = Color(1, 1, 1, 0.75)
 outline_size = 5
 outline_color = Color(0, 0, 0, 0.8)
@@ -285,9 +285,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -700.0
-offset_top = -36.0
-offset_right = 700.0
+offset_left = -900.0
+offset_top = -40.0
+offset_right = 900.0
 offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 0

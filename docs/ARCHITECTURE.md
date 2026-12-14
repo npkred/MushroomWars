@@ -70,7 +70,7 @@ state mods (e.g. Berserker below 40% HP).
 | `Door` | `scenes/world/door/door.gd` | Interactable that sends the player in/out (`Access` ALWAYS / DAY_ONLY / NIGHT_ONLY) |
 | `Interior` | `scenes/interiors/interior.gd` | A room: size, walk rect, `EntrySpawn`, exit marker. Optional time-of-day dressing found by name: `NightShade`, `WindowNight`, `Sunbeam`, `Fire`, `Glow*` |
 | `HealthComponent` | `scripts/components/health_component.gd` | HP node |
-| `CharacterLook` | `scripts/components/character_look.gd` | Child of every mushroom: picks the sprite-sheet frame + troll face by polling the parent (moving? attacking? hurt? KO? `_windup`?). Owns the sprite's texture/offset/scale. `force_pose()`, `set_character(CharacterLook.BOSS)` |
+| `CharacterLook` | `scripts/components/character_look.gd` | Child of every mushroom: picks the sprite-sheet frame + face by polling the parent (moving? attacking? hurt? KO? `_windup`?). Owns the sprite's texture/offset/scale. `force_pose()`, `set_character(CharacterLook.BOSS)` |
 | `Fx` | `scripts/utils/fx.gd` | Juice: hit flash, pop, bursts, damage numbers, float text, shake, hit-stop, `slow_mo()`, `flash()`, `ground_ring()`, `node_timer()`. Autoload-free (tests use it) |
 | `Bullet` | `scenes/combat/bullet/bullet.gd` | v0.7: one bullet / pellet / slug / rocket for every shooter. `Bullet.spawn(parent, shooter, from, dir, damage, team, opts)` (opts: `speed, range, crit, pierce, explosion_radius, knockback, kind, weapon_id, muzzle_px, radius`). See "Bullets" below |
 | `GunFx` | `scenes/combat/fx/gun_fx.gd` | Static gun effects: `muzzle_flash()`, `impact()`, `smoke_puff()`, `explosion()`, materials `ADD` / `UNSHADED`, own random stream. Autoload-free |

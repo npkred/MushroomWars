@@ -4,11 +4,15 @@
 
 | OS | Real location |
 |----|---------------|
-| Windows | `%APPDATA%\Godot\app_userdata\Mushroom Wars\savegame.json` |
-| macOS | `~/Library/Application Support/Godot/app_userdata/Mushroom Wars/savegame.json` |
-| Linux | `~/.local/share/godot/app_userdata/Mushroom Wars/savegame.json` |
+| Windows | `%APPDATA%\ShroomFeud\savegame.json` |
+| macOS | `~/Library/Application Support/ShroomFeud/savegame.json` |
+| Linux | `~/.local/share/ShroomFeud/savegame.json` |
 
-(In Godot: **Project > Open User Data Folder**.)
+(In Godot: **Project > Open User Data Folder**.) v0.9 uses a fixed folder name
+(`application/config/custom_user_dir_name = "ShroomFeud"`), so a rename never moves the
+save. Up to v0.8 the files sat in `<data>/godot/app_userdata/Mushroom Wars/`: the `Boot`
+autoload copies the json / cfg files from there once (never over newer ones) and writes
+`user://migrated.cfg`.
 
 ## When it saves
 - Automatically at **every dawn** (after the house repairs). Loading a save does
@@ -21,7 +25,7 @@
 ## What's in it
 ```json
 {
-  "version": 8,
+  "version": 9,
   "saved_at": "2026-12-13T05:30:00",
   "game_state": { "coins": 40, "flowers": 0, "wood": 12, "day_number": 3,
                   "village": { "VillageSite1": "farmhand_hut", "VillageSite4": "market_stall",
@@ -73,6 +77,15 @@ slot again), and what a worker was doing (a claimed spot or tree is free again a
 `villager_jobs.population` is the population the numbers were fitted to: when the village has
 grown since, the newcomers get a job (`GameState.fit_villager_jobs()`).
 
+Run (v0.9): the top-level `"run"` section holds `grudge`, `nights` (the run's length),
+`strikes`, `strike_nights`, `won`, `won_by`, `endless`, `legacy` (the snapshot of the legacy
+unlocks the run started with), `bosses` (MEGA BLUEs beaten) and `legacy_paid` (the points
+already paid out, so PLAY AGAIN can never pay the same nights twice).
+`SaveManager.patch_run(keys)` rewrites just that section of the file at a win or payout.
+`peek_save()` also returns `grudge`, `nights` and `won` for the title's CONTINUE line. A run
+saved at its victory dawn loads as endless. The session mode (solo / co-op / versus) and
+player 2 are not saved.
+
 ## Global files (v0.6, not in the save)
 Some things belong to the player, not to one run. They live in their own files next to
 the save, survive New Game, and are never migrated with `SAVE_VERSION`.
@@ -81,18 +94,22 @@ the save, survive New Game, and are never migrated with `SAVE_VERSION`.
 |------|-------|----------|---------|
 | `user://medals.json` | `Medals` | `{"version": 1, "unlocked": {id: unix time}, "stats": {lifetime counters}}` | On unlock, at most every 12 s when counters changed, at game over, on quit |
 | `user://arcade_records.json` | `Arcade` | `{"high_score", "best_level", "best_day"}` (the title screen reads it) | At dawn (not when resuming), on save, at game over, on window close |
-| `user://settings.cfg` | `Audio`, `GameState` (v0.8) | `[audio] muted, master_volume, music_volume, sfx_volume`; `[gameplay] difficulty` | When you change the volume, press M, or pick a difficulty (each owner loads the file first, so the other section survives) |
+| `user://settings.cfg` | `Audio`, `GameState` (v0.8), `Onboarding`, `Controls`, `Loc` (v0.9) | `[audio] muted, master_volume, music_volume, sfx_volume`; `[gameplay] difficulty`; `[tutorial] enabled, done, step`; `[hints] <id>`; `[controls] keys_<action>, aim_assist, vibration`; `[general] language` | When you change a setting (each owner loads the file first, so the other sections survive) |
+| `user://legacy.json` | `Legacy` (v0.9) | `{"version": 1, "points", "earned_total", "unlocked": [ids], "cosmetics_off": [ids], "grudge_unlocked", "best_grudge_won", "runs", "wins", "last_grudge"}` | When points are paid (win, game over) and when you buy or switch an unlock |
+| `user://migrated.cfg` | `Boot` (v0.9) | when the old "Mushroom Wars" files were copied over | Once |
 
-Tests and screenshot scripts keep their hands off these: `Arcade.persist` turns itself off
-in scripted (`-s`) runs, the smoke test sets `Medals.persist = false`, and the audio test points
+Tests and screenshot scripts keep their hands off these: `Arcade.persist` and `Legacy.persist`
+turn themselves off in scripted (`-s`) runs (so do `Onboarding`, `Controls` and `Loc` unless a
+test points them at its own file), the smoke test sets `Medals.persist = false`, and the audio test points
 `Audio.settings_path` at a temporary file. Booting the real game (`tools/run_checks.sh`) does write
-them. All runs of the project share `user://` (same project name), so parallel test runs in
+them. All runs of the project share `user://` (same folder name), so parallel test runs in
 different worktrees clobber each other's save: run the checks alone.
 
 ## Version history
 | Version | Change | Migration |
 |---------|--------|-----------|
 | 1 | v0.1.0 format | - |
+| 9 | `run` section (grudge, run length, strikes, win, endless, legacy snapshot, payout) | Grudge 0, no strikes, no legacy, not won; `nights = max(RUN_NIGHTS, day reached - 1 + RUN_MIGRATION_MIN_NIGHTS_LEFT)`, so an old save already past night 12 still has its Final Night ahead |
 | 8 | `villager_jobs` in `game_state`: how many villagers farm / chop wood by day, and the population that was fitted to | None to convert: a save without `villager_jobs` gives every villager a job (even split, farm first) in `GameState.from_save_dict()` |
 | 7 | `village_level` (Town Hall level, 1-5) and `building_levels` (site id -> level) in `game_state`; node `fun` (Target Range record: `range_best`, `range_day`, `range_rounds_today`; missing keys = defaults, so it needed no bump itself) | Adds `village_level: 1` and `building_levels: {}` (old villages start at Town Hall Lv 1 with every building at Lv 1) |
 | 6 | `arcade` (score, XP, level, perks, KOs, pending perk picks, high score at run start, best multiplier) | Adds an empty `arcade` (old runs start at level 1, score 0) |

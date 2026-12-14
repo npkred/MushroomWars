@@ -112,7 +112,33 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [ ] Villager jobs: a "sell flowers" job at the shop, a "water only" farmer, a whistle to call helpers
 - [ ] A HUD hint the first time villagers start working ("Your villagers help on the farm! T to set jobs")
 
-## v0.9: more to do
+## v0.9.0: "Ready for the store" (DONE, swarm build)
+- [x] Working title "Shroom Feud", one place for the name, fixed user folder, old files moved over
+- [x] Our own face style (no meme faces), Buddy sheet, new logo, icon, splash, Steam/itch store art
+- [x] A run with an ending: 12 nights / Final Night / three strikes, endless after a win
+- [x] Legacy points + 15 unlocks between runs, grudge levels 0-10
+- [x] Local co-op (Buddy) and versus (player 2 drives the neighbor), split screen, shared keyboard
+- [x] Guided tutorial, HUD reveal, banner/toast/message queues, first-time hints, how-to-play tabs
+- [x] Full gamepad play, button glyphs, key rebinding, rumble, Steam Deck pass
+- [x] Steam via GodotSteam (achievements, leaderboard, rich presence), optional
+- [x] Demo build, export presets, opt-in playtest log, store/press texts, launch plan, trailer kit
+- [x] Languages: English, Spanish, Brazilian Portuguese, French, German, Italian
+- [x] Save format v9 (the run)
+
+## v0.9.x: before the store page goes live (owner + polish)
+- [ ] Owner: trademark search for the final name (then rerun `tools/render_store_art.py`)
+- [ ] Owner: Steamworks fee + app id (`GameConfig.STEAM_APP_ID`), upload achievements, store page
+- [ ] Owner: real playtesters (send the playtest build, collect logs with `tools/playtest_report.py`)
+- [ ] Owner: post clips (the trailer kit cuts them), Next Fest demo
+- [ ] Balance from playtest logs: run length (~30 min?), legacy prices, grudge modifiers
+- [ ] Grudge ideas that need other files: +1 perk choice, fewer dawn repairs, a faster MEGA BLUE
+- [ ] Two players: player 1's HUD spans both halves (move P1 bars into the left half); score pops,
+      coin flyers and positional sound follow player 1's view; MEGA BLUE for a versus player 2
+- [ ] Translations: native-speaker review; text built by joining words (plural "s", lot kinds)
+      still mixes English into some lines
+- [ ] Brighter dawn fireworks (cosmetic unlock)
+
+## Ideas for later versions
 - [ ] Sprinkler building
 - [ ] Fishing pond or foraging as a second daytime activity
 - [ ] Minions steal your flowers / trample fields; you raid his village (his huts, his defenses)
@@ -125,17 +151,14 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [ ] More defenses: traps, a guard snail? Walls you can place freely, not only on lots
 - [ ] Arrow ammo for the bow (guns have magazines now)
 - [ ] Neighbor learns: buys his own upgrades with "his" coins (v0.8 made him fight smarter)
-- [ ] A win condition (survive N nights / neighbor moves out / Lv 5 village)
 - [ ] More bosses, or a new boss move every blood moon
 - [ ] More perks and medals (the catalogs are one line per entry)
 - [ ] Bigger blue-camp buildings that follow his village level (art)
 
 ## Later
 - [ ] TOWN area behind the sign: more shops, quests
-- [ ] Key rebinding in the settings panel
-- [ ] Gamepad support (add joypad events to the input map)
 - [ ] Multiple save slots
-- [ ] 2-player mode (one plays blue)?
+- [ ] Online play (Remote Play Together covers it for now)
 
 ## Known issues
 - The neighbor has no real pathfinding: he walks straight and detours upward
@@ -153,6 +176,6 @@ Tick things off and move them to `CHANGELOG.md` when done.
   (same file names in `assets/audio/`, then rerun `tools/make_sounds.py --report`).
 - Up to 16 lights can touch one thing (Compatibility renderer). The terrain is one
   thing under the whole overworld, so every lamp counts toward its 16.
-- All runs of the project share `user://` (save, medals, records, settings): tests run
+- All runs of the project share `user://` (save, medals, records, settings, legacy): tests run
   in parallel worktrees clobber each other. Run `tools/run_checks.sh` alone.
 - The old v0.1-v0.5 art is still on disk (unused); see `docs/ART_AND_ASSETS.md`.
