@@ -118,6 +118,7 @@ showing the overworld and the flower-growing animation).
   shared by every run, also parallel test runs in other worktrees: run the checks alone.
 - Waits owned by a node: `await Fx.node_timer(self, sec)`, not `get_tree().create_timer()` (pending
   timers and static caches at exit = "ObjectDB instances leaked"; caches drop in `_exit_tree`).
+  A node timer stops while the tree is paused: code that pauses it must not await one of its own.
 - `tests/sections/80_audio.gd` fails on any `Audio.play(&"name")` literal with no sound file.
 - New tests: `tests/sections/NN_name.gd` with `func run(t)` (run by the smoke test); shots in `tests/shots/`.
 - MEGA BLUE = a `BossBrain` child on the Neighbor on blood-moon nights (not a scene); KO kind `&"boss"`.

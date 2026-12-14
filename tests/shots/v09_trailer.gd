@@ -592,7 +592,16 @@ func _victory() -> void:
 	var run = main.get_node_or_null("Run")
 	if run and run.has_method("trailer_victory"):
 		await beat("victory", "full")
-		await run.trailer_victory()
+		# A good run's numbers on the results (the shoot skips the nights it does not film).
+		var arcade := root.get_node("Arcade")
+		var progress := root.get_node("Progress")
+		progress.records.nights_survived = gs.run_nights
+		progress.records.best_combo = maxi(int(progress.records.best_combo), 27)
+		arcade.kos = maxi(arcade.kos, 86)
+		arcade.level = maxi(arcade.level, 11)
+		for id in [&"thicc_stem", &"angry_spores", &"zoomies", &"eagle_eye", &"quick_hands", &"roll_model"]:
+			arcade.add_perk(id)
+		run.trailer_victory()  # pauses the tree; wait() below keeps running (process_always)
 		# The results live on MetaOverlay (hidden in every other beat); its medal toasts stay off.
 		var meta := main.get_node_or_null("MetaOverlay") as CanvasLayer
 		if meta:
@@ -602,8 +611,12 @@ func _victory() -> void:
 					c.visible = true
 			if meta.get("_toast_root") is CanvasItem:
 				meta._toast_root.visible = false
-		await wait(4.0)
+		await wait(6.5)  # the whole tally (the cut uses the first seconds)
 		end_beat()
+		# The end card runs over the live village: results away, game unpaused.
+		if meta:
+			meta.visible = false
+		paused = false
 		return
 	if neighbor.boss == null:
 		return
@@ -635,6 +648,9 @@ func _end_card() -> void:
 	place(house.global_position + Vector2(160, -20), Vector2.LEFT, 1.4)
 	await wait(0.5)
 	await beat("end_card", "none")
+	var mayhem := main.get_node_or_null("Mayhem")
+	if mayhem and mayhem.get("boss_bar") is CanvasItem:
+		mayhem.boss_bar.visible = false  # MEGA BLUE's bar would sit on the logo
 	_card_layer = card(GameConfig.GAME_TAGLINE, "WISHLIST NOW", 0.5)
 	await wait(5.0)
 	end_beat()

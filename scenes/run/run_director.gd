@@ -103,11 +103,12 @@ func win(how: StringName) -> void:
 
 ## Trailer / store shots only (tests/shots/v09_trailer.gd): the victory results as if the
 ## Final Night was survived. Pays no legacy points, bumps no medals, leaves the save alone.
+## Not a coroutine on purpose: show_victory() pauses the tree, and a timer owned by this
+## (pausable) node would never fire. The caller waits with its own pause-proof timer.
 func trailer_victory() -> void:
 	GameState.set_run_won(&"final_night")
 	Events.sfx_cue.emit(&"run_victory", Vector2.ZERO)
 	show_victory()
-	await Fx.node_timer(self, 0.1)
 
 
 ## Pauses the game and asks MetaOverlay for the victory results (Events.run_won).

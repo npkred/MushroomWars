@@ -101,7 +101,7 @@ CLIPS = {
             ("ko_launch", 0.3, 2.4, "Knock him out...", 0.55),
             ("raid", 0.0, 2.4, "...wreck his house...", 0.6),
             ("mega_blue", 0.2, 5.5, "...and he comes back HUGE", 0.6),
-            ("victory", 0.1, 2.6, "MEGA BLUE", 0.55),
+            ("victory", 0.1, 2.6, "...then win the feud", 0.5),
             ("end_card", 0.6, 3.6, "", 0.5),
         ],
     },

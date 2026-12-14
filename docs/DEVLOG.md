@@ -16,6 +16,11 @@ This is the memory of the project; write in it every session, even a single line
 - Lesson: never compare a display string in logic. Compare data (levels, ids) and translate last.
 - Lesson: a single-word lowercase string looks like an identifier to the extractor; list such words
   in `Loc.EXTRA_STRINGS` with `# i18n-text`.
+- Store shots and trailer recorded at the end. The first trailer take hung on its last beat:
+  `trailer_victory()` paused the tree and then awaited a timer owned by the paused run director.
+  The shot helpers also showed the run badge without the HUD, with a stale night number.
+- Lesson: a node timer stops while the tree is paused; whoever pauses must not await its own.
+  Check a long recording's finale with a short script before shooting the whole thing.
 - Next: real playtests (the playtest log is ready), balance from them, the Steam page.
 
 ## 2026-12-13: v0.8.0 "a tougher rival, a working village"
