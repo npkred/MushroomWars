@@ -227,7 +227,9 @@ func _draw() -> void:
 		var row_h := 26.0
 		var label_w := 66.0
 		var text_w := 74.0
-		UiKit.text(self, TITLE_FONT, Vector2(PAD + 6, y + 18), st.get("label", ""), 16, Color(UiKit.CREAM, 0.9), 4)
+		var stat_label: String = st.get("label", "")
+		var lfs := UiKit.fit_size(TITLE_FONT, stat_label, 16, label_w - 4.0, 10)   # long words in other languages
+		UiKit.text(self, TITLE_FONT, Vector2(PAD + 6, y + 18), stat_label, lfs, Color(UiKit.CREAM, 0.9), 4)
 		var val_s: String = st.get("text", "")
 		var tw := text_w if val_s != "" else 0.0
 		var bar := Rect2(Vector2(PAD + 6 + label_w, y + 4), Vector2(w - PAD * 2.0 - 12 - label_w - tw, 16))

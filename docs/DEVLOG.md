@@ -3,6 +3,21 @@
 Short dated notes: what you did, what you learned, what's next. Newest on top.
 This is the memory of the project; write in it every session, even a single line.
 
+## 2026-12-14: v0.9.0 "ready for the store"
+- Asked: "what would make this sell", then "do everything". Groundwork commit (new name, contracts,
+  autoload stubs, Main slots, brief), six streams in worktrees (ID, RUN, VS, ONB, PAD, SHIP), then
+  me: merge, integration fixes, five languages, docs. Decision 0018.
+- The usage limit stopped every agent at once mid-swarm; each resumed from its own transcript with
+  one message. Keeping stream notes in `docs/swarm/` made the restart painless.
+- Translation runs on English keys: Labels/Buttons translate themselves, `%` templates are wrapped
+  in `tr()` by `tools/i18n.py wrap`, hand-drawn text calls `tr()` where it is drawn. The validator
+  caught placeholder and `[E]` token slips; the translators also found a real bug: the build menu
+  tested `problem.begins_with("Needs")` on already translated text.
+- Lesson: never compare a display string in logic. Compare data (levels, ids) and translate last.
+- Lesson: a single-word lowercase string looks like an identifier to the extractor; list such words
+  in `Loc.EXTRA_STRINGS` with `# i18n-text`.
+- Next: real playtests (the playtest log is ready), balance from them, the Steam page.
+
 ## 2026-12-13: v0.8.0 "a tougher rival, a working village"
 - Asked: "make the pvp more difficult" and "villagers help you work". Two streams on top of
   a markers-only groundwork commit: DUEL (a background agent in a worktree: neighbor tricks,

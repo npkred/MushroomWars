@@ -370,7 +370,7 @@ func _sync_difficulty() -> void:
 		MetaStyle.style_button(difficulty_buttons[i], DIFFICULTY_COLORS[i] if on else DIFFICULTY_OFF_COLOR, 26, 16)
 		difficulty_buttons[i].modulate = Color.WHITE if on else Color(1, 1, 1, 0.82)
 	if difficulty_label:
-		difficulty_label.text = "%s:  %s" % [GameState.get_difficulty_name(), GameState.get_difficulty_description()]
+		difficulty_label.text = "%s:  %s" % [tr(GameState.get_difficulty_name()), tr(GameState.get_difficulty_description())]
 		difficulty_label.add_theme_color_override("font_color", DIFFICULTY_COLORS[current].lightened(0.45))
 
 

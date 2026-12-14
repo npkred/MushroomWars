@@ -64,7 +64,9 @@ func _make_row(goal: Dictionary) -> Control:
 	col.add_theme_constant_override("separation", 2)
 	row.add_child(col)
 	var text := Label.new()
-	text.text = "%s  %d/%d" % [goal.text, goal.count, goal.target] if not done else goal.text
+	var goal_text := GoalCatalog.display_text(goal)
+	text.text = "%s  %d/%d" % [goal_text, goal.count, goal.target] if not done else goal_text
+	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	text.add_theme_font_size_override("font_size", 19)
 	text.add_theme_constant_override("outline_size", 5)
 	text.add_theme_color_override("font_color", Color(0.6, 0.95, 0.55) if done else Color(1, 0.97, 0.9))

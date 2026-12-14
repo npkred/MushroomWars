@@ -509,7 +509,7 @@ func _fill_so_close() -> void:
 		v.add_theme_constant_override("separation", 0)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(v)
-		var nl := MetaStyle.label("%s  -  %s" % [medal.name, medal.desc], 18, MetaStyle.CREAM, false, 5)
+		var nl := MetaStyle.label("%s  -  %s" % [tr(medal.name), tr(medal.desc)], 18, MetaStyle.CREAM, false, 5)
 		nl.clip_text = true
 		nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		nl.custom_minimum_size = Vector2(300, 0)

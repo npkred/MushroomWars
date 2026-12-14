@@ -498,11 +498,12 @@
   "Armory": [
    "data/buildings/armory.tres"
   ],
+  "Arrows": [
+   "scenes/ui/common/button_glyph.gd:67",
+   "scripts/autoload/controls.gd:96"
+  ],
   "ARROWS": [
    "scenes/ui/shop_menu/shop_menu.gd:417"
-  ],
-  "Arrows": [
-   "scripts/autoload/controls.gd:96"
   ],
   "Attack": [
    "scenes/ui/meta/how_to_play.gd:70",
@@ -535,6 +536,9 @@
    "scenes/ui/meta/settings_panel.gd:222",
    "scenes/ui/tutorial/tutorial_bubble.gd:301"
   ],
+  "back": [
+   "scripts/autoload/loc.gd:36"
+  ],
   "Back for more firepower, eh?": [
    "scenes/ui/shop_menu/shop_menu.gd:53"
   ],
@@ -565,7 +569,7 @@
   "Berserker": [
    "data/perks/perk_catalog.gd:94"
   ],
-  "BEST ": [
+  "BEST %s": [
    "scenes/ui/arcade/score_panel.gd:147"
   ],
   "Best combo": [
@@ -751,10 +755,13 @@
   ],
   "BUILD": [
    "scenes/ui/build_menu/build_menu.gd:53",
-   "scenes/ui/common/item_card.gd:350"
+   "scenes/ui/common/item_card.gd:352"
   ],
   "Build": [
    "scenes/ui/tutorial/tutorial.gd:100"
+  ],
+  "build": [
+   "scripts/autoload/loc.gd:36"
   ],
   "BUILD A DEFENSE": [
    "scenes/ui/build_menu/build_menu.gd:360"
@@ -794,10 +801,13 @@
    "data/medals/medal_catalog.gd:87"
   ],
   "BUY": [
-   "scenes/ui/common/item_card.gd:350"
+   "scenes/ui/common/item_card.gd:352"
   ],
   "Buy": [
    "scenes/ui/tutorial/tutorial.gd:56"
+  ],
+  "buy": [
+   "scripts/autoload/loc.gd:36"
   ],
   "buy / equip": [
    "scenes/ui/shop_menu/shop_menu.gd:230"
@@ -899,14 +909,15 @@
   "Clear every raid wave tonight": [
    "data/goals/goal_catalog.gd:56"
   ],
-  "CLICK": [
-   "scenes/ui/meta/how_to_play.gd:69"
-  ],
   "Click": [
+   "scenes/ui/common/button_glyph.gd:67",
    "scenes/ui/tutorial/tutorial.gd:898",
    "scenes/ui/tutorial/tutorial.gd:905",
    "scenes/ui/tutorial/tutorial.gd:910",
    "scripts/autoload/controls.gd:346"
+  ],
+  "CLICK": [
+   "scenes/ui/meta/how_to_play.gd:69"
   ],
   "Click a key, then press the new one (Esc cancels). Mouse: aim + left click fires.": [
    "scenes/ui/meta/settings_panel.gd:432"
@@ -914,6 +925,9 @@
   "Close": [
    "scenes/ui/tutorial/tutorial.gd:56",
    "scenes/ui/tutorial/tutorial.gd:78"
+  ],
+  "close": [
+   "scripts/autoload/loc.gd:36"
   ],
   "CLOSE UP": [
    "scenes/ui/shop_menu/shop_menu.gd:413"
@@ -1259,10 +1273,10 @@
    "scripts/autoload/loc.gd:34"
   ],
   "EQUIP": [
-   "scenes/ui/common/item_card.gd:329"
+   "scenes/ui/common/item_card.gd:331"
   ],
   "EQUIPPED": [
-   "scenes/ui/common/item_card.gd:332"
+   "scenes/ui/common/item_card.gd:334"
   ],
   "EQUIPPED!": [
    "scenes/ui/shop_menu/shop_menu.gd:511"
@@ -1344,6 +1358,9 @@
   ],
   "Farm more, chop a tree for wood, explore. Night falls when the clock runs out.": [
    "scenes/ui/tutorial/tutorial.gd:58"
+  ],
+  "FARMERS": [
+   "scenes/ui/town_menu/town_menu.gd:18"
   ],
   "farmhand": [
    "scripts/autoload/loc.gd:35"
@@ -2305,7 +2322,7 @@
    "scenes/ui/shop_menu/shop_menu.gd:599"
   ],
   "MAXED!": [
-   "scenes/ui/common/item_card.gd:338"
+   "scenes/ui/common/item_card.gd:340"
   ],
   "Mayor! Mayor!": [
    "scenes/village/villager/village_lines.gd:49",
@@ -2838,7 +2855,7 @@
    "data/medals/medal_catalog.gd:50"
   ],
   "OWNED": [
-   "scenes/ui/common/item_card.gd:335",
+   "scenes/ui/common/item_card.gd:337",
    "scenes/ui/legacy/legacy_screen.gd:264",
    "scenes/ui/shop_menu/shop_menu.gd:374"
   ],
@@ -2894,6 +2911,9 @@
   ],
   "Pew pew! Snappy, accurate and always reliable. Click as fast as you like.": [
    "data/weapons/pistol.tres"
+  ],
+  "pick": [
+   "scripts/autoload/loc.gd:36"
   ],
   "Pick a card": [
    "scenes/ui/tutorial/tutorial.gd:97"
@@ -3738,6 +3758,9 @@
   "Sword": [
    "data/weapons/sword.tres"
   ],
+  "tabs": [
+   "scripts/autoload/loc.gd:36"
+  ],
   "take it": [
    "scenes/ui/arcade/perk_cards.gd:271"
   ],
@@ -4082,8 +4105,11 @@
   "UPGRADE": [
    "scenes/ui/build_menu/build_menu.gd:263",
    "scenes/ui/build_menu/build_menu.gd:409",
-   "scenes/ui/common/item_card.gd:350",
+   "scenes/ui/common/item_card.gd:352",
    "scenes/ui/town_menu/town_menu.gd:133"
+  ],
+  "upgrade": [
+   "scripts/autoload/loc.gd:36"
   ],
   "upgrade / open a building": [
    "scenes/ui/town_menu/town_menu.gd:214"
@@ -4360,6 +4386,9 @@
   ],
   "Woodcutter Hut": [
    "data/buildings/woodcutter_hut.tres"
+  ],
+  "WOODCUTTERS": [
+   "scenes/ui/town_menu/town_menu.gd:19"
   ],
   "Woodpile": [
    "data/game_config.gd:1104"

@@ -115,7 +115,7 @@ func _status_line() -> String:
 		return weapon.display_name
 	if target.call(&"is_reloading"):
 		return tr("%s  reloading...") % tr(weapon.display_name)
-	return "%s  %d / %d" % [weapon.display_name, int(target.call(&"get_ammo")), GameState.get_magazine_size(weapon)]
+	return "%s  %d / %d" % [tr(weapon.display_name), int(target.call(&"get_ammo")), GameState.get_magazine_size(weapon)]
 
 
 func _prompt_line() -> String:

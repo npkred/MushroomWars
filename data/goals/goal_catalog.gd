@@ -57,6 +57,16 @@ const NIGHT_GOALS := [
 ]
 
 
+## The goal's text in the current language (v0.9). Goals saved before v0.9 have no
+## "template": their English text is shown as it is.
+static func display_text(goal: Dictionary) -> String:
+	var tmpl := String(goal.get("template", ""))
+	if tmpl == "":
+		return String(TranslationServer.translate(String(goal.get("text", ""))))
+	var t := String(TranslationServer.translate(tmpl))
+	return t % int(goal.get("target", 0)) if t.contains("%d") else t
+
+
 ## A goal instance (what Progress stores and saves) for `day`.
 ## night = it comes from NIGHT_GOALS (the HUD shows a moon next to it).
 static func make_goal(template: Dictionary, day: int, night: bool = false) -> Dictionary:
@@ -67,6 +77,7 @@ static func make_goal(template: Dictionary, day: int, night: bool = false) -> Di
 	return {
 		"kind": String(template.kind),
 		"text": text,
+		"template": String(template.text),   # v0.9: translated when shown (display_text)
 		"target": target,
 		"count": 0,
 		"reward": int(template.reward) + int(template.reward_per_day) * (day - 1),

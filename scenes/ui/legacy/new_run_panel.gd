@@ -143,7 +143,7 @@ func _build() -> void:
 	var title := MetaStyle.label("NEW RUN", 72, MetaStyle.GOLD, true, 14)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	var goal := MetaStyle.label("Survive %d nights (the last one is the FINAL NIGHT) or flatten his house on %d different nights." \
+	var goal := MetaStyle.label(tr("Survive %d nights (the last one is the FINAL NIGHT) or flatten his house on %d different nights.") \
 		% [GameConfig.RUN_NIGHTS, GameConfig.RUN_STRIKES_TO_WIN], 24, MetaStyle.CREAM, false, 6)
 	goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -308,11 +308,11 @@ func _refresh() -> void:
 		var lines: PackedStringArray = []
 		for i in grudge:
 			var level: Dictionary = GameConfig.GRUDGE_LEVELS[i]
-			lines.append("%d. %s: %s" % [i + 1, level.name, level.desc])
+			lines.append("%d. %s: %s" % [i + 1, tr(level.name), tr(level.desc)])
 		_grudge_list.text = "\n".join(lines)
 	if Legacy.grudge_unlocked < GameConfig.GRUDGE_MAX:
-		_grudge_next.text = "Win at grudge %d to unlock grudge %d (%s). Wins at higher grudge pay more legacy points." \
-			% [Legacy.grudge_unlocked, Legacy.grudge_unlocked + 1, GameConfig.GRUDGE_LEVELS[Legacy.grudge_unlocked].name]
+		_grudge_next.text = tr("Win at grudge %d to unlock grudge %d (%s). Wins at higher grudge pay more legacy points.") \
+			% [Legacy.grudge_unlocked, Legacy.grudge_unlocked + 1, tr(GameConfig.GRUDGE_LEVELS[Legacy.grudge_unlocked].name)]
 	else:
 		_grudge_next.text = "Every grudge level unlocked. Respect."
 	for m in MODES:

@@ -137,14 +137,14 @@ func _draw() -> void:
 	var right := panel.end.x - 20.0
 	var best := int(Arcade.records.get("high_score", 0))
 	var beating := Arcade.record_at_start > 0 and Arcade.score > Arcade.record_at_start
-	_text_right(BODY_FONT, Vector2(right, panel.position.y + 24), "SCORE", 17, Color(1, 0.85, 0.45), 5)
+	_text_right(BODY_FONT, Vector2(right, panel.position.y + 24), tr("SCORE"), 17, Color(1, 0.85, 0.45), 5)
 	var num_scale := 1.0 + 0.16 * _number_punch
 	var num_pos := Vector2(right, panel.position.y + 70)
 	draw_set_transform(num_pos, 0.0, Vector2(num_scale, num_scale))
 	var number_color := Color(1, 0.98, 0.92).lerp(Color(1, 0.86, 0.3), _number_punch)
 	_text_right(TITLE_FONT, Vector2.ZERO, format_number(int(_shown_score)), 46, number_color, 10)
 	draw_set_transform(Vector2.ZERO)
-	var best_text := "NEW BEST!" if beating else "BEST " + format_number(best)
+	var best_text := tr("NEW BEST!") if beating else tr("BEST %s") % format_number(best)
 	var best_color := Color(1, 0.85, 0.25) if beating else Color(1, 1, 1, 0.6)
 	if beating:
 		best_color = best_color.lerp(Color.WHITE, 0.5 + 0.5 * sin(_time * 8.0))

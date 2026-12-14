@@ -64,7 +64,7 @@ func get_text() -> String:
 
 func _update() -> void:
 	_texture = Controls.glyph(action, player, device) if action != &"" else null
-	_text = Controls.prompt(action, player, device) if action != &"" else ""
+	_text = tr(Controls.prompt(action, player, device)) if action != &"" else ""   # "Arrows", "Click"...
 	custom_minimum_size = glyph_size(action, glyph_height, player, device)
 	queue_redraw()
 

@@ -99,6 +99,8 @@ def scan():
             rel = path.relative_to(ROOT).as_posix()
             if path.suffix == ".gd":
                 for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                    # A (pre)load("res://...") only hides its own path, not the captions next to it.
+                    line = RES_LOAD.sub("_RES_", line)
                     stripped = line.strip()
                     if stripped.startswith("#") or stripped.startswith("##") or line.rstrip().endswith("# i18n-skip"):
                         continue
@@ -106,7 +108,7 @@ def scan():
                         continue
                     code = line.split(" #")[0] if '"' not in line.split(" #")[-1] else line
                     for m in GD_STRING.finditer(code):
-                        if line.rstrip().endswith("# i18n-text"):   # forced: words the heuristics skip
+                        if "# i18n-text" in line:   # forced: words the heuristics skip
                             found.setdefault(unescape(m.group(1)), []).append(f"{rel}:{n}")
                         else:
                             add(m.group(1), f"{rel}:{n}")
@@ -123,6 +125,7 @@ def scan():
 
 
 ## Lines whose formatted string is never shown: node names, seeds, regexes.
+RES_LOAD = re.compile(r'\b(?:pre)?load\("[^"]*"\)')
 NOT_SHOWN = re.compile(r'\.name\s*=|\.seed\s*=|\.hash\(\)|RegEx|\bStringName\(')
 WRAP = re.compile(r'(?<![\w&^"])("(?:[^"\\\n]|\\.)*%[-+ 0#]*\d*(?:\.\d+)?[sdif](?:[^"\\\n]|\\.)*")(\s*%\s)')
 

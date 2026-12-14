@@ -358,7 +358,7 @@ func _section_header(cat: StringName) -> Control:
 func _refresh_build() -> void:
 	var kind := _lot_kind()
 	title_label.text = "BUILD A DEFENSE" if kind == &"defense" else "BUILD IN YOUR VILLAGE"
-	_lot_label.text = tr("%s LOT  -  TOWN HALL LV %d") % ["DEFENSE" if kind == &"defense" else "VILLAGE", GameState.village_level]
+	_lot_label.text = tr("%s LOT  -  TOWN HALL LV %d") % [tr("DEFENSE") if kind == &"defense" else tr("VILLAGE"), GameState.village_level]
 	_lot_hint.text = "Defenses guard your village against the night waves." if kind == &"defense" \
 			else Controls.fill_prompt("Huts bring a mushroom helper. Chop trees for wood ([E] on a tree).")
 	var ids := get_offered_ids()

@@ -170,7 +170,7 @@ func _complete(goal: Dictionary) -> void:
 	goal.done = true
 	goal.count = goal.target
 	GameState.add_coins(goal.reward)
-	Events.goal_completed.emit(goal.text, goal.reward)
+	Events.goal_completed.emit(GoalCatalog.display_text(goal), goal.reward)
 	if not swept and get_done_count() == goals.size():
 		swept = true
 		var bonus := GameState.get_goal_sweep_bonus()

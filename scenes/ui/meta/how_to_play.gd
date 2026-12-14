@@ -275,7 +275,7 @@ func _make_step(index: int, step: Dictionary) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	panel.add_child(v)
-	var head := MetaStyle.label("%d. %s" % [index + 1, step.title], 34, step.color, true, 9)
+	var head := MetaStyle.label("%d. %s" % [index + 1, tr(step.title)], 34, step.color, true, 9)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(head)
 	var art := Control.new()
