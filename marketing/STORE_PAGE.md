@@ -135,9 +135,11 @@ get knocked out (no blood or gore)."*
 
 ## Screenshots (Steam needs at least 5, 1920x1080)
 Make them with the store-shots script (see `docs/BUILD_AND_EXPORT.md` > Marketing):
-`marketing/screenshots/` gets 10 curated shots (day village, farming, building, gun shop,
-dusk raid, minigun, rocket, his spore bomb, MEGA BLUE, the raid on his house). Order on
-the page: action first (rocket, MEGA BLUE), then the village, then the menus.
+`marketing/screenshots/` gets 10 curated JPGs: `01_village_day`, `02_farm_golden`,
+`03_build_menu`, `04_gun_shop`, `05_night_wave` (minigun vs a raid wave), `06_rocket_blast`,
+`07_spore_bomb` (his), `08_ko_launch`, `09_raid_house` (STRIKE 1 on his house),
+`10_mega_blue` (blood moon). Order on the page: action first (06, 10, 05, 09), then the
+village (01, 02), then the menus (04, 03), then 08 and 07.
 
 ## Other store assets
 Capsules, library art and the logo come from ID's `tools/render_store_art.py` into

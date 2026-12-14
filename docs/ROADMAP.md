@@ -130,6 +130,8 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [ ] Owner: Steamworks fee + app id (`GameConfig.STEAM_APP_ID`), upload achievements, store page
 - [ ] Owner: real playtesters (send the playtest build, collect logs with `tools/playtest_report.py`)
 - [ ] Owner: post clips (the trailer kit cuts them), Next Fest demo
+- [ ] Owner: content survey, price (US$7.99 suggested, 20% launch discount) and release date
+      (`marketing/LAUNCH_PLAN.md`); an Apple Developer account only for notarized macOS builds outside Steam
 - [ ] Balance from playtest logs: run length (~30 min?), legacy prices, grudge modifiers
 - [ ] Grudge ideas that need other files: +1 perk choice, fewer dawn repairs, a faster MEGA BLUE
 - [ ] Two players: player 1's HUD spans both halves (move P1 bars into the left half); score pops,
