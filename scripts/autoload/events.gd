@@ -239,6 +239,9 @@ signal onboarding_setting_changed(enabled: bool)
 signal controls_changed
 
 # --- v0.9 [SHIP] signals: add below ---
+## A demo build reached its end (the dawn after GameConfig.DEMO_LAST_NIGHT): the
+## "thanks for playing" screen is up. nights = nights survived.
+signal demo_ended(nights: int)
 
 
 # --- v0.9 [LOC] languages ---
