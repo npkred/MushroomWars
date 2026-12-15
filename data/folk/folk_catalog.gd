@@ -454,8 +454,8 @@ const BUTTON_FINDS: Array[StringName] = [&"stone", &"fiber", &"berry", &"bug_she
 ## Never offered as a gift (story items).
 const NOT_GIFTS: Array[StringName] = [&"gift_invitation"]
 ## Where they stand on a festival day (offsets from GameConfig.FOLK_FESTIVAL_POS), in FOLK order.
-const FESTIVAL_SPOTS: Array[Vector2] = [Vector2(62, 22), Vector2(96, 44), Vector2(-96, 30), Vector2(-40, 74),
-	Vector2(-28, 2), Vector2(120, 78)]
+const FESTIVAL_SPOTS: Array[Vector2] = [Vector2(78, -6), Vector2(118, 50), Vector2(-126, 26), Vector2(-56, 96),
+	Vector2(-30, -34), Vector2(64, 100)]
 
 static var _by_id: Dictionary = {}
 
