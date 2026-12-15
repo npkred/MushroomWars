@@ -403,7 +403,7 @@ func spawn_rustler(at: Vector2 = Vector2.INF) -> Helper:
 	Events.ranch_rustler_warned.emit(GameState.day_number)
 	Events.sfx_cue.emit(&"ranch_alarm", at)
 	Events.callout.emit("RUSTLER!", &"troll")
-	Events.show_message.emit("A rustler is after your animals! Knock him out before he gets away. (A watch beetle or a strong fence keeps them out.)")
+	Events.show_message.emit("A rustler is after your animals! Knock him out before he gets away.")
 	return thief
 
 
