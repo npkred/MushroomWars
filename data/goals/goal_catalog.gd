@@ -26,6 +26,12 @@ extends RefCounted
 ##   upgraded), village_up (Town Hall upgrades), gun_hit / gun_ko (your hits /
 ##   KOs with a gun, Progress works them out), wave (raid waves cleared),
 ##   all_waves (every wave of a night cleared)
+## v0.10 kinds (the brief's table; docs/swarm/v10-day.md lists who reports what):
+##   fish (catches at the pond), forage (forage spots picked), quest (town quests
+##   finished), trap (enemies caught in your traps), defend_field (flower thieves
+##   stopped), wreck_blue (buildings wrecked in his village).
+##   Their "needs" ("quests", "traps", "blue_village") are not known to
+##   Progress._is_available() yet: an unknown need counts as met.
 
 const DAY_GOALS := [
 	{"kind": "plant", "text": "Plant %d seeds", "base": 8, "per_day": 2, "max": 32, "reward": 6, "reward_per_day": 2},
@@ -40,6 +46,10 @@ const DAY_GOALS := [
 	{"kind": "range_score", "text": "Score %d at the Target Range", "base": 120, "per_day": 15, "max": 420, "reward": 12, "reward_per_day": 3, "best": true, "needs": "range"},
 	{"kind": "build", "text": "Build or upgrade %d buildings", "base": 1, "per_day": 0.25, "max": 3, "reward": 12, "reward_per_day": 3, "from_day": 2},
 	{"kind": "village_up", "text": "Upgrade your Town Hall", "base": 1, "per_day": 0, "max": 1, "reward": 25, "reward_per_day": 4, "from_day": 2, "needs": "village_up"},
+	# v0.10 more to do by day
+	{"kind": "fish", "text": "Catch %d fish at the pond", "base": 2, "per_day": 0.25, "max": 5, "reward": 10, "reward_per_day": 2, "from_day": 2},
+	{"kind": "forage", "text": "Forage %d wild plants", "base": 3, "per_day": 0.25, "max": 6, "reward": 8, "reward_per_day": 2, "from_day": 2},
+	{"kind": "quest", "text": "Finish a quest for the town", "base": 1, "per_day": 0, "max": 1, "reward": 14, "reward_per_day": 3, "from_day": 3, "needs": "quests"},
 ]
 
 const NIGHT_GOALS := [
@@ -54,6 +64,10 @@ const NIGHT_GOALS := [
 	{"kind": "gun_ko", "text": "Knock out %d enemies with guns", "base": 2, "per_day": 0.5, "max": 10, "reward": 12, "reward_per_day": 3, "needs": "gun"},
 	{"kind": "wave", "text": "Clear %d raid waves", "base": 1, "per_day": 0.34, "max": 5, "reward": 12, "reward_per_day": 3, "needs": "waves"},
 	{"kind": "all_waves", "text": "Clear every raid wave tonight", "base": 1, "per_day": 0, "max": 1, "reward": 20, "reward_per_day": 4, "from_day": 2, "needs": "waves"},
+	# v0.10 more to defend
+	{"kind": "defend_field", "text": "Stop %d flower thieves", "base": 1, "per_day": 0.34, "max": 5, "reward": 12, "reward_per_day": 3, "from_day": 2, "needs": "minions"},
+	{"kind": "trap", "text": "Catch %d enemies in your traps", "base": 2, "per_day": 0.34, "max": 8, "reward": 10, "reward_per_day": 2, "from_day": 3, "needs": "traps"},
+	{"kind": "wreck_blue", "text": "Wreck %d of his buildings", "base": 1, "per_day": 0.2, "max": 3, "reward": 14, "reward_per_day": 3, "from_day": 3, "needs": "blue_village"},
 ]
 
 

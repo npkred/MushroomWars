@@ -2,6 +2,7 @@
 """Render the medal badges: embossed metal medallions, pre-rendered 3D look.
 
     python3 tools/make_medal_art.py            # every badge the catalog uses
+    python3 tools/make_medal_art.py --missing  # only badges that have no PNG yet (new medals)
     python3 tools/make_medal_art.py --sheet    # also writes a contact sheet to /tmp
 
 Reads data/medals/medal_catalog.gd and renders one PNG per (tier, icon) pair it
@@ -358,6 +359,177 @@ def icon_gem(d):
         d.line(line, fill=0, width=10)
 
 
+# --- v0.7 emblems (guns, crates, the goblin, the range, turrets, waves, the village): the
+# same drawings as in tools/render_fun.py (which still injects its own copies), so this
+# tool alone can redraw every badge. ---
+
+def icon_gun(d):
+    d.rounded_rectangle([70, 150, 420, 250], radius=24, fill=255)          # slide
+    d.rectangle([420, 172, 470, 228], fill=215)                            # muzzle
+    d.line([(96, 176), (400, 176)], fill=0, width=10)
+    for x in range(300, 400, 26):
+        d.line([(x, 200), (x + 12, 236)], fill=150, width=9)               # grip lines on slide
+    d.polygon([(90, 250), (210, 250), (176, 440), (60, 440)], fill=230)    # grip
+    d.line([(100, 290), (170, 290)], fill=150, width=10)
+    d.ellipse([196, 236, 300, 330], fill=200)                              # trigger guard
+    d.ellipse([220, 256, 276, 310], fill=0)
+    d.line([(244, 256), (236, 292)], fill=255, width=14)                   # trigger
+
+
+def icon_crate(d):
+    d.rounded_rectangle([80, 120, 432, 452], radius=18, fill=215)
+    d.rounded_rectangle([110, 150, 402, 422], radius=8, fill=170)
+    for y in (240, 332):
+        d.line([(110, y), (402, y)], fill=0, width=10)
+    d.line([(120, 410), (392, 162)], fill=235, width=46)
+    for x, y in ((80, 120), (432, 120), (80, 452), (432, 452)):
+        d.rectangle([x - 34, y - 34, x + 34, y + 34], fill=255)
+    # parachute dome on top
+    d.chord([140, 20, 372, 170], 180, 360, fill=255)
+    for x in (180, 256, 332):
+        d.line([(x, 96), (256 + (x - 256) * 0.4, 128)], fill=0, width=8)
+
+
+def icon_goblin(d):
+    d.chord([50, 40, 462, 380], 180, 360, fill=255)                       # cap
+    for x, y, r in ((150, 120, 30), (300, 90, 26), (390, 170, 24)):
+        d.ellipse([x - r, y - r, x + r, y + r], fill=200)
+    d.rounded_rectangle([110, 206, 402, 470], radius=90, fill=225)        # face
+    d.rounded_rectangle([96, 226, 416, 330], radius=44, fill=80)          # bandit mask
+    for x0 in (142, 274):                                                 # big eyes + shine
+        d.ellipse([x0, 236, x0 + 96, 320], fill=255)
+        d.ellipse([x0 + 40, 258, x0 + 86, 310], fill=30)
+        d.ellipse([x0 + 46, 264, x0 + 62, 280], fill=255)
+    d.rectangle([142, 236, 238, 262], fill=80)                            # sly lids
+    d.rectangle([274, 236, 370, 256], fill=80)
+    d.line([(146, 212), (236, 222)], fill=30, width=24)                   # brows, one cocked
+    d.line([(278, 214), (366, 186)], fill=30, width=24)
+    d.polygon([(186, 372), (352, 344), (326, 414), (232, 422)], fill=0)   # lopsided grin
+    d.polygon([(196, 374), (344, 350), (338, 372), (202, 392)], fill=255)
+    d.polygon([(292, 358), (320, 354), (318, 378), (292, 382)], fill=170)  # gold tooth
+
+
+def icon_target(d):
+    for i, v in enumerate((255, 120, 255, 120, 255)):
+        r = 226 - i * 46
+        d.ellipse([256 - r, 256 - r, 256 + r, 256 + r], fill=v)
+    d.line([(256, 256), (470, 42)], fill=0, width=34)
+    d.line([(256, 256), (470, 42)], fill=235, width=18)
+    d.polygon([(470, 42), (400, 52), (460, 112)], fill=235)
+
+
+def icon_turret(d):
+    d.polygon([(110, 462), (402, 462), (360, 330), (152, 330)], fill=215)   # base
+    d.line([(132, 400), (380, 400)], fill=0, width=10)
+    d.chord([140, 200, 372, 420], 180, 360, fill=255)                     # dome
+    d.rounded_rectangle([300, 230, 486, 282], radius=20, fill=235)        # barrel
+    d.rectangle([470, 222, 492, 290], fill=200)
+    d.ellipse([200, 246, 244, 290], fill=120)
+
+
+def icon_waves(d):
+    for i, y in enumerate((150, 270, 390)):
+        pts = []
+        for k in range(41):
+            x = 40 + k * 432 / 40
+            pts.append((x, y - 48 * math.sin(k / 40 * math.pi * 2.5 + i * 0.8)))
+        d.line(pts, fill=255 - i * 40, width=56, joint="curve")
+
+
+def icon_castle(d):
+    d.rectangle([110, 190, 402, 470], fill=215)
+    for x in range(110, 402, 74):
+        d.rectangle([x, 140, x + 40, 200], fill=215)
+    d.rectangle([200, 60, 312, 200], fill=255)
+    for x in range(200, 312, 44):
+        d.rectangle([x, 30, x + 24, 70], fill=255)
+    d.rounded_rectangle([212, 340, 300, 470], radius=44, fill=60)
+    d.ellipse([234, 100, 278, 150], fill=90)
+    d.polygon([(256, 30), (256, -40), (330, -10)], fill=235)
+
+
+# --- v0.10 emblems (fishing, foraging, water, traps, the guard snail) ---------------
+
+def icon_fish(d):
+    d.polygon([(168, 256), (44, 140), (78, 256), (44, 372)], fill=220)    # tail
+    d.polygon([(214, 172), (300, 84), (350, 172)], fill=210)             # back fin
+    d.polygon([(236, 344), (292, 424), (322, 340)], fill=210)            # belly fin
+    d.ellipse([120, 146, 452, 366], fill=255)                            # body
+    d.arc([300, 176, 392, 336], 105, 255, fill=0, width=11)              # gill
+    for x, y in ((196, 226), (250, 256), (196, 290), (254, 200), (254, 312), (150, 256)):
+        d.arc([x - 26, y - 26, x + 26, y + 26], -66, 66, fill=150, width=9)   # scales
+    d.ellipse([376, 210, 420, 254], fill=0)                              # eye
+    d.ellipse([388, 220, 406, 238], fill=255)
+    d.line([(424, 290), (448, 278)], fill=0, width=9)                    # mouth
+
+
+def icon_boot(d):
+    d.rounded_rectangle([150, 52, 300, 380], radius=30, fill=235)        # shaft
+    d.rounded_rectangle([150, 286, 440, 420], radius=62, fill=255)       # foot
+    d.rounded_rectangle([132, 404, 452, 452], radius=16, fill=200)       # sole
+    d.rectangle([132, 430, 236, 476], fill=200)                          # heel
+    d.line([(150, 112), (300, 112)], fill=0, width=11)                   # cuff
+    for y in (170, 218, 266):                                            # laces
+        d.line([(232, y), (300, y + 16)], fill=110, width=11)
+    d.ellipse([330, 318, 398, 386], fill=0)                              # a hole in the toe
+    d.ellipse([344, 332, 384, 372], fill=150)
+    for x, y, r in ((372, 150, 26), (420, 216, 18), (350, 228, 14)):     # dripping
+        d.polygon([(x, y - r * 1.9), (x - r * 0.8, y - r * 0.3), (x + r * 0.8, y - r * 0.3)], fill=225)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=225)
+
+
+def icon_basket(d):
+    d.arc([118, 44, 394, 420], 180, 360, fill=225, width=34)             # handle
+    for x, y, r in ((190, 232, 46), (268, 206, 52), (338, 238, 42), (240, 250, 40)):
+        d.ellipse([x - r, y - r, x + r, y + r], fill=255)                # berries
+        d.ellipse([x - r * 0.45, y - r * 0.6, x - r * 0.05, y - r * 0.2], fill=200)
+    d.polygon([(96, 268), (416, 268), (372, 462), (140, 462)], fill=215)  # basket
+    for y in (330, 380, 430):                                            # weave
+        d.line([(112 + (y - 268) * 0.22, y), (400 - (y - 268) * 0.22, y)], fill=110, width=10)
+    for x in (160, 208, 256, 304, 352):
+        d.line([(x, 292), (256 + (x - 256) * 0.78, 456)], fill=110, width=10)
+    d.rounded_rectangle([78, 244, 434, 294], radius=24, fill=245)         # rim
+
+
+def icon_drop(d):
+    d.polygon([(256, 30), (118, 310), (394, 310)], fill=255)
+    d.ellipse([106, 186, 406, 486], fill=255)
+    d.arc([156, 240, 356, 440], 95, 185, fill=150, width=26)             # shine
+    d.ellipse([292, 250, 330, 288], fill=200)
+
+
+def icon_trap(d):
+    for sx in (70, 442):                                                 # springs at both ends
+        d.line([(sx, 150), (sx, 370)], fill=205, width=30)
+        d.ellipse([sx - 46, 210, sx + 46, 302], fill=215)
+        d.ellipse([sx - 17, 239, sx + 17, 273], fill=0)
+    d.rounded_rectangle([56, 92, 456, 170], radius=32, fill=235)         # upper jaw
+    d.rounded_rectangle([56, 342, 456, 420], radius=32, fill=235)        # lower jaw
+    for i in range(5):                                                   # teeth that mesh
+        x = 108 + i * 74
+        d.polygon([(x - 38, 162), (x + 38, 162), (x, 296)], fill=255)
+    for i in range(4):
+        x = 145 + i * 74
+        d.polygon([(x - 38, 350), (x + 38, 350), (x, 216)], fill=255)
+
+
+def icon_snail(d):
+    d.rounded_rectangle([40, 372, 470, 452], radius=40, fill=220)        # foot
+    d.rounded_rectangle([372, 236, 462, 440], radius=44, fill=220)       # neck + head
+    for x0, x1, y1 in ((398, 372, 138), (438, 462, 150)):                # eye stalks
+        d.line([(x0, 250), (x1, y1)], fill=220, width=24)
+        d.ellipse([x1 - 26, y1 - 26, x1 + 26, y1 + 26], fill=255)
+        d.ellipse([x1 - 8, y1 - 10, x1 + 10, y1 + 8], fill=0)
+    d.arc([392, 318, 446, 372], 20, 160, fill=0, width=9)                # smile
+    d.ellipse([56, 96, 380, 420], fill=255)                              # shell
+    pts = []
+    for k in range(0, 811, 10):                                          # spiral groove
+        a = math.radians(k + 20)
+        r = 134 - k * 0.15
+        pts.append((218 + r * math.cos(a), 262 + r * math.sin(a)))
+    d.line(pts, fill=0, width=13, joint="curve")
+
+
 ICONS = {name[5:]: fn for name, fn in globals().items() if name.startswith("icon_")}
 
 
@@ -527,6 +699,8 @@ def catalog_pairs():
 def main():
     os.makedirs(OUT, exist_ok=True)
     pairs = catalog_pairs()
+    if "--missing" in sys.argv:
+        pairs = [(t, i) for t, i in pairs if not os.path.exists(os.path.join(OUT, f"{t}_{i}.png"))]
     images = []
     for tier, icon in pairs:
         if icon not in ICONS:
@@ -535,7 +709,7 @@ def main():
         img.save(os.path.join(OUT, f"{tier}_{icon}.png"), optimize=True)
         images.append(img)
         print("wrote", f"{tier}_{icon}.png")
-    if "--sheet" in sys.argv:
+    if "--sheet" in sys.argv and images:
         cols = 8
         rows = (len(images) + cols - 1) // cols
         sheet = Image.new("RGBA", (cols * SIZE, rows * SIZE), (60, 50, 44, 255))

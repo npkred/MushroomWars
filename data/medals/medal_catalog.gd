@@ -10,7 +10,8 @@ extends RefCounted
 ##   tier    &"bronze", &"silver", &"gold", &"platinum"
 ##   icon    picture embossed on the badge: assets/sprites/ui/medals/<tier>_<icon>.png
 ##   stat    lifetime counter in Medals.stats that unlocks it (see medals.gd)
-##   target  unlock when stats[stat] >= target. 0 + "dynamic" = computed (get_target)
+##   target  unlock when stats[stat] >= target. 0 + "dynamic" = computed (get_target):
+##           "weapons", "buildings", "guns", "fish" (v0.10: the fish kinds of the pond)
 ##   secret  true = shows "???" until unlocked; `hint` is shown instead of desc
 ##
 ## Medals with a stat + target > 1 get a progress bar on the medals screen.
@@ -103,6 +104,39 @@ const MEDALS: Array[Dictionary] = [
 	{"id": &"grudge_10", "name": "Feud for Life", "desc": "Win the feud at grudge level 10.", "tier": &"platinum", "icon": &"trophy", "stat": "best_grudge_won", "target": 10},
 	{"id": &"legacy_5", "name": "Family Heirlooms", "desc": "Own 5 legacy unlocks.", "tier": &"silver", "icon": &"coins", "stat": "legacy_unlocks", "target": 5},
 	{"id": &"so_close", "name": "So Close!", "desc": "Lose your Town Hall on the Final Night.", "tier": &"bronze", "icon": &"hourglass", "stat": "final_night_losses", "target": 1, "secret": true, "hint": "Fall at the very last hurdle."},
+	# --- v0.10: more to do, more to defend. The stats come from the v0.10 streams (the brief's
+	# table; docs/swarm/v10-day.md lists which stream bumps what). ---
+	# Day: the pond and foraging (scenes/day)
+	{"id": &"first_fish", "name": "Gone Fishin'", "desc": "Catch your first fish.", "tier": &"bronze", "icon": &"fish", "stat": "fish_caught", "target": 1},
+	{"id": &"fish_50", "name": "Pond Shark", "desc": "Catch 50 fish.", "tier": &"silver", "icon": &"fish", "stat": "fish_caught", "target": 50},
+	{"id": &"big_fish_10", "name": "It Was THIS Big", "desc": "Land 10 BIG fish: strike in the gold zone.", "tier": &"gold", "icon": &"fish", "stat": "big_fish", "target": 10},
+	{"id": &"fish_kinds", "name": "Pond Professor", "desc": "Catch every kind of fish in one game.", "tier": &"gold", "icon": &"trophy", "stat": "fish_kinds", "target": 0, "dynamic": "fish"},
+	{"id": &"treasure", "name": "Finders Keepers", "desc": "Fish up a sunken treasure.", "tier": &"silver", "icon": &"gem", "stat": "treasures_caught", "target": 1},
+	{"id": &"old_boots", "name": "Soggy Footwear", "desc": "Fish up 5 old boots.", "tier": &"bronze", "icon": &"boot", "stat": "boots_caught", "target": 5, "secret": true, "hint": "Not everything in the pond swims."},
+	{"id": &"forage_10", "name": "Snack Scout", "desc": "Pick 10 forage spots.", "tier": &"bronze", "icon": &"basket", "stat": "forage_found", "target": 10},
+	{"id": &"forage_150", "name": "Lives Off the Land", "desc": "Pick 150 forage spots.", "tier": &"gold", "icon": &"basket", "stat": "forage_found", "target": 150},
+	{"id": &"truffles_5", "name": "Truffle Pig", "desc": "Dig up 5 truffles.", "tier": &"silver", "icon": &"basket", "stat": "truffles_found", "target": 5},
+	# Farm: flower kinds, the well, sprinklers
+	{"id": &"rare_flowers_50", "name": "Flower Snob", "desc": "Harvest 50 flowers that are not daisies.", "tier": &"silver", "icon": &"flower", "stat": "rare_flowers", "target": 50},
+	{"id": &"well_25", "name": "Well, Well, Well", "desc": "Refill your watering can 25 times.", "tier": &"bronze", "icon": &"drop", "stat": "well_refills", "target": 25},
+	{"id": &"sprinkler_200", "name": "Lazy Gardener", "desc": "Let your sprinklers water 200 plants.", "tier": &"silver", "icon": &"drop", "stat": "sprinkler_waters", "target": 200},
+	# Home: furniture, the storage chest
+	{"id": &"furniture_8", "name": "Interior Decorator", "desc": "Buy 8 pieces of furniture.", "tier": &"silver", "icon": &"house", "stat": "furniture_bought", "target": 8},
+	{"id": &"chest_200", "name": "Flower Hoarder", "desc": "Put 200 flowers in your storage chest.", "tier": &"bronze", "icon": &"sack", "stat": "chest_flowers_stored", "target": 200},
+	# Raid: thieves in your fields, his village as a target
+	{"id": &"thieves_20", "name": "Stop, Thief!", "desc": "Stop 20 flower thieves.", "tier": &"silver", "icon": &"shield", "stat": "thieves_stopped", "target": 20},
+	{"id": &"wreck_15", "name": "Urban Renewal", "desc": "Wreck 15 buildings in his village.", "tier": &"gold", "icon": &"hammer", "stat": "blue_buildings_wrecked", "target": 15},
+	# Rival: ambushes indoors, the new bosses
+	{"id": &"ambush_3", "name": "Nice Try, Neighbor", "desc": "Win 3 of his indoor ambushes.", "tier": &"silver", "icon": &"door", "stat": "ambushes_won", "target": 3},
+	{"id": &"new_bosses_3", "name": "Boss Collector", "desc": "Beat 3 of the new blood moon bosses.", "tier": &"gold", "icon": &"bloodmoon", "stat": "new_bosses_beaten", "target": 3},
+	# Arms: traps, walls, the guard snail, arrows
+	{"id": &"traps_50", "name": "It's a Trap!", "desc": "Catch 50 enemies in your traps.", "tier": &"silver", "icon": &"trap", "stat": "traps_sprung", "target": 50},
+	{"id": &"walls_30", "name": "Great Wall of Shroom", "desc": "Place 30 wall pieces.", "tier": &"bronze", "icon": &"castle", "stat": "walls_placed", "target": 30},
+	{"id": &"snail_25", "name": "Slow and Deadly", "desc": "Your guard snail knocks out 25 enemies.", "tier": &"gold", "icon": &"snail", "stat": "snail_kos", "target": 25},
+	{"id": &"arrows_200", "name": "Fletcher", "desc": "Whittle 200 arrows.", "tier": &"bronze", "icon": &"target", "stat": "arrows_crafted", "target": 200},
+	# Town: quests, the shops behind the sign
+	{"id": &"quests_15", "name": "Local Hero", "desc": "Finish 15 quests for the town.", "tier": &"gold", "icon": &"check", "stat": "quests_done", "target": 15},
+	{"id": &"town_buys_10", "name": "Big Spender", "desc": "Buy 10 things in town.", "tier": &"bronze", "icon": &"coins", "stat": "town_purchases", "target": 10},
 ]
 
 static var _by_id: Dictionary = {}
@@ -135,6 +169,8 @@ static func get_target(medal: Dictionary) -> int:
 			return BuildingCatalog.all().size()
 		"guns":
 			return WeaponCatalog.all().filter(func(w: WeaponData) -> bool: return w.kind == WeaponData.Kind.GUN).size()
+		"fish":  # v0.10: every real fish in the pond (no boot, no treasure)
+			return GameConfig.FISH_KINDS.values().filter(func(f: Dictionary) -> bool: return not (f.rarity in GameConfig.FISH_NOT_FISH)).size()
 	return int(medal.get("target", 0))
 
 

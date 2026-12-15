@@ -1328,6 +1328,78 @@ const SPRINKLER_FIELDS: Array[int] = [1, 2, 5]
 const SPRINKLER_ARC_SEC := 0.55
 
 # --- v0.10 [DAY] fishing, foraging; new perks, medals, goals: add below ---
+const _V10_DAY_SECTION := true
+## FISHING (scenes/day/pond). One catch = cast + wait for the bite + the timing bar + reel
+## in: 6 to 12 seconds. Fish only bite by day.
+const FISH_CAST_SEC := 0.7
+## Seconds until the bite: random between x and y, x the perk stat "fish_bite_time", sooner
+## with the rod upgrade (data/upgrades/day_fishing_rod.tres), never under FISH_BITE_WAIT_MIN_SEC.
+const FISH_BITE_WAIT_SEC := Vector2(3.2, 6.4)
+const FISH_BITE_WAIT_MIN_SEC := 1.2
+## The timing bar stays FISH_METER_SEC; its marker sweeps FISH_METER_SPEED bar lengths per
+## second (x the fish's "speed"). A strike inside the zone = caught; inside its gold middle
+## (FISH_GOLD_PART of the zone) = a BIG one (coins x FISH_BIG_COINS_MULT). The zone starts
+## somewhere between FISH_ZONE_RANGE.x and .y of the bar and never gets wider than FISH_ZONE_MAX.
+const FISH_METER_SEC := 3.2
+const FISH_METER_SPEED := 1.0
+const FISH_GOLD_PART := 0.32
+const FISH_ZONE_MAX := 0.6
+const FISH_ZONE_RANGE := Vector2(0.12, 0.88)
+const FISH_BIG_COINS_MULT := 1.5
+const FISH_REEL_SEC := 0.6
+## Catches pay FISH_COINS_PER_DAY more per day survived (like crates), + the rod upgrade.
+const FISH_COINS_PER_DAY := 0.08
+## You fish from the dock: stand within FISH_REACH px of the fishing spot. Walk further than
+## FISH_LEASH from where you cast and the line comes in.
+const FISH_REACH := 46.0
+const FISH_LEASH := 30.0
+## What bites. weight = how often, coins = pay on day 1, zone = width of the catch zone (part
+## of the bar), speed = marker speed factor. rarity: common / rare / epic / legendary are
+## fish (they count for the fish medals); "junk" and "treasure" are not.
+const FISH_KINDS := {
+	&"minnow": {"name": "Minnow", "rarity": &"common", "weight": 38, "coins": 3, "zone": 0.32, "speed": 0.9},
+	&"perch": {"name": "Pond Perch", "rarity": &"common", "weight": 28, "coins": 5, "zone": 0.29, "speed": 1.0},
+	&"carp": {"name": "Fat Carp", "rarity": &"rare", "weight": 16, "coins": 9, "zone": 0.25, "speed": 1.15},
+	&"pike": {"name": "Grumpy Pike", "rarity": &"epic", "weight": 8, "coins": 16, "zone": 0.21, "speed": 1.35},
+	&"koi": {"name": "Golden Koi", "rarity": &"legendary", "weight": 2, "coins": 40, "zone": 0.17, "speed": 1.6},
+	&"boot": {"name": "Old Boot", "rarity": &"junk", "weight": 5, "coins": 1, "zone": 0.4, "speed": 0.8},
+	&"treasure": {"name": "Sunken Treasure", "rarity": &"treasure", "weight": 3, "coins": 30, "zone": 0.22, "speed": 1.25},
+}
+const FISH_NOT_FISH: Array[StringName] = [&"junk", &"treasure"]
+## Arcade: points per coin of the catch, 1 XP per this many coins (at least FISH_XP_MIN).
+const FISH_SCORE_PER_COIN := 10
+const FISH_COINS_PER_XP := 2
+const FISH_XP_MIN := 2
+
+## FORAGING (scenes/day/forage). FORAGE_SPOTS_PER_DAY spots (x..y) appear at dawn on free
+## grass inside FORAGE_AREA, at least FORAGE_MIN_SPACING apart and FORAGE_CLEARANCE away from
+## anything solid or usable. They stay until picked or the next dawn.
+const FORAGE_SPOTS_PER_DAY := Vector2i(6, 8)
+const FORAGE_AREA := Rect2(-1370, 520, 2590, 350)
+const FORAGE_MIN_SPACING := 170.0
+const FORAGE_CLEARANCE := 34.0
+const FORAGE_PICK_SEC := 0.3
+## What grows. weight = how often; coins / wood / heal = what one pick gives on day 1 (coins
+## grow FORAGE_COINS_PER_DAY per day; everything x the perk stat "forage_reward" and the
+## basket upgrade). The truffle is the rare special find: at most FORAGE_MAX_TRUFFLES a day.
+## No mushrooms: they are people here.
+const FORAGE_KINDS := {
+	&"berries": {"name": "Berries", "weight": 34, "coins": 4, "wood": 0, "heal": 5},
+	&"herbs": {"name": "Wild Herbs", "weight": 28, "coins": 2, "wood": 0, "heal": 15},
+	&"acorns": {"name": "Acorns", "weight": 30, "coins": 1, "wood": 3, "heal": 0},
+	&"truffle": {"name": "Truffle", "weight": 8, "coins": 25, "wood": 0, "heal": 0},
+}
+const FORAGE_MAX_TRUFFLES := 1
+const FORAGE_COINS_PER_DAY := 0.08
+## Arcade: points and XP per pick (the truffle x FORAGE_TRUFFLE_SCORE_MULT).
+const FORAGE_SCORE := 40
+const FORAGE_XP := 4
+const FORAGE_TRUFFLE_SCORE_MULT := 6
+
+## New perks (data/perks/perk_effects.gd).
+const FISH_FRY_HEAL := 12                 # Fish Fry: HP per fish caught, per stack
+const GOLDEN_HOOK_BONUS := 0.5            # Golden Hook: extra coins for a BIG catch, per stack
+const PACK_RAT_WOOD := 2                  # Pack Rat: wood per forage pick, per stack
 
 # --- v0.10 [HOME] furniture, storage chest: add below ---
 ## The floor of the red house is a grid of cells (room-local px; the room is 960 x 540 and

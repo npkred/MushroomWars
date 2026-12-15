@@ -22,7 +22,7 @@ func run(t) -> void:
 		tiers[medal.tier] = true
 		if MedalCatalog.get_icon(medal) == null:
 			art_ok = false
-	t.check(MedalCatalog.size() >= 30, "30+ medals (%d)" % MedalCatalog.size())
+	t.check(MedalCatalog.size() >= 90, "90+ medals (%d)" % MedalCatalog.size())
 	t.check(ids.size() == MedalCatalog.size(), "medal ids are unique")
 	t.check(tiers.size() == 4 and tiers.has(&"platinum"), "bronze, silver, gold and platinum medals")
 	t.check(art_ok, "every medal has its badge art")

@@ -22,6 +22,9 @@ extends Node
 ##   haggler          bonus coins when selling
 ##   lumberjack       extra wood
 ##   piggy_bank       interest on your coins at dawn
+##   fish_fry         (v0.10) a fish you catch heals you
+##   golden_hook      (v0.10) BIG catches pay more
+##   pack_rat         (v0.10) forage spots also give wood
 ## (plot_armor, hype_man, clout, lucky_clover are rules inside the Arcade.)
 ##
 ## Perk damage goes through Combat.try_hit() (the one place hit rules live:
@@ -52,6 +55,8 @@ func _ready() -> void:
 	Events.progress_made.connect(_on_progress_made)
 	Events.day_started.connect(_on_day_started)
 	Events.perk_chosen.connect(func(_id: StringName) -> void: _refresh_berserk())
+	Events.fish_caught.connect(_on_fish_caught)
+	Events.forage_picked.connect(_on_forage_picked)
 
 
 func _active() -> bool:
@@ -298,6 +303,32 @@ func _on_progress_made(kind: StringName, amount: int) -> void:
 				_granting = true
 				GameState.add_wood(extra)
 				_granting = false
+
+
+# --- v0.10: fishing & foraging --------------------------------------------------
+
+## Fish Fry (a fish heals you) and Golden Hook (BIG catches pay more).
+func _on_fish_caught(kind: StringName, coins: int, big: bool, _world_position: Vector2) -> void:
+	if not _active():
+		return
+	var info: Dictionary = GameConfig.FISH_KINDS.get(kind, {})
+	var is_fish: bool = not (info.get("rarity", &"junk") in GameConfig.FISH_NOT_FISH)
+	var player := _player()
+	var fry := Arcade.perk_count(&"fish_fry")
+	if fry > 0 and is_fish and _player_ok(player):
+		_heal_player(player, GameConfig.FISH_FRY_HEAL * fry)
+	var bonus := roundi(coins * GameConfig.GOLDEN_HOOK_BONUS * Arcade.perk_count(&"golden_hook"))
+	if big and bonus > 0 and player:
+		GameState.add_coins(bonus)
+		Fx.float_text(player.get_parent(), player.global_position + Vector2(0, 4), tr("Golden Hook +%d coins") % bonus, Color(1, 0.85, 0.3))
+
+
+## Pack Rat: every forage pick also gives wood (Lumberjack adds its own on top).
+func _on_forage_picked(_kind: StringName, _world_position: Vector2, _by: Node) -> void:
+	var wood := GameConfig.PACK_RAT_WOOD * Arcade.perk_count(&"pack_rat")
+	if not _active() or wood <= 0:
+		return
+	GameState.add_wood(wood)
 
 
 func _on_day_started(_day: int) -> void:

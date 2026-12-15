@@ -266,6 +266,15 @@ signal seed_selected(kind: StringName)
 signal sprinkler_watered(site_id: String, count: int)
 
 # --- v0.10 [DAY] signals: add below ---
+## A catch came out of the pond (the coins are already paid). kind = a GameConfig.FISH_KINDS
+## key (fish, &"boot" or &"treasure"); big = struck in the gold zone of the timing bar.
+signal fish_caught(kind: StringName, coins: int, big: bool, world_position: Vector2)
+## The fishing mini-game moved on: &"cast", &"wait", &"bite", &"catch", &"miss" or &"idle".
+signal fishing_changed(phase: StringName)
+## A forage spot was picked (kind = a GameConfig.FORAGE_KINDS key) by `by` (player or buddy).
+signal forage_picked(kind: StringName, world_position: Vector2, by: Node)
+## Today's forage spots were placed (at dawn, on load, when the tutorial ends).
+signal forage_rolled(count: int)
 
 # --- v0.10 [HOME] signals: add below ---
 ## You bought a furniture piece from the catalog (FurnitureCatalog id).
