@@ -1882,6 +1882,48 @@ const SEASONS: Array[StringName] = [&"spring", &"summer", &"autumn", &"winter"]
 # --- v0.11 [SKILL] numbers: add below ---
 
 # --- v0.11 [CRAFT] numbers: add below ---
+## THE CRAFT YARD (v0.12 CRAFT): a workbench and a cooking pot south of the road by your house.
+## Recipes: data/recipes/recipe_catalog.gd. Items: data/items/items_craft.gd.
+const CRAFT_BENCH_POS := Vector2(272, 1004)
+const CRAFT_POT_POS := Vector2(392, 1004)
+## Station tiers (1..CRAFT_MAX_TIER) gate recipes; the tier upgrades are recipes themselves.
+const CRAFT_MAX_TIER := 3
+## CRAFT MAX never makes more than this at once.
+const CRAFT_MAX_BATCH := 20
+## Meals: one at a time; `mods` in the Arcade state-mod format {stat: [add, mult]}, `sec` it
+## lasts (day and night seconds both count), `heal` HP at the first bite.
+const CRAFT_MEALS := {
+	&"meal_skewer": {"sec": 60.0, "heal": 20, "mods": {&"reload": [0.0, 0.85], &"knockback": [0.0, 1.2]}},
+	&"meal_salad": {"sec": 75.0, "heal": 10, "mods": {&"move_speed": [0.0, 1.12], &"dodge_cooldown": [0.0, 0.85]}},
+	&"meal_stew": {"sec": 100.0, "heal": 30, "mods": {&"max_hp": [25.0, 1.0]}},
+	&"meal_pie": {"sec": 100.0, "heal": 10, "mods": {&"growth": [0.0, 1.3], &"golden_chance": [0.05, 1.0]}},
+	&"meal_tea": {"sec": 100.0, "heal": 10, "mods": {&"attack_cooldown": [0.0, 0.85], &"dodge_cooldown": [0.0, 0.75]}},
+	&"meal_cake": {"sec": 110.0, "heal": 15, "mods": {&"crit_chance": [0.15, 1.0], &"damage": [0.0, 1.1]}},
+	&"meal_feast": {"sec": 130.0, "heal": 50, "mods": {&"damage": [0.0, 1.25], &"max_hp": [40.0, 1.0], &"move_speed": [0.0, 1.1]}},
+}
+## Each cooking skill level (SKILL stream, if it is there) makes a meal last this much longer.
+const CRAFT_MEAL_SEC_PER_COOKING_LEVEL := 0.05
+const CRAFT_BANDAGE_HEAL := 40
+## Fertilizer: every field grows this much faster until the next dawn.
+const CRAFT_FERTILIZER_GROWTH := 1.5
+## The thrown bomb: lands this far ahead after this long, then blows up (your side is safe).
+const CRAFT_BOMB_THROW := 170.0
+const CRAFT_BOMB_FLY_SEC := 0.55
+const CRAFT_BOMB_DAMAGE := 45
+const CRAFT_BOMB_DAMAGE_PER_NIGHT := 4
+const CRAFT_BOMB_RADIUS := 105.0
+const CRAFT_BOMB_KNOCKBACK := 620.0
+## Scarecrow kit / seed pouch: you must stand this close to the middle of one of your fields.
+const CRAFT_FIELD_REACH := 190.0
+## A scarecrow guards its field for this many nights (it goes at the dawn after the last one).
+const CRAFT_SCARECROW_NIGHTS := 1
+## Where it stands, from the field's bottom-centre (just in front of the soil, north of the road).
+const CRAFT_SCARECROW_OFFSET := Vector2(0, 16)
+## Fishing and foraging also fill the bag: {fish kind / forage kind: [item id, count]}.
+const CRAFT_FISH_ITEMS := {&"minnow": 1, &"perch": 1, &"carp": 2, &"pike": 2, &"koi": 3}
+const CRAFT_FORAGE_ITEMS := {&"berries": [&"berry", 2], &"herbs": [&"herb", 2], &"truffle": [&"herb", 1]}
+## The meal chip on the HUD (1920x1080 UI space).
+const CRAFT_CHIP_RECT := Rect2(20, 700, 300, 60)
 
 # --- v0.11 [WILD] numbers: add below ---
 

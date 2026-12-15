@@ -2343,6 +2343,42 @@ func get_season() -> StringName:
 # --- v0.11 [SKILL] (vars and derived stats): add below ---
 
 # --- v0.11 [CRAFT] (vars and derived stats): add below ---
+## Saved in extras "craft": {"bench": tier, "pot": tier, "meal": id, "meal_left": sec,
+## "fertilizer_day": day, "scarecrows": [{"x", "y", "until"}]}. Reading never creates it.
+func _craft_peek(key: String, default: Variant) -> Variant:
+	var craft = extras.get("craft")
+	return craft.get(key, default) if craft is Dictionary else default
+
+
+## Tier (1..CRAFT_MAX_TIER) of a craft station: &"bench" or &"pot".
+func get_craft_tier(station: StringName) -> int:
+	return clampi(int(_craft_peek(String(station), 1)), 1, GameConfig.CRAFT_MAX_TIER)
+
+
+## Seconds a meal lasts (longer with the cooking skill, if the SKILL stream is there).
+func get_meal_sec(id: StringName) -> float:
+	var sec := float(GameConfig.CRAFT_MEALS.get(id, {}).get("sec", 0.0))
+	if has_method("get_skill_level"):
+		sec *= 1.0 + GameConfig.CRAFT_MEAL_SEC_PER_COOKING_LEVEL * maxi(0, int(call("get_skill_level", &"cooking")) - 1)
+	return sec
+
+
+func get_meal_heal(id: StringName) -> int:
+	return int(GameConfig.CRAFT_MEALS.get(id, {}).get("heal", 0))
+
+
+func get_bandage_heal() -> int:
+	return GameConfig.CRAFT_BANDAGE_HEAL
+
+
+## A crafted bomb keeps up with the nights (not with the difficulty: it is your side's).
+func get_craft_bomb_damage() -> int:
+	return GameConfig.CRAFT_BOMB_DAMAGE + GameConfig.CRAFT_BOMB_DAMAGE_PER_NIGHT * (maxi(day_number, 1) - 1)
+
+
+## True while fertilizer from the bag works (until the next dawn).
+func is_fertilized() -> bool:
+	return int(_craft_peek("fertilizer_day", 0)) == day_number
 
 # --- v0.11 [WILD] (vars and derived stats): add below ---
 

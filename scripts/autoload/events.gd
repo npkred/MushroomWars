@@ -349,6 +349,14 @@ signal items_changed(id: StringName, count: int)
 # --- v0.11 [SKILL] signals: add below ---
 
 # --- v0.11 [CRAFT] signals: add below ---
+## A recipe was made `count` times at a station (scenes/craft/craft_director.gd).
+signal recipe_crafted(recipe_id: StringName, count: int)
+## A bag item was used (eaten, thrown, placed...).
+signal item_used(item_id: StringName)
+## The active meal changed (&"" = it wore off); `seconds` it still lasts.
+signal meal_changed(item_id: StringName, seconds: float)
+## A craft station was upgraded to `tier`.
+signal craft_station_upgraded(station: StringName, tier: int)
 
 # --- v0.11 [WILD] signals: add below ---
 
