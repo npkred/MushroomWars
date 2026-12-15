@@ -396,6 +396,20 @@ signal open_bag_requested(forge: bool)
 
 # --- v0.11 [FOLK] signals: add below ---
 
+## Anything in the folk state changed (hearts, requests, letters, story): journal, mailbox flag.
+signal folk_changed
+## Someone's friendship moved (hearts 0..5).
+signal folk_friendship_changed(folk_id: StringName, hearts: int, points: int)
+## A gift was handed over; reaction = loved / liked / neutral / disliked.
+signal folk_gift_given(folk_id: StringName, item_id: StringName, reaction: StringName)
+signal folk_request_done(folk_id: StringName, index: int)
+## A chapter of the feud's story opened (1..6).
+signal folk_story_unlocked(chapter: int)
+signal folk_letter_arrived(letter_id: StringName)
+## A festival day began / its contest was judged (tier 0 nothing .. 3 gold).
+signal festival_started(season: StringName)
+signal festival_ended(season: StringName, tier: int)
+
 # --- v0.11 [RANCH] signals: add below ---
 
 ## The ranch changed (pen built, an animal bought / born / stolen, fed, petted, a dawn).

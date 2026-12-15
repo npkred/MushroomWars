@@ -358,6 +358,13 @@ const CUE_SOUNDS := {
 	&"gear_thorns": [&"impact_flesh", -3.0, true],
 	#
 	# v0.11 [FOLK] cues (existing sounds only): add below
+
+	&"folk_talk": [&"villager_chatter", -5.0, true], &"folk_gift_loved": [&"star", -2.0, false],
+	&"folk_gift_liked": [&"shine", -3.0, false], &"folk_gift_bad": [&"fun_fail", -6.0, false],
+	&"folk_heart": [&"goal", -1.0, false], &"folk_letter": [&"card_flip", -2.0, false],
+	&"folk_mail": [&"stamp", -4.0, true], &"folk_story": [&"star", 0.0, false],
+	&"folk_request": [&"stamp", -3.0, false], &"folk_festival": [&"villager_cheer", 0.0, false],
+	&"folk_prize": [&"tax_collected", 0.0, false], &"folk_ally": [&"villager_cheer", -2.0, true],
 	#
 	# v0.11 [RANCH] cues (existing sounds only): add below
 	&"ranch_pet": [&"boing", -6.0, true], &"ranch_collect": [&"harvest", -2.0, true],

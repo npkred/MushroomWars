@@ -2248,6 +2248,58 @@ const GEAR_CLOVER_COINS := 3          # Lucky Clover: extra coins per knock-out
 
 # --- v0.11 [FOLK] numbers: add below ---
 
+## FOLK (scenes/folk; who they are and what they say: data/folk). Friendship is counted in
+## points; FOLK_HEART_POINTS[h] = the points heart h needs (0..5 hearts).
+const FOLK_HEART_POINTS: Array[int] = [0, 10, 26, 46, 70, 100]
+## The first chat of a day, a gift by how they like it (one gift per person and day), a
+## finished request, a chat at a festival (on top of the day's chat).
+const FOLK_TALK_POINTS := 2
+const FOLK_GIFT_POINTS := {&"loved": 12, &"liked": 7, &"neutral": 3, &"disliked": -4}
+const FOLK_REQUEST_POINTS := 14
+const FOLK_FESTIVAL_POINTS := 3
+## Flowers in one "bunch of flowers" gift (the pseudo item &"flowers").
+const FOLK_FLOWER_GIFT := 3
+## Hearts from which someone counts as a friend (medal stat friends_made, progress "friend").
+const FOLK_FRIEND_HEARTS := 3
+const FOLK_WALK_SPEED := 52.0
+## Where the day turns from "morning" to "afternoon" for their routines (phase progress 0..1).
+const FOLK_AFTERNOON_AT := 0.45
+## Sarge beside you at night (3 hearts; tougher and armed at 5), and Granny on the Final Night.
+const FOLK_ALLY_HP_MULT := 1.6
+const FOLK_ALLY_BEST_HP_MULT := 2.4
+const FOLK_ALLY_GUN := &"pistol"
+const FOLK_ALLY_OFFSET := Vector2(-90, 46)
+const FOLK_FINAL_ALLY_HP_MULT := 3.0
+const FOLK_FINAL_ALLY_OFFSET := Vector2(40, 60)
+## Doc Enoki's house call at dusk (hp healed) at 3 / 5 hearts.
+const FOLK_DUSK_HEAL := 25
+const FOLK_DUSK_HEAL_BEST := 50
+## World places.
+const FOLK_MAILBOX_POS := Vector2(545, 912)
+const FOLK_FESTIVAL_POS := Vector2(120, 1150)
+const FOLK_TRADER_POS := Vector2(1700, 650)
+## Perry (the blue-side trader) shows up by day from this day on.
+const FOLK_TRADER_FROM_DAY := 6
+## His wares: [id, what you pay {"flowers"/"coins"/item id: n}, what you get {..}, per day].
+const FOLK_TRADER_WARES: Array = [
+	[&"jam", {"flowers": 8}, {"gift_blue_jam": 1}, 2],
+	[&"crystal", {"coins": 45}, {"crystal": 1}, 1],
+	[&"scarf", {"gift_scarf": 1}, {"coins": 25}, 3],
+]
+## Festival = the last day of a season, by day. Score needed for bronze / silver / gold by
+## contest, and what each tier pays (coins; gold also pays a ribbon).
+const FESTIVAL_TIERS := {
+	&"spring": [8, 16, 28],
+	&"summer": [1, 3, 5],
+	&"autumn": [2, 4, 6],
+	&"winter": [12, 24, 40],
+}
+const FESTIVAL_PRIZE_COINS: Array[int] = [0, 20, 45, 80]
+## The winter cup counts everything: points per flower harvested / fish caught / gift given.
+const FESTIVAL_WINTER_WEIGHTS := {&"harvest": 1, &"fish": 4, &"gift": 4}
+## Story: the day a chapter may open at the earliest (chapter 1..6); see data/folk/folk_story.gd.
+const FOLK_STORY_DAYS: Array[int] = [0, 2, 3, 5, 6, 8, 11]
+
 # --- v0.11 [RANCH] numbers: add below ---
 
 ## The pen stands in the west meadow (Overworld/YSort/Ranch builds it there). Centre of
