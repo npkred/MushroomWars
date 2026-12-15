@@ -44,6 +44,8 @@ func _ready() -> void:
 	shadow.name = "Shadow"
 	add_child(shadow)
 	BuildingArt.place_shadow(shadow, BuildingArt.load_tex(ART + "snail_shadow.png"))
+	# (The shadow art is centred on the model's middle, 5 px above the feet.)
+	shadow.position = Vector2(0, -5)
 	sprite = Sprite2D.new()
 	sprite.name = "Sprite2D"
 	add_child(sprite)
