@@ -67,7 +67,7 @@ CAP_RX, CAP_UP, CAP_RZ = 132.0, 84.0, 112.0
 
 def _stakes(thetas, radius, length, seed, lean=0.35, r=4.5):
     """Sharpened palisade stakes leaning out of the ground around a round wall."""
-    mat = BoardMat(colors=("#5a4636", "#4c3a2c"), width=6.0, axis=1, seed=seed)
+    mat = BoardMat(colors=("#8a6a4a", "#77593c", "#9a7a56"), width=6.0, axis=1, seed=seed)
     parts = []
     for i, th in enumerate(thetas):
         pos, M = on_wall(th, radius, length * 0.5 - 2.0)
@@ -76,16 +76,16 @@ def _stakes(thetas, radius, length, seed, lean=0.35, r=4.5):
     return parts
 
 
-def _cap_spikes(n, seed, a0=-1.25, a1=1.25, size=15.0):
-    """Bone spikes along the cap's rim (front half), pointing out and up."""
+def _cap_spikes(n, seed, a0=-1.45, a1=1.45, size=17.0):
+    """Bone spikes along the cap's rim (front half), pointing out and a little up."""
     bone = Mat(**BONE)
     parts = []
     for i in range(n):
         a = a0 + (a1 - a0) * i / (n - 1)
-        px, pz = math.sin(a) * (CAP_RX - 6.0), math.cos(a) * (CAP_RZ - 6.0)
-        M = rot_y(a) @ rot_x(1.05)
-        parts.append(Prim(lambda x, y, z, s=size + (i % 2) * 4.0: sd_cone(x, y, z, s, 5.2, 0.5), bone,
-                          pos=(px, CAP_Y + 6.0, pz), M=M))
+        px, pz = math.sin(a) * (CAP_RX + 4.0), math.cos(a) * (CAP_RZ + 4.0)
+        M = rot_y(a) @ rot_x(1.25)
+        parts.append(Prim(lambda x, y, z, s=size + (i % 2) * 5.0: sd_cone(x, y, z, s, 7.0, 0.5), bone,
+                          pos=(px, CAP_Y - 2.0, pz), M=M))
     return parts
 
 
@@ -112,8 +112,8 @@ def _brazier(x0, z0, seed, h=44.0):
     parts = [Prim(lambda x, y, z: np.min(np.stack([sd_capsule(x, y, z, (a * 1.3, 0, b * 1.3), (a * 0.3, h, b * 0.3), 1.8) for a, b in legs]), axis=0),
                   iron, pos=(x0, 0, z0)),
              Prim(lambda x, y, z: np.maximum(sd_ellipsoid(x, y - h - 2, z, 14.0, 9.0, 14.0), y - h - 3.0), iron, pos=(x0, 0, z0)),
-             Prim(lambda x, y, z: sd_cone(x, y - h - 12, z, 11.0, 9.0, 0.5), EmissiveMat(color="#e6d2ff", glow=PURPLE, amt=1.5), pos=(x0, 0, z0)),
-             Prim(lambda x, y, z: sd_cone(x - 4, y - h - 8, z + 3, 7.0, 6.0, 0.5), EmissiveMat(color="#cfb4ff", glow="#7a4aff", amt=1.3), pos=(x0, 0, z0))]
+             Prim(lambda x, y, z: sd_cone(x, y - h - 15, z, 14.0, 10.0, 0.5), EmissiveMat(color="#b98aff", glow=PURPLE, amt=1.6), pos=(x0, 0, z0)),
+             Prim(lambda x, y, z: sd_cone(x - 4, y - h - 9, z + 3, 8.0, 7.0, 0.5), EmissiveMat(color="#e0c8ff", glow="#7a4aff", amt=1.4), pos=(x0, 0, z0))]
     return parts
 
 
@@ -157,7 +157,7 @@ def build_blue_hut(level):
     seed = HUT_STYLES["hut_blue"]["seed"] + 60 * level
     parts = [base]
     # Lv 2: a palisade of stakes round the front, a skull war pennant on the cap.
-    parts += _stakes((-1.62, -1.12, -0.78, -0.6, 0.6, 0.78, 1.12, 1.62), STEM_R + 22.0, 40.0, seed + 1)
+    parts += _stakes((-1.7, -1.3, -0.95, -0.66, 0.66, 0.95, 1.3, 1.7), STEM_R + 24.0, 54.0, seed + 1, lean=0.42, r=6.0)
     parts += rv._flag((0.0, CAP_Y + CAP_UP - 6.0, -6.0), 54.0, "#2a5be0", "#16121a", width=40.0, height=26.0, seed=seed + 2)
     if level >= 3:
         # Lv 3: a side room, iron bands round the stem, bone spikes on the cap rim.
@@ -196,9 +196,10 @@ def render_blue_hut(level):
 
 def render_blue_hut_ruin():
     seed = HUT_STYLES["hut_blue"]["seed"] + 500
+    # (_ruin() starts a new scene: prims of our own have to be made after it.)
+    scene = rv._ruin(BLUE_CAP, seed, wall=MushStemMat(seed=seed + 1, **BLUE_WALL))
     extra = _stakes((-1.3, 0.95), STEM_R + 14.0, 30.0, seed + 30)
-    scene = rv._ruin(BLUE_CAP, seed, wall=MushStemMat(seed=seed + 1, **BLUE_WALL), extra_mat=extra)
-    return rv._render_building(scene, W=360, H=240, bounds=(-180, 180, -5, 160, -160, 160))
+    return rv._render_building(U(scene, *extra), W=360, H=240, bounds=(-180, 180, -5, 160, -160, 160))
 
 
 # =============================================================================
@@ -217,13 +218,14 @@ def build_blue_sentry():
              Prim(lambda x, y, z: np.minimum(sd_torus(x, y - 34, z, 38.5, 2.8), sd_torus(x, y - 78, z, 35.5, 2.6)), iron),
              Prim(cap_sdf(74.0, 46.0, 20.0, 10.0, rz=64.0, droop=5.0), cap_mat, pos=(0, 108, 0))]
     # A glowing red eye slit under the cap brim (the "it sees you" tell at night).
-    eye_pos, eye_M = on_wall(-0.25, 34.0, 84.0)
-    parts.append(Prim(lambda x, y, z: sd_box(x, y, z, 15.0, 4.4, 2.0, 1.6), GlassMat(glow="#ff4a3a", tint="#3a1616", glow_amt=1.5, seed=seed + 4),
+    eye_pos, eye_M = on_wall(0.38, 37.5, 60.0)
+    parts.append(Prim(lambda x, y, z: sd_ellipsoid(x, y, z, 11.0, 6.5, 3.0), EmissiveMat(color="#ff5a44", glow="#ff3a2a", amt=1.5),
                       pos=eye_pos, M=eye_M))
-    parts.append(Prim(lambda x, y, z: np.maximum(sd_box(x, y, z, 18.5, 7.4, 2.4, 1.6), -sd_box(x, y, z, 15.0, 4.4, 6.0)), iron, pos=eye_pos, M=eye_M))
+    parts.append(Prim(lambda x, y, z: sd_sphere(x, y, z - 2.0, 3.4), Mat(color="#1a0808", spec=0.6, shin=40), pos=eye_pos, M=eye_M))
+    parts.append(Prim(lambda x, y, z: np.maximum(sd_ellipsoid(x, y, z, 14.5, 10.0, 3.6), -sd_ellipsoid(x, y, z, 11.0, 6.5, 8.0)), iron, pos=eye_pos, M=eye_M))
     # The spore cannon: a fat barrel out of the front-left, with a flared muzzle.
-    a = (-10.0, 60.0, 30.0)
-    b = (-44.0, 56.0, 74.0)
+    a = (-10.0, 52.0, 30.0)
+    b = (-44.0, 48.0, 74.0)
     parts.append(Prim(lambda x, y, z: sd_capsule_taper(x, y, z, a, b, 10.0, 8.0), iron))
     mM = rot_y(math.atan2(b[0] - a[0], b[2] - a[2]))
     parts.append(Prim(lambda x, y, z: sd_torus(x, z, y, 10.5, 3.2), MetalMat(color="#8a8e94", spec=1.0, shin=60, seed=seed + 5), pos=b, M=mM @ rot_x(0.0)))
@@ -240,11 +242,11 @@ def render_blue_sentry():
 
 def render_blue_sentry_ruin():
     seed = 4700
+    scene = rv._ruin(BLUE_CAP, seed, r_bot=36.0, cap_rx=74.0, wall=MushStemMat(seed=seed + 1, **BLUE_WALL))
     iron = MetalMat(**DARK_IRON, seed=seed + 2)
     extra = [Prim(lambda x, y, z: sd_capsule_taper(x, y, z, (30, 8, 40), (70, 6, 66), 10.0, 8.0), iron),
              Prim(lambda x, y, z: sd_torus(x, y - 6, z, 38.0, 2.6), iron, pos=(-6, 0, 4))]
-    scene = rv._ruin(BLUE_CAP, seed, r_bot=36.0, cap_rx=74.0, wall=MushStemMat(seed=seed + 1, **BLUE_WALL), extra_mat=extra)
-    return rv._render_building(scene, W=260, H=180, base_off=14, bounds=(-130, 130, -5, 120, -110, 110), pad=(240, 150))
+    return rv._render_building(U(scene, *extra), W=260, H=180, base_off=14, bounds=(-130, 130, -5, 120, -110, 110), pad=(240, 150))
 
 
 def render_blue_tower_ruin():

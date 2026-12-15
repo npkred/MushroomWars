@@ -1304,6 +1304,89 @@ const TOWN_AREA_ORIGIN := Vector2(6600, 0)
 # --- v0.10 [HOME] furniture, storage chest: add below ---
 
 # --- v0.10 [RAID] field raids, trampling, his village as a target, blue camp art: add below ---
+const _RAID_SECTION := true
+## FIELD THIEVES (Main/Raid, scenes/raid/). From night RAID_THIEVES_FROM_NIGHT on, a few of
+## his minions sneak out of his house to YOUR fields. A thief picks blooms
+## (CropSpot.steal_bloom) and carries them home; a stomper tramples growing plants
+## (CropSpot.trample). Knock one out and he drops what he carries (a flower bundle you
+## can pick up). They only come when there is something to take.
+## How many tonight (GameState.get_field_thief_count()): BASE, +1 every EVERY_NIGHTS nights
+## after the first thief night, + the difficulty's offset (EASY..BRUTAL), 0..MAX.
+const RAID_THIEVES_FROM_NIGHT := 2
+const RAID_THIEVES_BASE := 1
+const RAID_THIEVES_EVERY_NIGHTS := 3
+const RAID_THIEVES_MAX := 4
+const RAID_THIEVES_BY_DIFFICULTY: Array[int] = [-1, 0, 1, 1]
+## Every Nth thief of a night tramples instead of stealing (0 = never). A thief who finds
+## no blooms tramples too.
+const RAID_STOMPER_EVERY := 3
+## Seconds: the first thief after dusk, then one every GAP; none in the last END_MARGIN.
+const RAID_THIEF_FIRST_DELAY_SEC := 7.0
+const RAID_THIEF_GAP_SEC := 6.0
+const RAID_THIEF_END_MARGIN_SEC := 12.0
+## Walking speed (you run 240): sneaking in, and slower with a full sack.
+const RAID_THIEF_SPEED := 165.0
+const RAID_THIEF_CARRY_SPEED := 120.0
+## Thieves are weaker than a fighting minion (x GameState.get_minion_max_hp()).
+const RAID_THIEF_HP_MULT := 0.7
+## Seconds to pick one bloom / to stomp one plant flat (the tell: he bends down / hops).
+const RAID_THIEF_PICK_SEC := 1.1
+const RAID_STOMP_SEC := 0.75
+## Blooms a thief takes / plants a stomper flattens before he heads home.
+const RAID_THIEF_BLOOMS := 2
+const RAID_STOMPER_PLANTS := 3
+## Where thieves come out and where they carry the loot: his front door (world px).
+const RAID_THIEF_HOME := Vector2(962, 889)
+## The dropped flower bundle: seconds it lies there (it blinks for the last 3).
+const RAID_BUNDLE_LIFETIME_SEC := 20.0
+## Score for stopping a thief / a field raider (on top of the KO score).
+const RAID_THIEF_STOPPED_SCORE := 300
+
+## FIELD RAIDERS: from night RAID_FIELD_RAIDERS_FROM_NIGHT a share of every raid wave
+## (rounded up, at most MAX_PER_WAVE, only the kinds listed) heads for your fields first:
+## each stomps up to RAID_FIELD_RAIDER_STOMPS plants, then joins the raid. Hit one, or stand
+## within GIVE_UP_RANGE, and he forgets the plants and fights you.
+const RAID_FIELD_RAIDERS_FROM_NIGHT := 3
+const RAID_FIELD_RAIDER_SHARE := 0.25
+const RAID_FIELD_RAIDERS_MAX_PER_WAVE := 2
+const RAID_FIELD_RAIDER_KINDS: Array[StringName] = [&"grunt", &"shield"]
+const RAID_FIELD_RAIDER_STOMPS := 3
+const RAID_FIELD_RAIDER_GIVE_UP_RANGE := 100.0
+
+## HIS VILLAGE AS A TARGET (scenes/village/blue_camp/blue_building.gd). His huts, the Spore
+## Sentry and the watchtower have health at night. Kinds: &"hut", &"sentry", &"tower".
+## Max HP = base + per blue village level above 1 (x difficulty and grudge, in GameState).
+const RAID_BLUE_BUILDING_HP := {&"hut": 110, &"sentry": 90, &"tower": 150}
+const RAID_BLUE_BUILDING_HP_PER_LEVEL := {&"hut": 35, &"sentry": 30, &"tower": 40}
+## Loot for wrecking one: coins (+ per blue village level above 1; x blood moon, difficulty
+## and grudge like KO coins), wood, score.
+const RAID_WRECK_COINS := {&"hut": 18, &"sentry": 22, &"tower": 30}
+const RAID_WRECK_COINS_PER_LEVEL := 4
+const RAID_WRECK_WOOD := {&"hut": 5, &"sentry": 4, &"tower": 8}
+const RAID_WRECK_SCORE := {&"hut": 600, &"sentry": 700, &"tower": 900}
+## A wrecked building stands again at the Nth dawn after the night it fell (2 = it is still
+## a ruin the whole next day AND the next night).
+const RAID_REBUILD_DAWNS := {&"hut": 2, &"sentry": 2, &"tower": 3}
+## Every hut that is still down sends this many raiders fewer per night (taken from the
+## biggest waves, never the last raider of a wave), at most MAX raiders in all.
+const RAID_WRECK_WAVE_CUT := 1
+const RAID_WRECK_WAVE_CUT_MAX := 3
+
+## HIS DEFENSES. The Spore Sentry (blue village Lv RAID_SENTRY_FROM_LEVEL+) and the
+## watchtower (Lv 3+, the Lv3Tower) shoot at you at night when you come close: a laser tell
+## for AIM_SEC (it locks RAID_SENTRY_AIM_LOCK_SEC before the shot), then BURST slow blue
+## bullets (dodge-roll through them), then COOLDOWN. Indexed by kind.
+const RAID_SENTRY_FROM_LEVEL := 2
+const RAID_SENTRY_RANGE := {&"sentry": 240.0, &"tower": 320.0}
+const RAID_SENTRY_AIM_SEC := {&"sentry": 0.9, &"tower": 1.1}
+const RAID_SENTRY_AIM_LOCK_SEC := 0.25
+const RAID_SENTRY_BURST := {&"sentry": 2, &"tower": 1}
+const RAID_SENTRY_BURST_GAP_SEC := 0.18
+const RAID_SENTRY_COOLDOWN := {&"sentry": 2.2, &"tower": 2.8}
+## Damage of one bullet = base + per night after the first (x the enemy damage multipliers).
+const RAID_SENTRY_DAMAGE := {&"sentry": 5, &"tower": 9}
+const RAID_SENTRY_DAMAGE_PER_NIGHT := 1
+const RAID_SENTRY_BULLET_SPEED := 400.0
 
 # --- v0.10 [RIVAL] the neighbor's economy, indoor ambush, more bosses: add below ---
 
