@@ -63,7 +63,8 @@ showing the overworld and the flower-growing animation).
 - v0.10.0: "More to do, more to defend" swarm (9 streams, notes `docs/swarm/v10-*.md`, decision 0019): flower kinds,
   limited watering can + well, sprinkler, fishing + foraging, furniture + flower chest, the town (market, quests,
   tinkerer, fortune teller), build mode (walls, traps, mines) + guard snail + arrows, field thieves + wreckable blue
-  huts, 3 save slots + mid-night saves, grid pathfinding (`Nav`), terrain tiles. Save format v11.
+  huts, a neighbor who buys upgrades / tramples / follows you indoors / ambushes, boss moves + MEGA MOLD, 3 save slots +
+  mid-night saves, grid pathfinding (`Nav`), terrain tiles. Save format v11.
 - Art is rendered by the Python tools in `tools/` (`docs/ART_AND_ASSETS.md`, decision 0014);
   hand-made OpenToonz art can replace any file (`docs/OPENTOONZ_PIPELINE.md`).
 - Next up: see `docs/ROADMAP.md` (v0.10.x: balance by play and what the fast build left out; v0.9.x: playtests, store page).
@@ -179,7 +180,11 @@ showing the overworld and the flower-growing animation).
   `site_<lot>`; `Hut1..7` and `Lv2Sentry` (blue camp) are save keys too: never rename them.
 - Off in scripted runs (`Arcade.paused`) unless the override is set: the can's limit (`GameState.can_limit_override`),
   sprinklers (`sprinkler_enabled_override`), the market (`market_enabled_override`), forage spots
-  (`DayActivities.forage_enabled_override`), field raids + the sentry (`Main/Raid.enabled_override`).
+  (`DayActivities.forage_enabled_override`), field raids + the sentry (`Main/Raid.enabled_override`), the neighbor's
+  purse / schemes / boss calendar (`GameState.is_rival_live()` is false in every `-s` run; `Main/Rival.enabled_override`,
+  `GameState.rival_boss_kind_override`, `rival_boss_moves_override`).
+- The neighbor's v0.10 schemes live in `NeighborSchemes` (child `Schemes`) and `Main/Rival`; a boss names itself with
+  `BossBrain.boss_kind` (a setter: setting it later swaps look and moves; the save restores it).
 - v0.10 HUD widgets are each feature's own CanvasLayer 3 (farm gauge, quest tracker, build bar, fishing bar), made by
   its slot scene; town boards, furniture catalog and chest are `GameMenu`s on layer 5. Nobody edits `hud.gd`.
 - A test section that ends at night waits 40 frames at its end (`NightGlow.canvas_tint()` keeps its `CanvasModulate`

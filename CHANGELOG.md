@@ -17,10 +17,14 @@ versions follow `application/config/version` in `project.godot`.
 - **Arrows run out**: a 12-arrow quiver on the weapon card; R (or an empty bow) makes 4 arrows per wood. The bow hits harder and faster to make up for it.
 - **They come for your fields**: from night 2 thieves pick blooms and carry them home (knock one out and he drops the bundle) or stomp plants; from night 3 a quarter of each wave stomps plants first. One warning per night.
 - **Wreck his village**: his huts have health at night and pay coins, wood and score; a hut stands again at the second dawn, and every hut still down takes a raider out of the next night's waves (max 3). From his village level 2 a **Spore Sentry** shoots at you (laser tell first). His huts grow with his village level (new art for levels 2-5).
+- **A neighbor who learns**: he earns his own coins each night (his farm, what his side steals, the damage he deals; capped) and buys one upgrade at dawn from day 2: Thick Cap, Heavy Fists, a trick (Flower Snack, then Twin Bombs), Quick Feet, Hired Thugs. You are told what he bought.
+- **He tramples your flowers** (`GameConfig.NEIGHBOR_TRAMPLES_FLOWERS`, on by default): from night 2 one announced trip of up to 3 plants, with a red ring and a hop on each plant first; any hit calls it off.
+- **He follows you indoors** at night (your house, the shop, his house): he bangs on the door first, fights in the room with melee only and leaves when you leave. Some nights he **lies in wait in his own house** (his door says so; the table rattles and eyes show before he pounces). Beating the ambush pays +20 coins.
+- **Bosses grow**: every blood moon after the first teaches MEGA BLUE a move (the MEGA LEAP, then the SPORE BARRAGE, each with its tell), and every second blood moon (never the Final Night) **MEGA MOLD** comes instead: slower, but quicker between moves.
 - **Three save slots**: SAVE SLOTS on the title shows a card per slot (night, day, grudge, coins, WON / EMPTY) with CONTINUE / NEW RUN / DELETE; the last slot is remembered.
 - **Saves remember the night**: loading a save made mid-night restores where you were (also indoors) and your health, the neighbor, MEGA BLUE's health, the wave that was running and the health of every building and defense.
 - **Real pathfinding** (`Nav` autoload): the neighbor, MEGA BLUE, helpers, minions, raiders and villagers route around buildings on a grid that follows what is built, wrecked or placed. Walls and barricades count as "expensive", so a walled-in target gets attackers at the wall.
-- New `Events` signals, groups and test sections (`02_v10_core`, `04_save`, `11_path`, `25_arms`, `31_farm_v10`, `34_day`, `36_home`, `45_town`, `73_raid`); look checks `tests/shots/v10_*.gd`.
+- New `Events` signals, groups and test sections (`02_v10_core`, `04_save`, `11_path`, `25_arms`, `31_farm_v10`, `15_rival`, `34_day`, `36_home`, `45_town`, `73_raid`); look checks `tests/shots/v10_*.gd`.
 ### Changed
 - Save format **v11** (v10 added `game_state.extras`, one dictionary per feature; v11 the mid-night state). Old saves load as before.
 - The title's NEW GAME button is now SAVE SLOTS; starting a new run deletes that slot's old save at START.
@@ -37,6 +41,7 @@ versions follow `application/config/version` in `project.godot`.
 ### Known limits
 - Furniture has fixed spots (no free placing); player 2 cannot open the catalog, the chest, the town boards or build mode; the buddy's bow never runs out.
 - A mid-night load restarts the running wave in full and replays MEGA BLUE's intro; ammo and player 2's place are not saved.
+- His purchases are only announced at dawn (no screen to look them up); a neighbor saved while indoors starts from home.
 - Rooms have no path grid (walkers go straight indoors). In a headless benchmark a big night costs about 0.4 ms more per frame than before; the cause was not found (path searches measure 0.08 ms).
 - Numbers are first guesses: none of this was balanced by play.
 

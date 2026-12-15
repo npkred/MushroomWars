@@ -26,7 +26,8 @@ What's in it:
 - **Fight**: fists, sword, bow and six guns (pistol to minigun) with mouse or twin-stick
   aim; raid waves of grunts, gunners, bombers and shield bearers; thieves who go for your
   flowers; his huts and sentry to wreck in return; a guard snail; a neighbor who dodges,
-  lunges and lobs spore bombs; **MEGA BLUE** on blood-moon nights.
+  lunges, lobs spore bombs, buys his own upgrades, stomps your flowers and follows you
+  indoors; **MEGA BLUE** (and MEGA MOLD) with a new move every blood moon.
 - **Arcade spice**: score and multiplier, XP and 51 perk cards, KO launches, power-ups,
   supply drops, a loot goblin, daily goals, night stars and 90 medals. Three save slots.
 - **Made to be picked up**: a guided first day and night, a HUD that grows with you, full
@@ -145,6 +146,7 @@ MushroomWars/
 │   ├── town/              v0.10: the town street, market / quest boards, tinkerer, fortune teller
 │   ├── arms/              v0.10: build mode, walls, traps, mines, guard snail, quiver
 │   ├── raid/              v0.10: field thieves, field raiders, flower bundles
+│   ├── rival/             v0.10: the neighbor's purse and dawn purchases, indoor KO
 │   ├── mayhem/            KO launches, coin flights, power-ups, MEGA BLUE boss
 │   ├── run/               v0.9: the run (Final Night, strikes, victory), run badge, dawn fireworks
 │   ├── coop/              v0.9: player 2 (buddy, versus pilot), split screen, P2 HUD

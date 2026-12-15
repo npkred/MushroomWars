@@ -356,6 +356,7 @@ sky and a Sprite2D with `terrain.gdshader` showing world x 0..1920 at 1:1.
 | `furniture_bought(id)` / `home_changed` | GameState (HOME) | the red house room, its menus |
 | `build_mode_changed(active)` / `arms_piece_placed(kind, pos)` / `arms_piece_removed(kind, pos)` / `trap_sprung(kind, pos)` | ArmsBuildMode, ArmsField, traps | build bar, Audio |
 | `quests_changed` / `quest_completed(text, reward)` / `town_purchase(id)` / `town_changed` | TownDirector | quest tracker, town boards, Audio |
+| `rival_upgrade_bought(upgrade_id, level)` / `rival_scheme(kind, pos)` | Main/Rival (dawn purchase), NeighborSchemes (trample, door, ambush, snack) | HUD messages, Audio |
 | `field_raid_warned` / `field_thief_stopped` / `field_loot_lost` / `field_loot_recovered` | Main/Raid, thief jobs | HUD messages, Audio |
 | `blue_building_health_changed` / `blue_building_wrecked` / `blue_building_rebuilt` | BlueBuilding (his huts, the sentry) | Main/Raid, Audio |
 
@@ -402,6 +403,7 @@ stingers, records, night results for medals) checks `TimeManager.resuming` first
 | `arms_field`, `arms_piece`, `arms_wall`, `arms_trap`, `guard_snail`, `arms_quiver` | build-mode pieces, the snail, the quiver (v0.10) | build mode, tests; walls, traps and the snail are also `red_defense` |
 | `blue_building` | his working huts and the sentry (v0.10) | `Combat.can_hit()`, goals |
 | `home_room` | the red house's Home node (v0.10) | menus, tests |
+| `rival_director` | Main/Rival (v0.10) | tests, shots |
 
 Prop scatter also reads `red_plot`, `blue_plot`, `red_house`, `blue_house`, `tree`,
 `build_site`, `interactable` and `blue_camp` to skip props that would land on them.
@@ -506,7 +508,7 @@ test runs in other worktrees.
   v0.9 sections: `02_v09_core` (groundwork contracts), `03_loc`, `05_id`, `30_run`, `40_vs`,
   `64_onboarding`, `66_pad`, `90_ship`.
   v0.10 sections: `02_v10_core` (groundwork contracts), `04_save`, `11_path`, `25_arms`, `31_farm_v10`,
-  `34_day`, `36_home`, `45_town`, `73_raid`.
+  `15_rival`, `34_day`, `36_home`, `45_town`, `73_raid`.
   The difficulty is NORMAL in scripted runs, and the neighbor's dodge chance is 0 while
   `Arcade.paused` unless `GameState.neighbor_dodge_chance_override >= 0`.
 - `SMOKE_ONLY=<part of a file name>` (env var) runs only the matching sections, e.g.

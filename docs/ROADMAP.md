@@ -147,6 +147,10 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [x] Fishing pond and foraging as second daytime activities
 - [x] Minions steal your flowers / trample fields; you raid his village (his huts, his sentry)
 - [x] Raiders go for your fields too
+- [x] Neighbor follows you indoors / ambushes you in his house
+- [x] Neighbor tramples your flowers at night (`GameConfig.NEIGHBOR_TRAMPLES_FLOWERS`)
+- [x] Neighbor learns: buys his own upgrades with "his" coins
+- [x] More bosses: a new MEGA BLUE move every blood moon, MEGA MOLD
 - [x] Decorate your house (furniture catalog), storage chest for flowers
 - [x] Different flower types (marigold, sunflower, thornrose, moonbell)
 - [x] Watering can with limited water + a well to refill it
@@ -169,6 +173,8 @@ Tick things off and move them to `CHANGELOG.md` when done.
 - [ ] Raiders that choose to walk around a wall; walls are a strong decoy now
 - [ ] More blue defenses (the watchtower is decor), staged rebuild art, a night-report line for
       stolen flowers
+- [ ] A place to look up what the neighbor bought (the data is there: `GameState.get_rival_purchases()`);
+      a third boss move, a move of MEGA MOLD's own
 - [ ] Player 2: catalog, chest, town boards, build mode, fishing, a quiver for the buddy
 - [ ] Mid-night load: restore single raiders, the neighbor's knock-out wait, ammo, player 2
 - [ ] Path grids inside rooms; separation for helpers and villagers; find the 0.4 ms per frame
