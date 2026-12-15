@@ -143,8 +143,9 @@ charge-up and its own "pew", a mushroom hut collapsing.
    `helper.gd` (`night_job`, first lines of `_raid()`), `raider.gd` (`field_job`, in
    `_physics_process` after the knockback block), `wave_director.gd` (`RaidRules.weaken_plan`
    in `start_night()`, `RaidRules.brief_raider` in `spawn_raider()`).
-3. `ThiefJob` and `FieldRaidJob` call `_move_to(target, speed, stop_distance) -> bool` of
-   Helper / Raider: if PATH changed that signature, adapt the four calls.
+3. `ThiefJob` and `FieldRaidJob` call `_move_to(target, speed, stop_distance) -> bool` and
+   `_face(point)` of Helper / Raider: if PATH changed those signatures, adapt the three
+   `_move_to` calls (`thief_job.gd` x2, `field_raid_job.gd` x1).
 4. Run `python3 tools/i18n.py extract` (new strings; `DISPLAY_NAMES` has `# i18n-text`).
 5. Add the signal rows above to `docs/ARCHITECTURE.md`; CHANGELOG / DEVLOG lines.
 6. `Lv2Sentry` is a new solid spot at (1392, 800): rerun the prop layout only if a baked
