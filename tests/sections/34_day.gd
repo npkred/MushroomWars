@@ -371,6 +371,10 @@ func run(t) -> void:
 	events.forage_picked.disconnect(on_forage)
 	day.forage_enabled_override = -1
 	day.forage_seed_override = -1
+	# This section ends a few frames after nightfall, when NightGlow.canvas_tint() has just
+	# looked up the night tint; it does not look again for 30 frames, also not in a new
+	# scene. Let that pass, or the next section (40_vs: split screen tint) starts with WHITE.
+	await t.wait_frames(40)
 
 
 ## Casts and waits until the fish (the pinned kind) is on the line.
