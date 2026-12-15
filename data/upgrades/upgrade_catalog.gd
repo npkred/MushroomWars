@@ -25,6 +25,7 @@ const PATHS: Array[String] = [
 	# v0.10 [DAY] (rod, basket...): add below
 	#
 	# v0.10 [ARMS] (quiver...): add below
+	"res://data/upgrades/arms_guard_snail.tres",
 	#
 	# v0.10 [HOME]: add below
 ]

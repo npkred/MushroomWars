@@ -1308,83 +1308,64 @@ const TOWN_AREA_ORIGIN := Vector2(6600, 0)
 # --- v0.10 [RIVAL] the neighbor's economy, indoor ambush, more bosses: add below ---
 
 # --- v0.10 [ARMS] traps, guard snail, free walls, arrows: add below ---
-## BUILD MODE (B / click the left stick): pieces you place anywhere free on your side
-## (scenes/arms/). Saved in GameState.get_extra(&"arms"). Read the numbers through
-## GameState.get_arms_stat() / get_arms_cost() / get_arms_problem().
-## Pieces only go west of this x (your side of the map).
+## Build mode (the `build_mode` action): pieces go only on your side of the valley (the
+## east edge of a footprint stays west of this x).
 const ARMS_BUILD_MAX_X := 1050.0
-## How far from you the ghost may go (mouse / right stick) and where it sits when you
-## steer with the keyboard or the left stick (px in front of you).
+## The ghost follows the mouse up to this far from you (px); with keys / the left stick
+## it floats this far ahead of you.
 const ARMS_BUILD_REACH := 150.0
 const ARMS_BUILD_AHEAD := 46.0
 ## Pieces snap to this grid (world px).
 const ARMS_GRID := Vector2(8, 8)
-## Placing takes this long (you stand still, hammer in hand): slower at night.
-const ARMS_PLACE_SEC_DAY := 0.12
-const ARMS_PLACE_SEC_NIGHT := 0.5
-## Share of a piece's cost you get back when you pick it up (E).
-const ARMS_REFUND := 0.5
-## Free px around a piece's footprint (buildings, other pieces, characters for walls),
-## and how far a piece keeps from doors, lots, crop spots, trees (their centres).
+## You stand still this long after putting a piece down (hammer in hand).
+const ARMS_PLACE_SEC := 0.12
+## Share of a piece's price you get back when you pick it up with E, times what is left
+## of it (HP of a wall, charges of a trap).
+const ARMS_REFUND := 1.0
+## Free px around a piece's footprint (buildings, other pieces), and how far a piece
+## keeps from things you use with E (their centres).
 const ARMS_CLEARANCE := 4.0
 const ARMS_INTERACT_CLEARANCE := 30.0
-## Pieces you may have standing at once, by village level (index 0 = Lv 1).
+## Pieces you may have standing at once, by village level 1..5.
 const ARMS_PIECE_CAP: Array[int] = [6, 9, 12, 16, 20]
-## Build order (weapon keys 1-4 / Q in build mode).
-const ARMS_KINDS: Array[StringName] = [&"wall", &"spike_trap", &"sticky_trap", &"mine"]
-## One row per piece. coins / wood = price, unlock = village level, size = footprint
-## (world px; walls also turned: size_turned). Walls: hp, repair_wood (full repair).
-## Traps: uses (then spent until dawn or E), rearm_coins (E), radius (ground px, trigger),
-## damage (x Arcade "trap_damage"), slow (speed factor) for slow_sec / hold_sec,
-## cooldown between snaps. Mine: arm_sec after placing, fuse, blast radius, knockback.
+## Build-mode order (keys 1..3).
+const ARMS_KINDS: Array[StringName] = [&"wall", &"spike_trap", &"mine"]
+## Per piece: price (coins / wood), the village level that unlocks it, the footprint
+## (world px; walls can be turned), and its own numbers. Read through
+## GameState.get_arms_stat() / get_arms_cost() / get_arms_problem().
+##   wall        hp
+##   spike_trap  uses (snaps before it is used up), radius (trigger, ground px), damage,
+##               slow (speed factor) for slow_sec, cooldown between snaps
+##   mine        radius (trigger), fuse (sec), damage / blast_radius / knockback
 const ARMS_PIECES := {
 	&"wall": {&"coins": 0, &"wood": 6, &"unlock": 1, &"size": Vector2(58, 14), &"size_turned": Vector2(14, 44),
-		&"hp": 110, &"repair_wood": 3},
-	&"spike_trap": {&"coins": 12, &"wood": 4, &"unlock": 1, &"size": Vector2(38, 20), &"uses": 6, &"rearm_coins": 6,
+		&"hp": 110},
+	&"spike_trap": {&"coins": 12, &"wood": 4, &"unlock": 1, &"size": Vector2(38, 20), &"uses": 6,
 		&"radius": 21.0, &"damage": 14, &"slow": 0.45, &"slow_sec": 2.5, &"cooldown": 0.8},
-	&"sticky_trap": {&"coins": 16, &"wood": 2, &"unlock": 2, &"size": Vector2(40, 22), &"uses": 4, &"rearm_coins": 8,
-		&"radius": 22.0, &"damage": 0, &"hold_sec": 3.0, &"slow": 0.6, &"slow_sec": 1.5, &"cooldown": 1.2},
-	&"mine": {&"coins": 30, &"wood": 0, &"unlock": 3, &"size": Vector2(26, 16), &"uses": 1,
-		&"radius": 34.0, &"damage": 60, &"blast_radius": 96.0, &"knockback": 460.0, &"arm_sec": 1.0, &"fuse": 0.4},
+	&"mine": {&"coins": 30, &"wood": 0, &"unlock": 2, &"size": Vector2(26, 16), &"uses": 1,
+		&"radius": 34.0, &"damage": 60, &"blast_radius": 96.0, &"knockback": 460.0, &"fuse": 0.4},
 }
-## Stats that the perk stat "trap_damage" scales.
+## Piece stats that go through the perk stat "trap_damage".
 const ARMS_DAMAGE_STATS: Array[StringName] = [&"damage"]
-## A sticky trap holds a boss only this share of hold_sec; nobody is caught twice within
-## ARMS_SNARE_IMMUNE_SEC (by any trap).
-const ARMS_BOSS_HOLD_MULT := 0.3
-const ARMS_SNARE_IMMUNE_SEC := 2.5
-## Raiders only go for a wall that is in their way: closer than this to its footprint.
-const ARMS_WALL_BLOCK_DIST := 34.0
-## Blue walkers that are not raiders (the neighbor, minions, MEGA BLUE) batter a wall
-## they are shoved against: this much damage (x difficulty, x4 for a boss) per tick.
+## Blue walkers that are no raiders (the neighbor, his minions, a boss) hurt a wall they
+## stand against at night: this much every tick within this distance of its footprint
+## (so nothing can be walled off for good). A boss does ARMS_BOSS_SHOVE_MULT times that.
 const ARMS_WALL_SHOVE_DIST := 20.0
 const ARMS_WALL_SHOVE_DAMAGE := 9
 const ARMS_WALL_SHOVE_TICK := 0.8
 const ARMS_BOSS_SHOVE_MULT := 4.0
-## Below this share of HP a wall shows its battered art.
-const ARMS_WALL_DAMAGED_AT := 0.5
-
-## GUARD SNAIL (shop upgrade "arms_guard_snail", level 1-3; index 0 = Lv 1). Lives by the
-## Town Hall, bites enemies inside its guard radius at night, leaves slime that slows.
-const SNAIL_HP: Array[int] = [260, 380, 520]
-const SNAIL_DAMAGE: Array[int] = [9, 13, 18]
-const SNAIL_SPEED: Array[float] = [34.0, 40.0, 46.0]
+## The guard snail (the "arms_guard_snail" upgrade, bought once): slow and very tough.
+## It guards a circle (ground px) around its post beside your house.
+const SNAIL_HP := 260
+const SNAIL_DAMAGE := 9
+const SNAIL_SPEED := 34.0
 const SNAIL_BITE_COOLDOWN := 1.1
 const SNAIL_BITE_RANGE := 34.0
 const SNAIL_BITE_KNOCKBACK := 110.0
-## It guards this far around its post (ground px); the post is this offset from the Town Hall.
 const SNAIL_GUARD_RADIUS := 240.0
 const SNAIL_POST_OFFSET := Vector2(96, 36)
-## Slime: a puddle every this many px crawled at night, lasting SNAIL_SLIME_SEC.
-const SNAIL_SLIME_EVERY := 24.0
-const SNAIL_SLIME_SEC := 7.0
-const SNAIL_SLIME_RADIUS := 20.0
-const SNAIL_SLIME_SLOW := 0.55
-const SNAIL_SLIME_MAX := 16
-
-## ARROWS: the bow's quiver (the "arms_quiver" upgrade and the perk stat "arrow_capacity"
-## make it bigger). R whittles new arrows: 1 wood = ARROWS_PER_WOOD, taking ARROW_CRAFT_SEC.
-## Refilled for free at dawn (like magazines).
+## The bow's quiver: arrows in a full one, arrows whittled from one piece of wood (R),
+## and how long whittling takes.
 const ARROW_QUIVER := 12
 const ARROWS_PER_WOOD := 4
 const ARROW_CRAFT_SEC := 0.9

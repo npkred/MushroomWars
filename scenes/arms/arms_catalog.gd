@@ -1,8 +1,8 @@
 class_name ArmsCatalog
 extends RefCounted
-## v0.10 [ARMS]: the build-mode pieces (walls, traps, mines). Names, texts, art paths and
-## footprints in one place. Numbers live in GameConfig.ARMS_PIECES and are read through
-## GameState.get_arms_stat() / get_arms_cost() / get_arms_problem().
+## v0.10 [ARMS]: the build-mode pieces (log wall, spike trap, bomb-shroom mine). Names,
+## texts, art paths and footprints in one place. Numbers live in GameConfig.ARMS_PIECES
+## and are read through GameState.get_arms_stat() / get_arms_cost() / get_arms_problem().
 ## Art: tools/render_v10_arms.py -> assets/sprites/arms/hd/ (2x, shown at 0.5,
 ## bottom-centre anchored: the canvas bottom row is the piece's origin = the FRONT edge of
 ## its footprint, so y-sorting works like for buildings).
@@ -11,20 +11,14 @@ const ART_DIR := "res://assets/sprites/arms/hd/"
 const NAMES := {
 	&"wall": "Log Wall",
 	&"spike_trap": "Spike Trap",
-	&"sticky_trap": "Sticky Trap",
 	&"mine": "Bomb-Shroom",
 }
 ## One line for the build bar.
 const HINTS := {
-	&"wall": "Solid. Raiders break it or walk around.",
+	&"wall": "Solid. Raiders have to break it.",
 	&"spike_trap": "Hurts and slows whoever steps on it.",
-	&"sticky_trap": "Holds whoever steps in it.",
 	&"mine": "Blows up when an enemy comes close.",
 }
-
-
-static func kinds() -> Array[StringName]:
-	return GameConfig.ARMS_KINDS
 
 
 static func has_kind(kind: StringName) -> bool:
@@ -67,18 +61,13 @@ static func rect_at(kind: StringName, pos: Vector2, turned: bool = false) -> Rec
 	return Rect2(pos.x - size.x * 0.5, pos.y - size.y, size.x, size.y)
 
 
-## Art file of a piece: state "" (fresh), "_dmg", "_wreck" (walls), "_sprung", "_spent"
-## (traps), "_lit" (mine); "_shadow" / "_glow" variants hang on the same name.
-static func art_path(kind: StringName, state: String = "", turned: bool = false) -> String:
-	var base := String(kind) + ("_turned" if turned and can_turn(kind) else "")
-	return ART_DIR + base + state + ".png"
+## Art file of a piece: `<kind>[_turned]<suffix>.png` (suffix "_shadow" = its ground shadow).
+static func art_path(kind: StringName, turned: bool = false, suffix: String = "") -> String:
+	return ART_DIR + String(kind) + ("_turned" if turned and can_turn(kind) else "") + suffix + ".png"
 
 
-static func texture(kind: StringName, state: String = "", turned: bool = false) -> Texture2D:
-	var tex := BuildingArt.load_tex(art_path(kind, state, turned))
-	if tex == null and state != "":
-		tex = BuildingArt.load_tex(art_path(kind, "", turned))
-	return tex
+static func texture(kind: StringName, turned: bool = false, suffix: String = "") -> Texture2D:
+	return BuildingArt.load_tex(art_path(kind, turned, suffix))
 
 
 ## Distance from `point` to a rect (0 inside).

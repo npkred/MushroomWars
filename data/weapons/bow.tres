@@ -8,12 +8,12 @@
 script = ExtResource("1_data")
 id = &"bow"
 display_name = "Bow"
-description = "Shoots arrows across the field. Hit him before he reaches your house! Arrows stop at buildings."
+description = "Shoots arrows across the field. Hit him before he reaches your house! The quiver runs out: press R to whittle new arrows from wood."
 kind = 1
-damage = 12
-cooldown = 0.7
-reach = 560.0
-projectile_speed = 750.0
+damage = 15
+cooldown = 0.6
+reach = 600.0
+projectile_speed = 800.0
 cost = 30
 held_texture = ExtResource("2_held")
 icon = ExtResource("3_icon")
