@@ -61,7 +61,7 @@ func _physics_process(delta: float) -> void:
 	var max_range := stat(&"range")
 	var min_range := stat(&"min_range")
 	_retarget -= delta
-	if target != null and not _target_ok(target, min_range, max_range):
+	if target != null and (not is_instance_valid(target) or not _target_ok(target, min_range, max_range)):
 		target = null
 	if target == null and _retarget <= 0.0:
 		_retarget = 0.2

@@ -104,7 +104,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var max_range := stat(&"range")
 	_retarget -= delta
-	if not _target_ok(target, max_range):
+	if not is_instance_valid(target) or not _target_ok(target, max_range):
 		target = null
 	if target == null and _retarget <= 0.0:
 		_retarget = 0.15
