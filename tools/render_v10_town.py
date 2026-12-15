@@ -7,7 +7,8 @@ fields (2x world size, shown at scale 0.5, bottom-centre anchor, one sun from th
 upper left). Deterministic (fixed seeds).
 
 Sprites (assets/sprites/town/hd/):
-  town_gate(.png, _shadow, _glow)      the gate at the east edge of the overworld
+  town_sign(.png, _shadow, _glow)      the town gate at the east edge of the overworld (the
+                                       TownSign node: 20_buildings checks for /hd/town_sign.png)
   market_board, quest_board            the two notice boards in the street
   tinker_stall                         the tinkerer's cart
   fortune_tent (+ _glow)               the fortune teller's tent with her crystal ball
@@ -745,7 +746,7 @@ def render_street():
 
 def _task(name):
     t0 = time.time()
-    if name == "town_gate":
+    if name == "town_sign":
         res, cam = render_gate()
     elif name in ("market_board", "quest_board"):
         res, cam = render_board(name.split("_")[0])
@@ -759,11 +760,11 @@ def _task(name):
         res, cam = render_town_house(name)
     else:
         raise ValueError(name)
-    paths = rb.write_building(res, OUT, name, glow=name in ("town_gate", "fortune_tent"))
+    paths = rb.write_building(res, OUT, name, glow=name in ("town_sign", "fortune_tent"))
     return "%-14s %5.1fs  %s" % (name, time.time() - t0, ", ".join(os.path.relpath(p, ROOT) for p in paths))
 
 
-SPRITES = ["town_gate", "market_board", "quest_board", "tinker_stall", "fortune_tent", "home_sign",
+SPRITES = ["town_sign", "market_board", "quest_board", "tinker_stall", "fortune_tent", "home_sign",
            "house_amber", "house_green", "house_teal"]
 
 

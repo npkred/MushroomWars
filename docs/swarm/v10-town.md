@@ -49,7 +49,7 @@ and is tested; the cuts are listed at the end.
 | `scenes/buildings/town_sign/town_sign.tscn/.gd` | the gate |
 | `data/quests/quest_catalog.gd` | `QuestCatalog`: 18 quest templates, 8 trinkets, 4 wares |
 | `tools/render_v10_town.py` | all art in `assets/sprites/town/hd/` (`python3 tools/render_v10_town.py [names] [--preview]`) |
-| `tests/sections/45_town.gd`, `tests/shots/v10_town.gd` | 66 checks; 12 screenshots |
+| `tests/sections/45_town.gd`, `tests/shots/v10_town.gd` | 63 checks; 12 screenshots |
 
 Shared files: only below my markers in `game_config.gd`, `game_state.gd`, `events.gd`,
 `audio.gd` (`CUE_SOUNDS`), plus the one statement in `GameState.get_flower_price()`, now
@@ -116,6 +116,9 @@ fortune teller chime, a street ambience loop.
 - The menu pauses the game, so the clock stops while a town menu is open; dusk cannot happen
   with a menu up (it is closed anyway).
 - The menu page is rebuilt on every change; buttons are found by name (`TownBoard.buttons`).
+- The gate's art is `assets/sprites/town/hd/town_sign.png` (+ `_shadow`, `_glow`): the old
+  check in `tests/sections/20_buildings.gd` wants the `TownSign` sprite to end with
+  `/hd/town_sign.png`, so the file keeps that name.
 - Quest wood rewards go through `add_wood()` (daily goals count them; "chop wood" quests don't).
 
 ## Cut or left out (finish-fast rule)

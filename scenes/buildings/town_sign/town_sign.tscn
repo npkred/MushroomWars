@@ -1,9 +1,9 @@
 [gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scenes/buildings/town_sign/town_sign.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/town/hd/town_gate.png" id="2_tex"]
-[ext_resource type="Texture2D" path="res://assets/sprites/town/hd/town_gate_shadow.png" id="3_shadow"]
-[ext_resource type="Texture2D" path="res://assets/sprites/town/hd/town_gate_glow.png" id="4_glow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/hd/town_sign.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/hd/town_sign_shadow.png" id="3_shadow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/town/hd/town_sign_glow.png" id="4_glow"]
 [ext_resource type="Script" path="res://scenes/buildings/common/ground_shadow.gd" id="5_shadow"]
 [ext_resource type="Script" path="res://scenes/buildings/common/night_glow.gd" id="6_glow"]
 
