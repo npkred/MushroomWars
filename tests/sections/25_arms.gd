@@ -134,6 +134,14 @@ func run(t) -> void:
 	var uses_max: int = trap.get_max_uses()
 	t.check(trap.sprung_count == 1 and minion.health.current_health < hp0, "at night the spike trap hurts whoever steps on it")
 	t.check(field.snare.is_slowed(minion), "... and makes them limp")
+	var from: Vector2 = minion.global_position
+	for i in 6:
+		minion.global_position += Vector2(10, 0)
+		await t.physics_frame
+	var walked: float = minion.global_position.x - from.x
+	t.check(walked > 5.0 and walked < 45.0, "a limping enemy covers less ground (%d of 60 px)" % int(walked))
+	field.snare.release_all()
+	minion.global_position = trap.get_center()
 	t.check(seen.sprung == [&"spike_trap"] and seen.trap_progress == 1 and medals.get_stat("traps_sprung") == sprung0 + 1,
 		"a snap: trap_sprung, progress_made(trap, 1), Medals traps_sprung")
 	t.check(trap.uses == uses_max - 1 and int(gs.get_extra(&"arms").pieces[0].get("u", 0)) == uses_max - 1, "a snap uses a charge (saved in the row)")
