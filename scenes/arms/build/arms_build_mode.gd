@@ -37,6 +37,8 @@ var problem: String = ""
 var ghost_override: Vector2 = Vector2.INF
 
 var _t: float = 0.0
+## The frame in which player 1 went from keyboard to pad (see _unhandled_input).
+var _pad_wake_frame: int = -1
 
 
 static func is_on() -> bool:
@@ -56,6 +58,7 @@ func _ready() -> void:
 	Events.menu_visibility_changed.connect(_on_menu_visibility_changed)
 	Events.area_changed.connect(_on_area_changed)
 	Events.player_knocked_out.connect(leave)
+	Events.input_device_changed.connect(_on_input_device_changed)
 
 
 func _exit_tree() -> void:
@@ -175,6 +178,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadMotion and not Controls.is_fresh_press(event):
 		return
 	if event.is_action_pressed(&"build_mode"):
+		# The pad press that takes player 1 over from the keyboard only wakes the pad: a stray
+		# click on the stick while picking it up opens nothing (tests/sections/66_pad.gd also
+		# uses that button as its "any pad button").
+		if event is InputEventJoypadButton and not active and Engine.get_process_frames() == _pad_wake_frame:
+			return
 		toggle()
 		get_viewport().set_input_as_handled()
 		return
@@ -288,3 +296,8 @@ func _on_menu_visibility_changed(menu_open: bool) -> void:
 
 func _on_area_changed(_interior: Node) -> void:
 	leave()
+
+
+func _on_input_device_changed(player: int, is_pad: bool) -> void:
+	if player == 1 and is_pad:
+		_pad_wake_frame = Engine.get_process_frames()

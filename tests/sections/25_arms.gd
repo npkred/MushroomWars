@@ -290,6 +290,18 @@ func run(t) -> void:
 	events.menu_visibility_changed.emit(true)
 	t.check(not bm.active, "opening a menu ends build mode")
 	events.menu_visibility_changed.emit(false)
+	# Pad: click the left stick (the press that takes over from the keyboard only wakes the pad).
+	ctl.set_pad_used(1, false)
+	await _pad_click(t, JOY_BUTTON_LEFT_STICK)
+	t.check(ctl.using_pad(1) and not bm.active, "the pad press that takes over from the keyboard opens nothing")
+	await _pad_click(t, JOY_BUTTON_LEFT_STICK)
+	t.check(bm.active, "pad: clicking the left stick opens build mode")
+	await _pad_click(t, JOY_BUTTON_RIGHT_SHOULDER)
+	t.check(bm.index == 1 and gs.equipped_weapon == &"bow", "pad: RB picks the next piece")
+	await _pad_click(t, JOY_BUTTON_LEFT_STICK)
+	t.check(not bm.active, "pad: clicking it again leaves")
+	ctl.set_pad_used(1, false)
+	bm.select(0)
 	bm.ghost_override = Vector2.INF
 	field.clear()
 
@@ -392,6 +404,18 @@ func _free_spot(field, kind: StringName, used: Array, turned: bool = false) -> V
 				used.append(p)
 				return p
 	return Vector2.INF
+
+
+## A pad button pressed and let go (the real path: Input, Controls, _unhandled_input).
+func _pad_click(t, index: int) -> void:
+	for pressed in [true, false]:
+		var b := InputEventJoypadButton.new()
+		b.button_index = index as JoyButton
+		b.device = 0
+		b.pressed = pressed
+		b.pressure = 1.0 if pressed else 0.0
+		Input.parse_input_event(b)
+		await t.wait_frames(2)
 
 
 ## The neighbor (and anything else blue) waits far away, frozen.
