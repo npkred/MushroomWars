@@ -454,10 +454,12 @@ func get_flower_price() -> int:
 ## The neighbor gets tougher every night so upgrades stay important.
 ## (Blood moon nights multiply enemy HP and damage.)
 func get_neighbor_max_hp() -> int:
-	return roundi((GameConfig.NEIGHBOR_BASE_HP + GameConfig.NEIGHBOR_HP_PER_NIGHT * (day_number - 1)) * _enemy_hp_multiplier())
+	return roundi((GameConfig.NEIGHBOR_BASE_HP + GameConfig.NEIGHBOR_HP_PER_NIGHT * (day_number - 1)) * _enemy_hp_multiplier() \
+		* get_rival_hp_mult())  # v0.10 [RIVAL]: the toughness he bought
 
 func get_neighbor_damage() -> int:
-	return roundi((GameConfig.NEIGHBOR_BASE_DAMAGE + GameConfig.NEIGHBOR_DAMAGE_PER_NIGHT * (day_number - 1)) * _enemy_damage_multiplier())
+	return roundi((GameConfig.NEIGHBOR_BASE_DAMAGE + GameConfig.NEIGHBOR_DAMAGE_PER_NIGHT * (day_number - 1)) * _enemy_damage_multiplier() \
+		* get_rival_damage_mult())  # v0.10 [RIVAL]: the strength he bought
 
 ## The neighbor keeps up with your village: one helper for each of yours, and
 ## at least one every NEIGHBOR_HIRE_EVERY_DAYS days, up to NEIGHBOR_MAX_HELPERS.
@@ -1693,6 +1695,316 @@ func get_raid_wave_cut(night: int = -1) -> int:
 	return mini(GameConfig.RAID_WRECK_WAVE_CUT_MAX, huts * GameConfig.RAID_WRECK_WAVE_CUT)
 
 # --- v0.10 [RIVAL] (vars and derived stats): add below ---
+## The neighbor's own economy, his night schemes and the growing boss (numbers:
+## GameConfig "[RIVAL]"; saved state: get_extra(&"rival") = {coins, levels {id: level},
+## last (the last upgrade bought), bought [{day, id, level}], income {source: coins} of
+## this night, income_night, last_income (yesterday's)}).
+
+## Tests / shots: which boss hulks out (&"" = by blood moon in the real game, else MEGA BLUE).
+var rival_boss_kind_override: StringName = &""
+## Tests / shots: how many extra boss moves (-1 = by blood moon in the real game, else none).
+var rival_boss_moves_override: int = -1
+
+
+## His own plans (Main/Rival's auto mode, the boss calendar) run in the real game only:
+## off while Arcade.paused (tests) and in every scripted (-s) run, so tests, shots and the
+## trailer play as before unless they set an override.
+func is_rival_live() -> bool:
+	return not Arcade.paused and not _is_scripted_run()
+
+
+## Levels he has bought of one of GameConfig.RIVAL_UPGRADES.
+func get_rival_level(id: StringName) -> int:
+	var levels = get_extra(&"rival").get("levels")
+	return maxi(0, int(levels.get(String(id), 0))) if levels is Dictionary else 0
+
+
+## Highest level he can reach of `id` on this difficulty (tricks he can't use don't count).
+func get_rival_upgrade_max(id: StringName) -> int:
+	var def: Dictionary = GameConfig.RIVAL_UPGRADES.get(id, {})
+	var top := int(def.get("max", 0))
+	if id == &"trick":
+		top = mini(top, get_rival_tricks_available().size())
+	return top
+
+
+## Coins for his next level of `id` (-1 = maxed or unknown).
+func get_rival_upgrade_cost(id: StringName) -> int:
+	var level := get_rival_level(id)
+	if level >= get_rival_upgrade_max(id):
+		return -1
+	var def: Dictionary = GameConfig.RIVAL_UPGRADES[id]
+	return int(def.cost) + int(def.cost_step) * level
+
+
+func get_rival_coins() -> int:
+	return maxi(0, int(get_extra(&"rival").get("coins", 0)))
+
+
+## Total levels he has bought.
+func get_rival_upgrade_count() -> int:
+	var n := 0
+	for id in GameConfig.RIVAL_UPGRADES:
+		n += get_rival_level(id)
+	return n
+
+
+## Most he can earn on `night` (the cap that keeps a bad night from snowballing).
+func get_rival_income_cap(night: int = -1) -> int:
+	var n := day_number if night < 0 else night
+	return GameConfig.RIVAL_INCOME_CAP + GameConfig.RIVAL_INCOME_CAP_PER_NIGHT * (n - 1)
+
+
+## His pocket money for going out on `night`.
+func get_rival_allowance(night: int = -1) -> int:
+	var n := day_number if night < 0 else night
+	return GameConfig.RIVAL_COINS_PER_NIGHT + GameConfig.RIVAL_COINS_PER_NIGHT_GROWTH * (n - 1)
+
+
+func get_rival_buys_per_dawn() -> int:
+	return GameConfig.RIVAL_BUYS_PER_DAWN[_difficulty_index()]
+
+
+## Coins earned so far in the current day + night cycle, by source (pocket, farm, stolen, damage).
+func get_rival_income() -> Dictionary:
+	var rival := get_extra(&"rival")
+	if int(rival.get("income_night", -1)) != day_number or not (rival.get("income") is Dictionary):
+		rival["income_night"] = day_number
+		rival["income"] = {}
+	return rival["income"]
+
+
+func get_rival_income_total() -> float:
+	var total := 0.0
+	var income := get_rival_income()
+	for source in income:
+		total += float(income[source])
+	return total
+
+
+## He earns `amount` coins from `source` (&"pocket", &"farm", &"stolen", &"damage").
+## Damage income and the night's total are capped. Returns what he really got.
+func rival_earn(amount: float, source: StringName) -> float:
+	if amount <= 0.0:
+		return 0.0
+	var income := get_rival_income()
+	var key := String(source)
+	var room := float(get_rival_income_cap()) - get_rival_income_total()
+	if source == &"damage":
+		room = minf(room, float(GameConfig.RIVAL_DAMAGE_INCOME_CAP) - float(income.get(key, 0.0)))
+	var got := clampf(amount, 0.0, maxf(0.0, room))
+	if got <= 0.0:
+		return 0.0
+	income[key] = float(income.get(key, 0.0)) + got
+	var rival := get_extra(&"rival")
+	rival["coins"] = float(rival.get("coins", 0.0)) + got
+	return got
+
+
+## He drops `share` of his purse (a KO at night). Returns the coins lost.
+func rival_lose_share(share: float) -> int:
+	var rival := get_extra(&"rival")
+	var lost := floori(float(rival.get("coins", 0.0)) * clampf(share, 0.0, 1.0))
+	rival["coins"] = float(rival.get("coins", 0.0)) - lost
+	return lost
+
+
+## What he would buy right now: the first upgrade he can afford in RIVAL_UPGRADE_ORDER,
+## starting after the last one he bought (&"" = nothing).
+func get_rival_next_purchase() -> StringName:
+	var order := GameConfig.RIVAL_UPGRADE_ORDER
+	var start := order.find(StringName(String(get_extra(&"rival").get("last", "")))) + 1
+	for i in order.size():
+		var id := order[(start + i) % order.size()]
+		var cost := get_rival_upgrade_cost(id)
+		if cost >= 0 and cost <= get_rival_coins():
+			return id
+	return &""
+
+
+## He pays for one level of `id`. False if he can't (maxed, too poor).
+func rival_buy(id: StringName) -> bool:
+	var cost := get_rival_upgrade_cost(id)
+	if cost < 0 or cost > get_rival_coins():
+		return false
+	var rival := get_extra(&"rival")
+	if not (rival.get("levels") is Dictionary):
+		rival["levels"] = {}
+	if not (rival.get("bought") is Array):
+		rival["bought"] = []
+	rival["coins"] = float(rival.get("coins", 0.0)) - cost
+	rival["levels"][String(id)] = get_rival_level(id) + 1
+	rival["last"] = String(id)
+	rival["bought"].append({"day": day_number, "id": String(id), "level": get_rival_level(id)})
+	return true
+
+
+## Dawn: the income of the night that just ended moves to "last_income".
+func rival_close_night() -> void:
+	var rival := get_extra(&"rival")
+	var income = rival.get("income")
+	var ended := income is Dictionary and int(rival.get("income_night", -1)) == day_number - 1
+	rival["last_income"] = (income as Dictionary).duplicate() if ended else {}
+	rival["income"] = {}
+	rival["income_night"] = day_number
+
+
+## Last night's income by source (pocket, farm, stolen, damage).
+func get_rival_last_income() -> Dictionary:
+	var last = get_extra(&"rival").get("last_income")
+	return last if last is Dictionary else {}
+
+
+## What he bought, newest last: [{day, id, level}].
+func get_rival_purchases() -> Array:
+	var bought = get_extra(&"rival").get("bought")
+	return bought if bought is Array else []
+
+
+## The name of level `level` of upgrade `id` (a trick has its own name).
+func get_rival_upgrade_name(id: StringName, level: int = 1) -> String:
+	if id == &"trick":
+		var tricks := get_rival_tricks_available()
+		if level >= 1 and level <= tricks.size():
+			return String(GameConfig.RIVAL_TRICK_NAMES.get(tricks[level - 1], "Dirty Trick"))
+	return String(GameConfig.RIVAL_UPGRADES.get(id, {}).get("name", String(id)))
+
+
+## What level `level` of upgrade `id` does, in words.
+func get_rival_upgrade_text(id: StringName, level: int = 1) -> String:
+	if id == &"trick":
+		var tricks := get_rival_tricks_available()
+		if level >= 1 and level <= tricks.size():
+			return String(GameConfig.RIVAL_TRICK_TEXTS.get(tricks[level - 1], "a new trick"))
+	return String(GameConfig.RIVAL_UPGRADES.get(id, {}).get("text", ""))
+
+
+## His bought toughness / strength / speed (multiply with night, blood moon, difficulty, grudge).
+func get_rival_hp_mult() -> float:
+	return 1.0 + float(GameConfig.RIVAL_UPGRADES[&"toughness"].value) * get_rival_level(&"toughness")
+
+
+func get_rival_damage_mult() -> float:
+	return 1.0 + float(GameConfig.RIVAL_UPGRADES[&"strength"].value) * get_rival_level(&"strength")
+
+
+## The neighbor's walk speed (before rage).
+func get_neighbor_speed() -> float:
+	return GameConfig.NEIGHBOR_SPEED * (1.0 + float(GameConfig.RIVAL_UPGRADES[&"speed"].value) * get_rival_level(&"speed"))
+
+
+## Hired thugs: extra minions at his side each night (they don't come back when knocked out).
+func get_rival_thugs() -> int:
+	return roundi(float(GameConfig.RIVAL_UPGRADES[&"minions"].value) * get_rival_level(&"minions"))
+
+
+## Tricks the "trick" upgrade can unlock on this difficulty, in order (no bombs = no twin bombs).
+func get_rival_tricks_available() -> Array[StringName]:
+	var list: Array[StringName] = []
+	for trick in GameConfig.RIVAL_TRICKS:
+		if trick == &"twin_bombs" and int(GameConfig.DUEL_BOMB_FROM_NIGHT[_difficulty_index()]) < 0:
+			continue
+		list.append(trick)
+	return list
+
+
+## Tricks he has bought so far.
+func get_rival_tricks() -> Array[StringName]:
+	var all := get_rival_tricks_available()
+	return all.slice(0, mini(all.size(), get_rival_level(&"trick")))
+
+
+func rival_has_trick(trick: StringName) -> bool:
+	return get_rival_tricks().has(trick)
+
+
+## Health a Flower Snack gives back.
+func get_rival_snack_heal(max_hp: int) -> int:
+	return maxi(1, roundi(max_hp * GameConfig.RIVAL_SNACK_HEAL))
+
+
+## Trample trips tonight (0 = the toggle is off, too early in the run, or EASY) and plants per trip.
+func get_neighbor_trample_trips() -> int:
+	if not GameConfig.NEIGHBOR_TRAMPLES_FLOWERS or day_number < GameConfig.RIVAL_TRAMPLE_FROM_NIGHT:
+		return 0
+	return GameConfig.RIVAL_TRAMPLE_TRIPS[_difficulty_index()]
+
+
+func get_neighbor_trample_spots() -> int:
+	return GameConfig.RIVAL_TRAMPLE_SPOTS[_difficulty_index()]
+
+
+## Seconds you can hide in a room at night before he comes knocking.
+func get_neighbor_hide_patience() -> float:
+	return GameConfig.RIVAL_HIDE_PATIENCE_SEC[_difficulty_index()]
+
+
+## Chance that he lies in wait in his own house on `night` (never under a blood moon).
+func get_ambush_chance(night: int = -1) -> float:
+	var n := day_number if night < 0 else night
+	if n < GameConfig.RIVAL_AMBUSH_FROM_NIGHT or is_blood_moon_night(n):
+		return 0.0
+	return GameConfig.RIVAL_AMBUSH_CHANCE[_difficulty_index()]
+
+
+## Bonus for knocking him out in the fight his ambush started.
+func get_ambush_win_coins() -> int:
+	return _ko_reward(GameConfig.RIVAL_AMBUSH_WIN_COINS)
+
+
+## How many blood moons there have been up to and including `night` (1 = the first).
+func get_blood_moon_index(night: int = -1) -> int:
+	var last := day_number if night < 0 else night
+	var count := 0
+	for n in range(1, last + 1):
+		if is_blood_moon_night(n):
+			count += 1
+	return count
+
+
+## The boss calendar itself (no override, no is_rival_live()): every
+## RIVAL_BOSS_VARIANT_EVERY-th blood moon brings MEGA MOLD, the Final Night never.
+func get_boss_kind_for(night: int) -> StringName:
+	var index := get_blood_moon_index(night)
+	if index >= 2 and index % GameConfig.RIVAL_BOSS_VARIANT_EVERY == 0 and not is_final_night(night):
+		return &"mega_mold"
+	return &"mega_blue"
+
+
+## Which boss hulks out on `night` (GameConfig.RIVAL_BOSS_KINDS).
+func get_boss_kind(night: int = -1) -> StringName:
+	if rival_boss_kind_override != &"":
+		return rival_boss_kind_override
+	if not is_rival_live():
+		return &"mega_blue"
+	return get_boss_kind_for(day_number if night < 0 else night)
+
+
+func get_boss_name(kind: StringName) -> String:
+	return String(GameConfig.RIVAL_BOSS_NAMES.get(kind, GameConfig.RIVAL_BOSS_NAMES[&"mega_blue"]))
+
+
+## The calendar itself: one more of GameConfig.RIVAL_BOSS_MOVES per blood moon after the first.
+func get_boss_extra_move_count_for(night: int) -> int:
+	return clampi(get_blood_moon_index(night) - 1, 0, GameConfig.RIVAL_BOSS_MOVES.size())
+
+
+## The moves the boss has learned by `night` on top of his v0.6 set.
+func get_boss_extra_moves(night: int = -1) -> Array[StringName]:
+	var count := rival_boss_moves_override
+	if count < 0:
+		count = get_boss_extra_move_count_for(day_number if night < 0 else night) if is_rival_live() else 0
+	var list: Array[StringName] = []
+	for i in clampi(count, 0, GameConfig.RIVAL_BOSS_MOVES.size()):
+		list.append(GameConfig.RIVAL_BOSS_MOVES[i])
+	return list
+
+
+## The newest move in tonight's set (&"" on his first blood moon): the intro names it.
+func get_boss_new_move(night: int = -1) -> StringName:
+	var moves := get_boss_extra_moves(night)
+	return moves[moves.size() - 1] if not moves.is_empty() else &""
+
 
 # --- v0.10 [ARMS] (vars and derived stats): add below ---
 ## Build-mode pieces (walls, traps, mines; scenes/arms/). One number of a piece

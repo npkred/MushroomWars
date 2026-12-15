@@ -304,6 +304,13 @@ const CUE_SOUNDS := {
 	&"blue_sentry_aim": [&"minigun_spin", -8.0, true],
 	#
 	# v0.10 [RIVAL] cues (existing sounds only): add below
+	&"rival_stomp_windup": [&"boss_windup", -9.0, true], &"rival_stomp": [&"impact_ground", 0.0, true],
+	&"rival_door_knock": [&"impact_wood", 1.0, false], &"rival_door_burst": [&"door", 1.0, true],
+	&"rival_ambush_tell": [&"boss_windup", -5.0, false], &"rival_snack": [&"harvest", -2.0, true],
+	&"rival_snack_heal": [&"shine", -3.0, true], &"rival_bought": [&"ui_buy", -3.0, false],
+	&"rival_thugs": [&"raider_warcry", -4.0, true], &"rival_ambush_won": [&"star", 0.0, false],
+	&"boss_leap_windup": [&"boss_windup", -1.0, true], &"boss_leap_land": [&"slam", 0.0, true],
+	&"boss_barrage_windup": [&"boss_windup", -3.0, true], &"boss_barrage_throw": [&"swing", -2.0, true],
 	#
 	# v0.10 [ARMS] cues (existing sounds only): add below
 	&"arms_wall_break": [&"building_wreck", -4.0, true], &"arms_trap_snap": [&"impact_wood", -1.0, true],

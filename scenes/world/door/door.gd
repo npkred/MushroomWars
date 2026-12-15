@@ -14,6 +14,9 @@ enum Access { ALWAYS, DAY_ONLY, NIGHT_ONLY }
 @export var access: Access = Access.ALWAYS
 @export var locked_prompt: String = "Locked"
 @export var locked_message: String = "It's locked."
+## v0.10 [RIVAL]: shown instead of `prompt` while set and the door is open (Main/Rival
+## hints that somebody lurks inside).
+var prompt_override: String = ""
 
 
 func _ready() -> void:
@@ -30,7 +33,9 @@ func is_open() -> bool:
 
 
 func get_interact_prompt() -> String:
-	return prompt if is_open() else locked_prompt
+	if not is_open():
+		return locked_prompt
+	return prompt_override if prompt_override != "" else prompt
 
 
 func interact(_player: Node) -> void:

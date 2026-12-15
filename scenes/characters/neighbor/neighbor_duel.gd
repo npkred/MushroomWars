@@ -24,6 +24,9 @@ extends Node
 ## the Neighbor from GameState. Nothing here runs while he is MEGA BLUE; on EASY the
 ## numbers switch every trick off (he fights like v0.7). Numbers: GameConfig "[DUEL]",
 ## per-difficulty values through GameState.get_neighbor_*().
+## v0.10 [RIVAL]: room-aware (clamps to Neighbor.get_walk_rect(); in a room he only rolls
+## and combos, NeighborSchemes drives the rest), and the "Twin Bombs" trick he can buy:
+## a second, quicker spore bomb right after the first, on the way you ran.
 
 const LUNGE_TELEGRAPH := preload("res://scenes/mayhem/boss/charge_telegraph.gd")
 const SPORE_BOMB := preload("res://scenes/characters/neighbor/spore_bomb.gd")
@@ -59,6 +62,10 @@ var _lunge_hit: bool = false
 var _throw_target: Node2D = null
 ## v0.9 [VS]: where player 2's bomb lands (INF = at _throw_target, the AI's throw).
 var _throw_point: Vector2 = Vector2.INF
+## v0.10 [RIVAL] Twin Bombs: the throw being wound up is the second of a pair, and where
+## the first one lands.
+var _twin_second: bool = false
+var _twin_first: Vector2 = Vector2.ZERO
 var _combo_left: int = 0
 var _in_combo: bool = false
 var _strafing: bool = false
@@ -141,6 +148,7 @@ func stop_moves() -> void:
 	_iframes = 0.0
 	_throw_target = null
 	_throw_point = Vector2.INF
+	_twin_second = false
 	_clear_telegraph()
 
 
@@ -312,6 +320,8 @@ func _on_player_swing_started(at: Vector2, direction: Vector2, reach: float) -> 
 func _try_roll(threat_dir: Vector2, side: float, away: float) -> void:
 	if move != Move.NONE or _dodge_cooldown > 0.0 or not _can_act() or body._windup > 0.0 or body.is_aiming_gun():
 		return
+	if body.schemes != null and body.schemes.blocks_tricks():  # v0.10: mid-stomp, munching, pouncing
+		return
 	if not _player_ok(body._get_player()):
 		return
 	if randf() >= GameState.get_neighbor_dodge_chance():
@@ -401,7 +411,8 @@ func _start_lunge(target: Node2D) -> void:
 	_lunge_dir = (to - from).normalized() if from.distance_to(to) > 1.0 else Vector2.RIGHT
 	var length := minf(from.distance_to(to) + GameConfig.DUEL_LUNGE_OVERSHOOT,
 		GameConfig.DUEL_LUNGE_MAX_RANGE + GameConfig.DUEL_LUNGE_OVERSHOOT)
-	var end := (from + _lunge_dir * length).clamp(GameConfig.WALK_AREA.position, GameConfig.WALK_AREA.end)
+	var area := body.get_walk_rect()
+	var end := (from + _lunge_dir * length).clamp(area.position, area.end)
 	_lunge_left = from.distance_to(end)
 	_lunge_hit = false
 	_dust_t = 0.0
@@ -521,9 +532,10 @@ func _start_throw(target: Node2D) -> void:
 
 
 ## The throw's wind-up, facing `toward` (v0.9 [VS]: split out of _start_throw for player 2).
-func _begin_throw(toward: Vector2) -> void:
+## v0.10: `seconds` > 0 = a shorter wind-up (the second of his Twin Bombs).
+func _begin_throw(toward: Vector2, seconds: float = -1.0) -> void:
 	move = Move.THROW
-	_move_time = GameConfig.DUEL_BOMB_WINDUP_SEC
+	_move_time = seconds if seconds > 0.0 else GameConfig.DUEL_BOMB_WINDUP_SEC
 	body.velocity = Vector2.ZERO
 	end_combo()
 	var sprite := body.sprite
@@ -549,6 +561,8 @@ func _throw_step(delta: float) -> void:
 	_throw_target = null
 	var point := _throw_point
 	_throw_point = Vector2.INF
+	var twin := _twin_second
+	_twin_second = false
 	_end_body_move()
 	move = Move.NONE
 	_bomb_cooldown = GameState.get_neighbor_bomb_cooldown() * cooldown_mult()
@@ -558,9 +572,16 @@ func _throw_step(delta: float) -> void:
 		if not _player_ok(target):
 			return
 		land = target.global_position
-		if "velocity" in target:
+		if twin:
+			# v0.10 Twin Bombs: the second one covers the way you ran from the first.
+			var away := land - _twin_first
+			if away.length() < GameConfig.RIVAL_TWIN_BOMB_SPREAD:
+				var side := away.normalized() if away.length() > 1.0 else Vector2(-1.0 if body.sprite.flip_h else 1.0, 0.0)
+				land = _twin_first + side * GameConfig.RIVAL_TWIN_BOMB_SPREAD
+		elif "velocity" in target:
 			land += (target.get("velocity") as Vector2).limit_length(GameConfig.PLAYER_SPEED) * GameConfig.DUEL_BOMB_LEAD_SEC
-	land = land.clamp(GameConfig.WALK_AREA.position, GameConfig.WALK_AREA.end)
+	var area := body.get_walk_rect()
+	land = land.clamp(area.position, area.end)
 	var facing := -1.0 if body.sprite.flip_h else 1.0
 	var bomb := SPORE_BOMB.new()
 	bomb.name = "SporeBomb"
@@ -576,6 +597,13 @@ func _throw_step(delta: float) -> void:
 	Fx.pop(body.sprite, 0.2)
 	Events.sfx_cue.emit(&"neighbor_bomb_throw", body.global_position)
 	Events.neighbor_tactic.emit(&"bomb_throw", land)
+	# v0.10 [RIVAL] Twin Bombs (a trick he bought; his AI's throws only): one more, quicker.
+	if point == Vector2.INF and not twin and GameState.rival_has_trick(&"twin_bombs") and _can_act() and _player_ok(target):
+		_twin_first = land
+		_twin_second = true
+		_throw_target = target
+		_begin_throw(target.global_position, GameConfig.RIVAL_TWIN_BOMB_WINDUP_SEC)
+		Events.rival_scheme.emit(&"twin_bomb", land)
 
 
 # --- Rage --------------------------------------------------------------------------------------
@@ -625,7 +653,8 @@ func _player_ok(player: Node) -> bool:
 		return false
 	if player.has_method("is_knocked_out") and player.call("is_knocked_out"):
 		return false
-	return not ("current_interior" in player) or player.get("current_interior") == null
+	# v0.10 [RIVAL]: only while you are where he is (outdoors, or in the same room).
+	return not ("current_interior" in player) or player.get("current_interior") == body.current_interior
 
 
 func _strafe_ok(target: Node2D) -> bool:
@@ -640,7 +669,7 @@ func _strafe_ok(target: Node2D) -> bool:
 
 ## Away from the walk-area edges (so a roll doesn't press him into one).
 func _edge_push() -> Vector2:
-	var area := GameConfig.WALK_AREA
+	var area := body.get_walk_rect()
 	var p := body.global_position
 	var push := Vector2.ZERO
 	var margin := 80.0
@@ -652,7 +681,8 @@ func _edge_push() -> Vector2:
 
 
 func _clamp_body() -> void:
-	body.global_position = body.global_position.clamp(GameConfig.WALK_AREA.position, GameConfig.WALK_AREA.end)
+	var area := body.get_walk_rect()
+	body.global_position = body.global_position.clamp(area.position, area.end)
 
 
 ## Back to the plain look after a lunge / throw.
