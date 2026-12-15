@@ -181,10 +181,10 @@ def particles():
     d.ellipse(S(4, 4, 12, 12), fill=(255, 255, 255, 255))
     img = img.filter(ImageFilter.GaussianBlur(SS * 1.4))
     finish(img, "p_pollen", outline=0, shade=False)
-    img, d = canvas(8, 48)
-    for i in range(40):
-        a = int(255 * (i / 39.0) ** 1.5)
-        d.rectangle(S(3, 4 + i, 5, 5 + i), fill=(255, 255, 255, a))
+    img, d = canvas(12, 64)
+    for i in range(56):
+        a = int(255 * (i / 55.0) ** 1.5)
+        d.rectangle(S(4, 4 + i, 8, 5 + i), fill=(255, 255, 255, a))
     img = img.filter(ImageFilter.GaussianBlur(SS * 0.4))
     finish(img, "p_rain", outline=0, shade=False)
 

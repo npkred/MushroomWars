@@ -1900,12 +1900,13 @@ const SEASON_BLURB := {
 const SEASON_NAMES := {&"spring": "Spring", &"summer": "Summer", &"autumn": "Autumn", &"winter": "Winter"}
 const SEASON_COLORS := {&"spring": Color(0.55, 0.95, 0.5), &"summer": Color(1.0, 0.85, 0.3),
 	&"autumn": Color(1.0, 0.6, 0.25), &"winter": Color(0.7, 0.88, 1.0)}
-## World look per season: [screen tint (multiplied over the world), ground tint, tree tint].
+## World look per season: [screen tint (multiplied over the world), grass tint, tree tint,
+## veil (a thin colour laid over the world: its alpha is the strength)].
 const SEASON_LOOK := {
-	&"spring": [Color(1.0, 1.0, 1.0), Color(1.0, 1.04, 0.98), Color(1.0, 1.05, 1.0)],
-	&"summer": [Color(1.0, 0.985, 0.94), Color(1.05, 1.03, 0.9), Color(0.98, 1.0, 0.92)],
-	&"autumn": [Color(1.0, 0.95, 0.86), Color(1.14, 0.98, 0.72), Color(1.3, 0.86, 0.5)],
-	&"winter": [Color(0.84, 0.9, 1.0), Color(1.5, 1.42, 1.7), Color(1.12, 1.2, 1.32)],
+	&"spring": [Color(1.0, 1.0, 1.0), Color(1.0, 1.04, 0.98), Color(1.0, 1.05, 1.0), Color(1, 1, 1, 0.0)],
+	&"summer": [Color(1.0, 0.985, 0.94), Color(1.05, 1.03, 0.9), Color(0.98, 1.0, 0.92), Color(1.0, 0.9, 0.5, 0.03)],
+	&"autumn": [Color(1.0, 0.92, 0.78), Color(1.14, 0.98, 0.72), Color(1.3, 0.86, 0.5), Color(1.0, 0.55, 0.15, 0.07)],
+	&"winter": [Color(0.82, 0.89, 1.0), Color(1.5, 1.42, 1.7), Color(1.12, 1.2, 1.32), Color(0.86, 0.93, 1.0, 0.16)],
 }
 ## Winter days are darker (the day length stays): x the screen tint's brightness at noon.
 const WINTER_DAY_LIGHT := 0.9
@@ -1958,10 +1959,10 @@ const SEASON_CHIP_RECT := Rect2(1100, 20, 240, 50)
 ## Screen tint per weather (x the season's), and the fog's colour.
 const WEATHER_TINT := {&"rain": Color(0.8, 0.85, 0.95), &"storm": Color(0.62, 0.67, 0.82),
 	&"heat": Color(1.0, 0.92, 0.78), &"snow": Color(0.93, 0.96, 1.0), &"fog": Color(0.88, 0.9, 0.92)}
-const FOG_COLOR := Color(0.17, 0.19, 0.23, 0.94)
+const FOG_COLOR := Color(0.2, 0.22, 0.26, 0.9)
 ## Ground decor: puddles (rain, storm) and snow patches (winter, more when it snows).
 const PUDDLE_COUNT := 18
-const SNOW_PATCH_COUNT := 46
+const SNOW_PATCH_COUNT := 120
 
 # --- v0.11 [SKILL] numbers: add below ---
 

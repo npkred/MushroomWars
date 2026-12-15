@@ -45,6 +45,7 @@ var strikes: int = 0
 var chip: SeasonChip
 var _sky: CanvasLayer
 var _tint: ColorRect
+var _veil: ColorRect
 var _fog: ColorRect
 var _fog_mat: ShaderMaterial
 var _fog_strength: float = 0.0
@@ -302,6 +303,13 @@ func _build_sky() -> void:
 	_tint.color = Color.WHITE
 	_tint.visible = false
 	_sky.add_child(_tint)
+	_veil = ColorRect.new()
+	_veil.name = "Veil"
+	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_veil.color = Color(1, 1, 1, 0)
+	_veil.visible = false
+	_sky.add_child(_veil)
 	_particles[&"pollen"] = _make_particles(&"pollen", TEX_POLLEN, 26, 11.0, Vector2(-0.6, 0.25), Vector2(30, 70),
 		Vector2(0.8, 1.6), Color(1.0, 0.95, 0.55, 0.65), 0.0)
 	_particles[&"leaf"] = _make_particles(&"leaf", TEX_LEAF, 20, 10.0, Vector2(-1.0, 0.55), Vector2(120, 230),
@@ -311,9 +319,9 @@ func _build_sky() -> void:
 	_particles[&"snow"] = _make_particles(&"snow", TEX_SNOW, 220, 9.0, Vector2(-0.3, 1.0), Vector2(110, 200),
 		Vector2(0.6, 1.4), Color(1, 1, 1, 0.92), 60.0)
 	_particles[&"rain"] = _make_particles(&"rain", TEX_RAIN, 260, 0.9, Vector2(-0.22, 1.0), Vector2(1500, 1900),
-		Vector2(0.9, 1.5), Color(0.75, 0.85, 1.0, 0.5), 0.0, true)
+		Vector2(1.4, 2.4), Color(0.8, 0.88, 1.0, 0.7), 0.0, true)
 	_particles[&"storm"] = _make_particles(&"storm", TEX_RAIN, 480, 0.75, Vector2(-0.4, 1.0), Vector2(1900, 2400),
-		Vector2(1.0, 1.8), Color(0.75, 0.85, 1.0, 0.6), 0.0, true)
+		Vector2(1.6, 2.8), Color(0.8, 0.88, 1.0, 0.8), 0.0, true)
 	_fog = ColorRect.new()
 	_fog.name = "Fog"
 	_fog.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -405,6 +413,13 @@ func _update_look(delta: float, player: Node2D, indoors: bool) -> void:
 	if absf(_tint.color.r - target.r) + absf(_tint.color.g - target.g) + absf(_tint.color.b - target.b) < 0.006:
 		_tint.color = target
 	_tint.visible = not _tint.color.is_equal_approx(Color.WHITE)
+	var veil: Color = (GameConfig.SEASON_LOOK[season] as Array)[3]
+	if not outdoors:
+		veil.a = 0.0
+	# Less at night: the night tint already owns the dark.
+	veil.a *= 1.0 - 0.5 * TimeManager.get_darkness()
+	_veil.color = _veil.color.lerp(veil, 1.0 if not outdoors else k)
+	_veil.visible = _veil.color.a > 0.004
 	var active := get_active_particles()
 	for id: StringName in _particles:
 		var p: CPUParticles2D = _particles[id]
@@ -458,13 +473,13 @@ func _update_ground(delta: float, k: float) -> void:
 	var puddle_goal := 1.0 if live and is_wet() else 0.0
 	var snow_goal := 0.0
 	if live and (weather == &"snow" or season == &"winter"):
-		snow_goal = 1.0 if weather == &"snow" else 0.55
+		snow_goal = 1.0 if weather == &"snow" else 0.6
 	if puddle_goal > 0.0 or snow_goal > 0.0:
 		_ensure_decor()
 	if _decor == null:
 		return
-	_puddle_alpha = move_toward(_puddle_alpha, puddle_goal, delta / 6.0)
-	_snow_alpha = move_toward(_snow_alpha, snow_goal, delta / 6.0)
+	_puddle_alpha = move_toward(_puddle_alpha, puddle_goal, delta / 4.0)
+	_snow_alpha = move_toward(_snow_alpha, snow_goal, delta / 4.0)
 	for i in _puddles.size():
 		_puddles[i].visible = _puddle_alpha > 0.01
 		_puddles[i].modulate.a = _puddle_alpha
@@ -495,7 +510,7 @@ func _ensure_decor() -> void:
 	rng.seed = 1107
 	var area: Rect2 = GameConfig.WALK_AREA
 	_puddles = _scatter(TEX_PUDDLE, GameConfig.PUDDLE_COUNT, rng, area, keep_off, Vector2(0.35, 0.6))
-	_snow = _scatter(TEX_SNOW_PATCH, GameConfig.SNOW_PATCH_COUNT, rng, area, keep_off, Vector2(0.45, 0.9))
+	_snow = _scatter(TEX_SNOW_PATCH, GameConfig.SNOW_PATCH_COUNT, rng, area, keep_off, Vector2(0.5, 1.3))
 
 
 func _scatter(tex: Texture2D, count: int, rng: RandomNumberGenerator, area: Rect2, keep_off: Array[Rect2],
