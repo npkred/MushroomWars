@@ -266,7 +266,7 @@ class SkillRow extends Button:
 		var level := GameState.get_skill_level(skill)
 		draw_string(UiKit.TITLE_FONT, Vector2(92, 38), tr(String(info.name)), HORIZONTAL_ALIGNMENT_LEFT, 260, 30, color)
 		var lv := tr("Lv %d") % level
-		draw_string(UiKit.TITLE_FONT, Vector2(size.x - 150, 38), lv, HORIZONTAL_ALIGNMENT_RIGHT, 100, 30, UiKit.CREAM)
+		draw_string(UiKit.TITLE_FONT, Vector2(size.x - 164, 38), lv, HORIZONTAL_ALIGNMENT_RIGHT, 100, 30, UiKit.CREAM)
 		var prog := SkillCatalog.level_progress(GameState.get_skill_xp(skill))
 		var fill := 1.0 if prog.y == 0 else float(prog.x) / float(prog.y)
 		var bar := Rect2(92, 52, size.x - 92 - 50, 18)
