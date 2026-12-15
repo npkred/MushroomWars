@@ -658,4 +658,4 @@ func _check_bosses(t) -> void:
 	await t.wait_frames(2)
 	t.check(neighbor.is_knocked_out() and not neighbor.is_boss() and medals.get_stat("new_bosses_beaten") == beaten + 1,
 		"beating a new boss bumps Medals \"new_bosses_beaten\"")
-	t.check(_said("MEGA MOLD is down"), "and the message names him")
+	t.check(_said("MEGA MOLD is down") and String(mayhem.boss_bar._name.text).contains("MEGA MOLD"), "the message and the DEFEATED bar name him")

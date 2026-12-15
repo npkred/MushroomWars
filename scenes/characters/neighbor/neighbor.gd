@@ -433,6 +433,7 @@ func _on_died() -> void:
 	if was_boss:
 		_boss_beaten_night = GameState.day_number
 		Events.boss_defeated.emit()
+		boss.sync_bar_name()  # v0.10 [RIVAL]: the "DEFEATED!" bar names a variant too
 	Events.coin_burst.emit(global_position + chest, reward)
 	Events.progress_made.emit(&"neighbor_ko", 1)
 	if was_boss:

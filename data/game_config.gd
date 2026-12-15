@@ -1342,9 +1342,8 @@ const RIVAL_INCOME_CAP := 36
 const RIVAL_INCOME_CAP_PER_NIGHT := 3
 ## Knock him out at night and he drops this share of his purse (keep him poor!).
 const RIVAL_KO_LOSS := 0.2
-## The dawn message about his shopping waits this long (the dawn banner and the night
-## report come first).
-const RIVAL_ANNOUNCE_DELAY_SEC := 2.5
+## The dawn message about his shopping waits this long (the dawn banner comes first).
+const RIVAL_ANNOUNCE_DELAY_SEC := 4.0
 ## Upgrades he may buy per dawn (the cap that keeps it fair), from this day on.
 const RIVAL_BUYS_PER_DAWN: Array[int] = [1, 1, 1, 2]
 const RIVAL_SHOP_FROM_DAY := 2
@@ -1394,7 +1393,7 @@ const RIVAL_DOOR_SHOVE := 320.0
 const RIVAL_INDOOR_SPEED_MULT := 0.9
 
 ## AMBUSH: some nights he slips into his own house at dusk and hides (you are told he
-## went in; eyes glint at his door). Sneak in and he waits until you come close to his
+## went in, and his door's prompt says it is too quiet). Sneak in and he waits until you come close to his
 ## hiding place, loot the chest or RIVAL_AMBUSH_PATIENCE_SEC pass; then the table rattles
 ## for RIVAL_AMBUSH_TELL_SEC (the tell) and he pounces. Nobody came after
 ## RIVAL_AMBUSH_WAIT (fraction of the night)? He comes out and marches as usual.

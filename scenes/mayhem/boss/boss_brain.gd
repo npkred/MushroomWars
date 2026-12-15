@@ -933,8 +933,11 @@ func _throw_barrage_bomb(index: int) -> void:
 	Events.mayhem_cue.emit(&"barrage", land)
 
 
-## The boss bar (Mayhem's, not ours) writes "MEGA BLUE": a variant puts its own name there.
-func _sync_bar_name() -> void:
+## The boss bar (Mayhem's, not ours) writes "MEGA BLUE": a variant puts its own name there
+## (every frame from _process, and once more when the bar stamps "DEFEATED!").
+func sync_bar_name() -> void:
+	if boss_kind == &"mega_blue":
+		return
 	var scene := get_tree().current_scene
 	var mayhem := scene.get_node_or_null("Mayhem") if scene != null else null
 	var bar = mayhem.get("boss_bar") if mayhem != null else null
@@ -1007,8 +1010,7 @@ func _process(delta: float) -> void:
 		return
 	rig.modulate = tint * MayhemFx.unlit(UNLIT)
 	_anim_t += delta
-	if boss_kind != &"mega_blue":
-		_sync_bar_name()
+	sync_bar_name()
 	if not _has_sheet:
 		_sync_fallback_frame()
 		return

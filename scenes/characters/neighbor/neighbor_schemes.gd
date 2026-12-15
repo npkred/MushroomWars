@@ -748,7 +748,8 @@ func _maybe_snack() -> bool:
 	_fx_t = 0.0
 	body.velocity = Vector2.ZERO
 	var world := body.get_parent()
-	Fx.float_text(world, body.global_position + Vector2(0, -20), "MUNCH! MUNCH!", Color(0.6, 1.0, 0.6))
+	# (Higher than the usual texts: "ENRAGED!" may pop up in the same moment.)
+	Fx.float_text(world, body.global_position + Vector2(0, -46), "MUNCH! MUNCH!", Color(0.6, 1.0, 0.6))
 	_kill_tint()
 	_tint_tween = body.sprite.create_tween()
 	_tint_tween.tween_property(body.sprite, "modulate", SNACK_TINT, 0.2)
