@@ -1321,7 +1321,9 @@ const FISH_BIG_COINS_MULT := 1.5
 const FISH_REEL_SEC := 0.6
 ## Catches pay FISH_COINS_PER_DAY more per day survived (like crates), + the rod upgrade.
 const FISH_COINS_PER_DAY := 0.08
-## Walk further than this from where you cast and the line comes in.
+## You fish from the dock: stand within FISH_REACH px of the fishing spot. Walk further than
+## FISH_LEASH from where you cast and the line comes in.
+const FISH_REACH := 46.0
 const FISH_LEASH := 30.0
 ## What bites. weight = how often, coins = pay on day 1, zone = width of the catch zone (part
 ## of the bar), speed = marker speed factor. rarity: common / rare / epic / legendary are

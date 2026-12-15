@@ -1,4 +1,11 @@
-[gd_scene format=3]
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/day/day_activities.gd" id="1_day"]
+[ext_resource type="PackedScene" path="res://scenes/day/pond/pond.tscn" id="2_pond"]
 
 [node name="DayActivities" type="Node2D"]
 y_sort_enabled = true
+script = ExtResource("1_day")
+
+[node name="Pond" parent="." instance=ExtResource("2_pond")]
+position = Vector2(880, 560)

@@ -1,0 +1,50 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/day/pond/pond.gd" id="1_pond"]
+[ext_resource type="Texture2D" path="res://assets/sprites/day/hd/pond.png" id="2_art"]
+[ext_resource type="Script" path="res://scenes/day/pond/fishing.gd" id="3_fishing"]
+[ext_resource type="Texture2D" path="res://assets/sprites/day/hd/bobber.png" id="4_bobber"]
+
+[sub_resource type="CircleShape2D" id="Shape_spot"]
+radius = 24.0
+
+[node name="Pond" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_pond")
+
+[node name="Water" type="Sprite2D" parent="."]
+z_index = -10
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_art")
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionPolygon2D" parent="Body"]
+
+[node name="FishingSpot" type="Area2D" parent="." groups=["interactable"]]
+position = Vector2(20, 36)
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_fishing")
+
+[node name="Shape" type="CollisionShape2D" parent="FishingSpot"]
+shape = SubResource("Shape_spot")
+
+[node name="Rod" type="Line2D" parent="FishingSpot"]
+z_index = 1
+width = 2.5
+default_color = Color(0.42, 0.27, 0.14, 1)
+
+[node name="Line" type="Line2D" parent="FishingSpot"]
+z_index = 1
+width = 1.0
+default_color = Color(0.97, 0.95, 0.88, 0.9)
+
+[node name="Bobber" type="Sprite2D" parent="FishingSpot"]
+visible = false
+z_index = 1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_bobber")
