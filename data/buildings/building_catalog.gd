@@ -16,6 +16,11 @@ const PATHS: Array[String] = [
 	"res://data/buildings/barricade.tres",
 	"res://data/buildings/mortar.tres",
 	"res://data/buildings/tesla_shroom.tres",
+	# v0.10 [FARM] (sprinkler...): add below
+	#
+	# v0.10 [ARMS] (lot-built defenses, if any): add below
+	#
+	# v0.10 [TOWN]: add below
 ]
 
 static var _cache: Array[BuildingData] = []

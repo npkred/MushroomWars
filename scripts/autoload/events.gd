@@ -247,3 +247,30 @@ signal demo_ended(nights: int)
 # --- v0.9 [LOC] languages ---
 ## The game language changed (Loc.set_language): rebuild text made in code.
 signal language_changed(code: String)
+
+
+# --- v0.10 [CORE] signals (lead groundwork; see docs/swarm/BRIEF_v10.md) ---
+## Something solid appeared, moved or went away (a placed wall, a built or wrecked
+## building): Nav rebuilds its grid. Emit it; never poke Nav's insides.
+signal nav_changed
+## A crop spot was stomped flat (CropSpot.trample) or picked by a thief (steal_bloom).
+signal crop_trampled(world_position: Vector2, team: int)
+signal crop_stolen(world_position: Vector2, team: int, amount: int)
+
+# --- v0.10 [FARM] signals: add below ---
+
+# --- v0.10 [DAY] signals: add below ---
+
+# --- v0.10 [HOME] signals: add below ---
+
+# --- v0.10 [RAID] signals: add below ---
+
+# --- v0.10 [RIVAL] signals: add below ---
+
+# --- v0.10 [ARMS] signals: add below ---
+
+# --- v0.10 [TOWN] signals: add below ---
+
+# --- v0.10 [SAVE] signals: add below ---
+
+# --- v0.10 [PATH] signals: add below ---

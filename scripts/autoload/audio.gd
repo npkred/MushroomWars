@@ -280,6 +280,24 @@ const CUE_SOUNDS := {
 	&"tutorial_hint": [&"shine", -6.0, false], &"hud_reveal": [&"score_pop", -9.0, false],
 	# v0.9 [PAD] cues (existing sounds only): add below
 	# v0.9 [SHIP] cues (existing sounds only): add below
+	# v0.10 [FARM] cues (existing sounds only): add below
+	#
+	# v0.10 [DAY] cues (existing sounds only): add below
+	#
+	# v0.10 [HOME] cues (existing sounds only): add below
+	#
+	# v0.10 [RAID] cues (existing sounds only): add below
+	#
+	# v0.10 [RIVAL] cues (existing sounds only): add below
+	#
+	# v0.10 [ARMS] cues (existing sounds only): add below
+	#
+	# v0.10 [TOWN] cues (existing sounds only): add below
+	#
+	# v0.10 [SAVE] cues (existing sounds only): add below
+	#
+	# v0.10 [PATH] cues (existing sounds only): add below
+	#
 }
 ## Cue -> how far away it may still be heard (an alert: ALERT_FLOOR_DB at worst,
 ## never dropped). Danger and loot you should walk to.

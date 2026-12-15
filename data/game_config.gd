@@ -190,7 +190,7 @@ const BLOOD_MOON_REWARD_MULT := 2
 # --- Saving ---------------------------------------------------------------------
 const SAVE_PATH := "user://savegame.json"
 ## Bump when the save format changes; handle the old one in SaveManager._migrate().
-const SAVE_VERSION := 9  # v0.9 [RUN]: the "run" section (grudge, strikes, nights to win, won/endless)
+const SAVE_VERSION := 10  # v0.10 [CORE]: game_state.extras (one dictionary per feature)
 
 
 # =============================================================================
@@ -1287,3 +1287,30 @@ const PLAYTEST_MAX_TIMELINE := 600
 ## or a blue blast that went off this recently.
 const PLAYTEST_CAUSE_RADIUS := 360.0
 const PLAYTEST_BLAST_MEMORY_SEC := 0.6
+
+
+# =============================================================================
+# v0.10 "More to do, more to defend" (swarm build; see docs/swarm/BRIEF_v10.md)
+# =============================================================================
+
+# --- v0.10 [CORE] (lead groundwork) -------------------------------------------------------
+## The town area is a room in the same world, like the interiors (decision 0007).
+const TOWN_AREA_ORIGIN := Vector2(6600, 0)
+
+# --- v0.10 [FARM] flower kinds, watering can + well, sprinkler: add below ---
+
+# --- v0.10 [DAY] fishing, foraging; new perks, medals, goals: add below ---
+
+# --- v0.10 [HOME] furniture, storage chest: add below ---
+
+# --- v0.10 [RAID] field raids, trampling, his village as a target, blue camp art: add below ---
+
+# --- v0.10 [RIVAL] the neighbor's economy, indoor ambush, more bosses: add below ---
+
+# --- v0.10 [ARMS] traps, guard snail, free walls, arrows: add below ---
+
+# --- v0.10 [TOWN] the town area, shops, quests: add below ---
+
+# --- v0.10 [SAVE] save slots, mid-night saves: add below ---
+
+# --- v0.10 [PATH] pathfinding, terrain tiles: add below ---

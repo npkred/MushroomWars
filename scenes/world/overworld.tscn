@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/terrain/terrain_mask.png" id="1_mask"]
 [ext_resource type="PackedScene" path="res://scenes/farm/farm_plot/farm_plot.tscn" id="2_plot"]
@@ -29,6 +29,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/terrain/cloud_noise.png" id="30_noise"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/town_hall/town_hall_board.tscn" id="31_board"]
 [ext_resource type="Script" path="res://scenes/village/red_village/red_village.gd" id="32_village"]
+[ext_resource type="PackedScene" path="res://scenes/farm/farm_works.tscn" id="v10_farm"]
+[ext_resource type="PackedScene" path="res://scenes/day/day_activities.tscn" id="v10_day"]
+[ext_resource type="PackedScene" path="res://scenes/arms/arms_field.tscn" id="v10_arms"]
+[ext_resource type="PackedScene" path="res://scenes/town/town_area.tscn" id="v10_town"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_terrain"]
 shader = ExtResource("25_terrain_shader")
@@ -252,3 +256,15 @@ position = Vector2(462, 884)
 
 [node name="BlueHouseOutside" type="Marker2D" parent="Markers"]
 position = Vector2(962, 889)
+
+[node name="TownOutside" type="Marker2D" parent="Markers"]
+position = Vector2(1760, 884)
+
+[node name="FarmWorks" parent="YSort" instance=ExtResource("v10_farm")]
+
+[node name="DayActivities" parent="YSort" instance=ExtResource("v10_day")]
+
+[node name="ArmsField" parent="YSort" instance=ExtResource("v10_arms")]
+
+[node name="TownArea" parent="YSort" instance=ExtResource("v10_town")]
+position = Vector2(6600, 0)

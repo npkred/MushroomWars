@@ -358,7 +358,7 @@ func _legacy_screen(t, legacy: Node) -> void:
 func _save_v9(t, gs: Node, sm: Node) -> void:
 	print("  save v9")
 	await t.new_game()
-	t.check(GameConfig.SAVE_VERSION == 9, "save format v9")
+	t.check(GameConfig.SAVE_VERSION >= 9, "save format v9 or newer")
 	gs.run_grudge = 4
 	gs.add_run_strike(2)
 	gs.run_bosses = 1
@@ -383,7 +383,7 @@ func _save_v9(t, gs: Node, sm: Node) -> void:
 	var v8 := {"version": 8, "game_state": {"day_number": 5, "coins": 10}}
 	var migrated: Dictionary = sm._migrate(v8.duplicate(true))
 	var r: Dictionary = migrated.get("run", {})
-	t.check(int(migrated.version) == 9 and int(r.get("grudge", -1)) == 0 and int(r.get("strikes", -1)) == 0 and not bool(r.get("won", true)),
+	t.check(int(migrated.version) == GameConfig.SAVE_VERSION and int(r.get("grudge", -1)) == 0 and int(r.get("strikes", -1)) == 0 and not bool(r.get("won", true)),
 		"v8 save: grudge 0, no strikes, not won")
 	t.check(int(r.get("nights", 0)) == GameConfig.RUN_NIGHTS, "v8 save on day 5: the usual %d nights" % GameConfig.RUN_NIGHTS)
 	v8.game_state.day_number = 15

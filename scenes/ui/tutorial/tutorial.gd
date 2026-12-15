@@ -819,6 +819,8 @@ func _on_progress_made(kind: StringName, _amount: int) -> void:
 
 
 func _count_if_mine(kind: StringName) -> void:
+	if not is_inside_tree():  # deferred: the scene may have changed in between
+		return
 	var player := _player()
 	if player and player.has_method("is_busy") and player.is_busy():
 		_count(kind)

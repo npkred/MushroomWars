@@ -5,7 +5,8 @@ extends Node
 ## folder Godot manages; see docs/SAVE_SYSTEM.md for where it is on each OS.
 ##
 ## What is saved:
-##   * GameState  (coins, flowers, wood, day, upgrades, weapons, village)
+##   * GameState  (coins, flowers, wood, day, upgrades, weapons, village, and since v10
+##                "extras": one dictionary per feature, GameState.get_extra())
 ##   * TimeManager (phase + time left)
 ##   * Progress  (daily goals, records)
 ##   * Arcade    (score, XP, level, perks). Medals live in their own file.
@@ -204,7 +205,14 @@ func _migrate(data: Dictionary) -> Dictionary:
 			"legacy": [], "bosses": 0, "legacy_paid": 0,
 		}
 		data["version"] = 9
-	# Next format change: add "if version < 10:" here.
+	if version < 10:
+		# v10 (v0.10) added game_state.extras: one dictionary per feature (flower kinds,
+		# furniture, quests...). Old saves start with none; each feature reads defaults.
+		var gs10: Dictionary = data.get("game_state", {})
+		gs10["extras"] = gs10.get("extras", {})
+		data["game_state"] = gs10
+		data["version"] = 10
+	# Next format change: add "if version < 11:" here.
 	if version > GameConfig.SAVE_VERSION:
 		push_warning("Save is from a newer version of the game (%d)." % version)
 	return data

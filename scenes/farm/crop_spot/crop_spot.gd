@@ -250,6 +250,40 @@ func harvest() -> int:
 	return amount
 
 
+# --- v0.10 [CORE] contract for raiders and thieves (lead groundwork; FARM owns this file
+# and may change what happens inside, never the names or the return values) -------------
+
+## Something stomped on this spot: whatever grows here is lost. Returns true if a plant died.
+func trample(_by: Node = null) -> bool:
+	if stage == Stage.EMPTY:
+		return false
+	stage = Stage.EMPTY
+	progress = 0.0
+	water = 0.0
+	claimed_by = null
+	_set_golden(false)
+	_refresh_visual(true)
+	Fx.burst(_fx_parent(), global_position, &"dust", Color(0.75, 0.6, 0.45), 0.5)
+	Events.crop_trampled.emit(global_position, team)
+	return true
+
+
+## A thief picks this bloom (no coins, no goals, no golden bonus). Returns the flowers
+## taken; 0 = nothing to steal here.
+func steal_bloom(_by: Node = null) -> int:
+	if stage != Stage.BLOOMING:
+		return 0
+	stage = Stage.EMPTY
+	progress = 0.0
+	water = 0.0
+	claimed_by = null
+	_set_golden(false)
+	_refresh_visual(true)
+	Fx.burst(_fx_parent(), global_position + Vector2(0, -16), &"petals", Color(0.6, 0.75, 1.0))
+	Events.crop_stolen.emit(global_position, team, GameConfig.FLOWERS_PER_SPOT)
+	return GameConfig.FLOWERS_PER_SPOT
+
+
 func _on_bloomed() -> void:
 	if team == GameConfig.Team.RED and randf() < GameState.get_golden_chance():
 		_set_golden(true)

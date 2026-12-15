@@ -42,6 +42,7 @@ func reset() -> void:
 	village = {}
 	village_level = 1
 	building_levels = {}
+	extras = {}
 	day_number = 1
 	upgrade_levels = {}
 	owned_weapons = [WeaponCatalog.STARTING_WEAPON]
@@ -1257,6 +1258,40 @@ func get_vs_neighbor_speed() -> float:
 
 # --- v0.9 [SHIP] (vars and derived stats): add below ---
 
+# --- v0.10 [CORE] per-feature saved extras (lead groundwork) ---------------------------
+## Saved with the game ("extras" in game_state, save format v10): one Dictionary per key
+## (use your stream's name: &"farm", &"day", &"town"...). It goes through JSON: String
+## keys, numbers, strings, bools, arrays and dictionaries only, and numbers come back as
+## floats (cast when you read). Cleared by reset() (a new game).
+var extras: Dictionary = {}
+
+
+## The (mutable) dictionary for `key`, made on first use.
+func get_extra(key: StringName) -> Dictionary:
+	var k := String(key)
+	if not (extras.get(k) is Dictionary):
+		extras[k] = {}
+	return extras[k]
+
+
+# --- v0.10 [FARM] (vars and derived stats): add below ---
+
+# --- v0.10 [DAY] (vars and derived stats): add below ---
+
+# --- v0.10 [HOME] (vars and derived stats): add below ---
+
+# --- v0.10 [RAID] (vars and derived stats): add below ---
+
+# --- v0.10 [RIVAL] (vars and derived stats): add below ---
+
+# --- v0.10 [ARMS] (vars and derived stats): add below ---
+
+# --- v0.10 [TOWN] (vars and derived stats): add below ---
+
+# --- v0.10 [SAVE] (vars and derived stats): add below ---
+
+# --- v0.10 [PATH] (vars and derived stats): add below ---
+
 # --- v0.7 end of derived stats ---
 
 
@@ -1279,6 +1314,7 @@ func to_save_dict() -> Dictionary:
 		"upgrade_levels": levels,
 		"owned_weapons": owned_weapons.map(func(w: StringName) -> String: return String(w)),
 		"equipped_weapon": String(equipped_weapon),
+		"extras": extras.duplicate(true),
 	}
 
 
@@ -1319,5 +1355,8 @@ func from_save_dict(data: Dictionary) -> void:
 		villager_jobs = {&"farm": maxi(0, int(jobs.get("farm", 0))), &"wood": maxi(0, int(jobs.get("wood", 0)))}
 		villager_jobs_population = maxi(0, int(jobs.get("population", get_population())))
 		fit_villager_jobs()
+	# v10: per-feature extras (GameState.get_extra()).
+	var saved_extras = data.get("extras", {})
+	extras = saved_extras.duplicate(true) if saved_extras is Dictionary else {}
 	is_game_over = false
 	emit_all()

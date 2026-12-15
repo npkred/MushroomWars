@@ -52,6 +52,9 @@ const PAD_LAYOUT := {
 	&"weapon_prev": [[&"button", JOY_BUTTON_LEFT_SHOULDER]],
 	&"special": [[&"button", JOY_BUTTON_LEFT_SHOULDER]],
 	&"open_town": [[&"button", JOY_BUTTON_BACK]],
+	## v0.10: click the sticks. Left = build mode (ARMS), right = next seed (FARM).
+	&"build_mode": [[&"button", JOY_BUTTON_LEFT_STICK]],
+	&"cycle_seed": [[&"button", JOY_BUTTON_RIGHT_STICK]],
 	&"pause": [[&"button", JOY_BUTTON_START]],
 }
 ## PAD_LAYOUT actions player 1 doesn't have (only player 2 = the neighbor uses them).
@@ -116,18 +119,21 @@ const NAV_ACTIONS: Array[StringName] = [&"ui_left", &"ui_right", &"ui_up", &"ui_
 const REBINDABLE: Array[StringName] = [
 	&"move_up", &"move_down", &"move_left", &"move_right", &"attack",
 	&"interact", &"dodge", &"reload", &"switch_weapon", &"open_town",
+	&"build_mode", &"cycle_seed",
 ]
 const ACTION_LABELS := {
 	&"move_up": "MOVE UP", &"move_down": "MOVE DOWN", &"move_left": "MOVE LEFT",
 	&"move_right": "MOVE RIGHT", &"attack": "ATTACK / FIRE", &"interact": "USE / FARM",
 	&"dodge": "DODGE ROLL", &"reload": "RELOAD", &"switch_weapon": "NEXT WEAPON",
 	&"open_town": "TOWN HALL",
+	&"build_mode": "BUILD MODE", &"cycle_seed": "NEXT SEED",
 }
 ## Keys per rebindable action (primary + secondary).
 const KEY_SLOTS := 2
 ## "[E]" style tokens in prompt texts (written with the DEFAULT keys) -> their action.
 const PROMPT_TOKENS := {
 	"E": &"interact", "R": &"reload", "T": &"open_town", "Q": &"switch_weapon",
+	"B": &"build_mode", "G": &"cycle_seed",
 	"Space": &"attack", "Shift": &"dodge", "Esc": &"pause", "Enter": &"ui_accept",
 }
 const SETTINGS_SECTION := "controls"

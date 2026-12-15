@@ -20,6 +20,13 @@ const PATHS: Array[String] = [
 	# Player
 	"res://data/upgrades/player_strength.tres",
 	"res://data/upgrades/player_boots.tres",
+	# v0.10 [FARM] (flower kinds, can, well...): add below
+	#
+	# v0.10 [DAY] (rod, basket...): add below
+	#
+	# v0.10 [ARMS] (quiver...): add below
+	#
+	# v0.10 [HOME]: add below
 ]
 
 static var _cache: Array[UpgradeData] = []
