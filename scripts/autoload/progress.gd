@@ -120,6 +120,8 @@ func _is_available(template: Dictionary, day: int) -> bool:
 			return _waves_active()
 		"village_up":
 			return not GameState.is_village_maxed()
+		"blue_village":  # v0.10: something of his must stand to be wrecked
+			return not get_tree().get_nodes_in_group(&"blue_building").is_empty()
 	return true
 
 
