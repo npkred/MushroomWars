@@ -7,7 +7,7 @@ and is tested. The cuts are listed below.
 - **Furniture catalog** in the red house: a table with a mail-order book (`[E] Furniture
   catalog`) opens a popup with 10 pieces. Every piece has ONE fixed spot in the room:
   buy = it stands there, sell = it is gone (half the price back: press an owned card once,
-  it asks "SELL FOR n?", press again). Costs are coins, four pieces also cost wood.
+  it asks "SELL FOR n?", press again). Costs are coins, three pieces also cost wood.
 - **Starters**: the jar shelf, clock, landscape painting, braided rug and potted plant that
   used to be painted into the room (or a fixed node) are now pieces that always stand
   there (not sold, comfort 0). The room background is new (`house_red_home.png`, the old
@@ -94,3 +94,13 @@ opening the catalog.
    perk are theirs to write; the counters and the modifier are already called.
 6. Optional: add `catalog_table.gd` / `flower_chest.gd` to `Buddy.USABLE_SCRIPTS` if
    player 2 should open them.
+
+## Checks run
+- `SMOKE_ONLY=36_home`: passed. `SMOKE_ONLY=40_world,66_pad`: passed.
+- Screenshots (`tests/shots/v10_home.gd`), one pass, looked at: the furnished room by day
+  and at night, the catalog, the chest menu. Nothing broken; nothing was changed after it.
+  Known and left as it is: the catalog's second row of cards needs scrolling (the focus
+  scrolls it into view), and the right corner of the room is crowded when you own
+  everything (flower stand, plant, gramophone, stove).
+- Full gate `GODOT=<4.7.2> tools/run_checks.sh`, once, at the end: `ALL SMOKE TESTS PASSED`,
+  `== All checks passed` (1528 checks ok, no FAIL, no SCRIPT ERROR).
