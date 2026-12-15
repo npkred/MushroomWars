@@ -266,6 +266,21 @@ signal crop_stolen(world_position: Vector2, team: int, amount: int)
 # --- v0.10 [RAID] signals: add below ---
 
 # --- v0.10 [RIVAL] signals: add below ---
+## The neighbor spent his own coins at dawn (GameState.rival_buy): which upgrade
+## (a key of GameConfig.RIVAL_UPGRADES) and its new level. Main/Rival tells the player.
+signal rival_upgrade_bought(upgrade_id: StringName, level: int)
+## A beat of one of the neighbor's schemes (NeighborSchemes / Main/Rival), for fx, tests
+## and other streams. kind: &"trample_trip" (he sets off for your fields),
+## &"trample_windup" (the hop over a plant: the tell), &"trample" (a plant is flat),
+## &"trample_over", &"door_knock" (he bangs on the door of the room you are in),
+## &"door_burst" (he is inside), &"door_leave" (back outdoors), &"lurk" (he hides in his
+## house), &"lurk_over" (he came out again), &"ambush_tell" (the table rattles),
+## &"ambush" (he pounces), &"ambush_won" (you knocked him out in that fight),
+## &"snack_start" / &"snack" (his Flower Snack trick: munching / healed),
+## &"twin_bomb" (the second spore bomb of his Twin Bombs trick), &"thugs" (hired thugs
+## arrived at nightfall), &"farm_harvest" (he picked a bloom on his own plot),
+## &"purse_lost" (he dropped coins: a KO at night, his chest looted).
+signal rival_scheme(kind: StringName, world_position: Vector2)
 
 # --- v0.10 [ARMS] signals: add below ---
 

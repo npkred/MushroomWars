@@ -1422,6 +1422,46 @@ func rival_buy(id: StringName) -> bool:
 	return true
 
 
+## Dawn: the income of the night that just ended moves to "last_income" (the ledger).
+func rival_close_night() -> void:
+	var rival := get_extra(&"rival")
+	var income = rival.get("income")
+	var ended := income is Dictionary and int(rival.get("income_night", -1)) == day_number - 1
+	rival["last_income"] = (income as Dictionary).duplicate() if ended else {}
+	rival["income"] = {}
+	rival["income_night"] = day_number
+
+
+## Last night's income by source (pocket, farm, stolen, damage).
+func get_rival_last_income() -> Dictionary:
+	var last = get_extra(&"rival").get("last_income")
+	return last if last is Dictionary else {}
+
+
+## What he bought, newest last: [{day, id, level}].
+func get_rival_purchases() -> Array:
+	var bought = get_extra(&"rival").get("bought")
+	return bought if bought is Array else []
+
+
+## The name of level `level` of upgrade `id` (a trick has its own name).
+func get_rival_upgrade_name(id: StringName, level: int = 1) -> String:
+	if id == &"trick":
+		var tricks := get_rival_tricks_available()
+		if level >= 1 and level <= tricks.size():
+			return String(GameConfig.RIVAL_TRICK_NAMES.get(tricks[level - 1], "Dirty Trick"))
+	return String(GameConfig.RIVAL_UPGRADES.get(id, {}).get("name", String(id)))
+
+
+## What level `level` of upgrade `id` does, in words.
+func get_rival_upgrade_text(id: StringName, level: int = 1) -> String:
+	if id == &"trick":
+		var tricks := get_rival_tricks_available()
+		if level >= 1 and level <= tricks.size():
+			return String(GameConfig.RIVAL_TRICK_TEXTS.get(tricks[level - 1], "a new trick"))
+	return String(GameConfig.RIVAL_UPGRADES.get(id, {}).get("text", ""))
+
+
 ## His bought toughness / strength / speed (multiply with night, blood moon, difficulty, grudge).
 func get_rival_hp_mult() -> float:
 	return 1.0 + float(GameConfig.RIVAL_UPGRADES[&"toughness"].value) * get_rival_level(&"toughness")

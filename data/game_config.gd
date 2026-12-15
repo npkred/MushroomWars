@@ -1340,8 +1340,15 @@ const RIVAL_COINS_PER_DAMAGE := 0.2
 const RIVAL_DAMAGE_INCOME_CAP := 16
 const RIVAL_INCOME_CAP := 36
 const RIVAL_INCOME_CAP_PER_NIGHT := 3
-## Knock him out at night and he drops this share of his purse (keep him poor!).
+## Knock him out at night and he drops this share of his purse (keep him poor!). Looting
+## the chest in his house costs him RIVAL_CHEST_LOSS of it on top (once a night).
 const RIVAL_KO_LOSS := 0.2
+const RIVAL_CHEST_LOSS := 0.15
+## The dawn message about his shopping waits this long (the dawn banner and the night
+## report come first). His notice board (the ledger: what he owns, what he earned) stands
+## here, next to his house.
+const RIVAL_ANNOUNCE_DELAY_SEC := 2.5
+const RIVAL_NOTICE_POS := Vector2(1062, 902)
 ## Upgrades he may buy per dawn (the cap that keeps it fair), from this day on.
 const RIVAL_BUYS_PER_DAWN: Array[int] = [1, 1, 1, 2]
 const RIVAL_SHOP_FROM_DAY := 2
@@ -1405,6 +1412,13 @@ const RIVAL_AMBUSH_TELL_SEC := 0.9
 const RIVAL_AMBUSH_WIN_COINS := 20
 ## Where he hides in his room if the scene has no "HidingSpot" marker (room pixels).
 const RIVAL_AMBUSH_HIDING_SPOT := Vector2(330, 322)
+## The pounce out of his hiding place: seconds in the air (a ring marks the landing),
+## how high, how wide the landing hits.
+const RIVAL_POUNCE_SEC := 0.55
+const RIVAL_POUNCE_HEIGHT := 70.0
+const RIVAL_POUNCE_RADIUS := 44.0
+## He gives up walking to a door after this long (jammed somewhere).
+const RIVAL_DOOR_WALK_TIMEOUT_SEC := 14.0
 
 ## BOSSES: every blood moon after the first adds one move to the boss's set, in this order
 ## (leap = jumps on you over a target ring, barrage = a volley of spore bombs with rings,

@@ -26,6 +26,12 @@ extends CharacterBody2D
 ## (neighbor_duel.gd, made in code as "Duel"); this script hooks it in (see the
 ## "v0.8 duel tactics" section at the end). Wind-up, gun aim time and gun lead
 ## follow the difficulty (GameState.get_neighbor_*()). None of it as MEGA BLUE.
+## v0.10 [RIVAL]: he schemes at night: trample trips to your fields, following you into
+## rooms, an ambush in his own house, a Flower Snack. All of it in the NeighborSchemes
+## child (neighbor_schemes.gd, made in code as "Schemes"), started by Main/Rival
+## (rival_director.gd); this script hooks it in (see "v0.10 rival schemes").
+## current_interior = the room he is in (null = outdoors). What he bought with his own
+## coins enters through GameState (get_neighbor_max_hp / _damage / _speed).
 
 enum State { HOME, MARCH, ATTACK_HOUSE, CHASE_PLAYER, RETREAT, KNOCKED_OUT, FARM }
 
@@ -89,6 +95,9 @@ var _look: CharacterLook = null
 var _gun_aim_total: float = GameConfig.NEIGHBOR_GUN_AIM_SEC
 ## v0.8 [DUEL]: his tricks (neighbor_duel.gd).
 var duel: NeighborDuel = null
+## v0.10 [RIVAL]: his night schemes (neighbor_schemes.gd) and the room he is in.
+var schemes: NeighborSchemes = null
+var current_interior: Interior = null
 
 
 func _ready() -> void:
@@ -99,6 +108,7 @@ func _ready() -> void:
 	Events.night_started.connect(_on_night_started)
 	Events.day_started.connect(_on_day_started)
 	_make_duel()
+	_make_schemes()
 	_reset_stats()
 	_make_gun()
 	# Defend his own house when the player raids it. Deferred so the house
@@ -127,6 +137,8 @@ func _physics_process(delta: float) -> void:
 		if _windup <= 0.0:
 			_release_attack()
 		return
+	if schemes.physics_step(delta):  # v0.10: a trample trip, a door, a room, an ambush
+		return
 	var player := _get_player()
 	var red_house := _get_red_house()
 	if duel.try_start_move():  # v0.8: lunge or spore bomb
@@ -148,7 +160,10 @@ func _physics_process(delta: float) -> void:
 			elif _move_toward(_farm_target.global_position, GameConfig.NEIGHBOR_SPEED * 0.6, 6.0):
 				_farm_work += delta
 				if _farm_work >= GameConfig.NEIGHBOR_FARM_ACTION_SEC:
+					var bloom := _farm_target.stage == CropSpot.Stage.BLOOMING
 					_farm_target.do_work()
+					if bloom:  # v0.10 [RIVAL]: his own harvest pays into his purse
+						schemes.on_farm_harvest(_farm_target)
 					Fx.pop(sprite, 0.15)
 					state = State.HOME
 		State.MARCH:
@@ -187,7 +202,8 @@ func step_knockback(delta: float) -> bool:
 		return false
 	velocity = _knockback
 	move_and_slide()
-	global_position = global_position.clamp(GameConfig.WALK_AREA.position, GameConfig.WALK_AREA.end)
+	var area := get_walk_rect()  # v0.10: the room he is in, else the walk area
+	global_position = global_position.clamp(area.position, area.end)
 	_knockback = _knockback.lerp(Vector2.ZERO, minf(1.0, GameConfig.KNOCKBACK_DECAY * delta))
 	return true
 
@@ -302,11 +318,12 @@ func _look_for_farm_job() -> void:
 
 
 func take_damage(amount: int, attacker: Node = null) -> void:
-	if state == State.KNOCKED_OUT:
+	if state == State.KNOCKED_OUT or schemes.is_hidden():  # v0.10: hiding = nothing to hit
 		return
 	if is_evading():  # v0.8: rolling with i-frames (guards, thorns... miss too)
 		on_hit_evaded()
 		return
+	schemes.on_damaged(attacker)  # v0.10 [RIVAL]: a hit calls off a trample trip / a snack
 	if attacker and attacker.is_in_group("red_helper") and state in [State.MARCH, State.ATTACK_HOUSE]:
 		_start_chase(attacker as Node2D)
 	if _hit_dir == Vector2.ZERO and attacker is Node2D:
@@ -396,7 +413,9 @@ func _on_died() -> void:
 	duel.end_combo()
 	_reset_windup_look(false)
 	_cancel_gun(false)
+	var ambush_won := schemes.on_knocked_out()  # v0.10 [RIVAL] (before he is hidden)
 	var was_boss := boss != null
+	var boss_name := GameState.get_boss_name(boss.boss_kind) if was_boss else ""
 	if was_boss:
 		boss.on_knocked_out()
 	var chest := Vector2(0, -26 - get_extra_height())
@@ -405,6 +424,8 @@ func _on_died() -> void:
 	Fx.shake(1.0 if was_boss else 0.55)
 	visible = false
 	var reward: int = boss.get_reward() if was_boss else GameState.get_neighbor_ko_reward()
+	if ambush_won:
+		reward += GameState.get_ambush_win_coins()
 	GameState.add_coins(reward)
 	Events.neighbor_knocked_out.emit()
 	Events.enemy_knocked_out.emit(self, global_position, &"boss" if was_boss else &"neighbor")
@@ -415,21 +436,32 @@ func _on_died() -> void:
 	Events.progress_made.emit(&"neighbor_ko", 1)
 	if was_boss:
 		Events.progress_made.emit(&"boss_ko", 1)
-		Events.show_message.emit(tr("MEGA BLUE is down! +%d coins") % reward)
+		if boss_name == "MEGA BLUE":
+			Events.show_message.emit(tr("MEGA BLUE is down! +%d coins") % reward)
+		else:
+			Events.show_message.emit(tr("%s is down! +%d coins") % [tr(boss_name), reward])
 		_calm_down(false)
+	elif ambush_won:
+		Medals.bump("ambushes_won")
+		Events.rival_scheme.emit(&"ambush_won", global_position)
+		Events.sfx_cue.emit(&"rival_ambush_won", global_position)
+		Events.show_message.emit(tr("Ambush beaten! Neighbor knocked out! +%d coins") % reward)
 	else:
 		Events.show_message.emit(tr("Neighbor knocked out! +%d coins") % reward)
+	schemes.after_knocked_out()
 	await Fx.node_timer(self, GameConfig.NEIGHBOR_RESPAWN_SEC)
 	global_position = home_position
 	_maybe_hulk_out()
 	_reset_stats()
 	duel.on_night_started()
+	schemes.on_respawned()
 	visible = true
 	Fx.burst(get_parent(), global_position + Vector2(0, -26), &"dust")
 	state = State.MARCH if TimeManager.is_night() else State.HOME
 
 
 func _on_night_started(_day: int) -> void:
+	schemes.on_night_started()
 	if state != State.KNOCKED_OUT:
 		_maybe_hulk_out()
 		_reset_stats()
@@ -444,10 +476,29 @@ func _on_day_started(_day: int) -> void:
 	duel.reset()
 	_reset_windup_look(false)
 	_cancel_gun(false)
+	schemes.on_day_started(TimeManager.resuming)  # v0.10: out of any room first
 	if state != State.KNOCKED_OUT:
 		if was_boss:
 			_reset_stats()
 		state = State.RETREAT
+
+
+# --- v0.10 rival schemes (RIVAL stream; the schemes themselves: neighbor_schemes.gd) -----
+
+func _make_schemes() -> void:
+	schemes = NeighborSchemes.new()
+	schemes.name = "Schemes"
+	add_child(schemes)
+
+
+## Where he may walk: the room he is in, else the outdoor walk area.
+func get_walk_rect() -> Rect2:
+	return current_interior.get_walk_rect() if is_instance_valid(current_interior) else GameConfig.WALK_AREA
+
+
+## True while he lies in wait in his house (unseen, can't be hit).
+func is_hiding() -> bool:
+	return schemes != null and schemes.is_hidden()
 
 
 # --- v0.7 (G2): his gun -----------------------------------------------------------
@@ -515,7 +566,8 @@ func _gun_step(delta: float, auto: bool = true) -> bool:
 		return true
 	if not auto:
 		return false
-	if _windup > 0.0 or _gun_cooldown > 0.0 or not has_gun() or duel.is_busy():
+	if _windup > 0.0 or _gun_cooldown > 0.0 or not has_gun() or duel.is_busy() \
+			or schemes.is_busy() or current_interior != null:  # v0.10: no gun on a scheme / in a room
 		return false
 	if state not in [State.MARCH, State.ATTACK_HOUSE, State.CHASE_PLAYER]:
 		return false
@@ -593,6 +645,7 @@ func _gun_muzzle() -> Vector2:
 
 
 func _on_own_house_attacked(_attacker: Node) -> void:
+	schemes.on_house_attacked()  # v0.10 [RIVAL]: no more hiding in there
 	if state in [State.MARCH, State.ATTACK_HOUSE, State.HOME, State.FARM]:
 		_start_chase(_get_player())
 
@@ -617,9 +670,9 @@ func _make_duel() -> void:
 	add_child(duel)
 
 
-## Walk speed (v0.8: x1.2 while enraged).
+## Walk speed (v0.8: x1.2 while enraged; v0.10: + the Quick Feet he bought).
 func _speed() -> float:
-	return GameConfig.NEIGHBOR_SPEED * duel.speed_mult()
+	return GameState.get_neighbor_speed() * duel.speed_mult()
 
 
 ## True while he dodge-rolls (CharacterLook shows the roll frame).
