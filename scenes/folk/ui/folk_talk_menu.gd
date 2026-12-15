@@ -116,6 +116,7 @@ func _refresh() -> void:
 		_page.remove_child(c)
 		c.queue_free()
 	buttons = {}
+	_focus_scrolls.clear()
 	match mode:
 		&"person":
 			_build_person()

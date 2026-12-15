@@ -510,8 +510,9 @@ static func item_name(item: StringName) -> String:
 			return TranslationServer.translate("Wood")
 		&"coins":
 			return TranslationServer.translate("Coins")
+	# (Not ItemCatalog.get_name(): called on the class that is Object.get_name().)
 	if ItemCatalog.has_item(item):
-		return ItemCatalog.get_name(item)
+		return TranslationServer.translate(String(ItemCatalog.get_item(item).get("name", item)))
 	return String(item).replace("_", " ").capitalize()
 
 

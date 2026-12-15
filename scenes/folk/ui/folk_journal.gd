@@ -53,6 +53,13 @@ func _build_content(b: VBoxContainer) -> void:
 	b.add_child(prompts)
 
 
+## [N] again closes it (the director that opened it is paused while it is up).
+func _menu_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"open_journal") and not event.is_echo():
+		close()
+		get_viewport().set_input_as_handled()
+
+
 func show_page(p: StringName) -> void:
 	page = p
 	_refresh()
@@ -78,6 +85,7 @@ func _refresh() -> void:
 		_page.remove_child(c)
 		c.queue_free()
 	buttons = {}
+	_focus_scrolls.clear()
 	match page:
 		&"folk":
 			_build_folk()
