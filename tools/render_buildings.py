@@ -3276,6 +3276,11 @@ def make_layout():
     rng = np.random.default_rng(20260613)
     road = _road_mask()
     ow, camp, rects = layout_blockers()
+    # v0.12: places the slot scenes fill at runtime (not in overworld.tscn): keep decor off them.
+    for x0, y0, x1, y1, tag in ((1440, 1060, 1680, 1250, "mine"), (430, 1350, 700, 1490, "ruins"),
+                                (200, 930, 470, 1030, "craft_yard"), (-20, 1070, 270, 1230, "festival"),
+                                (-690, 1060, -350, 1220, "ranch_pen"), (500, 880, 590, 930, "mailbox")):
+        rects.append((x0, y0, x1, y1, tag))
     lanes = layout_lanes(ow, camp)
     placed = []  # (kind, x, y, flip)
 
