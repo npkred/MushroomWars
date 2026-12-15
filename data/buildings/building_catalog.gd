@@ -22,7 +22,6 @@ const PATHS: Array[String] = [
 	# v0.10 [ARMS] (lot-built defenses, if any): add below
 	#
 	# v0.10 [TOWN]: add below
-]
 	# v0.11 [SEASON]: add below
 	#
 	# v0.11 [SKILL]: add below
@@ -37,6 +36,7 @@ const PATHS: Array[String] = [
 	#
 	# v0.11 [RANCH]: add below
 	#
+]
 
 static var _cache: Array[BuildingData] = []
 
