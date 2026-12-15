@@ -1998,6 +1998,120 @@ const CRAFT_CHIP_RECT := Rect2(20, 700, 300, 60)
 
 # --- v0.11 [WILD] numbers: add below ---
 
+## The east meadow: where creatures roam and spawn.
+const WILD_MEADOW_RECT := Rect2(320, 990, 1540, 480)
+## Things you mine or cut. swings = E presses (hold E) with no pickaxe; yield = [min, max] of
+## `item`; bonus = {item: chance of one extra}; respawn_days = dawns until it is back.
+const WILD_NODE_KINDS := {
+	&"stone": {"name": "Rock", "item": &"stone", "swings": 4, "yield": [2, 3], "bonus": {&"ore": 0.15}, "respawn_days": 2,
+		"footprint": Vector2(46, 16), "rock": true},
+	&"ore": {"name": "Ore vein", "item": &"ore", "swings": 6, "yield": [1, 2], "bonus": {&"stone": 1.0, &"crystal": 0.08},
+		"respawn_days": 3, "footprint": Vector2(44, 16), "rock": true},
+	&"crystal": {"name": "Crystal cluster", "item": &"crystal", "swings": 8, "yield": [1, 1], "bonus": {&"stone": 0.5},
+		"respawn_days": 4, "footprint": Vector2(40, 14), "rock": true},
+	&"fiber": {"name": "Fiber reeds", "item": &"fiber", "swings": 2, "yield": [2, 3], "bonus": {}, "respawn_days": 1,
+		"footprint": Vector2.ZERO, "rock": false},
+}
+## The meadow's rocks, veins and reeds: [kind, position]. The node names (Node0..) are save keys.
+const WILD_MEADOW_NODES: Array = [
+	[&"stone", Vector2(640, 1090)], [&"stone", Vector2(1040, 1020)], [&"stone", Vector2(1265, 1180)],
+	[&"stone", Vector2(1500, 1430)], [&"stone", Vector2(1800, 1040)], [&"stone", Vector2(880, 1380)],
+	[&"stone", Vector2(410, 1230)],
+	[&"ore", Vector2(1150, 1420)], [&"ore", Vector2(1640, 1380)], [&"ore", Vector2(1860, 1250)], [&"ore", Vector2(730, 1210)],
+	[&"crystal", Vector2(1880, 1470)],
+	[&"fiber", Vector2(520, 1130)], [&"fiber", Vector2(960, 1230)], [&"fiber", Vector2(1380, 1150)],
+	[&"fiber", Vector2(1100, 1140)], [&"fiber", Vector2(1700, 1450)], [&"fiber", Vector2(360, 1400)],
+]
+const WILD_MINE_SWING_SEC := 0.32
+const WILD_CUT_SEC := 0.3
+## Shop upgrade (data/upgrades/wild_pickaxe.tres): swings = base / (1 + value); at its top level +1 of the main item.
+const WILD_PICKAXE_UPGRADE := &"wild_pickaxe"
+const WILD_PICKAXE_TOP_BONUS := 1
+const WILD_MINE_SCORE := 30
+const WILD_MINE_XP := 3
+## Creatures. hp/damage grow by WILD_CREATURE_*_PER_DAY a day and with the mine floor; the
+## difficulty comes in through GameState. drop = {item: [min, max]}.
+const WILD_CREATURES := {
+	&"puff": {"name": "Puffmoth", "hp": 14, "damage": 0, "speed": 150.0, "coins": 2, "radius": 9.0, "height": 34.0,
+		"drop": {&"fiber": [1, 2]}},
+	&"beetle": {"name": "Horn Beetle", "hp": 40, "damage": 9, "speed": 70.0, "coins": 5, "radius": 11.0, "height": 30.0,
+		"drop": {&"bug_shell": [1, 1]}},
+	&"slug": {"name": "Crop Slug", "hp": 30, "damage": 0, "speed": 46.0, "coins": 4, "radius": 10.0, "height": 26.0,
+		"drop": {&"fiber": [1, 2], &"bug_shell": [0, 1]}},
+	&"stalker": {"name": "Night Stalker", "hp": 70, "damage": 18, "speed": 150.0, "coins": 12, "radius": 11.0, "height": 46.0,
+		"drop": {&"bug_shell": [1, 2], &"ore": [0, 1]}},
+	&"guardian": {"name": "Crystal Guardian", "hp": 420, "damage": 24, "speed": 62.0, "coins": 80, "radius": 26.0,
+		"height": 110.0, "drop": {&"crystal": [5, 5], &"ore": [3, 3]}},
+}
+const WILD_CREATURE_HP_PER_DAY := 0.08
+const WILD_CREATURE_DAMAGE_PER_DAY := 0.05
+const WILD_CREATURE_HP_PER_FLOOR := 0.25
+const WILD_CREATURE_DAMAGE_PER_FLOOR := 0.15
+const WILD_CREATURE_KNOCKBACK := 220.0
+## Puffmoth: runs from you inside this range.
+const WILD_PUFF_FLEE_RANGE := 130.0
+## Horn Beetle (and the guardian's rush): sees you, winds up, charges in a straight line, rests.
+const WILD_BEETLE_AGGRO_RANGE := 170.0
+const WILD_BEETLE_WINDUP_SEC := 0.6
+const WILD_BEETLE_CHARGE_SEC := 0.7
+const WILD_BEETLE_CHARGE_SPEED := 330.0
+const WILD_BEETLE_REST_SEC := 1.3
+const WILD_CHARGE_HIT_RANGE := 26.0
+## Crop Slug: seconds at a plant before it is eaten; one warning a day.
+const WILD_SLUG_EAT_SEC := 2.6
+const WILD_SLUG_FIRST_DAY := 2
+const WILD_SLUG_DELAY_SEC := 18.0
+## Night Stalker: hunts you inside this range, bites after a short tell.
+const WILD_STALKER_RANGE := 420.0
+const WILD_STALKER_REACH := 46.0
+const WILD_STALKER_WINDUP_SEC := 0.35
+const WILD_STALKER_COOLDOWN_SEC := 1.1
+const WILD_STALKER_FIRST_NIGHT := 2
+## Crystal Guardian: a slam (a ring on the ground, then everything inside is hit) and the beetle's rush.
+const WILD_GUARDIAN_SLAM_RANGE := 84.0
+const WILD_GUARDIAN_SLAM_RADIUS := 100.0
+const WILD_GUARDIAN_SLAM_SEC := 0.8
+const WILD_GUARDIAN_COOLDOWN_SEC := 1.6
+const WILD_GUARDIAN_RUSH_EVERY_SEC := 6.0
+## How many roam the meadow: [base, +1 every N days, max].
+const WILD_DAY_PUFFS := [3, 6, 4]
+const WILD_DAY_BEETLES := [1, 4, 3]
+const WILD_DAY_SLUGS := [1, 5, 3]
+const WILD_NIGHT_STALKERS := [1, 4, 3]
+## The mine: a room in the same world (decision 0007), one room re-dressed per floor.
+const WILD_MINE_ORIGIN := Vector2(8000, 0)
+const WILD_MINE_ENTRANCE_POS := Vector2(1560, 1180)
+const WILD_MINE_OUTSIDE_POS := Vector2(1560, 1232)
+const WILD_MINE_ROOM_SIZE := Vector2(960, 540)
+const WILD_MINE_WALK_RECT := Rect2(40, 256, 880, 258)
+const WILD_MINE_ENTRY_POS := Vector2(140, 320)
+const WILD_MINE_LADDER_POS := Vector2(84, 268)
+const WILD_MINE_CART_POS := Vector2(236, 276)
+const WILD_MINE_STAIRS_POS := Vector2(858, 440)
+const WILD_MINE_FLOOR_COUNT := 5
+## Per floor: rocks by kind and creatures by kind (the guardian only until he is beaten).
+const WILD_MINE_FLOORS: Array = [
+	{"rocks": {&"stone": 5, &"ore": 2}, "creatures": {&"beetle": 1}},
+	{"rocks": {&"stone": 5, &"ore": 3}, "creatures": {&"beetle": 2}},
+	{"rocks": {&"stone": 4, &"ore": 4, &"crystal": 1}, "creatures": {&"beetle": 2, &"stalker": 1}},
+	{"rocks": {&"stone": 3, &"ore": 5, &"crystal": 1}, "creatures": {&"beetle": 2, &"stalker": 2}},
+	{"rocks": {&"stone": 2, &"ore": 3, &"crystal": 3}, "creatures": {&"guardian": 1}},
+]
+const WILD_MINE_FLOOR_SCORE := 300
+const WILD_GUARDIAN_RELIC := &"relic_crown"
+## The ruins: every day WILD_DIG_SPOTS_PER_DAY dig spots out of WILD_DIG_SPOTS; WILD_DIG_SWINGS
+## digs each. A relic lies in one of today's spots once the day number reaches RELIC_DAYS[found].
+const WILD_RUINS_POS := Vector2(560, 1440)
+const WILD_DIG_SPOTS: Array[Vector2] = [Vector2(-128, 12), Vector2(-74, 34), Vector2(-22, 8), Vector2(34, 36),
+	Vector2(88, 10), Vector2(140, 34), Vector2(-150, -24), Vector2(170, -10)]
+const WILD_DIG_SPOTS_PER_DAY := 3
+const WILD_DIG_SWINGS := 3
+const WILD_RUINS_RELICS: Array[StringName] = [&"relic_idol", &"relic_tablet", &"relic_mask"]
+const WILD_RUINS_RELIC_DAYS: Array[int] = [2, 5, 9]
+## A dig with no relic: one of these, by weight: [weight, kind, min, max].
+const WILD_DIG_LOOT: Array = [[4, &"stone", 1, 2], [3, &"coins", 6, 14], [2, &"ore", 1, 1], [1, &"fiber", 1, 2]]
+const WILD_RELIC_SCORE := 600
+
 # --- v0.11 [GEAR] numbers: add below ---
 ## The four equipment slots, in bag-screen order, and the rarities from worst to best.
 const GEAR_SLOTS: Array[StringName] = [&"head", &"body", &"hand", &"charm"]

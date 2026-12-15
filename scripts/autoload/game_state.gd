@@ -2502,6 +2502,51 @@ func is_fertilized() -> bool:
 
 # --- v0.11 [WILD] (vars and derived stats): add below ---
 
+## WILD's saved state for READING (never creates it): mined meadow nodes, the mine's day,
+## the deepest floor, relics found, the guardian. Writers use get_extra(&"wild").
+func peek_wild() -> Dictionary:
+	var wild: Variant = extras.get("wild")
+	return wild if wild is Dictionary else {}
+
+## E presses to mine out a rock / vein / reeds of `kind` (the pickaxe upgrade and the &"mine_speed" stat).
+func get_mine_swings(kind: StringName) -> int:
+	var base := float(GameConfig.WILD_NODE_KINDS.get(kind, {}).get("swings", 4))
+	return maxi(1, ceili(base / maxf(0.1, Arcade.modify(1.0 + get_upgrade_value(GameConfig.WILD_PICKAXE_UPGRADE), &"mine_speed"))))
+
+## How many of its main item a mined-out node of `kind` gives (`roll` 0..1 picks inside the range).
+func get_mine_yield(kind: StringName, roll: float = 0.5) -> int:
+	var range_: Array = GameConfig.WILD_NODE_KINDS.get(kind, {}).get("yield", [1, 1])
+	var base := float(range_[0]) + roundf(clampf(roll, 0.0, 1.0) * float(int(range_[1]) - int(range_[0])))
+	if is_upgrade_maxed(GameConfig.WILD_PICKAXE_UPGRADE) and bool(GameConfig.WILD_NODE_KINDS.get(kind, {}).get("rock", false)):
+		base += GameConfig.WILD_PICKAXE_TOP_BONUS
+	return maxi(1, roundi(Arcade.modify(base, &"mine_yield")))
+
+## A wild creature's hit points / damage: day, mine floor (0 = the meadow), difficulty.
+func get_creature_hp(kind: StringName, mine_floor: int = 0) -> int:
+	var base := float(GameConfig.WILD_CREATURES.get(kind, {}).get("hp", 20))
+	base *= 1.0 + GameConfig.WILD_CREATURE_HP_PER_DAY * (day_number - 1)
+	base *= 1.0 + GameConfig.WILD_CREATURE_HP_PER_FLOOR * maxi(0, mine_floor - 1)
+	return maxi(1, roundi(base * get_difficulty_hp_mult()))
+
+func get_creature_damage(kind: StringName, mine_floor: int = 0) -> int:
+	var base := float(GameConfig.WILD_CREATURES.get(kind, {}).get("damage", 0))
+	if base <= 0.0:
+		return 0
+	base *= 1.0 + GameConfig.WILD_CREATURE_DAMAGE_PER_DAY * (day_number - 1)
+	base *= 1.0 + GameConfig.WILD_CREATURE_DAMAGE_PER_FLOOR * maxi(0, mine_floor - 1)
+	return maxi(1, roundi(base * get_difficulty_damage_mult()))
+
+func get_creature_ko_reward(kind: StringName) -> int:
+	return _ko_reward(int(GameConfig.WILD_CREATURES.get(kind, {}).get("coins", 2)))
+
+## How many of a creature kind today: [base, +1 every N days, max] (GameConfig.WILD_DAY_* / WILD_NIGHT_*).
+func get_creature_count(table: Array) -> int:
+	return mini(int(table[2]), int(table[0]) + (day_number - 1) / int(table[1]))
+
+## The deepest mine floor reached this run (0 = never went down).
+func get_mine_deepest() -> int:
+	return int(peek_wild().get("deepest", 0))
+
 # --- v0.11 [GEAR] (vars and derived stats): add below ---
 
 ## Tests: >= 0 replaces every gear drop chance (1.0 = always). -1 = GameConfig, and no drops at

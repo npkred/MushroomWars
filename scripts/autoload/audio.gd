@@ -340,6 +340,14 @@ const CUE_SOUNDS := {
 	&"craft_throw": [&"swing", -2.0, true], &"craft_meal_end": [&"buff_end", -6.0, false],
 	#
 	# v0.11 [WILD] cues (existing sounds only): add below
+
+	&"mine_break": [&"debris", -2.0, true], &"fiber_cut": [&"harvest", -2.0, true],
+	&"creature_tell": [&"boing", -6.0, true], &"creature_charge": [&"dodge", -3.0, true],
+	&"creature_bite": [&"impact_flesh", -2.0, true], &"creature_hurt": [&"splat", -8.0, true],
+	&"stalker_arrive": [&"raider_spawn", -6.0, true], &"guardian_wake": [&"boss_roar", -4.0, false],
+	&"guardian_slam": [&"slam", 0.0, true], &"mine_stairs": [&"debris", -4.0, false],
+	&"mine_descend": [&"impact_ground", -2.0, false], &"relic_found": [&"shine", 0.0, false],
+	&"dig": [&"impact_ground", -5.0, true], &"slug_munch": [&"splat", -4.0, true],
 	#
 	# v0.11 [GEAR] cues (existing sounds only): add below
 	&"gear_drop": [&"shine", -3.0, true], &"gear_drop_rare": [&"golden", -2.0, true],

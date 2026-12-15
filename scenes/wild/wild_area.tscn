@@ -1,4 +1,7 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/wild/wild_area.gd" id="1_script"]
 
 [node name="Wild" type="Node2D"]
 y_sort_enabled = true
+script = ExtResource("1_script")
