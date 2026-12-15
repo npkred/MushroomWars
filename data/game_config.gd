@@ -1306,6 +1306,151 @@ const TOWN_AREA_ORIGIN := Vector2(6600, 0)
 # --- v0.10 [RAID] field raids, trampling, his village as a target, blue camp art: add below ---
 
 # --- v0.10 [RIVAL] the neighbor's economy, indoor ambush, more bosses: add below ---
+## Notes: docs/swarm/v10-rival.md. Director: Main/Rival (scenes/rival/rival_director.gd);
+## his body's side of it: the Neighbor's "Schemes" child (neighbor_schemes.gd).
+## Per-difficulty arrays are [EASY, NORMAL, HARD, BRUTAL] like the DUEL tables.
+
+## HE TRAMPLES YOUR FLOWERS at night (the owner's toggle). A deliberate trip: he walks to
+## one of your fields, hops over a plant (the tell, RIVAL_TRAMPLE_TELL_SEC, a red ring on
+## the spot) and stomps it flat (CropSpot.trample). Any hit of yours calls the trip off.
+const NEIGHBOR_TRAMPLES_FLOWERS := true
+## Trips per night and plants per trip.
+const RIVAL_TRAMPLE_TRIPS: Array[int] = [0, 1, 1, 2]
+const RIVAL_TRAMPLE_SPOTS: Array[int] = [0, 3, 4, 5]
+## From this night on, and when in the night (fraction of the night gone) a trip may start.
+const RIVAL_TRAMPLE_FROM_NIGHT := 2
+const RIVAL_TRAMPLE_AT: Array[float] = [0.3, 0.65]
+const RIVAL_TRAMPLE_TELL_SEC := 0.75
+## A breather between two stomps (he looks for the next plant).
+const RIVAL_TRAMPLE_GAP_SEC := 0.25
+const RIVAL_TRAMPLE_HOP := 30.0
+## Hitting him out of a trip: his attack waits this long (your free hits).
+const RIVAL_TRAMPLE_STAGGER_SEC := 0.5
+
+## HIS PURSE: coins he earns each night and spends at dawn (GameState.get_extra(&"rival")).
+## Pocket money per night out (+ growth per night)...
+const RIVAL_COINS_PER_NIGHT := 8
+const RIVAL_COINS_PER_NIGHT_GROWTH := 1
+## ...per flower he picks on his own plot, per flower his side steals from yours
+## (Events.crop_stolen), per HP his side takes off you and your Town Hall at night...
+const RIVAL_COINS_PER_FARM_FLOWER := 2
+const RIVAL_COINS_PER_STOLEN_FLOWER := 4
+const RIVAL_COINS_PER_DAMAGE := 0.2
+## ...at most this much from damage a night, and this much in all a night (+ per night).
+const RIVAL_DAMAGE_INCOME_CAP := 16
+const RIVAL_INCOME_CAP := 36
+const RIVAL_INCOME_CAP_PER_NIGHT := 3
+## Knock him out at night and he drops this share of his purse (keep him poor!).
+const RIVAL_KO_LOSS := 0.2
+## Upgrades he may buy per dawn (the cap that keeps it fair), from this day on.
+const RIVAL_BUYS_PER_DAWN: Array[int] = [1, 1, 1, 2]
+const RIVAL_SHOP_FROM_DAY := 2
+## What he can buy. cost = cost + cost_step x (levels he has of it); value per level:
+## toughness / strength / speed are fractions added to his health / damage / walk speed,
+## minions = extra thugs at his side each night, trick = his next dirty trick
+## (RIVAL_TRICKS in order). The numbers multiply with difficulty and grudge in GameState.
+const RIVAL_UPGRADES := {
+	&"toughness": {"name": "Thick Cap", "text": "+8% health", "max": 4, "cost": 30, "cost_step": 14, "value": 0.08},
+	&"strength": {"name": "Heavy Fists", "text": "+6% damage", "max": 4, "cost": 32, "cost_step": 14, "value": 0.06},
+	&"trick": {"name": "Dirty Trick", "text": "a new trick", "max": 2, "cost": 40, "cost_step": 26, "value": 1.0},
+	&"speed": {"name": "Quick Feet", "text": "+5% speed", "max": 3, "cost": 28, "cost_step": 16, "value": 0.05},
+	&"minions": {"name": "Hired Thugs", "text": "+1 thug at night", "max": 2, "cost": 44, "cost_step": 30, "value": 1.0},
+}
+## He shops in this order, starting after the last thing he bought (so you can guess).
+const RIVAL_UPGRADE_ORDER: Array[StringName] = [&"toughness", &"strength", &"trick", &"speed", &"minions"]
+## His tricks, in the order the "trick" upgrade unlocks them.
+const RIVAL_TRICKS: Array[StringName] = [&"snack", &"twin_bombs"]
+const RIVAL_TRICK_NAMES := {&"snack": "Flower Snack", &"twin_bombs": "Twin Bombs"}
+const RIVAL_TRICK_TEXTS := {&"snack": "eats a flower to heal when he is hurt (hit him to stop it)",
+	&"twin_bombs": "throws two spore bombs in a row"}
+## FLOWER SNACK: once per life below RIVAL_SNACK_AT health he stops and munches for
+## RIVAL_SNACK_SEC (the tell), then heals RIVAL_SNACK_HEAL of his health. A hit stops it.
+const RIVAL_SNACK_AT := 0.35
+const RIVAL_SNACK_SEC := 1.3
+const RIVAL_SNACK_HEAL := 0.25
+## TWIN BOMBS: the second bomb's wind-up, and how far from the first it lands at least.
+const RIVAL_TWIN_BOMB_WINDUP_SEC := 0.24
+const RIVAL_TWIN_BOMB_SPREAD := 110.0
+## HIRED THUGS: where they show up around his home at nightfall.
+const RIVAL_THUG_OFFSETS: Array[Vector2] = [Vector2(-46, 30), Vector2(46, 34), Vector2(0, 52)]
+
+## INDOORS: he follows you into a room at night. If he was after you (chasing, or within
+## RIVAL_DOOR_NOTICE_RANGE of the door) he comes at once; if you hide inside he comes after
+## RIVAL_HIDE_PATIENCE_SEC. He bangs on the door for RIVAL_DOOR_KNOCK_SEC first (the tell;
+## his own house: RIVAL_DOOR_KNOCK_HOME_SEC), waits RIVAL_DOOR_GRACE_SEC after bursting in,
+## and follows you out RIVAL_DOOR_FOLLOW_OUT_SEC after you leave. No gun, bombs or lunges
+## in a room (the ambush pounce is the one lunge).
+const RIVAL_DOOR_NOTICE_RANGE := 340.0
+const RIVAL_HIDE_PATIENCE_SEC: Array[float] = [14.0, 9.0, 7.0, 5.0]
+const RIVAL_DOOR_KNOCK_SEC := 1.6
+const RIVAL_DOOR_KNOCK_HOME_SEC := 0.8
+const RIVAL_DOOR_GRACE_SEC := 0.7
+const RIVAL_DOOR_FOLLOW_OUT_SEC := 0.9
+## He shoves you this hard if you stand in the doorway when he bursts in.
+const RIVAL_DOOR_SHOVE := 320.0
+const RIVAL_INDOOR_SPEED_MULT := 0.9
+
+## AMBUSH: some nights he slips into his own house at dusk and hides (you are told he
+## went in; eyes glint at his door). Sneak in and he waits until you come close to his
+## hiding place, loot the chest or RIVAL_AMBUSH_PATIENCE_SEC pass; then the table rattles
+## for RIVAL_AMBUSH_TELL_SEC (the tell) and he pounces. Nobody came after
+## RIVAL_AMBUSH_WAIT (fraction of the night)? He comes out and marches as usual.
+const RIVAL_AMBUSH_FROM_NIGHT := 2
+const RIVAL_AMBUSH_CHANCE: Array[float] = [0.0, 0.3, 0.4, 0.5]
+const RIVAL_AMBUSH_WAIT := 0.4
+const RIVAL_AMBUSH_TRIGGER_RANGE := 150.0
+const RIVAL_AMBUSH_PATIENCE_SEC := 4.5
+const RIVAL_AMBUSH_TELL_SEC := 0.9
+## Coins for knocking him out in the fight his ambush started (x the KO reward rules).
+const RIVAL_AMBUSH_WIN_COINS := 20
+## Where he hides in his room if the scene has no "HidingSpot" marker (room pixels).
+const RIVAL_AMBUSH_HIDING_SPOT := Vector2(330, 322)
+
+## BOSSES: every blood moon after the first adds one move to the boss's set, in this order
+## (leap = jumps on you over a target ring, barrage = a volley of spore bombs with rings,
+## rampage = three charges in a row). From the second blood moon the boss may be a variant:
+## RIVAL_BOSS_VARIANT_EVERY-th blood moons bring MEGA MOLD (never on the Final Night).
+const RIVAL_BOSS_MOVES: Array[StringName] = [&"leap", &"barrage", &"rampage"]
+const RIVAL_BOSS_KINDS: Array[StringName] = [&"mega_blue", &"mega_mold"]
+const RIVAL_BOSS_NAMES := {&"mega_blue": "MEGA BLUE", &"mega_mold": "MEGA MOLD"}
+const RIVAL_BOSS_VARIANT_EVERY := 2
+## LEAP: the ring follows you for the first part of the tell, then locks; he lands on it.
+const BOSS_LEAP_WINDUP_SEC := 1.1
+const BOSS_LEAP_LOCK_AT := 0.55
+const BOSS_LEAP_MIN_RANGE := 170.0
+const BOSS_LEAP_MAX_RANGE := 560.0
+const BOSS_LEAP_RADIUS := 105.0
+const BOSS_LEAP_DAMAGE := 15
+const BOSS_LEAP_KNOCKBACK := 460.0
+const BOSS_LEAP_HEIGHT := 150.0
+const BOSS_LEAP_RECOVER_SEC := 0.8
+## BARRAGE: bombs in a volley, the wind-up before the first, the gap between throws,
+## how far around you they scatter. Each bomb is a spore bomb (ring, flight, fuse).
+const BOSS_BARRAGE_BOMBS := 4
+const BOSS_BARRAGE_WINDUP_SEC := 0.7
+const BOSS_BARRAGE_GAP_SEC := 0.22
+const BOSS_BARRAGE_SCATTER := 130.0
+const BOSS_BARRAGE_DAMAGE := 11
+const BOSS_BARRAGE_RADIUS := 78.0
+const BOSS_BARRAGE_RECOVER_SEC := 0.7
+## RAMPAGE: charges in a row; the follow-up tells are this much shorter.
+const BOSS_RAMPAGE_CHARGES := 3
+const BOSS_RAMPAGE_WINDUP_MULT := 0.6
+## MEGA MOLD (the variant): slower and wider than MEGA BLUE, with the barrage from the
+## start; his slam leaves MOLD_POOLS puddles of mold that bubble for MOLD_POOL_ARM_SEC (the
+## tell: a dashed ring fills up), then hurt whoever stands in them every MOLD_POOL_TICK_SEC
+## for MOLD_POOL_SEC. Same health and reward as MEGA BLUE.
+const MOLD_SPEED_MULT := 0.9
+const MOLD_MOVE_COOLDOWN_MULT := 0.9
+const MOLD_POOLS := 3
+const MOLD_POOL_RADIUS := 62.0
+const MOLD_POOL_DISTANCE := 190.0
+const MOLD_POOL_ARM_SEC := 0.9
+const MOLD_POOL_SEC := 6.0
+const MOLD_POOL_TICK_SEC := 0.5
+## One tick = his swipe damage x this.
+const MOLD_POOL_DAMAGE_MULT := 0.3
+const MOLD_TINT := Color(0.62, 1.0, 0.5)
 
 # --- v0.10 [ARMS] traps, guard snail, free walls, arrows: add below ---
 
