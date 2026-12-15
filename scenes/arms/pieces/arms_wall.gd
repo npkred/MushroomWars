@@ -25,6 +25,7 @@ var _shove_left: float = 0.0
 func _setup() -> void:
 	add_to_group(&"arms_wall")
 	add_to_group(&"red_defense")
+	add_to_group(&"nav_breakable")  # Nav routes "through" a wall at a high cost (attackers come to it)
 	hp = clampi(int(entry.get("hp", get_max_hp())), 1, get_max_hp())
 	var size := ArmsCatalog.size_of(kind, turned)
 	body = StaticBody2D.new()
