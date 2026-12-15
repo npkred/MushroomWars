@@ -352,6 +352,15 @@ signal items_changed(id: StringName, count: int)
 
 # --- v0.11 [WILD] signals: add below ---
 
+## A rock, vein or reed clump was mined out / cut (kind: stone, ore, crystal, fiber).
+signal wild_node_mined(kind: StringName, world_position: Vector2)
+## A wild creature was knocked out (kind: puff, beetle, slug, stalker, guardian).
+signal creature_beaten(kind: StringName, world_position: Vector2)
+## The player arrived on a mine floor (1..5); `deepest` = a new record for this run.
+signal mine_floor_entered(floor_number: int, deepest: bool)
+## A relic came out of the ground (or off the guardian).
+signal relic_found(item_id: StringName, world_position: Vector2)
+
 # --- v0.11 [GEAR] signals: add below ---
 
 # --- v0.11 [FOLK] signals: add below ---

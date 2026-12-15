@@ -31,7 +31,6 @@ const PATHS: Array[String] = [
 	"res://data/upgrades/arms_guard_snail.tres",
 	#
 	# v0.10 [HOME]: add below
-]
 	# v0.11 [SEASON]: add below
 	#
 	# v0.11 [SKILL]: add below
@@ -39,6 +38,7 @@ const PATHS: Array[String] = [
 	# v0.11 [CRAFT]: add below
 	#
 	# v0.11 [WILD]: add below
+	"res://data/upgrades/wild_pickaxe.tres",
 	#
 	# v0.11 [GEAR]: add below
 	#
@@ -46,6 +46,7 @@ const PATHS: Array[String] = [
 	#
 	# v0.11 [RANCH]: add below
 	#
+]
 
 static var _cache: Array[UpgradeData] = []
 

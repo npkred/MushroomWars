@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/upgrade_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/wild/hd/icon_pickaxe.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"wild_pickaxe"
+display_name = "Pickaxe"
+description = "A proper pickaxe: rocks, ore veins and crystals break in fewer swings. At the top level every rock gives one more."
+category = 2
+max_level = 3
+base_cost = 35
+cost_multiplier = 1.9
+value_per_level = 0.35
+icon = ExtResource("2_icon")
