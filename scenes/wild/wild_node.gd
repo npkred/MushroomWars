@@ -28,6 +28,7 @@ var hides_stairs: bool = false
 var sprite: Sprite2D
 var rubble: Sprite2D
 var body: StaticBody2D
+var _twinkle_left: float = 0.0
 
 
 static func make(p_kind: StringName, pos: Vector2) -> WildNode:
@@ -75,6 +76,20 @@ func _build() -> void:
 		solid.position = Vector2(0, -footprint.y / 2.0 + 4.0)
 		body.add_child(solid)
 		add_child(body)
+
+
+## A glint now and then while you are near: the meadow is full of plain rocks, these pay.
+func _process(delta: float) -> void:
+	if mined:
+		return
+	_twinkle_left -= delta
+	if _twinkle_left > 0.0:
+		return
+	_twinkle_left = randf_range(2.2, 4.5)
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player == null or player.global_position.distance_to(global_position) > 460.0:
+		return
+	Fx.burst(get_parent(), global_position + Vector2(randf_range(-12, 12), randf_range(-34, -12)), &"sparkle", COLORS[kind], 0.35)
 
 
 func is_rock() -> bool:
