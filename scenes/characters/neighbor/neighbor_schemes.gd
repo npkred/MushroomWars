@@ -371,7 +371,8 @@ func _end_trample(interrupted: bool) -> void:
 
 
 func _spot_ok(spot: CropSpot) -> bool:
-	return is_instance_valid(spot) and spot.stage != CropSpot.Stage.EMPTY
+	return is_instance_valid(spot) and spot.stage != CropSpot.Stage.EMPTY \
+		and not spot.is_in_group(&"scarecrow_guarded")  # v0.11 [CRAFT]: a scarecrow watches this field
 
 
 ## The nearest plant on one of your (bought) fields; null = nothing grows there.

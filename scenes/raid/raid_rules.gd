@@ -87,5 +87,7 @@ static func red_spots(tree: SceneTree) -> Array:
 static func spot_has(spot: Node, want_bloom: bool) -> bool:
 	if spot == null or not is_instance_valid(spot) or not spot.is_inside_tree():
 		return false
+	if spot.is_in_group(&"scarecrow_guarded"):  # v0.11 [CRAFT]: a scarecrow watches this field
+		return false
 	var stage: int = spot.get("stage")
 	return stage == CropSpot.Stage.BLOOMING if want_bloom else stage != CropSpot.Stage.EMPTY

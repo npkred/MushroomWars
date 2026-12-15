@@ -332,6 +332,10 @@ const CUE_SOUNDS := {
 	# v0.11 [SKILL] cues (existing sounds only): add below
 	#
 	# v0.11 [CRAFT] cues (existing sounds only): add below
+	&"craft_done": [&"hammer", -2.0, false], &"cook_done": [&"goal", -4.0, false],
+	&"craft_upgrade": [&"building_upgrade", 0.0, false], &"craft_eat": [&"buff_on", -3.0, false],
+	&"craft_bandage": [&"pu_heal", -4.0, false], &"craft_place": [&"build", -2.0, true],
+	&"craft_throw": [&"swing", -2.0, true], &"craft_meal_end": [&"buff_end", -6.0, false],
 	#
 	# v0.11 [WILD] cues (existing sounds only): add below
 	#
