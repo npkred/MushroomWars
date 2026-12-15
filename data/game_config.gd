@@ -1917,8 +1917,8 @@ const CRAFT_BOMB_KNOCKBACK := 620.0
 const CRAFT_FIELD_REACH := 190.0
 ## A scarecrow guards its field for this many nights (it goes at the dawn after the last one).
 const CRAFT_SCARECROW_NIGHTS := 1
-## Where it stands, from the field's bottom-centre (its right edge).
-const CRAFT_SCARECROW_OFFSET := Vector2(112, -28)
+## Where it stands, from the field's bottom-centre (just in front of the soil, north of the road).
+const CRAFT_SCARECROW_OFFSET := Vector2(0, 16)
 ## Fishing and foraging also fill the bag: {fish kind / forage kind: [item id, count]}.
 const CRAFT_FISH_ITEMS := {&"minnow": 1, &"perch": 1, &"carp": 2, &"pike": 2, &"koi": 3}
 const CRAFT_FORAGE_ITEMS := {&"berries": [&"berry", 2], &"herbs": [&"herb", 2], &"truffle": [&"herb", 1]}
