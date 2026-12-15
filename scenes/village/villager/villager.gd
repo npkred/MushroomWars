@@ -669,17 +669,15 @@ func _move_to(target: Vector2, speed: float, stop_distance: float = 8.0) -> bool
 	if to_target.length() <= stop_distance:
 		velocity = Vector2.ZERO
 		return true
-	var dir := to_target.normalized()
-	if _detour > 0.0:
-		_detour -= get_physics_process_delta_time()
-		dir = (dir + Vector2(0, -1.5)).normalized()
+	# v0.10: the way comes from Nav (a path around buildings; `target` itself when the
+	# way is clear), which also gets a stuck walker moving. The old upward detour is gone.
+	var point: Vector2 = Nav.next_point_for(self, target)
+	var dir := global_position.direction_to(point)
+	if dir == Vector2.ZERO:
+		dir = to_target.normalized()
 	velocity = dir * speed
-	_face(target)
-	var before := global_position
+	_face(point)
 	move_and_slide()
-	if get_slide_collision_count() > 0 \
-			and global_position.distance_to(before) < speed * get_physics_process_delta_time() * 0.5:
-		_detour = DETOUR_SEC
 	_clamp()
 	return false
 

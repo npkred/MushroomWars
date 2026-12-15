@@ -1314,3 +1314,40 @@ const TOWN_AREA_ORIGIN := Vector2(6600, 0)
 # --- v0.10 [SAVE] save slots, mid-night saves: add below ---
 
 # --- v0.10 [PATH] pathfinding, terrain tiles: add below ---
+## Nav grid (scripts/autoload/nav.gd): cell size in world px, laid over WALK_AREA.
+const NAV_CELL := 16
+## Solids are grown by a walker's feet circle: its radius, and how far the circle sits
+## above the walker's origin (the neighbor's: the biggest of the normal walkers).
+const NAV_AGENT_RADIUS := 12.0
+const NAV_AGENT_LIFT := 8.0
+## Physics layer bit of the solid footprints ("layer 4 buildings").
+const NAV_SOLID_MASK := 8
+## Breakable blockers (walls, barricades) stay passable for a path at this cost per cell.
+const NAV_BREAKABLE_WEIGHT := 12.0
+## A solid is breakable when its body or a parent is in this group, or is a lot holding
+## one of these buildings.
+const NAV_BREAKABLE_GROUP := &"nav_breakable"
+const NAV_BREAKABLE_BUILDINGS: Array[StringName] = [&"barricade"]
+## East of this x there is no grid (interiors, the town): Nav answers `to` there.
+const NAV_OVERWORLD_END_X := 2160.0
+## A requested rebuild runs this many physics frames later (the physics space needs one
+## step to know new bodies); the poll finds solids that changed without telling anyone.
+const NAV_REBUILD_DELAY_FRAMES := 2
+const NAV_POLL_SEC := 0.5
+## Path searches per physics frame, in units of 1 + (distance / 40 cells): about one
+## cross-map search or a handful of short ones. Walkers over the budget wait a frame.
+const NAV_SEARCH_BUDGET := 6.0
+## A walker on a straight line checks that line again every so many physics frames.
+const NAV_DIRECT_RECHECK_FRAMES := 12
+## A walker on a path looks ahead (up to NAV_LOOK_AHEAD points) every so many frames.
+const NAV_LOOK_FRAMES := 5
+const NAV_LOOK_AHEAD := 12
+## A path point counts as reached within this many px.
+const NAV_REACH := 10.0
+## Looks in a row without progress before Nav searches again; twice that: slide along
+## the blocker for NAV_ESCAPE_FRAMES.
+const NAV_STUCK_LOOKS := 4
+const NAV_ESCAPE_FRAMES := 36
+## The ground is drawn as tiles of this many mask texels (2 world px each), so a lamp
+## only counts toward the 16-lights-per-item limit of the tiles it touches.
+const TERRAIN_TILE := Vector2i(210, 190)

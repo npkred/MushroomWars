@@ -816,22 +816,17 @@ func _move_to(target: Vector2, move_speed: float, stop_distance: float = 6.0) ->
 	if to_target.length() <= stop_distance:
 		velocity = Vector2.ZERO
 		return true
-	var dt := get_physics_process_delta_time()
-	var dir := to_target.normalized()
-	if _detour > 0.0:
-		_detour -= dt
-		dir = (dir + _detour_dir * 1.5).normalized()
+	# v0.10: the way comes from Nav (a path around buildings, through a breakable wall
+	# only when the way around is much longer; `target` itself when the way is clear).
+	# Nav also slides a stuck walker along its blocker, like the old detour did.
+	var dir := global_position.direction_to(Nav.next_point_for(self, target))
+	if dir == Vector2.ZERO:
+		dir = to_target.normalized()
 	dir = (dir + _separation() * 0.9).normalized()
 	velocity = dir * move_speed
 	if absf(velocity.x) > 1.0:
 		_face(global_position + velocity)
-	var before := global_position
 	move_and_slide()
-	if get_slide_collision_count() > 0 and global_position.distance_to(before) < move_speed * dt * 0.5:
-		# Walk along whatever blocks us, on the side that leads to the target.
-		var tangent := get_slide_collision(0).get_normal().orthogonal()
-		_detour_dir = tangent if tangent.dot(to_target) >= 0.0 else -tangent
-		_detour = DETOUR_SEC
 	if state == State.ENTER:
 		if GameConfig.WALK_AREA.has_point(global_position):
 			state = State.FIGHT
