@@ -359,6 +359,14 @@ sky and a Sprite2D with `terrain.gdshader` showing world x 0..1920 at 1:1.
 | `rival_upgrade_bought(upgrade_id, level)` / `rival_scheme(kind, pos)` | Main/Rival (dawn purchase), NeighborSchemes (trample, door, ambush, snack) | HUD messages, Audio |
 | `field_raid_warned` / `field_thief_stopped` / `field_loot_lost` / `field_loot_recovered` | Main/Raid, thief jobs | HUD messages, Audio |
 | `blue_building_health_changed` / `blue_building_wrecked` / `blue_building_rebuilt` | BlueBuilding (his huts, the sentry) | Main/Raid, Audio |
+| `items_changed(id, count)` (v0.12) | GameState (the bag) | bag screen, craft menu, skills |
+| `weather_changed(kind)` / `season_changed(season)` / `lightning_warned(pos, r)` / `lightning_struck(pos, r)` | Main/Season | season chip, fx, Audio, folk talk, ranch |
+| `skill_xp_gained` / `skill_level_up(skill, level)` / `technique_chosen` / `skills_changed` | Main/Skills | skills screen, chip, Audio |
+| `recipe_crafted(id, n)` / `item_used(id)` / `meal_changed(id, sec)` / `craft_station_upgraded` | Main/Craft | craft menu, meal chip, skills, Audio |
+| `wild_node_mined` / `creature_beaten(kind, pos)` / `mine_floor_entered(floor, deepest)` / `relic_found` | Overworld/YSort/Wild | skills, goals, Audio |
+| `gear_changed(slot)` / `gear_dropped` / `gear_picked_up` / `open_bag_requested(forge)` | Main/Gear, tinkerer board | bag screen, worn look, Audio |
+| `folk_changed` / `folk_friendship_changed` / `folk_gift_given` / `folk_request_done` / `folk_story_unlocked` / `folk_letter_arrived` / `festival_started` / `festival_ended` | Main/Folk | journal, talk menu, mailbox, Audio |
+| `ranch_changed` / `ranch_product_collected` / `ranch_animal_petted` / `ranch_rustler_warned` / `ranch_animal_rustled` | Overworld/YSort/Ranch | ranch menu, skills, Audio |
 
 Note: `TimeManager.begin()` (new game / load) DOES emit `day_started` / `night_started`
 for the current phase, with `TimeManager.resuming == true` while it does. Anything that

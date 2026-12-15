@@ -3,6 +3,35 @@
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/),
 versions follow `application/config/version` in `project.godot`.
 
+## [0.12.0] - 2026-12-15
+"A deeper game": seven systems built in parallel (notes `docs/swarm/v11-*.md`, brief `docs/swarm/BRIEF_v11.md`,
+decision 0020). No save format change (everything lives in `GameState.extras`).
+### Added
+- **The bag and items.** `GameState.add_item / take_item`, `ItemCatalog`; bag screen on **I**.
+- **Seasons and weather.** 4 seasons of 3 days; growth and flower prices change by season. Daily weather with a
+  forecast: rain waters the fields, storms bring lightning, heat dries, snow slows and freezes the pond, fog cuts sight.
+  Night raids change with the weather. Season + weather chip on the HUD.
+- **Skills (instead of perk cards).** 8 skills (farming, combat, woodcraft, fishing, mining, cooking, husbandry, charm),
+  levels 1..10 earned by doing; a fixed bonus per level and a choice of 2 techniques at levels 3, 6 and 10 (48 in all).
+  Skills screen on **L**. 29 new medals (119), 10 new daily goals.
+- **Crafting and cooking.** A workbench and a cooking pot south of the road; 23 recipes: 7 meals (timed buffs),
+  bandage, fertilizer, bombs, scarecrow kit, seed pouch, build kit, arrow bundles, 4 gear pieces, station upgrades.
+  Fishing and foraging now also give fish, berries and herbs.
+- **The wild meadow.** Rocks, ore veins, crystal and fiber to gather (pickaxe upgrade in the shop); 5 creature kinds
+  (puffmoth, horn beetle, crop slug, night stalker, crystal guardian); a mine with 5 floors and a guardian; ruins
+  with dig spots and 4 relics.
+- **Gear and loot.** 4 slots (head, body, hand, charm), 24 pieces in 4 rarities, 4 legendary effects, an armor stat,
+  drops from enemies, bosses, the goblin and crates, upgrade +1..+3 and salvage.
+- **Folk and the feud's story.** 6 named villagers with routines, friendship hearts, gifts, 18 favours and different
+  rewards per heart; a 6-chapter story through letters (mailbox), Granny, Sarge and a blue villager who trades in
+  secret; a festival with a contest on the last day of each season. Journal on **N**.
+- **The ranch.** A pen in the west meadow; bees, ladybugs, silk snails and dairy beetles with names and moods that
+  make honey, eggs, silk and milk; feeding, petting, babies, a night rustler, 4 shop upgrades.
+### Known
+- No gamepad buttons open the bag, skills or journal yet (the menus work with a pad once open).
+- Player 2 has no skills, gear or item use. Balance is by numbers, not by play.
+- The ground does not change colour with the season (trees, light and particles do).
+
 ## [0.11.0] - 2026-12-15
 ### Changed
 - **The world is deeper.** A walkable south meadow below the road: the world is now 1620 px tall (was 1080) and the

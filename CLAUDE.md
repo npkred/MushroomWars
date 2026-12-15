@@ -67,9 +67,12 @@ showing the overworld and the flower-growing animation).
   mid-night saves, grid pathfinding (`Nav`), terrain tiles. Save format v11.
 - v0.11.0: deeper world (south meadow, walk area y 500..1490), about 3x the props, 16 more trees; perk cards off
   (`GameConfig.PERK_CARDS`): a level-up heals and pays coins.
+- v0.12.0: "A deeper game" swarm (7 streams, notes `docs/swarm/v11-*.md`, decision 0020): item bag + `ItemCatalog`,
+  seasons + weather, 8 skills with techniques, crafting + cooking, wild meadow (mining, creatures, a 5-floor mine,
+  ruins), gear + loot, named folk (friendship, favours, story, festivals), ranch. Save format still v11.
 - Art is rendered by the Python tools in `tools/` (`docs/ART_AND_ASSETS.md`, decision 0014);
   hand-made OpenToonz art can replace any file (`docs/OPENTOONZ_PIPELINE.md`).
-- Next up: see `docs/ROADMAP.md` (v0.10.x: balance by play and what the fast build left out; v0.9.x: playtests, store page).
+- Next up: see `docs/ROADMAP.md` (v0.12.x: balance by play, pad buttons for the new menus; v0.10.x: balance by play and what the fast build left out; v0.9.x: playtests, store page).
 
 ## Gotchas
 - `docs/`, `reference/`, `tools/` contain a `.gdignore` so Godot does not import them.
@@ -194,4 +197,15 @@ showing the overworld and the flower-growing animation).
 - Flower kinds live in `FlowerCatalog`; a spot saves `kind` (missing = daisy). `CropSpot.steal_bloom(by)` returns the
   kind's yield and `trample(by)` a bool; a thornrose may refuse both: respect the result.
 - Perk cards are off (`GameConfig.PERK_CARDS`); tests that want them set `Arcade.offer_perks = true` themselves.
+- v0.12 items: `GameState.add_item/take_item/get_item_count` (extras `bag`); each stream lists items in
+  `data/items/items_<stream>.gd`. Show names with `ItemCatalog.name_of(id)` (a static `get_name` clashes with Object).
+- v0.12 saved state: extras `skill`, `craft`, `wild`, `gear`, `folk`, `ranch`, `bag`; weather is never saved (a pure
+  function of the run seed and the day). UI peeks without creating (`GameState.peek_wild()` and friends).
+- Off in scripted runs unless the override is set: seasons + weather (`GameState.season_enabled_override`, pin with
+  `weather_override` / `forecast_override`; tests reset them), skills (`Main/Skills.enabled_override`), meadow
+  creatures (`WildArea.enabled_override`), gear drops (`GearDirector.drop_chance_override`), the rustler
+  (`RanchArea.enabled_override`), folk routines / post / festivals (`FolkDirector.enabled_override`).
+- Wild creatures are in groups `wild_creature` + `any_time_target`, not `enemy` (guards and turrets ignore them).
+  Crop eaters and thieves must skip spots in group `scarecrow_guarded`.
+- Keys: I bag, L skills, N journal (`open_bag`, `open_skills`, `open_journal`); no pad buttons yet.
 - Deleted old art comes back if you rerun `make_placeholder_art.py` or `extract_sprites_from_sketch.py`.
