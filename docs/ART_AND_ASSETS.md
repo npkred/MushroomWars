@@ -224,15 +224,30 @@ upgrade ids to them in `shop_menu.gd`).
 | `sprites/ui/icons/*.png`, `ui/wood_icon.png`, `sprites/fx/*.png` | HUD, particles, lights (`make_placeholder_art.py`) |
 | `assets/shaders/grass.gdshader`, `sway.gdshader`, `vignette.gdshader` | Grass tufts, trees, ScreenFx (grass + vignette reworked in v0.6) |
 
-### Unused since v0.6 (kept on disk; safe to delete later)
-`environment/overworld_background.png` (only the extraction tool reads it) and `_west.png`,
-`farm/crops_{red,blue}_atlas.png`, `farm/farm_plot_empty.png`, `farm/field_sign.png`,
-`characters/shopkeeper.png`, `buildings/shop.png`, `environment/town_sign.png`,
-`tree.png`, `stump.png`, `lamp_post.png`, `village/build_site.png`, `village/hut_blue.png`, the non-`hd`
-`weapons/`, `tools/`, `furniture/` and `interiors/` PNGs, and the v0.5 shaders
-`sky.gdshader` and `ground.gdshader`.
+### Deleted in v0.10 (unused since v0.6)
+Removed with their `.import` / `.uid` files (30 PNGs, 2 shaders) after a search for the path, the
+file name and the resource uid: no script, scene, resource, `project.godot` or test names them, and
+the Python tools only write some of them:
+`buildings/shop.png`, `characters/shopkeeper.png`,
+`environment/tree.png`, `stump.png`, `lamp_post.png`, `town_sign.png`,
+`farm/crops_{red,blue}_atlas.png`, `farm_plot_empty.png`, `field_sign.png`,
+`village/build_site.png`, `hut_blue.png`,
+the non-`hd` `weapons/` (`sword`, `bow`, `arrow`, `fists_icon`), `tools/` (`watering_can`, `axe`, `spear`, `club`),
+`furniture/` (`bed_red`, `bed_blue`, `table`, `chest_closed`, `chest_open`, `counter`, `plant_pot`) and
+`interiors/` (`shop_interior`, `house_interior_red`, `house_interior_blue`) PNGs,
+and the v0.5 shaders `assets/shaders/sky.gdshader` and `ground.gdshader`
+(the sky is `overworld_sky.gdshader`, the ground `terrain.gdshader`).
+Since v0.6 the game loads the pre-rendered `hd/` art instead.
 
-The tables below are the history of that older art.
+Kept although the game does not load them: `environment/overworld_background.png` and
+`overworld_background_west.png`. `make_placeholder_art.py` reads them to cut
+`overworld_ground*.png` (still the source of the road mask), and the extraction tool writes the first.
+
+Rerunning the old tools brings deleted files back (`make_placeholder_art.py` writes the non-`hd`
+placeholders, `extract_sprites_from_sketch.py` the crop atlases and `farm_plot_empty.png`):
+delete them again, nothing reads them.
+
+The tables below are the history of that older art (files listed above as deleted are gone).
 
 ### Sketch art (v0.1)
 | File | Size (px) | Used by | Anchor in world |
@@ -326,4 +341,3 @@ Replace any of them with real recordings using the same file name.
 - Upgraded house looks for Sturdy Walls / Thorny Fence (the Town Hall levels have their own art since v0.7)
 - Arrow hit / sword slash effects (still particles + a polygon flash)
 - Bigger blue-camp buildings for his higher village levels (only decor changes now)
-- Delete the unused old art listed above

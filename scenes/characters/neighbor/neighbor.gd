@@ -273,19 +273,15 @@ func _move_toward(target: Vector2, speed: float, stop_distance: float = 8.0, sid
 	if to_target.length() <= stop_distance:
 		velocity = Vector2.ZERO
 		return true
-	var dir := (to_target.normalized() + side).normalized()
-	if _detour_time > 0.0:
-		_detour_time -= get_physics_process_delta_time()
-		dir = (dir + Vector2(0, -1.5)).normalized()
+	# v0.10: the way comes from Nav (a path around buildings; `target` itself when the
+	# way is clear), which also gets him unstuck. The old upward detour is gone.
+	var dir := (global_position.direction_to(Nav.next_point_for(self, target)) + side).normalized()
+	if dir == Vector2.ZERO:
+		dir = to_target.normalized()
 	velocity = dir * speed
 	if absf(velocity.x) > 1.0:
 		sprite.flip_h = velocity.x < 0
-	var before := global_position
 	move_and_slide()
-	# Stuck on a building? Go around it for a moment.
-	if get_slide_collision_count() > 0 \
-			and global_position.distance_to(before) < speed * get_physics_process_delta_time() * 0.5:
-		_detour_time = DETOUR_SEC
 	global_position = global_position.clamp(GameConfig.WALK_AREA.position, GameConfig.WALK_AREA.end)
 	return false
 
