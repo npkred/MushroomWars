@@ -167,6 +167,12 @@ static func by_slot(slot: StringName) -> Array[StringName]:
 	return out
 
 
+## An item's translated name (the id if nobody listed it). Same as ItemCatalog.get_name(), which
+## cannot be called everywhere: a script class also has Resource.get_name() (no arguments).
+static func item_name(id: StringName) -> String:
+	return TranslationServer.translate(String(ItemCatalog.get_item(id).get("name", String(id))))
+
+
 ## Readable lines for a mods dictionary: "+10 Max health", "+8% Damage", "-10% Reload time".
 static func stat_lines(mods: Dictionary) -> PackedStringArray:
 	var out := PackedStringArray()

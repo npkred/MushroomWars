@@ -492,6 +492,12 @@ func _build_tinker() -> void:
 	_page_box.add_child(row)
 	for ware: Dictionary in QuestCatalog.WARES:
 		row.add_child(_ware_card(ware))
+	# v0.11 [GEAR]: the tinkerer also works on your gear (the bag screen in forge mode).
+	var forge := _button("Forge", "UPGRADE GEAR", MetaStyle.PURPLE, 30, Vector2(420, 66), func() -> void:
+		close()
+		Events.open_bag_requested.emit(true))
+	forge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_page_box.add_child(forge)
 
 
 ## What a ware you paid for is doing now ("" = nothing to say).

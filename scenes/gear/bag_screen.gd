@@ -34,6 +34,8 @@ var _detail: VBoxContainer
 var _totals: Label
 var _empty: Label
 var _note: Label
+## The button that gets the focus after the next rebuild ("" = whoever had it).
+var _focus_wish: String = ""
 
 
 func _init() -> void:
@@ -185,6 +187,7 @@ func _tile(key: String, tex: Texture2D, border: Color, picked: bool) -> Button:
 	b.add_theme_stylebox_override("normal", _tile_style(border.darkened(0.25), bg, 6 if picked else 4))
 	b.add_theme_stylebox_override("hover", _tile_style(border, bg.lightened(0.08), 5))
 	b.add_theme_stylebox_override("pressed", _tile_style(border, bg.lightened(0.12), 6))
+	b.add_theme_stylebox_override("disabled", _tile_style(border.darkened(0.45), Color(0.11, 0.085, 0.07), 4))
 	b.add_theme_stylebox_override("focus", _tile_style(Color.WHITE, Color(0, 0, 0, 0), 4))
 	var icon := _icon(tex, TILE.x - 28.0)
 	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
@@ -241,6 +244,9 @@ func _refresh() -> void:
 		return
 	var focused := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
 	var keep := String(focused.name) if focused and root.is_ancestor_of(focused) and focused != close_button else ""
+	if _focus_wish != "":
+		keep = _focus_wish
+		_focus_wish = ""
 	var ids := sorted_ids()
 	# Keep the selection on something that still exists.
 	if selected_worn and (selected == &"" or not director.is_equipped(selected)):
@@ -345,6 +351,7 @@ func _pick(id: StringName, worn: bool, rebuild: bool = true) -> void:
 	selected = id
 	selected_worn = worn
 	if rebuild:
+		_focus_wish = ("Slot_" + String(GearCatalog.slot_of(id))) if worn else ("Item_" + String(id))
 		_refresh()
 	else:
 		for key in ["Wear", "TakeOff", "Upgrade", "Salvage", "Sell", "SellAll", "Use"]:
@@ -373,7 +380,7 @@ func _build_detail() -> void:
 	var hv := _vbox(2)
 	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hv.alignment = BoxContainer.ALIGNMENT_CENTER
-	var item_name := ItemCatalog.get_name(id) + (" +%d" % level if level > 0 else "")
+	var item_name := GearCatalog.item_name(id) + (" +%d" % level if level > 0 else "")
 	var name_label := _wrapped(item_name, 34, color, true)
 	name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	hv.add_child(name_label)
@@ -417,9 +424,9 @@ func _build_detail() -> void:
 		var cost := GameState.get_gear_upgrade_cost(id, forge)
 		if not cost.is_empty():
 			var parts := PackedStringArray()
-			parts.append("%d %s" % [int(cost.ore), ItemCatalog.get_name(&"ore")])
+			parts.append("%d %s" % [int(cost.ore), GearCatalog.item_name(&"ore")])
 			if int(cost.crystal) > 0:
-				parts.append("%d %s" % [int(cost.crystal), ItemCatalog.get_name(&"crystal")])
+				parts.append("%d %s" % [int(cost.crystal), GearCatalog.item_name(&"crystal")])
 			parts.append(tr("%d coins") % int(cost.coins))
 			var problem: String = director.get_upgrade_problem(id, forge)
 			var cost_label := _wrapped(tr("Upgrade to +%d: %s") % [level + 1, ", ".join(parts)], 21,
@@ -485,9 +492,9 @@ func _on_wear(id: StringName) -> void:
 	if director.equip(id):
 		selected = id
 		selected_worn = true
+		_focus_wish = "TakeOff"
 		_refresh()
 		fx.burst(_center_of("Slot_" + String(GearCatalog.slot_of(id))), GearCatalog.rarity_color(GearCatalog.rarity_of(id)))
-		_restore_focus.call_deferred("TakeOff")
 	else:
 		UiKit.cue(&"ui_deny")
 
@@ -497,8 +504,8 @@ func _on_take_off(slot: StringName) -> void:
 	if director.unequip(slot):
 		selected = id
 		selected_worn = false
+		_focus_wish = "Wear"
 		_refresh()
-		_restore_focus.call_deferred("Wear")
 	else:
 		UiKit.cue(&"ui_deny")
 

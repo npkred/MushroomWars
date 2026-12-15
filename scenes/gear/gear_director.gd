@@ -304,12 +304,12 @@ func _on_pickup_collected(pickup: Node2D) -> void:
 	if rarity != &"common":
 		Medals.bump("rare_gear_found")
 	Events.sfx_cue.emit(&"gear_pickup", pickup.global_position)
-	Fx.float_text(pickup.get_parent(), pickup.global_position + Vector2(0, -40), ItemCatalog.get_name(id), GearCatalog.rarity_color(rarity))
+	Fx.float_text(pickup.get_parent(), pickup.global_position + Vector2(0, -40), GearCatalog.item_name(id), GearCatalog.rarity_color(rarity))
 	if rarity == &"legendary":
 		Arcade.shout("LEGENDARY!", &"epic")
 	elif rarity == &"epic":
 		Arcade.shout("EPIC LOOT!", &"ko")
-	Events.show_message.emit(Controls.fill_prompt("You found the %s! Press [I] to open the bag.") % ItemCatalog.get_name(id))
+	Events.show_message.emit(Controls.fill_prompt("You found the %s! Press [I] to open the bag.") % GearCatalog.item_name(id))
 
 
 func _on_enemy_knocked_out(enemy: Node, pos: Vector2, kind: StringName) -> void:
