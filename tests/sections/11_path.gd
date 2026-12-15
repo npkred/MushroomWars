@@ -136,6 +136,24 @@ func run(t) -> void:
 	raider.vanish()
 	helper.queue_free()
 
+	print("Nav: a round solid")
+	var pond := StaticBody2D.new()
+	pond.collision_layer = 8
+	pond.collision_mask = 0
+	var water := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = 60.0
+	water.shape = circle
+	pond.add_child(water)
+	pond.position = Vector2(1560, 700)
+	ysort.add_child(pond)
+	events.nav_changed.emit()
+	await _frames(t, 4)
+	t.check(not nav.is_walkable(Vector2(1560, 700)) and not nav.is_walkable(Vector2(1492, 700)),
+		"a round solid (a pond) is on the grid, grown by a walker's feet")
+	t.check(nav.is_walkable(Vector2(1626, 642)), "its outline is used, not its bounding box (the corner stays free)")
+	pond.queue_free()
+
 	print("Nav: buildings built and wrecked")
 	gs.village_level = 5
 	gs.coins = 100000
