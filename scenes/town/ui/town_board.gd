@@ -281,10 +281,7 @@ func _build_market() -> void:
 		info.add_child(_label(tr("%d coins today  -  %d coins tomorrow") % [n * today, n * tomorrow], 26, Color(UiKit.CREAM, 0.85), false))
 	else:
 		info.add_child(_label("Grow some and come back!", 26, Color(UiKit.CREAM, 0.7), false))
-	var sell := _button("SellAll", "SELL ALL", MetaStyle.GREEN, 40, Vector2(300, 96), _on_sell_all, n <= 0)
-	if n > 0:
-		sell.subtitle = "+%s" % MetaStyle.thousands(n * today)
-	sell_row.add_child(sell)
+	sell_row.add_child(_button("SellAll", "SELL ALL", MetaStyle.GREEN, 40, Vector2(300, 96), _on_sell_all, n <= 0))
 	right.add_child(_wrapped("The shop and your market stalls pay this price too. It changes every morning.", 22, Color(UiKit.CREAM, 0.65)))
 
 

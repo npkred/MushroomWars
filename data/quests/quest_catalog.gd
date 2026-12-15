@@ -39,7 +39,7 @@ const QUESTS := [
 		"base": 3, "per_day": 0.5, "max": 9, "reward": 26, "reward_per_day": 6},
 	# --- deliveries (handed in at the board) ---
 	{"id": "bring_flowers", "kind": "flowers", "deliver": true, "text": "Bring %d flowers", "who": "The florist",
-		"base": 10, "per_day": 5, "max": 90, "reward": 12, "reward_per_day": 3, "per_unit": 1.5},
+		"base": 10, "per_day": 5, "max": 90, "reward": 12, "reward_per_day": 3, "per_unit": 1.2},
 	{"id": "bring_wood", "kind": "wood", "deliver": true, "text": "Bring %d wood", "who": "The carpenter",
 		"base": 8, "per_day": 2, "max": 30, "reward": 14, "reward_per_day": 4, "per_unit": 4.0, "from_day": 2},
 	# --- by night ---
