@@ -172,8 +172,8 @@ func _process(delta: float) -> void:
 	elif _splash > 0.0:
 		_splash = maxf(0.0, _splash - delta * 2.5)
 	if is_growing() and water > 0.0 and can_grow_now():
-		water = maxf(0.0, water - delta)
-		progress += delta * GameState.get_growth_multiplier()
+		water = maxf(0.0, water - delta * GameState.get_weather_dry_mult())  # v0.11 [SEASON]: heat dries, rain keeps wet
+		progress += delta * GameState.get_growth_multiplier() * GameState.get_season_growth(kind)  # v0.11 [SEASON]
 		if progress >= _stage_sec:
 			progress = 0.0
 			stage = (stage + 1) as Stage
