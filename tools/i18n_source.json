@@ -164,6 +164,9 @@
   "%s got knocked out! Back on their feet at dawn.": [
    "scenes/village/villager/villager.gd:658"
   ],
+  "%s is down! +%d coins": [
+   "scenes/characters/neighbor/neighbor.gd:442"
+  ],
   "%s is now %s (taken from %s).": [
    "scenes/ui/meta/settings_panel.gd:619"
   ],
@@ -301,6 +304,7 @@
    "scenes/raid/flower_bundle.gd:153"
   ],
   "+%d HP": [
+   "scenes/characters/neighbor/neighbor_schemes.gd:791",
    "scenes/day/forage/forage_spot.gd:91",
    "scenes/mayhem/mayhem_director.gd:247",
    "scenes/ui/shop_menu/shop_menu.gd:41"
@@ -340,6 +344,9 @@
   ],
   "+1 flower from every harvest": [
    "data/perks/perk_catalog.gd:94"
+  ],
+  "+1 thug at night": [
+   "data/game_config.gd:1589"
   ],
   "+12 max health": [
    "data/quests/quest_catalog.gd:71"
@@ -386,6 +393,9 @@
   "+5 damage with every weapon (fists, sword and bow), per level.": [
    "data/upgrades/player_strength.tres"
   ],
+  "+5% speed": [
+   "data/game_config.gd:1588"
+  ],
   "+50% damage, but -30% max HP": [
    "data/perks/perk_catalog.gd:135"
   ],
@@ -393,6 +403,7 @@
    "data/perks/perk_catalog.gd:49"
   ],
   "+6% damage": [
+   "data/game_config.gd:1586",
    "data/quests/quest_catalog.gd:79"
   ],
   "+60 max HP, but 8% slower": [
@@ -400,6 +411,9 @@
   ],
   "+7% chance your flowers bloom golden": [
    "data/perks/perk_catalog.gd:92"
+  ],
+  "+8% health": [
+   "data/game_config.gd:1585"
   ],
   "+8% move speed, and your plants grow 10% faster": [
    "data/perks/perk_catalog.gd:123"
@@ -526,6 +540,9 @@
   "[E] Sneak inside": [
    "scenes/world/overworld.tscn:128"
   ],
+  "[E] Sneak inside  -  it's too quiet in there...": [
+   "scenes/rival/rival_director.gd:246"
+  ],
   "[E] Steal blue flowers!": [
    "scenes/farm/crop_spot/crop_spot.gd:504"
   ],
@@ -629,6 +646,10 @@
   "A new flower to plant per level: Marigold (quick), Sunflower (huge harvest), Thornrose (thorns hurt thieves), Moonbell (grows at night).": [
    "data/upgrades/farm_seed_catalog.tres"
   ],
+  "a new trick": [
+   "scripts/autoload/game_state.gd:1878",
+   "data/game_config.gd:1587"
+  ],
   "A red-capped machine gun that tracks raiders and sprays them at night. Lv 3 adds a spore cannon.": [
    "data/buildings/spore_turret.tres"
   ],
@@ -722,6 +743,12 @@
   "Already yours. Click to take it out.": [
    "scenes/ui/shop_menu/shop_menu.gd:603"
   ],
+  "Ambush beaten! Neighbor knocked out! +%d coins": [
+   "scenes/characters/neighbor/neighbor.gd:448"
+  ],
+  "AMBUSH!": [
+   "scenes/characters/neighbor/neighbor_schemes.gd:690"
+  ],
   "AMMO": [
    "scenes/ui/shop_menu/shop_menu.gd:405"
   ],
@@ -814,6 +841,12 @@
   ],
   "Bad Blood": [
    "data/medals/medal_catalog.gd:103"
+  ],
+  "BANG!": [
+   "scenes/rival/door_knock.gd:48"
+  ],
+  "BANG! BANG! The neighbor is at the door!": [
+   "scenes/characters/neighbor/neighbor_schemes.gd:420"
   ],
   "Banner": [
    "scenes/village/blue_camp/blue_camp.gd:27"
@@ -919,7 +952,10 @@
    "scenes/ui/tutorial/tutorial.gd:92"
   ],
   "Blood moon! The neighbor hulked out into MEGA BLUE!": [
-   "scenes/mayhem/boss/boss_brain.gd:126"
+   "scenes/mayhem/boss/boss_brain.gd:157"
+  ],
+  "Blood moon! The neighbor rotted into %s: slow, but he throws spore bombs!": [
+   "scenes/mayhem/boss/boss_brain.gd:161"
   ],
   "Blooming": [
    "scripts/autoload/loc.gd:33"
@@ -965,7 +1001,7 @@
   ],
   "BONK!": [
    "scenes/fun/target_range/target_range.gd:37",
-   "scenes/mayhem/boss/boss_brain.gd:647",
+   "scenes/mayhem/boss/boss_brain.gd:715",
    "scripts/autoload/arcade.gd:56",
    "data/medals/medal_catalog.gd:41"
   ],
@@ -1418,8 +1454,11 @@
   "Dawn Fireworks": [
    "data/game_config.gd:1117"
   ],
+  "Dawn! %s shrinks back to his puny self.": [
+   "scenes/mayhem/boss/boss_brain.gd:284"
+  ],
   "Dawn! MEGA BLUE shrinks back to his puny self.": [
-   "scenes/mayhem/boss/boss_brain.gd:240"
+   "scenes/mayhem/boss/boss_brain.gd:282"
   ],
   "Day": [
    "scenes/ui/hud/hud.gd:464"
@@ -1477,6 +1516,7 @@
    "data/medals/medal_catalog.gd:49"
   ],
   "DEFEATED!": [
+   "scenes/characters/neighbor/neighbor.gd:432",
    "scenes/mayhem/ui/boss_bar.gd:51"
   ],
   "Defend your house - raid his!": [
@@ -1530,6 +1570,10 @@
   "Dig up 5 truffles.": [
    "data/medals/medal_catalog.gd:118"
   ],
+  "Dirty Trick": [
+   "scripts/autoload/game_state.gd:1869",
+   "data/game_config.gd:1587"
+  ],
   "DMG": [
    "scenes/ui/shop_menu/shop_menu.gd:398"
   ],
@@ -1565,7 +1609,7 @@
    "data/perks/perk_catalog.gd:59"
   ],
   "DODGE!": [
-   "scenes/characters/neighbor/neighbor_duel.gd:354"
+   "scenes/characters/neighbor/neighbor_duel.gd:364"
   ],
   "DODGED!": [
    "scenes/characters/player/player.gd:427",
@@ -1620,6 +1664,9 @@
   "EASY": [
    "data/game_config.gd:898"
   ],
+  "eats a flower to heal when he is hurt (hit him to stop it)": [
+   "data/game_config.gd:1596"
+  ],
   "ECONOMY": [
    "scenes/ui/common/ui_kit.gd:56"
   ],
@@ -1664,7 +1711,7 @@
    "scenes/coop/versus/neighbor_pilot.gd:108"
   ],
   "ENRAGED!": [
-   "scenes/characters/neighbor/neighbor_duel.gd:594"
+   "scenes/characters/neighbor/neighbor_duel.gd:622"
   ],
   "Enter": [
    "scripts/autoload/controls.gd:104",
@@ -1930,6 +1977,9 @@
   "Flower Power": [
    "data/medals/medal_catalog.gd:34"
   ],
+  "Flower Snack": [
+   "data/game_config.gd:1595"
+  ],
   "Flower Snob": [
    "data/medals/medal_catalog.gd:120"
   ],
@@ -2046,7 +2096,7 @@
    "scenes/town/town_director.gd:118"
   ],
   "GET 'EM, BOYS!": [
-   "scenes/mayhem/boss/boss_brain.gd:664"
+   "scenes/mayhem/boss/boss_brain.gd:960"
   ],
   "Get knocked out 10 times.": [
    "data/medals/medal_catalog.gd:86"
@@ -2308,6 +2358,9 @@
   "He has a sword. He knows.": [
    "scenes/village/villager/village_lines.gd:27"
   ],
+  "He learned a new move: %s": [
+   "scenes/mayhem/boss/boss_brain.gd:164"
+  ],
   "HE MOVED OUT!": [
    "scenes/run/run_badge.gd:61",
    "scenes/ui/meta/results_screen.gd:441"
@@ -2331,8 +2384,14 @@
    "scenes/ui/shop_menu/shop_menu.gd:26",
    "scenes/ui/shop_menu/shop_menu.gd:429"
   ],
+  "Heavy Fists": [
+   "data/game_config.gd:1586"
+  ],
   "Heavy Hitter": [
    "data/perks/perk_catalog.gd:125"
+  ],
+  "HEH HEH!": [
+   "scenes/characters/neighbor/neighbor_schemes.gd:369"
   ],
   "HEHEHE": [
    "scenes/fun/loot_goblin/loot_goblin.gd:39"
@@ -2372,11 +2431,17 @@
   "Hired Guard": [
    "data/quests/quest_catalog.gd:91"
   ],
+  "Hired Thugs": [
+   "data/game_config.gd:1589"
+  ],
   "HIRED: he comes at dusk": [
    "scenes/town/ui/town_board.gd:503"
   ],
   "His flowers look tasty at night.": [
    "data/medals/medal_catalog.gd:90"
+  ],
+  "His purse: -%d": [
+   "scenes/rival/rival_director.gd:318"
   ],
   "His village shoots back! Watch the laser, roll through the blue shots, then smash it.": [
    "scenes/village/blue_camp/blue_sentry.gd:104"
@@ -2548,9 +2613,11 @@
    "data/medals/medal_catalog.gd:124"
   ],
   "INTERRUPTED!": [
-   "scenes/characters/neighbor/neighbor.gd:232",
-   "scenes/characters/neighbor/neighbor.gd:565",
-   "scenes/characters/neighbor/neighbor_duel.gd:266",
+   "scenes/characters/neighbor/neighbor.gd:248",
+   "scenes/characters/neighbor/neighbor.gd:621",
+   "scenes/characters/neighbor/neighbor_duel.gd:274",
+   "scenes/characters/neighbor/neighbor_schemes.gd:367",
+   "scenes/characters/neighbor/neighbor_schemes.gd:787",
    "scenes/characters/raider/raider.gd:341"
   ],
   "Into a soup?! Rest in peas.": [
@@ -2588,6 +2655,9 @@
   ],
   "It's a Trap!": [
    "data/medals/medal_catalog.gd:133"
+  ],
+  "It's a trap! The neighbor was hiding in here!": [
+   "scenes/characters/neighbor/neighbor_schemes.gd:691"
   ],
   "It's locked.": [
    "scenes/world/door/door.gd:16"
@@ -3035,6 +3105,9 @@
    "scenes/ui/meta/results_screen.gd:431"
   ],
   "MEGA BLUE": [
+   "scenes/characters/neighbor/neighbor.gd:439",
+   "scenes/mayhem/boss/boss_brain.gd:945",
+   "scenes/mayhem/boss/boss_brain.gd:946",
    "scenes/mayhem/ui/boss_bar.gd:45",
    "scenes/mayhem/ui/boss_bar.gd:108",
    "scenes/mayhem/ui/boss_bar.gd:117"
@@ -3052,13 +3125,13 @@
    "data/game_config.gd:1069"
   ],
   "MEGA BLUE is down! +%d coins": [
-   "scenes/characters/neighbor/neighbor.gd:414"
+   "scenes/characters/neighbor/neighbor.gd:440"
   ],
   "MEGA BLUE under the blood moon, all six guns, every defense": [
    "scenes/ship/demo_end_screen.gd:23"
   ],
   "MEGA BLUE!": [
-   "scenes/mayhem/boss/boss_brain.gd:125",
+   "scenes/mayhem/boss/boss_brain.gd:156",
    "scenes/ui/meta/how_to_play.gd:443"
   ],
   "MEGA BONK!": [
@@ -3070,11 +3143,17 @@
   "MEGA KO!": [
    "scripts/autoload/arcade.gd:60"
   ],
+  "MEGA LEAP (get out of the ring!)": [
+   "data/game_config.gd:1654"
+  ],
   "MEGA MAD!!": [
-   "scenes/mayhem/boss/boss_brain.gd:696"
+   "scenes/mayhem/boss/boss_brain.gd:992"
   ],
   "MEGA MEGA BLUE": [
    "data/game_config.gd:1069"
+  ],
+  "MEGA MOLD": [
+   "data/game_config.gd:1658"
   ],
   "Meh": [
    "scenes/ship/feedback_box.gd:10"
@@ -3180,6 +3259,9 @@
   "MULTI KO": [
    "scenes/ui/arcade/score_panel.gd:222"
   ],
+  "MUNCH! MUNCH!": [
+   "scenes/characters/neighbor/neighbor_schemes.gd:758"
+  ],
   "Mushroom Boots": [
    "data/upgrades/player_boots.tres"
   ],
@@ -3253,16 +3335,16 @@
    "data/furniture/furniture_catalog.gd:35"
   ],
   "Needs Seed Catalog Lv %d": [
-   "scripts/autoload/game_state.gd:1298"
+   "scripts/autoload/game_state.gd:1300"
   ],
   "Needs Town Hall Lv %d": [
    "scripts/autoload/game_state.gd:123",
    "scripts/autoload/game_state.gd:174",
    "scripts/autoload/game_state.gd:292",
-   "scripts/autoload/game_state.gd:1737"
+   "scripts/autoload/game_state.gd:2049"
   ],
   "Neighbor knocked out! +%d coins": [
-   "scenes/characters/neighbor/neighbor.gd:417"
+   "scenes/characters/neighbor/neighbor.gd:450"
   ],
   "Neighbor's flowers (steal them at night!)": [
    "scenes/farm/crop_spot/crop_spot.gd:504"
@@ -3489,7 +3571,7 @@
    "scripts/autoload/game_state.gd:127",
    "scripts/autoload/game_state.gd:179",
    "scripts/autoload/game_state.gd:218",
-   "scripts/autoload/game_state.gd:1511"
+   "scripts/autoload/game_state.gd:1513"
   ],
   "Not everything in the pond swims.": [
    "data/medals/medal_catalog.gd:115"
@@ -3756,7 +3838,7 @@
    "data/perks/perk_catalog.gd:57"
   ],
   "Piece limit reached (%d)": [
-   "scripts/autoload/game_state.gd:1739"
+   "scripts/autoload/game_state.gd:2051"
   ],
   "PIECES": [
    "scenes/arms/ui/arms_build_bar.gd:122"
@@ -3969,7 +4051,8 @@
    "data/perks/perk_catalog.gd:119"
   ],
   "Quick Feet": [
-   "data/game_config.gd:1106"
+   "data/game_config.gd:1106",
+   "data/game_config.gd:1588"
   ],
   "Quick Hands": [
    "data/perks/perk_catalog.gd:51"
@@ -4501,10 +4584,10 @@
    "scenes/ui/meta/settings_panel.gd:18"
   ],
   "Sound off (M)": [
-   "scripts/autoload/audio.gd:666"
+   "scripts/autoload/audio.gd:673"
   ],
   "Sound on (M)": [
-   "scripts/autoload/audio.gd:666"
+   "scripts/autoload/audio.gd:673"
   ],
   "SOUND: OFF": [
    "scenes/ui/meta/settings_panel.gd:316"
@@ -4553,6 +4636,12 @@
    "scenes/ui/meta/results_screen.gd:24",
    "scripts/autoload/arcade.gd:56",
    "scripts/autoload/arcade.gd:58"
+  ],
+  "SPORE BARRAGE (keep moving!)": [
+   "data/game_config.gd:1654"
+  ],
+  "SPORE BARRAGE!": [
+   "scenes/mayhem/boss/boss_brain.gd:895"
   ],
   "Spore Bomb": [
    "scenes/mayhem/powerups/powerup_catalog.gd:16"
@@ -4686,6 +4775,9 @@
   ],
   "Stole %d!": [
    "scenes/farm/crop_spot/crop_spot.gd:577"
+  ],
+  "STOMP TIME!": [
+   "scenes/characters/neighbor/neighbor_schemes.gd:325"
   ],
   "Stop %d flower thieves": [
    "data/goals/goal_catalog.gd:68",
@@ -4962,6 +5054,21 @@
   "The neighbor carries his blaster from night 1.": [
    "data/game_config.gd:1063"
   ],
+  "The neighbor got tired of waiting in his house. Here he comes!": [
+   "scenes/characters/neighbor/neighbor_schemes.gd:634"
+  ],
+  "The neighbor is going for your flowers! Hit him to stop the stomping!": [
+   "scenes/rival/rival_director.gd:200"
+  ],
+  "The neighbor slipped into his own house. It's very quiet in there...": [
+   "scenes/rival/rival_director.gd:243"
+  ],
+  "The neighbor storms out of his house!": [
+   "scenes/characters/neighbor/neighbor_schemes.gd:268"
+  ],
+  "The neighbor went shopping: %s": [
+   "scenes/rival/rival_director.gd:124"
+  ],
   "The night watch": [
    "data/quests/quest_catalog.gd:48",
    "data/quests/quest_catalog.gd:50",
@@ -5047,7 +5154,8 @@
    "data/perks/perk_catalog.gd:43"
   ],
   "Thick Cap": [
-   "data/game_config.gd:1107"
+   "data/game_config.gd:1107",
+   "data/game_config.gd:1585"
   ],
   "Thick Skulls": [
    "data/game_config.gd:1062"
@@ -5087,6 +5195,9 @@
   ],
   "Three Strikes": [
    "data/medals/medal_catalog.gd:100"
+  ],
+  "throws two spore bombs in a row": [
+   "data/game_config.gd:1597"
   ],
   "Tick, tock. The night always comes.": [
    "data/furniture/furniture_catalog.gd:37"
@@ -5289,6 +5400,9 @@
   "Tutorial skipped. Settings > Tutorial hints brings it back.": [
    "scenes/ui/tutorial/tutorial.gd:272"
   ],
+  "Twin Bombs": [
+   "data/game_config.gd:1595"
+  ],
   "TWO PLAYERS": [
    "scenes/ui/meta/how_to_play.gd:31"
   ],
@@ -5299,14 +5413,14 @@
    "scripts/autoload/game_state.gd:119"
   ],
   "Unknown flower": [
-   "scripts/autoload/game_state.gd:1295"
+   "scripts/autoload/game_state.gd:1297"
   ],
   "Unknown furniture": [
-   "scripts/autoload/game_state.gd:1504"
+   "scripts/autoload/game_state.gd:1506"
   ],
   "Unknown piece": [
    "scenes/arms/arms_field.gd:137",
-   "scripts/autoload/game_state.gd:1734"
+   "scripts/autoload/game_state.gd:2046"
   ],
   "Unknown unlock": [
    "scripts/autoload/legacy.gd:75"
@@ -5710,7 +5824,7 @@
   "You already have one": [
    "scenes/ui/build_menu/build_menu.gd:399",
    "scripts/autoload/game_state.gd:121",
-   "scripts/autoload/game_state.gd:1506"
+   "scripts/autoload/game_state.gd:1508"
   ],
   "You already napped. Come back later.": [
    "scenes/interiors/props/bed.gd:21"
