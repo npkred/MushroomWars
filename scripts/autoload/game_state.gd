@@ -1557,6 +1557,94 @@ func take_flowers(amount: int) -> int:
 # --- v0.10 [RIVAL] (vars and derived stats): add below ---
 
 # --- v0.10 [ARMS] (vars and derived stats): add below ---
+## Build-mode pieces (walls, traps, mines; scenes/arms/). One number of a piece
+## (GameConfig.ARMS_PIECES; 0 if unknown). Damage goes through the perk stat "trap_damage".
+func get_arms_stat(kind: StringName, stat: StringName) -> float:
+	var row: Dictionary = GameConfig.ARMS_PIECES.get(kind, {})
+	if not row.has(stat):
+		return 0.0
+	var value := float(row[stat])
+	if stat in GameConfig.ARMS_DAMAGE_STATS and value > 0.0:
+		value = maxf(1.0, Arcade.modify(value, &"trap_damage"))
+	return value
+
+## Price of a piece: coins (x) and wood (y).
+func get_arms_cost(kind: StringName) -> Vector2i:
+	var row: Dictionary = GameConfig.ARMS_PIECES.get(kind, {})
+	return Vector2i(int(row.get(&"coins", 0)), int(row.get(&"wood", 0)))
+
+## What you get back for picking a piece up (E); `share` = how much of it is left
+## (HP of a wall, charges of a trap).
+func get_arms_refund(kind: StringName, share: float = 1.0) -> Vector2i:
+	var cost := get_arms_cost(kind)
+	var rate := GameConfig.ARMS_REFUND * clampf(share, 0.0, 1.0)
+	return Vector2i(floori(cost.x * rate + 0.001), floori(cost.y * rate + 0.001))
+
+## Pieces you may have standing at once (grows with the village level).
+func get_arms_cap() -> int:
+	return GameConfig.ARMS_PIECE_CAP[clampi(village_level - 1, 0, GameConfig.ARMS_PIECE_CAP.size() - 1)]
+
+## Pieces standing now (the saved list in get_extra(&"arms")).
+func get_arms_count() -> int:
+	var pieces = get_extra(&"arms").get("pieces", [])
+	return (pieces as Array).size() if pieces is Array else 0
+
+## Why piece `kind` can't be placed right now ("" = it can): village level, the cap,
+## money. (Where it may stand is the ArmsField's job: get_spot_problem().)
+func get_arms_problem(kind: StringName) -> String:
+	if not GameConfig.ARMS_PIECES.has(kind):
+		return "Unknown piece"
+	var unlock := int(GameConfig.ARMS_PIECES[kind].get(&"unlock", 1))
+	if unlock > village_level:
+		return tr("Needs Town Hall Lv %d") % unlock
+	if get_arms_count() >= get_arms_cap():
+		return tr("Piece limit reached (%d)") % get_arms_cap()
+	var cost := get_arms_cost(kind)
+	if coins < cost.x:
+		return "Not enough coins"
+	if wood < cost.y:
+		return "Not enough wood"
+	return ""
+
+## What a blue walker that is no raider (the neighbor, a minion, a boss) does to a wall
+## it stands against, per ARMS_WALL_SHOVE_TICK.
+func get_wall_shove_damage(boss: bool = false) -> int:
+	var base := GameConfig.ARMS_WALL_SHOVE_DAMAGE * (GameConfig.ARMS_BOSS_SHOVE_MULT if boss else 1.0)
+	return maxi(1, roundi(base * _enemy_damage_multiplier()))
+
+## The guard snail lives with you once the "arms_guard_snail" upgrade is bought.
+func has_snail() -> bool:
+	return get_upgrade_level(&"arms_guard_snail") > 0
+
+func get_snail_max_hp() -> int:
+	return GameConfig.SNAIL_HP
+
+## Its bite counts as a defense ("defense_damage" perks and buffs apply).
+func get_snail_damage() -> int:
+	return maxi(1, roundi(Arcade.modify(GameConfig.SNAIL_DAMAGE, &"defense_damage")))
+
+func get_snail_speed() -> float:
+	return GameConfig.SNAIL_SPEED
+
+## Arrows a full quiver holds (the perk stat "arrow_capacity").
+func get_arrow_capacity() -> int:
+	return maxi(1, roundi(Arcade.modify(GameConfig.ARROW_QUIVER, &"arrow_capacity")))
+
+## Arrows in the quiver now (saved in get_extra(&"arms"); a missing value = full).
+func get_arrows() -> int:
+	var capacity := get_arrow_capacity()
+	return clampi(int(get_extra(&"arms").get("arrows", capacity)), 0, capacity)
+
+func set_arrows(count: int) -> void:
+	get_extra(&"arms")["arrows"] = clampi(count, 0, get_arrow_capacity())
+
+## Wood needed to whittle `arrows` arrows (R with the bow).
+func get_arrow_craft_wood(arrows: int) -> int:
+	return ceili(float(maxi(arrows, 0)) / GameConfig.ARROWS_PER_WOOD)
+
+## How long whittling takes (reload perks and buffs help, like for the guns).
+func get_arrow_craft_sec() -> float:
+	return maxf(0.1, Arcade.modify(GameConfig.ARROW_CRAFT_SEC, &"reload"))
 
 # --- v0.10 [TOWN] (vars and derived stats): add below ---
 ## THE MARKET (v0.10 TOWN): the flower price moves every dawn. One factor per day, worked

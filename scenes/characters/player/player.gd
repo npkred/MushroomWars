@@ -354,6 +354,8 @@ func _perform_attack() -> void:
 		# (Guns go through the trigger: ammo, spin-up, swap time.)
 		_fire_buffer = GameConfig.GUN_INPUT_BUFFER_SEC
 		return
+	if weapon.kind == WeaponData.Kind.RANGED and not ArmsQuiver.take_arrow(self):  # v0.10 [ARMS]: the quiver
+		return
 	_attack_cooldown = GameState.get_attack_cooldown(weapon)
 	var crit := randf() < GameState.get_crit_chance()
 	var damage := GameState.get_weapon_damage(weapon)
@@ -726,6 +728,8 @@ func get_reload_progress() -> float:
 
 ## Starts reloading the gun in your hand (R). False if there's nothing to reload.
 func reload() -> bool:
+	if ArmsQuiver.handles_reload(self):  # v0.10 [ARMS]: R with the bow makes arrows from wood
+		return ArmsQuiver.craft_arrows(self)
 	var gun := _gun
 	if gun == null or is_reloading():
 		return false
@@ -746,6 +750,7 @@ func refill_ammo() -> void:
 	if is_reloading():
 		_cancel_reload()
 	_mags.clear()
+	ArmsQuiver.refill(self)  # v0.10 [ARMS]
 	_emit_ammo()
 
 
@@ -782,7 +787,7 @@ func is_mouse_over_ui() -> bool:
 ## The attack button is held for a gun (not a press that began on the UI).
 func is_trigger_held() -> bool:
 	return Input.is_action_pressed("attack") and not _trigger_block and not _menu_open \
-		and not GameState.is_game_over
+		and not GameState.is_game_over and not ArmsBuildMode.is_on()  # v0.10 [ARMS]: placing, not shooting
 
 
 func _on_menu_visibility_changed(menu_open: bool) -> void:
@@ -822,7 +827,8 @@ func _on_weapon_equipped(id: StringName) -> void:
 func _emit_ammo() -> void:
 	var weapon := GameState.get_equipped_weapon()
 	if weapon.kind != WeaponData.Kind.GUN:
-		Events.ammo_changed.emit(weapon.id, 0, 0, false)
+		if not ArmsQuiver.emit_ammo(self, weapon):  # v0.10 [ARMS]: the bow reports its arrows
+			Events.ammo_changed.emit(weapon.id, 0, 0, false)
 		return
 	Events.ammo_changed.emit(weapon.id, get_ammo(weapon.id), GameState.get_magazine_size(weapon), is_reloading())
 

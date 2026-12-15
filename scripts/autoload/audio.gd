@@ -296,6 +296,8 @@ const CUE_SOUNDS := {
 	# v0.10 [RIVAL] cues (existing sounds only): add below
 	#
 	# v0.10 [ARMS] cues (existing sounds only): add below
+	&"arms_wall_break": [&"building_wreck", -4.0, true], &"arms_trap_snap": [&"impact_wood", -1.0, true],
+	&"arms_snail_bite": [&"chop", -5.0, true], &"arms_arrows": [&"reload_end", -3.0, false],
 	#
 	# v0.10 [TOWN] cues (existing sounds only): add below
 	&"town_bell": [&"range_end", -1.0, false], &"town_bell_soft": [&"range_start", -8.0, false],

@@ -279,6 +279,14 @@ signal home_changed
 # --- v0.10 [RIVAL] signals: add below ---
 
 # --- v0.10 [ARMS] signals: add below ---
+## Build mode (B) went on or off for player 1 (the HUD bar, the ghost).
+signal build_mode_changed(active: bool)
+## A build-mode piece (kind: &"wall", &"spike_trap", &"sticky_trap", &"mine") was placed /
+## went away (picked up, blown up). The saved list changed either way.
+signal arms_piece_placed(kind: StringName, world_position: Vector2)
+signal arms_piece_removed(kind: StringName, world_position: Vector2)
+## A trap or mine went off on an enemy.
+signal trap_sprung(kind: StringName, world_position: Vector2)
 
 # --- v0.10 [TOWN] signals: add below ---
 ## The quest boards changed: offers rolled at dawn, a quest accepted / dropped / counted / done.

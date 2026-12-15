@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/upgrade_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"arms_guard_snail"
+display_name = "Guard Snail"
+description = "A slow, very tough snail moves in beside your house and bites raiders that come close. Knocked out, it is back at dawn."
+category = 0
+max_level = 1
+base_cost = 60
+cost_multiplier = 1.0
+value_per_level = 1
