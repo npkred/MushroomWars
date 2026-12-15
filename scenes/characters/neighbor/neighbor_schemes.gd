@@ -115,6 +115,7 @@ func start_trample(spots: int = -1) -> bool:
 	if _stomps_left <= 0:
 		return false
 	_first_stomp = true
+	_walk_time = 0.0
 	scheme = Scheme.TRAMPLE_WALK
 	Events.rival_scheme.emit(&"trample_trip", body.global_position)
 	return true
@@ -158,7 +159,7 @@ func physics_step(delta: float) -> bool:
 		return false
 	match scheme:
 		Scheme.TRAMPLE_WALK:
-			_trample_walk_step()
+			_trample_walk_step(delta)
 		Scheme.TRAMPLE_STOMP:
 			body.velocity = Vector2.ZERO
 			_t -= delta
@@ -290,7 +291,11 @@ func blocks_tricks() -> bool:
 
 # --- Trample ------------------------------------------------------------------------------
 
-func _trample_walk_step() -> void:
+func _trample_walk_step(delta: float) -> void:
+	_walk_time += delta
+	if _walk_time > GameConfig.RIVAL_TRAMPLE_WALK_TIMEOUT_SEC:
+		_end_trample(false)  # jammed somewhere on the way: never mind
+		return
 	if not _spot_ok(_spot):
 		_spot = _pick_spot()
 		if _spot == null:
@@ -348,6 +353,7 @@ func _stomp() -> void:
 	else:
 		scheme = Scheme.TRAMPLE_GAP
 		_t = GameConfig.RIVAL_TRAMPLE_GAP_SEC
+		_walk_time = 0.0
 
 
 func _end_trample(interrupted: bool) -> void:

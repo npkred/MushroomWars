@@ -1326,6 +1326,8 @@ const RIVAL_TRAMPLE_GAP_SEC := 0.25
 const RIVAL_TRAMPLE_HOP := 30.0
 ## Hitting him out of a trip: his attack waits this long (your free hits).
 const RIVAL_TRAMPLE_STAGGER_SEC := 0.5
+## He gives up a trip when the walk to the next plant takes longer than this (jammed).
+const RIVAL_TRAMPLE_WALK_TIMEOUT_SEC := 22.0
 
 ## HIS PURSE: coins he earns each night and spends at dawn (GameState.get_extra(&"rival")).
 ## Pocket money per night out (+ growth per night)...
