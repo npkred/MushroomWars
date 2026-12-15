@@ -340,7 +340,7 @@ func get_attack_cooldown(weapon: WeaponData) -> float:
 	return maxf(GameConfig.MIN_ATTACK_COOLDOWN, Arcade.modify(weapon.cooldown, &"attack_cooldown"))
 
 func get_player_max_hp() -> int:
-	return roundi(Arcade.modify(GameConfig.PLAYER_MAX_HP, &"max_hp"))
+	return roundi(Arcade.modify(GameConfig.PLAYER_MAX_HP + get_comfort_max_hp(), &"max_hp"))  # v0.10 [HOME]: comfort
 
 func get_dodge_cooldown() -> float:
 	return Arcade.modify(GameConfig.DODGE_COOLDOWN, &"dodge_cooldown")
@@ -1279,6 +1279,115 @@ func get_extra(key: StringName) -> Dictionary:
 # --- v0.10 [DAY] (vars and derived stats): add below ---
 
 # --- v0.10 [HOME] (vars and derived stats): add below ---
+## Everything of the home lives in get_extra(&"home"): "owned" (bought furniture ids) and
+## "chest" (flowers in the storage chest).
+
+## True for the starter pieces and everything bought this run.
+func owns_furniture(id: StringName) -> bool:
+	var piece := FurnitureCatalog.get_piece(id)
+	if piece.is_empty():
+		return false
+	return bool(piece.get("starter", false)) or (get_extra(&"home").get("owned", []) as Array).has(String(id))
+
+## Why you can't buy this piece right now ("" = you can).
+func get_furniture_problem(id: StringName) -> String:
+	var piece := FurnitureCatalog.get_piece(id)
+	if piece.is_empty():
+		return "Unknown furniture"
+	if owns_furniture(id):
+		return "You already have one"
+	var cost: Vector2i = piece.cost
+	if coins < cost.x:
+		return "Not enough coins"
+	if wood < cost.y:
+		return "Not enough wood"
+	return ""
+
+## Buys a piece from the catalog (coins + wood). It appears on its spot (HomeRoom).
+func buy_furniture(id: StringName) -> bool:
+	if get_furniture_problem(id) != "":
+		return false
+	var cost: Vector2i = FurnitureCatalog.get_piece(id).cost
+	coins -= cost.x
+	wood -= cost.y
+	Events.coins_changed.emit(coins)
+	if cost.y > 0:
+		Events.wood_changed.emit(wood)
+	var home := get_extra(&"home")
+	var owned: Array = home.get("owned", [])
+	owned.append(String(id))
+	home["owned"] = owned
+	Medals.bump("furniture_bought")
+	Events.furniture_bought.emit(id)
+	Events.stats_changed.emit()  # comfort: max health and the chest grow
+	Events.home_changed.emit()
+	return true
+
+## What selling the piece back pays: Vector2i(coins, wood).
+func get_furniture_sell_price(id: StringName) -> Vector2i:
+	var cost: Vector2i = FurnitureCatalog.get_piece(id).get("cost", Vector2i.ZERO)
+	return Vector2i(floori(cost.x * GameConfig.HOME_SELL_REFUND), floori(cost.y * GameConfig.HOME_SELL_REFUND))
+
+## Sells a bought piece back (the starters stay). Its comfort goes with it.
+func sell_furniture(id: StringName) -> bool:
+	var home := get_extra(&"home")
+	var owned: Array = home.get("owned", [])
+	if not owned.has(String(id)) or FurnitureCatalog.get_piece(id).is_empty():
+		return false
+	owned.erase(String(id))
+	home["owned"] = owned
+	var refund := get_furniture_sell_price(id)
+	coins += refund.x
+	wood += refund.y
+	Events.coins_changed.emit(coins)
+	if refund.y > 0:
+		Events.wood_changed.emit(wood)
+	Events.stats_changed.emit()
+	Events.home_changed.emit()
+	return true
+
+## Comfort: the sum over every piece you own.
+func get_home_comfort() -> int:
+	var total := 0
+	for piece in FurnitureCatalog.PIECES:
+		if owns_furniture(piece.id):
+			total += int(piece.get("comfort", 0))
+	return total
+
+## The ONE bonus of comfort: extra max health (inside get_player_max_hp()).
+func get_comfort_max_hp() -> int:
+	return get_home_comfort() * GameConfig.HOME_COMFORT_HP_PER_POINT
+
+## How many flowers the storage chest holds (grows with comfort; perks: chest_capacity).
+func get_chest_capacity() -> int:
+	return maxi(0, roundi(Arcade.modify(GameConfig.HOME_CHEST_BASE_CAPACITY
+		+ get_home_comfort() * GameConfig.HOME_CHEST_CAPACITY_PER_COMFORT, &"chest_capacity")))
+
+func get_chest_flowers() -> int:
+	return maxi(0, int(get_extra(&"home").get("chest", 0)))
+
+## Moves up to `amount` flowers from your bag into the chest. Returns how many went in.
+func store_flowers(amount: int) -> int:
+	var moved := mini(mini(amount, flowers), get_chest_capacity() - get_chest_flowers())
+	if moved <= 0:
+		return 0
+	get_extra(&"home")["chest"] = get_chest_flowers() + moved
+	flowers -= moved
+	Events.flowers_changed.emit(flowers)
+	Medals.bump("chest_flowers_stored", moved)
+	Events.home_changed.emit()
+	return moved
+
+## Takes up to `amount` flowers out of the chest into your bag. Returns how many came out.
+func take_flowers(amount: int) -> int:
+	var moved := mini(amount, get_chest_flowers())
+	if moved <= 0:
+		return 0
+	get_extra(&"home")["chest"] = get_chest_flowers() - moved
+	flowers += moved
+	Events.flowers_changed.emit(flowers)
+	Events.home_changed.emit()
+	return moved
 
 # --- v0.10 [RAID] (vars and derived stats): add below ---
 

@@ -285,6 +285,8 @@ const CUE_SOUNDS := {
 	# v0.10 [DAY] cues (existing sounds only): add below
 	#
 	# v0.10 [HOME] cues (existing sounds only): add below
+	&"furniture_delivered": [&"crate_land", -4.0, false], &"furniture_sold": [&"poof", -5.0, false],
+	&"chest_store": [&"harvest", -3.0, false], &"chest_take": [&"plant", -2.0, false],
 	#
 	# v0.10 [RAID] cues (existing sounds only): add below
 	#
