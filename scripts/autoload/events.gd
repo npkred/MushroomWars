@@ -275,6 +275,14 @@ signal home_changed
 # --- v0.10 [ARMS] signals: add below ---
 
 # --- v0.10 [TOWN] signals: add below ---
+## The quest boards changed: offers rolled at dawn, a quest accepted / dropped / counted / done.
+signal quests_changed
+## A quest was finished and paid. reward = {"coins": n} / {"wood": n} / {"trinket": id}.
+signal quest_completed(text: String, reward: Dictionary)
+## Something was bought in town (&"repair_kit", &"guard", &"fertilizer", &"stew", &"fortune").
+signal town_purchase(id: StringName)
+## The town's state changed in another way (a tinker ware was used up, trinkets, the market day).
+signal town_changed
 
 # --- v0.10 [SAVE] signals: add below ---
 

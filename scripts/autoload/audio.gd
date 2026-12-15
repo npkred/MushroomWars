@@ -295,6 +295,11 @@ const CUE_SOUNDS := {
 	# v0.10 [ARMS] cues (existing sounds only): add below
 	#
 	# v0.10 [TOWN] cues (existing sounds only): add below
+	&"town_bell": [&"range_end", -1.0, false], &"town_bell_soft": [&"range_start", -8.0, false],
+	&"quest_accept": [&"stamp", -3.0, false], &"quest_done": [&"goal", 0.0, false],
+	&"quest_drop": [&"card_flip", -5.0, false], &"town_buy": [&"tax_collected", -2.0, false],
+	&"town_fortune": [&"shine", -2.0, false], &"town_repair": [&"building_repair", 0.0, true],
+	&"town_guard": [&"villager_cheer", -2.0, true], &"town_chatter": [&"villager_chatter", -6.0, true],
 	#
 	# v0.10 [SAVE] cues (existing sounds only): add below
 	#
