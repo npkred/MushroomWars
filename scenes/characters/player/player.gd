@@ -729,7 +729,7 @@ func get_reload_progress() -> float:
 ## Starts reloading the gun in your hand (R). False if there's nothing to reload.
 func reload() -> bool:
 	if ArmsQuiver.handles_reload(self):  # v0.10 [ARMS]: R with the bow makes arrows from wood
-		return ArmsQuiver.reload(self)
+		return ArmsQuiver.craft_arrows(self)
 	var gun := _gun
 	if gun == null or is_reloading():
 		return false

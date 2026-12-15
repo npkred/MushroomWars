@@ -57,7 +57,8 @@ static func handles_reload(player: Node) -> bool:
 
 
 ## Player.reload() with the bow: start making arrows. False if there is nothing to do.
-static func reload(player: Node) -> bool:
+## (Not called reload(): on a script class that name is GDScript.reload().)
+static func craft_arrows(player: Node) -> bool:
 	var quiver := find(player)
 	return quiver != null and quiver.craft(player)
 
