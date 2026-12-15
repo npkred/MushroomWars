@@ -169,6 +169,7 @@ func start_night(p_night: int) -> void:
 	night = p_night
 	_blue_level = maxi(1, GameState.get_blue_village_level())
 	plan = make_plan(night, _blue_level)
+	RaidRules.weaken_plan(plan, night)  # v0.10 [RAID]: his wrecked huts send fewer raiders
 	current_wave = 0
 	_left.clear()
 	_cleared.clear()
@@ -253,6 +254,7 @@ func spawn_raider(kind: StringName, wave: int = 0, at: Vector2 = Vector2.INF) ->
 	raider.gone.connect(_on_raider_gone)
 	_world().add_child(raider)
 	_alive.append(raider)
+	RaidRules.brief_raider(raider, self)  # v0.10 [RAID]: some go for your fields first
 	Events.sfx_cue.emit(&"raider_spawn", at)
 	return raider
 

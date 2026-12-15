@@ -1353,38 +1353,41 @@ const RAID_FIELD_RAIDER_KINDS: Array[StringName] = [&"grunt", &"shield"]
 const RAID_FIELD_RAIDER_STOMPS := 3
 const RAID_FIELD_RAIDER_GIVE_UP_RANGE := 100.0
 
-## HIS VILLAGE AS A TARGET (scenes/village/blue_camp/blue_building.gd). His huts, the Spore
-## Sentry and the watchtower have health at night. Kinds: &"hut", &"sentry", &"tower".
+## HIS VILLAGE AS A TARGET (scenes/village/blue_camp/blue_building.gd). His huts and the
+## Spore Sentry have health at night. Kinds: &"hut", &"sentry".
 ## Max HP = base + per blue village level above 1 (x difficulty and grudge, in GameState).
-const RAID_BLUE_BUILDING_HP := {&"hut": 110, &"sentry": 90, &"tower": 150}
-const RAID_BLUE_BUILDING_HP_PER_LEVEL := {&"hut": 35, &"sentry": 30, &"tower": 40}
+const RAID_BLUE_BUILDING_HP := {&"hut": 110, &"sentry": 90}
+const RAID_BLUE_BUILDING_HP_PER_LEVEL := {&"hut": 35, &"sentry": 30}
 ## Loot for wrecking one: coins (+ per blue village level above 1; x blood moon, difficulty
 ## and grudge like KO coins), wood, score.
-const RAID_WRECK_COINS := {&"hut": 18, &"sentry": 22, &"tower": 30}
+const RAID_WRECK_COINS := {&"hut": 18, &"sentry": 22}
 const RAID_WRECK_COINS_PER_LEVEL := 4
-const RAID_WRECK_WOOD := {&"hut": 5, &"sentry": 4, &"tower": 8}
-const RAID_WRECK_SCORE := {&"hut": 600, &"sentry": 700, &"tower": 900}
+const RAID_WRECK_WOOD := {&"hut": 5, &"sentry": 4}
+const RAID_WRECK_SCORE := {&"hut": 600, &"sentry": 700}
 ## A wrecked building stands again at the Nth dawn after the night it fell (2 = it is still
 ## a ruin the whole next day AND the next night).
-const RAID_REBUILD_DAWNS := {&"hut": 2, &"sentry": 2, &"tower": 3}
+const RAID_REBUILD_DAWNS := {&"hut": 2, &"sentry": 2}
 ## Every hut that is still down sends this many raiders fewer per night (taken from the
 ## biggest waves, never the last raider of a wave), at most MAX raiders in all.
 const RAID_WRECK_WAVE_CUT := 1
 const RAID_WRECK_WAVE_CUT_MAX := 3
 
-## HIS DEFENSES. The Spore Sentry (blue village Lv RAID_SENTRY_FROM_LEVEL+) and the
-## watchtower (Lv 3+, the Lv3Tower) shoot at you at night when you come close: a laser tell
-## for AIM_SEC (it locks RAID_SENTRY_AIM_LOCK_SEC before the shot), then BURST slow blue
-## bullets (dodge-roll through them), then COOLDOWN. Indexed by kind.
-const RAID_SENTRY_FROM_LEVEL := 2
-const RAID_SENTRY_RANGE := {&"sentry": 240.0, &"tower": 320.0}
-const RAID_SENTRY_AIM_SEC := {&"sentry": 0.9, &"tower": 1.1}
+## HIS DEFENSE: the Spore Sentry (blue village Lv 2+, BlueCamp/Lv2Sentry) shoots at you at
+## night when you come close: SPOT_SEC to notice you, a laser tell for AIM_SEC (it locks
+## AIM_LOCK_SEC before the shot), then BURST slow blue bullets (dodge-roll through them),
+## then COOLDOWN. It only shoots while you stand inside his village: east of
+## RAID_SENTRY_ZONE_MIN_X (his farm plot and his house stay outside, so stealing his
+## flowers and the house raid are as before).
+const RAID_SENTRY_ZONE_MIN_X := 1270.0
+const RAID_SENTRY_RANGE := 240.0
+const RAID_SENTRY_SPOT_SEC := 0.8
+const RAID_SENTRY_AIM_SEC := 0.9
 const RAID_SENTRY_AIM_LOCK_SEC := 0.25
-const RAID_SENTRY_BURST := {&"sentry": 2, &"tower": 1}
+const RAID_SENTRY_BURST := 2
 const RAID_SENTRY_BURST_GAP_SEC := 0.18
-const RAID_SENTRY_COOLDOWN := {&"sentry": 2.2, &"tower": 2.8}
+const RAID_SENTRY_COOLDOWN := 2.2
 ## Damage of one bullet = base + per night after the first (x the enemy damage multipliers).
-const RAID_SENTRY_DAMAGE := {&"sentry": 5, &"tower": 9}
+const RAID_SENTRY_DAMAGE := 5
 const RAID_SENTRY_DAMAGE_PER_NIGHT := 1
 const RAID_SENTRY_BULLET_SPEED := 400.0
 

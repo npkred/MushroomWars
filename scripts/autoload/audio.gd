@@ -287,6 +287,11 @@ const CUE_SOUNDS := {
 	# v0.10 [HOME] cues (existing sounds only): add below
 	#
 	# v0.10 [RAID] cues (existing sounds only): add below
+	&"raid_thief_warning": [&"goblin_laugh", -3.0, false], &"raid_thief_pick": [&"harvest", -2.0, true],
+	&"raid_stomp": [&"splat", -3.0, true], &"raid_bundle_drop": [&"boing", -5.0, true],
+	&"raid_bundle_pickup": [&"shine", -2.0, true], &"raid_loot_lost": [&"fun_fail", -6.0, false],
+	&"blue_building_wreck": [&"building_wreck", 0.0, true], &"blue_building_rebuilt": [&"building_repair", -2.0, true],
+	&"blue_sentry_aim": [&"minigun_spin", -8.0, true],
 	#
 	# v0.10 [RIVAL] cues (existing sounds only): add below
 	#

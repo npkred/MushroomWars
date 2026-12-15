@@ -1282,6 +1282,99 @@ func get_extra(key: StringName) -> Dictionary:
 
 # --- v0.10 [RAID] (vars and derived stats): add below ---
 
+## Field thieves sneaking to your fields on `night` (-1 = tonight): none before
+## RAID_THIEVES_FROM_NIGHT, then BASE, +1 every EVERY_NIGHTS nights, + the difficulty's
+## offset; Angry Mobs (grudge) scales it like the raid waves.
+func get_field_thief_count(night: int = -1) -> int:
+	var n := day_number if night < 0 else night
+	if n < GameConfig.RAID_THIEVES_FROM_NIGHT:
+		return 0
+	var count := GameConfig.RAID_THIEVES_BASE \
+		+ (n - GameConfig.RAID_THIEVES_FROM_NIGHT) / GameConfig.RAID_THIEVES_EVERY_NIGHTS \
+		+ GameConfig.RAID_THIEVES_BY_DIFFICULTY[_difficulty_index()]
+	return clampi(roundi(count * get_run_wave_size_mult()), 0, GameConfig.RAID_THIEVES_MAX)
+
+## A thief is a weaker minion (blood moon, difficulty and grudge come with the minion's HP).
+func get_field_thief_max_hp() -> int:
+	return maxi(1, roundi(get_minion_max_hp() * GameConfig.RAID_THIEF_HP_MULT))
+
+## Raiders of a wave of `wave_size` that go for your fields first on `night`.
+func get_field_raider_count(night: int, wave_size: int) -> int:
+	if night < GameConfig.RAID_FIELD_RAIDERS_FROM_NIGHT or wave_size < 2:
+		return 0
+	return mini(GameConfig.RAID_FIELD_RAIDERS_MAX_PER_WAVE, ceili(wave_size * GameConfig.RAID_FIELD_RAIDER_SHARE))
+
+## Max HP of one of his buildings (kind &"hut" / &"sentry") at blue village
+## `level` (-1 = now). Difficulty and grudge apply; a blood moon does not (a building
+## must not change its HP at dusk).
+func get_blue_building_max_hp(kind: StringName, level: int = -1) -> int:
+	var l := get_blue_village_level() if level < 0 else level
+	var base := int(GameConfig.RAID_BLUE_BUILDING_HP.get(kind, 100)) \
+		+ int(GameConfig.RAID_BLUE_BUILDING_HP_PER_LEVEL.get(kind, 30)) * maxi(0, l - 1)
+	return maxi(1, roundi(base * get_difficulty_hp_mult() * get_grudge_enemy_hp_mult()))
+
+## Loot for wrecking one of his buildings (coins like KO coins: blood moon, difficulty, grudge).
+func get_blue_wreck_coins(kind: StringName) -> int:
+	return _ko_reward(int(GameConfig.RAID_WRECK_COINS.get(kind, 15)) \
+		+ GameConfig.RAID_WRECK_COINS_PER_LEVEL * maxi(0, get_blue_village_level() - 1))
+
+func get_blue_wreck_wood(kind: StringName) -> int:
+	return int(GameConfig.RAID_WRECK_WOOD.get(kind, 4))
+
+func get_blue_wreck_score(kind: StringName) -> int:
+	return int(GameConfig.RAID_WRECK_SCORE.get(kind, 500))
+
+## One bullet of his Spore Sentry tonight.
+func get_blue_sentry_damage() -> int:
+	return maxi(1, roundi((GameConfig.RAID_SENTRY_DAMAGE \
+		+ GameConfig.RAID_SENTRY_DAMAGE_PER_NIGHT * (day_number - 1)) * _enemy_damage_multiplier()))
+
+## His wrecked buildings, saved in the "raid" extras: building id (the node name under
+## BlueCamp) -> {"until": the day at whose dawn it stands again, "night": the night it
+## fell, "kind": "hut" / "sentry"}. Old entries just stop counting.
+func get_blue_wrecks() -> Dictionary:
+	var raid := get_extra(&"raid")
+	if not (raid.get("down") is Dictionary):
+		raid["down"] = {}
+	return raid["down"]
+
+## Health his buildings lost tonight (building id -> HP left); BlueCamp clears it at dawn.
+func get_blue_building_damage() -> Dictionary:
+	var raid := get_extra(&"raid")
+	if not (raid.get("hp") is Dictionary):
+		raid["hp"] = {}
+	return raid["hp"]
+
+## True while `building_id` lies in ruins. before_tonight: only if it fell on an earlier
+## night (those weaken tonight's raid).
+func is_blue_building_down(building_id: String, before_tonight: bool = false) -> bool:
+	var entry = get_blue_wrecks().get(building_id)
+	if not (entry is Dictionary) or int(entry.get("until", 0)) <= day_number:
+		return false
+	return not before_tonight or int(entry.get("night", 0)) < day_number
+
+## Marks `building_id` as wrecked tonight: it stands again RAID_REBUILD_DAWNS dawns later.
+func wreck_blue_building(building_id: String, kind: StringName) -> void:
+	get_blue_wrecks()[building_id] = {
+		"until": day_number + int(GameConfig.RAID_REBUILD_DAWNS.get(kind, 2)),
+		"night": day_number,
+		"kind": String(kind),
+	}
+	get_blue_building_damage().erase(building_id)
+
+## Raiders taken out of the raid waves on `night` (-1 = tonight): RAID_WRECK_WAVE_CUT for
+## every hut that fell on an earlier night and is still down, at most RAID_WRECK_WAVE_CUT_MAX.
+func get_raid_wave_cut(night: int = -1) -> int:
+	var n := day_number if night < 0 else night
+	var huts := 0
+	var wrecks := get_blue_wrecks()
+	for id in wrecks:
+		var entry = wrecks[id]
+		if entry is Dictionary and str(entry.get("kind", "")) == "hut" \
+				and int(entry.get("night", 0)) < n and int(entry.get("until", 0)) > n:
+			huts += 1
+	return mini(GameConfig.RAID_WRECK_WAVE_CUT_MAX, huts * GameConfig.RAID_WRECK_WAVE_CUT)
+
 # --- v0.10 [RIVAL] (vars and derived stats): add below ---
 
 # --- v0.10 [ARMS] (vars and derived stats): add below ---

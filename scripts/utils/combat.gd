@@ -68,7 +68,8 @@ static func can_hit(body: Node, attacker: Node) -> bool:
 	body = target_of(body)
 	if body == null or body == attacker or not body.has_method("take_damage"):
 		return false
-	return body.is_in_group("enemy") or body.is_in_group("blue_house") or body.is_in_group(ANY_TIME_GROUP)
+	return body.is_in_group("enemy") or body.is_in_group("blue_house") or body.is_in_group(ANY_TIME_GROUP) \
+		or body.is_in_group("blue_building")  # v0.10 [RAID]: his huts and defenses (BlueBuilding)
 
 
 ## v0.7: can_hit() AND allowed right now (night, or an any-time target).

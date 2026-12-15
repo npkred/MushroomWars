@@ -121,6 +121,8 @@ var _shield_body: StaticBody2D = null
 var _blocks: int = 0
 var _laser: AIM_LASER = null
 var _spark: FUSE_SPARK = null
+## v0.10 [RAID]: a job before the raid (FieldRaidJob: stomp plants); its tick() runs instead.
+var field_job: RefCounted = null
 
 
 ## Call before add_child(): which raider, and which wave it belongs to.
@@ -204,6 +206,8 @@ func _physics_process(delta: float) -> void:
 			_tick_fuse(delta)  # the fuse keeps burning while it flies
 		return
 	_knockback = Vector2.ZERO
+	if field_job != null and field_job.tick(delta):  # v0.10 [RAID]
+		return
 	_retarget -= delta
 	if _retarget <= 0.0 or not _target_ok(_target):
 		_retarget = RETARGET_SEC

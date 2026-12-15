@@ -11,7 +11,6 @@ Outputs (2x art, shown at scale 0.5):
         Lv 4 horns + second annex + sandbags, Lv 5 lookout mast + braziers + big banner
     hut_blue_ruin.png                                          a wrecked hut
     blue_sentry.png (+ _glow, _shadow), blue_sentry_ruin.png   the Spore Sentry (shoots at you)
-    blue_tower_ruin.png                                        the wrecked watchtower
   assets/sprites/raid/hd/
     thief_sack.png, thief_sack_full.png   what a field thief carries (bottom-centre)
     flower_bundle.png                     the pickup a knocked-out thief drops (bottom-centre)
@@ -249,28 +248,6 @@ def render_blue_sentry_ruin():
     return rv._render_building(U(scene, *extra), W=260, H=180, base_off=14, bounds=(-130, 130, -5, 120, -110, 110), pad=(240, 150))
 
 
-def render_blue_tower_ruin():
-    """The watchtower after you were done with it: two broken legs, the platform on the ground."""
-    new_scene()
-    seed = 4800
-    wood = BoardMat(colors=("#5a4636", "#4c3a2c", "#66503c"), width=6.0, axis=1, seed=seed, damage=2)
-    plank = BoardMat(colors=("#6a5040", "#5c4434"), width=12.0, axis=0, seed=seed + 1, damage=3)
-    cap_mat = CapMat(*BLUE_CAP, seed=seed + 2, damage=3, spot_freq=0.05, spot_size=0.34, spot_keep=0.3, height_span=50.0)
-    legs = [((-31.0, 0, -26.0), (-27.0, 62.0, -22.0)), ((31.0, 0, -26.0), (29.0, 38.0, -24.0)), ((31.0, 0, 29.0), (33.0, 20.0, 30.0))]
-    parts = [Prim(lambda x, y, z: np.min(np.stack([sd_capsule(x, y, z, p, q, 3.6) for p, q in legs]), axis=0), wood),
-             Prim(lambda x, y, z: sd_capsule(x, y, z, (-40, 4, 34), (36, 5, 52), 3.4), wood),
-             Prim(lambda x, y, z: sd_box(x, y, z, 38.0, 3.5, 30.0, 1.0), plank, pos=(8.0, 10.0, 6.0), M=rot_z(0.22) @ rot_y(0.3)),
-             Prim(cap_sdf(54.0, 40.0, 14.0, 8.0, rz=48.0, droop=4.0), cap_mat, pos=(-46.0, 20.0, 30.0), M=rot_z(0.9) @ rot_x(-0.4))]
-    rng = np.random.default_rng(seed)
-    for i in range(5):
-        a = rng.uniform(-1.4, 1.4)
-        r = rng.uniform(30, 74)
-        parts.append(Prim(lambda x, y, z, ln=rng.uniform(14, 26): sd_box(x, y, z, ln, 2.6, 5.0, 1.0), plank,
-                          pos=(r * math.sin(a), 4.0 + rng.uniform(0, 4), r * math.cos(a) * 0.7),
-                          M=rot_y(rng.uniform(0, 3)) @ rot_z(rng.uniform(-0.2, 0.2))))
-    return rv._render_building(U(*parts), W=260, H=200, base_off=14, bounds=(-130, 130, -5, 130, -90, 90), pad=(240, 150))
-
-
 # =============================================================================
 # Field thieves: the sack, the dropped bundle
 # =============================================================================
@@ -348,9 +325,6 @@ def _task(job):
         else:
             res, cam = render_blue_sentry()
             paths = write_building(res, OUT_VILLAGE, "blue_sentry")
-    elif kind == "tower":
-        res, cam = render_blue_tower_ruin()
-        paths = write_building(res, OUT_VILLAGE, "blue_tower_ruin", glow=False)
     elif kind == "sack":
         res, cam = _render_small(build_sack(name == "full"), 120, 150)
         paths = write_building(res, OUT_RAID, "thief_sack" + ("_full" if name == "full" else ""), shadow=False, glow=False)
@@ -364,7 +338,7 @@ def _task(job):
 
 def all_jobs():
     jobs = [("hut", "5"), ("hut", "4"), ("hut", "3"), ("hut", "2"), ("hut", "ruin")]
-    jobs += [("sentry", "1"), ("sentry", "ruin"), ("tower", "ruin")]
+    jobs += [("sentry", "1"), ("sentry", "ruin")]
     jobs += [("sack", "empty"), ("sack", "full"), ("bundle", "1")]
     return jobs
 
