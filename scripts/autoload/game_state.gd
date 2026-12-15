@@ -2350,5 +2350,37 @@ func get_season() -> StringName:
 
 # --- v0.11 [FOLK] (vars and derived stats): add below ---
 
+## Hearts (0..5) for a number of friendship points.
+func get_folk_hearts_for(points: int) -> int:
+	var hearts := 0
+	for h in GameConfig.FOLK_HEART_POINTS.size():
+		if points >= GameConfig.FOLK_HEART_POINTS[h]:
+			hearts = h
+	return hearts
+
+
+## Friendship points a gift is worth (reaction = loved / liked / neutral / disliked).
+func get_folk_gift_points(reaction: StringName) -> int:
+	return int(GameConfig.FOLK_GIFT_POINTS.get(reaction, 0))
+
+
+## Health of a folk ally at night: a guard's, x the ally factor, x how good a friend (best = 5 hearts).
+func get_folk_ally_hp(best: bool, final_night: bool = false) -> int:
+	var mult := GameConfig.FOLK_ALLY_BEST_HP_MULT if best else GameConfig.FOLK_ALLY_HP_MULT
+	if final_night:
+		mult = GameConfig.FOLK_FINAL_ALLY_HP_MULT
+	return roundi(GameConfig.GUARD_HP * mult)
+
+
+## What Doc Enoki's house call heals at dusk.
+func get_folk_dusk_heal(best: bool) -> int:
+	return GameConfig.FOLK_DUSK_HEAL_BEST if best else GameConfig.FOLK_DUSK_HEAL
+
+
+## True on the last day of a season (festival day).
+func is_festival_day(day: int = -1) -> bool:
+	var d := day_number if day < 0 else day
+	return d >= 1 and d % GameConfig.SEASON_DAYS == 0
+
 # --- v0.11 [RANCH] (vars and derived stats): add below ---
 
