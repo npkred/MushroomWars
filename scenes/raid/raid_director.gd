@@ -372,7 +372,7 @@ func _check_wreck_tip() -> void:
 		var building := node as Node2D
 		if building != null and building.has_method("take_damage") \
 				and building.global_position.distance_to(player.global_position) <= TIP_RANGE:
-			RaidRules.tip(get_tree(), "wreck", "His village can be wrecked at night: smash his huts for coins and wood, and a smaller raid tomorrow.")
+			RaidRules.tip(get_tree(), "wreck", "Smash his huts at night: loot for you, and a smaller raid tomorrow.")
 			return
 
 

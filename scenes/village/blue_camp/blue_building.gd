@@ -223,9 +223,9 @@ func _wreck(_attacker: Node) -> void:
 	Events.blue_building_wrecked.emit(building_id, kind, global_position)
 	var days := int(GameConfig.RAID_REBUILD_DAWNS.get(kind, 2))
 	if kind == &"hut":
-		Events.show_message.emit(tr("You wrecked one of his huts! +%d coins, +%d wood, and a smaller raid until he rebuilds it (%d days).") % [coins, wood, days])
+		Events.show_message.emit(tr("You wrecked one of his huts! His raids are smaller until he rebuilds it (%d days).") % days)
 	else:
-		Events.show_message.emit(tr("You wrecked his %s! +%d coins, +%d wood. He needs %d days to rebuild it.") % [tr(get_display_name()), coins, wood, days])
+		Events.show_message.emit(tr("You wrecked his %s! He needs %d days to rebuild it.") % [tr(get_display_name()), days])
 
 
 func _show_rebuilt() -> void:

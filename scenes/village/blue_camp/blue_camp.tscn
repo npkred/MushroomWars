@@ -241,7 +241,7 @@ position = Vector2(1290, 770)
 position = Vector2(1560, 792)
 
 [node name="Lv2Sentry" type="Node2D" parent="."]
-position = Vector2(1345, 800)
+position = Vector2(1392, 800)
 script = ExtResource("92_sentry")
 kind = &"sentry"
 footprint = Vector2(56, 22)
