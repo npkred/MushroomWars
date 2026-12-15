@@ -141,12 +141,12 @@ func get_spot_problem(kind: StringName, pos: Vector2, turned: bool = false) -> S
 		return "Only on your side of the valley"
 	if not GameConfig.WALK_AREA.grow(-2.0).encloses(rect):
 		return "Not here"
-	for point: Vector2 in [rect.get_center(), rect.position, rect.end, Vector2(rect.position.x, rect.end.y), Vector2(rect.end.x, rect.position.y)]:
-		if not Nav.is_walkable(point):
-			return "Something is in the way"
 	for piece in _pieces:
 		if piece.get_rect().intersects(keep):
 			return "Too close to another piece"
+	for point: Vector2 in [rect.get_center(), rect.position, rect.end, Vector2(rect.position.x, rect.end.y), Vector2(rect.end.x, rect.position.y)]:
+		if not Nav.is_walkable(point):
+			return "Something is in the way"
 	for group: StringName in [&"red_plot", &"blue_plot"]:
 		for node in get_tree().get_nodes_in_group(group):
 			var plot := node as Node2D
