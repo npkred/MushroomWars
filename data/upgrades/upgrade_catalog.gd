@@ -32,6 +32,20 @@ const PATHS: Array[String] = [
 	#
 	# v0.10 [HOME]: add below
 ]
+	# v0.11 [SEASON]: add below
+	#
+	# v0.11 [SKILL]: add below
+	#
+	# v0.11 [CRAFT]: add below
+	#
+	# v0.11 [WILD]: add below
+	#
+	# v0.11 [GEAR]: add below
+	#
+	# v0.11 [FOLK]: add below
+	#
+	# v0.11 [RANCH]: add below
+	#
 
 static var _cache: Array[UpgradeData] = []
 

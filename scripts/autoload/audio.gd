@@ -327,6 +327,20 @@ const CUE_SOUNDS := {
 	#
 	# v0.10 [PATH] cues (existing sounds only): add below
 	#
+	# v0.11 [SEASON] cues (existing sounds only): add below
+	#
+	# v0.11 [SKILL] cues (existing sounds only): add below
+	#
+	# v0.11 [CRAFT] cues (existing sounds only): add below
+	#
+	# v0.11 [WILD] cues (existing sounds only): add below
+	#
+	# v0.11 [GEAR] cues (existing sounds only): add below
+	#
+	# v0.11 [FOLK] cues (existing sounds only): add below
+	#
+	# v0.11 [RANCH] cues (existing sounds only): add below
+	#
 }
 ## Cue -> how far away it may still be heard (an alert: ALERT_FLOOR_DB at worst,
 ## never dropped). Danger and loot you should walk to.

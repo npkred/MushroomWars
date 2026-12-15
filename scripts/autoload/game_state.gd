@@ -2277,3 +2277,78 @@ func from_save_dict(data: Dictionary) -> void:
 	extras = saved_extras.duplicate(true) if saved_extras is Dictionary else {}
 	is_game_over = false
 	emit_all()
+
+
+# --- v0.11 [CORE] the bag + the calendar (lead groundwork; docs/swarm/BRIEF_v11.md) -----
+## Items live in extras "bag" ({item id: count}); reading never creates it.
+func get_item_count(id: StringName) -> int:
+	var bag = extras.get("bag")
+	return int(bag.get(String(id), 0)) if bag is Dictionary else 0
+
+
+## {item id (String): count} of everything in the bag (a copy).
+func get_items() -> Dictionary:
+	var bag = extras.get("bag")
+	return bag.duplicate() if bag is Dictionary else {}
+
+
+func add_item(id: StringName, amount: int = 1) -> void:
+	if amount <= 0:
+		return
+	var bag := get_extra(&"bag")
+	bag[String(id)] = int(bag.get(String(id), 0)) + amount
+	Events.items_changed.emit(id, int(bag[String(id)]))
+
+
+## Takes `amount` of an item; false (and nothing taken) if there are not enough.
+func take_item(id: StringName, amount: int = 1) -> bool:
+	if amount <= 0:
+		return true
+	if get_item_count(id) < amount:
+		return false
+	var bag := get_extra(&"bag")
+	var left := int(bag.get(String(id), 0)) - amount
+	if left > 0:
+		bag[String(id)] = left
+	else:
+		bag.erase(String(id))
+	Events.items_changed.emit(id, left)
+	return true
+
+
+## True if the bag holds every {id: count} in `cost`.
+func has_items(cost: Dictionary) -> bool:
+	for id in cost:
+		if get_item_count(StringName(id)) < int(cost[id]):
+			return false
+	return true
+
+
+## Takes every {id: count} in `cost`, or nothing (false) if something is short.
+func take_items(cost: Dictionary) -> bool:
+	if not has_items(cost):
+		return false
+	for id in cost:
+		take_item(StringName(id), int(cost[id]))
+	return true
+
+
+## The season of the current day: spring, summer, autumn, winter (SEASON_DAYS days each, then again).
+func get_season() -> StringName:
+	return GameConfig.SEASONS[(maxi(day_number, 1) - 1) / GameConfig.SEASON_DAYS % GameConfig.SEASONS.size()]
+
+
+# --- v0.11 [SEASON] (vars and derived stats): add below ---
+
+# --- v0.11 [SKILL] (vars and derived stats): add below ---
+
+# --- v0.11 [CRAFT] (vars and derived stats): add below ---
+
+# --- v0.11 [WILD] (vars and derived stats): add below ---
+
+# --- v0.11 [GEAR] (vars and derived stats): add below ---
+
+# --- v0.11 [FOLK] (vars and derived stats): add below ---
+
+# --- v0.11 [RANCH] (vars and derived stats): add below ---
+

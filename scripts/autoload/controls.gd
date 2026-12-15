@@ -120,6 +120,7 @@ const REBINDABLE: Array[StringName] = [
 	&"move_up", &"move_down", &"move_left", &"move_right", &"attack",
 	&"interact", &"dodge", &"reload", &"switch_weapon", &"open_town",
 	&"build_mode", &"cycle_seed",
+	&"open_bag", &"open_skills", &"open_journal",
 ]
 const ACTION_LABELS := {
 	&"move_up": "MOVE UP", &"move_down": "MOVE DOWN", &"move_left": "MOVE LEFT",
@@ -127,6 +128,7 @@ const ACTION_LABELS := {
 	&"dodge": "DODGE ROLL", &"reload": "RELOAD", &"switch_weapon": "NEXT WEAPON",
 	&"open_town": "TOWN HALL",
 	&"build_mode": "BUILD MODE", &"cycle_seed": "NEXT SEED",
+	&"open_bag": "BAG", &"open_skills": "SKILLS", &"open_journal": "JOURNAL",
 }
 ## Keys per rebindable action (primary + secondary).
 const KEY_SLOTS := 2
@@ -134,6 +136,7 @@ const KEY_SLOTS := 2
 const PROMPT_TOKENS := {
 	"E": &"interact", "R": &"reload", "T": &"open_town", "Q": &"switch_weapon",
 	"B": &"build_mode", "G": &"cycle_seed",
+	"I": &"open_bag", "L": &"open_skills", "N": &"open_journal",
 	"Space": &"attack", "Shift": &"dodge", "Esc": &"pause", "Enter": &"ui_accept",
 }
 const SETTINGS_SECTION := "controls"

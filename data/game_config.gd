@@ -1870,3 +1870,24 @@ const NAV_ESCAPE_FRAMES := 36
 ## The ground is drawn as tiles of this many mask texels (2 world px each), so a lamp
 ## only counts toward the 16-lights-per-item limit of the tiles it touches.
 const TERRAIN_TILE := Vector2i(210, 190)
+
+
+# --- v0.11 [CORE] (lead groundwork; docs/swarm/BRIEF_v11.md) ---------------------------
+## A run's 12 days are 4 seasons of this many days each.
+const SEASON_DAYS := 3
+const SEASONS: Array[StringName] = [&"spring", &"summer", &"autumn", &"winter"]
+
+# --- v0.11 [SEASON] numbers: add below ---
+
+# --- v0.11 [SKILL] numbers: add below ---
+
+# --- v0.11 [CRAFT] numbers: add below ---
+
+# --- v0.11 [WILD] numbers: add below ---
+
+# --- v0.11 [GEAR] numbers: add below ---
+
+# --- v0.11 [FOLK] numbers: add below ---
+
+# --- v0.11 [RANCH] numbers: add below ---
+

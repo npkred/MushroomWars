@@ -339,3 +339,22 @@ signal town_changed
 # --- v0.10 [SAVE] signals: add below ---
 
 # --- v0.10 [PATH] signals: add below ---
+
+# --- v0.11 [CORE] signals (lead groundwork; docs/swarm/BRIEF_v11.md) ---
+## The bag changed: `count` of item `id` is what is left now.
+signal items_changed(id: StringName, count: int)
+
+# --- v0.11 [SEASON] signals: add below ---
+
+# --- v0.11 [SKILL] signals: add below ---
+
+# --- v0.11 [CRAFT] signals: add below ---
+
+# --- v0.11 [WILD] signals: add below ---
+
+# --- v0.11 [GEAR] signals: add below ---
+
+# --- v0.11 [FOLK] signals: add below ---
+
+# --- v0.11 [RANCH] signals: add below ---
+
