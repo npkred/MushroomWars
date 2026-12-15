@@ -225,8 +225,9 @@ upgrade ids to them in `shop_menu.gd`).
 | `assets/shaders/grass.gdshader`, `sway.gdshader`, `vignette.gdshader` | Grass tufts, trees, ScreenFx (grass + vignette reworked in v0.6) |
 
 ### Deleted in v0.10 (unused since v0.6)
-Removed with their `.import` / `.uid` files after a search of every script, scene, resource,
-`project.godot`, tool and test for the path, the file name and the resource uid (30 PNGs, 2 shaders):
+Removed with their `.import` / `.uid` files (30 PNGs, 2 shaders) after a search for the path, the
+file name and the resource uid: no script, scene, resource, `project.godot` or test names them, and
+the Python tools only write some of them:
 `buildings/shop.png`, `characters/shopkeeper.png`,
 `environment/tree.png`, `stump.png`, `lamp_post.png`, `town_sign.png`,
 `farm/crops_{red,blue}_atlas.png`, `farm_plot_empty.png`, `field_sign.png`,

@@ -57,9 +57,10 @@ world space and reads the mask with the full-texture UV). A light now counts tow
 
 ### 4. Old art
 30 PNGs and 2 shaders deleted in their own commit, with their `.import` / `.uid` files. Proof:
-no script, scene, resource, `project.godot`, tool or test names their path, their file name
-outside `hd/`, or their resource uid. The list is in `docs/ART_AND_ASSETS.md` ("Deleted in
-v0.10"). Kept: `environment/overworld_background.png` and `_west.png`
+no script, scene, resource, `project.godot` or test names their path, their file name outside
+`hd/`, or their resource uid; the Python tools only write some of them and never read one. The
+list is in `docs/ART_AND_ASSETS.md` ("Deleted in v0.10"). After the delete: `--import` clean,
+the gate passes. Kept: `environment/overworld_background.png` and `_west.png`
 (`make_placeholder_art.py` reads them) and everything in `reference/`.
 
 ## Files
@@ -92,7 +93,7 @@ So the headless frame got about 0.4 ms slower in this benchmark. What I know abo
 - Worst rebuild (query + all cells + apply, village built, about 60 solids): 0.46 to 0.50 ms.
   The poll that finds nothing changed does only the query and a hash.
 - Terrain, same views before and after (1920 x 1080, frame-counted): by day and on a night with
-  13 lights the mean pixel difference is 0.00 to 0.09 of 255, the same as two runs of the old
+  no lot built the mean pixel difference is 0.00 to 0.09 of 255, the same as two runs of the old
   code (0.00 to 0.13: butterflies, particles). With all 12 lots lit (22 lights) the ground tiles
   near the village are brighter (mean of a tile +2.8 to +4.4 of 255, none darker): the lights
   the single sprite dropped are now drawn.
