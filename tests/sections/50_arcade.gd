@@ -224,12 +224,12 @@ func run(t) -> void:
 		if perk.get("special", false):
 			specials += 1
 		for stat in perk.get("mods", {}):
-			if not (stat in arcade.STATS or stat in arcade.ARCADE_STATS):
+			if not (stat in arcade.STATS or stat in arcade.ARCADE_STATS or stat in catalog.V10_STATS):
 				valid = false
 		if String(perk.get("name", "")) == "" or String(perk.get("text", "")) == "" or int(perk.get("max", 0)) < 1:
 			valid = false
-	t.check(all_perks.size() >= 25 and ids.size() == all_perks.size(), "25+ perks with unique ids")
-	t.check(rarities.size() == 4 and specials >= 10, "every rarity, lots of special perks")
+	t.check(all_perks.size() >= 50 and ids.size() == all_perks.size(), "50+ perks with unique ids (%d)" % all_perks.size())
+	t.check(rarities.size() == 4 and specials >= 20, "every rarity, lots of special perks (%d)" % specials)
 	t.check(valid, "every perk has a name, text, max and known stats")
 	arcade.reset()
 	for i in 5:

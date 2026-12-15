@@ -23,6 +23,8 @@ const PATHS: Array[String] = [
 	# v0.10 [FARM] (flower kinds, can, well...): add below
 	#
 	# v0.10 [DAY] (rod, basket...): add below
+	"res://data/upgrades/day_fishing_rod.tres",
+	"res://data/upgrades/day_basket.tres",
 	#
 	# v0.10 [ARMS] (quiver...): add below
 	#

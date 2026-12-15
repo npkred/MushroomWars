@@ -1278,6 +1278,51 @@ func get_extra(key: StringName) -> Dictionary:
 
 # --- v0.10 [DAY] (vars and derived stats): add below ---
 
+## Fishing: seconds until the bite for a 0..1 roll (perk stat "fish_bite_time", the rod upgrade).
+func get_fish_bite_wait(roll: float = 0.5) -> float:
+	var base := lerpf(GameConfig.FISH_BITE_WAIT_SEC.x, GameConfig.FISH_BITE_WAIT_SEC.y, clampf(roll, 0.0, 1.0))
+	base *= maxf(0.2, 1.0 - get_upgrade_value(&"day_fishing_rod"))
+	return maxf(GameConfig.FISH_BITE_WAIT_MIN_SEC, Arcade.modify(base, &"fish_bite_time"))
+
+
+## Coins for a catch (a GameConfig.FISH_KINDS key) on `day`; big = struck in the gold zone.
+func get_fish_coins(kind: StringName, big: bool = false, day: int = -1) -> int:
+	var info: Dictionary = GameConfig.FISH_KINDS.get(kind, {})
+	if info.is_empty():
+		return 0
+	var d := day_number if day < 0 else day
+	var coins := float(info.get("coins", 0)) * (1.0 + GameConfig.FISH_COINS_PER_DAY * maxi(0, d - 1))
+	coins *= 1.0 + get_upgrade_value(&"day_fishing_rod")
+	if big:
+		coins *= GameConfig.FISH_BIG_COINS_MULT
+	return maxi(1, roundi(coins))
+
+
+## Width of the catch zone on the timing bar for `kind`, as a part of the bar (perk stat "fish_zone").
+func get_fish_zone(kind: StringName) -> float:
+	var info: Dictionary = GameConfig.FISH_KINDS.get(kind, {})
+	return clampf(Arcade.modify(float(info.get("zone", 0.3)), &"fish_zone"), 0.05, GameConfig.FISH_ZONE_MAX)
+
+
+## Marker speed on the timing bar for `kind` (bar lengths per second).
+func get_fish_meter_speed(kind: StringName) -> float:
+	var info: Dictionary = GameConfig.FISH_KINDS.get(kind, {})
+	return GameConfig.FISH_METER_SPEED * float(info.get("speed", 1.0))
+
+
+## What one forage pick (a GameConfig.FORAGE_KINDS key) gives on `day`: {"coins", "wood", "heal"}
+## (perk stat "forage_reward", the basket upgrade). Anything the kind gives is at least 1.
+func get_forage_reward(kind: StringName, day: int = -1) -> Dictionary:
+	var info: Dictionary = GameConfig.FORAGE_KINDS.get(kind, {})
+	var d := day_number if day < 0 else day
+	var gain := maxf(0.0, Arcade.modify(1.0 + get_upgrade_value(&"day_basket"), &"forage_reward"))
+	var coins := float(info.get("coins", 0)) * (1.0 + GameConfig.FORAGE_COINS_PER_DAY * maxi(0, d - 1))
+	var out := {}
+	for pair in [["coins", coins], ["wood", float(info.get("wood", 0))], ["heal", float(info.get("heal", 0))]]:
+		var value: float = pair[1]
+		out[pair[0]] = maxi(1, roundi(value * gain)) if value > 0.0 else 0
+	return out
+
 # --- v0.10 [HOME] (vars and derived stats): add below ---
 
 # --- v0.10 [RAID] (vars and derived stats): add below ---

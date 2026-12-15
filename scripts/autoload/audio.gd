@@ -283,6 +283,11 @@ const CUE_SOUNDS := {
 	# v0.10 [FARM] cues (existing sounds only): add below
 	#
 	# v0.10 [DAY] cues (existing sounds only): add below
+	&"fish_plop": [&"water", -6.0, true], &"fish_bite": [&"boing", -3.0, true],
+	&"fish_catch": [&"coin", -1.0, true], &"fish_big": [&"golden", -2.0, true],
+	&"fish_miss": [&"fun_fail", -9.0, true], &"fish_junk": [&"splat", -5.0, true],
+	&"fish_treasure": [&"crate_open", -2.0, true],
+	&"forage_pick": [&"harvest", -2.0, true], &"forage_truffle": [&"shine", -2.0, true],
 	#
 	# v0.10 [HOME] cues (existing sounds only): add below
 	#

@@ -20,8 +20,23 @@ extends RefCounted
 ##             scaled by Arcade.perk_count(id). Numbers: GameConfig [B1 ARCADE].
 ##
 ## Ids used by tests: thicc_stem, angry_spores, zoomies (keep their effects).
+##
+## v0.10: "mods" may also use the stats in V10_STATS. Each one is applied by the derived
+## stat of the stream that owns the feature (docs/swarm/v10-day.md lists who needs what).
 
 const RARITIES: Array[StringName] = [&"common", &"rare", &"epic", &"legendary"]
+
+## v0.10 perk stats that are not in Arcade.STATS (the game applies them through
+## Arcade.modify(base, stat) in GameState): the names of the v0.10 brief, plus "fish_zone".
+##   can_capacity (pours in the watering can), sprinkler_speed (higher = faster),
+##   fish_bite_time (seconds until a bite: lower = sooner), fish_zone (width of the catch
+##   zone on the fishing bar), forage_reward (x what a forage spot gives),
+##   chest_capacity (flowers in the storage chest), trap_damage, arrow_capacity (arrows in
+##   the quiver), quest_reward (x what a town quest pays).
+const V10_STATS: Array[StringName] = [
+	&"can_capacity", &"sprinkler_speed", &"fish_bite_time", &"fish_zone", &"forage_reward",
+	&"chest_capacity", &"trap_damage", &"arrow_capacity", &"quest_reward",
+]
 
 const PERKS: Array[Dictionary] = [
 	# --- Common ---------------------------------------------------------------
@@ -55,6 +70,21 @@ const PERKS: Array[Dictionary] = [
 		"icon": &"megaphone", "mods": {}, "special": true},
 	{"id": &"big_brain", "name": "Big Brain", "text": "+20% XP from everything", "rarity": &"common", "max": 4,
 		"icon": &"brain", "mods": {&"xp_gain": [0.0, 1.2]}},
+	# v0.10 (more to do by day)
+	{"id": &"bottomless_can", "name": "Bottomless Can", "text": "Your watering can holds 4 more pours", "rarity": &"common", "max": 3,
+		"icon": &"drop", "mods": {&"can_capacity": [4.0, 1.0]}},
+	{"id": &"smelly_bait", "name": "Smelly Bait", "text": "Fish bite 25% sooner", "rarity": &"common", "max": 3,
+		"icon": &"magnet", "mods": {&"fish_bite_time": [0.0, 0.75]}},
+	{"id": &"truffle_nose", "name": "Truffle Nose", "text": "+30% from everything you forage", "rarity": &"common", "max": 3,
+		"icon": &"clover", "mods": {&"forage_reward": [0.0, 1.3]}},
+	{"id": &"hoarder", "name": "Hoarder", "text": "Your storage chest holds 20 more flowers", "rarity": &"common", "max": 3,
+		"icon": &"piggy", "mods": {&"chest_capacity": [20.0, 1.0]}},
+	{"id": &"deep_quiver", "name": "Deep Quiver", "text": "Your quiver holds 6 more arrows", "rarity": &"common", "max": 3,
+		"icon": &"crosshair", "mods": {&"arrow_capacity": [6.0, 1.0]}},
+	{"id": &"fish_fry", "name": "Fish Fry", "text": "Every fish you catch heals 12 HP", "rarity": &"common", "max": 3,
+		"icon": &"drumstick", "mods": {}, "special": true},
+	{"id": &"pack_rat", "name": "Pack Rat", "text": "Every forage spot also gives 2 wood", "rarity": &"common", "max": 3,
+		"icon": &"axe", "mods": {}, "special": true},
 
 	# --- Rare ----------------------------------------------------------------
 	{"id": &"haymaker", "name": "Haymaker", "text": "Critical hits do +50% more damage", "rarity": &"rare", "max": 3,
@@ -81,6 +111,19 @@ const PERKS: Array[Dictionary] = [
 		"icon": &"armor", "mods": {}, "special": true},
 	{"id": &"combo_crazy", "name": "Combo Crazy", "text": "Your multiplier builds 30% faster", "rarity": &"rare", "max": 3,
 		"icon": &"flame", "mods": {&"mult_gain": [0.0, 1.3]}},
+	# v0.10
+	{"id": &"rain_dance", "name": "Rain Dance", "text": "Your sprinklers water 30% faster", "rarity": &"rare", "max": 2,
+		"icon": &"tornado", "mods": {&"sprinkler_speed": [0.0, 1.3]}},
+	{"id": &"nasty_surprise", "name": "Nasty Surprise", "text": "Your traps hit 30% harder", "rarity": &"rare", "max": 3,
+		"icon": &"spikes", "mods": {&"trap_damage": [0.0, 1.3]}},
+	{"id": &"town_darling", "name": "Town Darling", "text": "Quests pay 25% more", "rarity": &"rare", "max": 3,
+		"icon": &"star", "mods": {&"quest_reward": [0.0, 1.25]}},
+	{"id": &"golden_hook", "name": "Golden Hook", "text": "BIG catches pay 50% more coins", "rarity": &"rare", "max": 2,
+		"icon": &"coins", "mods": {}, "special": true},
+	{"id": &"early_bird", "name": "Early Bird", "text": "+8% move speed, and your plants grow 10% faster", "rarity": &"rare", "max": 2,
+		"icon": &"sprout", "mods": {&"move_speed": [0.0, 1.08], &"growth": [0.0, 1.1]}},
+	{"id": &"heavy_hitter", "name": "Heavy Hitter", "text": "+25% damage, but you attack 10% slower", "rarity": &"rare", "max": 2,
+		"icon": &"impact", "mods": {&"damage": [0.0, 1.25], &"attack_cooldown": [0.0, 1.1]}},
 
 	# --- Epic ----------------------------------------------------------------
 	{"id": &"kaboom_spores", "name": "Kaboom Spores", "text": "Knock-outs EXPLODE: blast and fling enemies nearby", "rarity": &"epic", "max": 3,
@@ -97,6 +140,9 @@ const PERKS: Array[Dictionary] = [
 		"icon": &"clover", "mods": {&"crit_chance": [0.03, 1.0]}, "special": true},
 	{"id": &"clout", "name": "Clout", "text": "Your multiplier never drops below x1.5", "rarity": &"epic", "max": 2,
 		"icon": &"sunglasses", "mods": {}, "special": true},
+	# v0.10
+	{"id": &"steady_hands", "name": "Steady Hands", "text": "The catch zone on the fishing bar is 35% wider", "rarity": &"epic", "max": 2,
+		"icon": &"clock", "mods": {&"fish_zone": [0.0, 1.35]}},
 
 	# --- Legendary -------------------------------------------------------------
 	{"id": &"rage_quit", "name": "Rage Quit", "text": "Getting knocked out NUKES enemies around you. Keep your multiplier", "rarity": &"legendary", "max": 1,
