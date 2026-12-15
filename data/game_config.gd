@@ -190,7 +190,7 @@ const BLOOD_MOON_REWARD_MULT := 2
 # --- Saving ---------------------------------------------------------------------
 const SAVE_PATH := "user://savegame.json"
 ## Bump when the save format changes; handle the old one in SaveManager._migrate().
-const SAVE_VERSION := 10  # v0.10 [CORE]: game_state.extras (one dictionary per feature)
+const SAVE_VERSION := 11  # v0.10 [CORE] 10: game_state.extras; [SAVE] 11: mid-night node state
 
 
 # =============================================================================
@@ -1312,5 +1312,15 @@ const TOWN_AREA_ORIGIN := Vector2(6600, 0)
 # --- v0.10 [TOWN] the town area, shops, quests: add below ---
 
 # --- v0.10 [SAVE] save slots, mid-night saves: add below ---
+## Save slots. Slot 1 is SAVE_PATH (the one file older versions wrote), the others are
+## SAVE_SLOT_PATH % slot. Medals, records, legacy points and settings are shared by all.
+const SAVE_SLOTS := 3
+const SAVE_SLOT_PATH := "user://savegame_%d.json"
+## Loading a save made in the middle of a raid wave: the raiders that were left run in
+## again this long after the load (a moment to look around first).
+const SAVE_WAVE_RESUME_DELAY_SEC := 2.5
+## The neighbor goes back to where he stood only if that spot is inside the walk area
+## grown by this much; from anywhere else he starts at home.
+const SAVE_POSITION_MARGIN := 40.0
 
 # --- v0.10 [PATH] pathfinding, terrain tiles: add below ---

@@ -324,3 +324,50 @@ func _clear_queue() -> void:
 func _world() -> Node:
 	var ysort := get_node_or_null("../Overworld/YSort")
 	return ysort if ysort else get_parent()
+
+
+# --- v0.10 [SAVE] mid-night saves (docs/SAVE_SYSTEM.md). Appended block: keep it last. ---
+
+var save_id := "waves"
+
+
+func _enter_tree() -> void:
+	add_to_group("saveable")
+
+
+## Tonight's wave number and which waves are beaten. Nothing by day or with no raid on.
+func save_data() -> Dictionary:
+	if not TimeManager.is_night() or night != GameState.day_number or plan.is_empty():
+		return {}
+	return {"night": night, "wave": current_wave, "cleared": _cleared.keys(), "active": _active}
+
+
+## Late pass (the resumed night_started planned the night from wave 1 again): go back to
+## the wave that was running. A wave that was not beaten yet starts over in full after
+## GameConfig.SAVE_WAVE_RESUME_DELAY_SEC; beaten waves stay beaten (no second payout).
+func load_data_late(data: Dictionary) -> void:
+	if not is_enabled() or not TimeManager.is_night() or plan.is_empty() \
+			or int(data.get("night", -1)) != GameState.day_number:
+		return
+	var wave := clampi(int(data.get("wave", 0)), 0, plan.size())
+	_cleared.clear()
+	for w in data.get("cleared", []):
+		if int(w) >= 1 and int(w) <= plan.size():
+			_cleared[int(w)] = true
+	_left.clear()
+	_clear_queue()
+	_warning_in = -1.0
+	if _cleared.size() >= plan.size() or not bool(data.get("active", true)):
+		current_wave = plan.size()
+		_active = false
+		_next_wave_in = -1.0
+		return
+	# The wave that was running (or the next one, when it was beaten already) comes again.
+	# Its raiders are gone with the old world, so are the stragglers of earlier waves:
+	# those waves count as beaten (without their coins).
+	current_wave = wave if _cleared.has(wave) else maxi(0, wave - 1)
+	for w in range(1, current_wave + 1):
+		_cleared[w] = true
+	_active = true
+	if wave > 0:
+		_next_wave_in = GameConfig.SAVE_WAVE_RESUME_DELAY_SEC * timing_scale

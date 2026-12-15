@@ -514,3 +514,43 @@ func _flash_pips() -> void:
 	if pips == null:
 		return
 	Fx.pop(pips, 0.4)
+
+
+# --- v0.10 [SAVE] mid-game saves (docs/SAVE_SYSTEM.md). Appended block: keep it last. ---
+
+var save_id: String:
+	get:
+		return "site_%s" % name
+
+
+func _enter_tree() -> void:
+	add_to_group("saveable")
+
+
+## Only a hurt or wrecked building has something to keep (dawn repairs the rest).
+func save_data() -> Dictionary:
+	if get_building() == null or (not _wrecked and hp >= get_max_hp()):
+		return {}
+	return {"hp": hp, "max_hp": get_max_hp(), "wrecked": _wrecked}
+
+
+## Quiet: no wreck / hit events, sounds or toasts for damage done before the save.
+func load_data(data: Dictionary) -> void:
+	var building := get_building()
+	if building == null or data.is_empty():
+		return
+	_wrecked = bool(data.get("wrecked", false))
+	hp = 0 if _wrecked else SaveManager.hp_from_save(data, get_max_hp())
+	if _wrecked:
+		remove_from_group("red_building")
+	else:
+		add_to_group("red_building")
+	$HutLight.visible = not _wrecked
+	_show_building_art(building)
+	if building_scene:
+		if _wrecked and building_scene.has_method("_on_wreck_changed"):
+			building_scene.call("_on_wreck_changed", true)
+		if building_scene.has_method("apply_base_art"):
+			building_scene.call("apply_base_art")
+	_refresh_damage_look()
+	_refresh_pips()

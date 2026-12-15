@@ -729,3 +729,26 @@ func _process(delta: float) -> void:
 	else:
 		frame = FRAME_IDLE[int(_anim_t * 2.5) % FRAME_IDLE.size()]
 	look.frame = frame
+
+
+# --- v0.10 [SAVE] mid-night saves (docs/SAVE_SYSTEM.md). Appended block: keep it last. ---
+
+## What a save keeps of the boss besides his HP (the Neighbor stores that): his kind
+## (`boss_kind`, when the brain has one), his rage and the summons he already called.
+func save_data() -> Dictionary:
+	var data := {"enraged": enraged, "summons_done": _summons_done, "pending_summons": _pending_summons}
+	if "boss_kind" in self:
+		data["kind"] = String(get("boss_kind"))
+	return data
+
+
+## The Neighbor calls this BEFORE he sets the saved HP, so the HP marks passed before
+## the save do not call the summons or the rage a second time.
+func load_data(data: Dictionary) -> void:
+	_summons_done = int(data.get("summons_done", _summons_done))
+	_pending_summons = int(data.get("pending_summons", 0))
+	if bool(data.get("enraged", false)) and not enraged:
+		enraged = true
+		tint = ENRAGE_TINT if not _has_sheet else Color(1.3, 0.75, 0.75)
+	if data.has("kind") and "boss_kind" in self and String(get("boss_kind")) != String(data["kind"]):
+		set("boss_kind", StringName(String(data["kind"])))
