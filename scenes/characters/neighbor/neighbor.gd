@@ -658,3 +658,53 @@ var pilot: Node = null
 ## (auto-dodge, lunge, bombs) and MEGA BLUE stay off then.
 func is_piloted() -> bool:
 	return pilot != null and pilot.is_enabled()
+
+
+# --- v0.10 [SAVE] mid-game saves (docs/SAVE_SYSTEM.md). Appended block: keep it last. ---
+
+var save_id := "neighbor"
+## The boss kind of the save being loaded (&"" = none), known before the resumed night
+## hulks him out: a boss picker can read it to bring the same boss back.
+var saved_boss_kind: StringName = &""
+
+
+func _enter_tree() -> void:
+	add_to_group("saveable")
+
+
+## His place and HP, and MEGA BLUE's state while he is hulked out. Knocked out = he
+## starts from home again.
+func save_data() -> Dictionary:
+	var data := {
+		"pos": [global_position.x, global_position.y],
+		"hp": health.current_health,
+		"max_hp": health.max_health,
+		"ko": state == State.KNOCKED_OUT,
+		"boss_beaten_night": _boss_beaten_night,
+	}
+	if boss != null and boss.has_method("save_data"):
+		data["boss"] = boss.save_data()
+	return data
+
+
+## Early pass (before the saved phase is announced): what the night start must know.
+func load_data(data: Dictionary) -> void:
+	_boss_beaten_night = int(data.get("boss_beaten_night", -1))
+	saved_boss_kind = StringName(String((data.get("boss", {}) as Dictionary).get("kind", "")))
+
+
+## Late pass (after the resumed night_started hulked him out and reset his stats).
+func load_data_late(data: Dictionary) -> void:
+	saved_boss_kind = &""
+	var pos: Array = data.get("pos", [])
+	if bool(data.get("ko", false)) or int(data.get("hp", 1)) <= 0 or pos.size() < 2:
+		return
+	# Boss HP only goes back onto a boss, plain HP only onto the plain neighbor.
+	if data.has("boss") != (boss != null):
+		return
+	if boss != null and boss.has_method("load_data"):
+		boss.load_data(data["boss"])
+	health.setup(health.max_health, SaveManager.hp_from_save(data, health.max_health))
+	var at := Vector2(float(pos[0]), float(pos[1]))
+	if GameConfig.WALK_AREA.grow(GameConfig.SAVE_POSITION_MARGIN).has_point(at):
+		global_position = at

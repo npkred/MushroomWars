@@ -1120,3 +1120,38 @@ func _update_camera_feel(delta: float) -> void:
 	var extra := _kick + _lead
 	if extra.length_squared() > 0.0025:
 		camera.offset += extra
+
+
+# --- v0.10 [SAVE] mid-game saves (docs/SAVE_SYSTEM.md). Appended block: keep it last. ---
+
+var save_id := "player"
+
+
+func _enter_tree() -> void:
+	add_to_group("saveable")
+
+
+## Where you stand (the room too) and your HP. Knocked out = you wake up at home.
+func save_data() -> Dictionary:
+	return {
+		"pos": [global_position.x, global_position.y],
+		"room": String(get_parent().get_path_to(current_interior)) if current_interior else "",
+		"hp": health.current_health,
+		"max_hp": health.max_health,
+		"ko": _knocked_out,
+	}
+
+
+func load_data(data: Dictionary) -> void:
+	var pos: Array = data.get("pos", [])
+	if bool(data.get("ko", false)) or int(data.get("hp", 1)) <= 0 or pos.size() < 2:
+		return
+	var room: Interior = null
+	var room_path := String(data.get("room", ""))
+	if room_path != "":
+		room = get_parent().get_node_or_null(room_path) as Interior
+		if room == null:
+			return  # the room is gone (renamed): start at home
+	var rect := room.get_walk_rect() if room else GameConfig.WALK_AREA
+	enter_area(room, Vector2(float(pos[0]), float(pos[1])).clamp(rect.position, rect.end))
+	health.setup(GameState.get_player_max_hp(), SaveManager.hp_from_save(data, GameState.get_player_max_hp()))

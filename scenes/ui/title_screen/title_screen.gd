@@ -8,6 +8,9 @@ extends Control
 ## SOLO / CO-OP / VERSUS, legacy bonuses, START); LEGACY opens the legacy unlocks; the
 ## results screen's NEW RUN comes back here with Legacy.open_new_run_panel set. A DEMO
 ## ribbon in demo builds (OS feature "demo", or demo_override for shots/tests).
+## v0.10 SAVE: CONTINUE loads the current save slot (SaveManager.current_slot); the button
+## under it is SAVE SLOTS now (still called new_game_button): a card per slot with
+## CONTINUE / NEW RUN / DELETE (SaveSlotsPanel). A new run replaces its slot's old save.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const TERRAIN_SHADER := preload("res://assets/shaders/terrain.gdshader")
@@ -49,6 +52,10 @@ var _sticker: Control
 ## v0.9 RUN: the open NEW RUN panel / LEGACY screen (tests read them).
 var new_run_panel: NewRunPanel
 var legacy_screen: LegacyScreen
+## v0.10 SAVE: the open SAVE SLOTS panel, and the slot the NEW RUN panel was opened for
+## (0 = the current slot).
+var slots_panel: SaveSlotsPanel
+var _new_run_slot: int = 0
 ## Shots/tests: show the demo ribbon without the "demo" feature.
 static var demo_override: bool = false
 
@@ -62,15 +69,8 @@ func _ready() -> void:
 	Events.controls_changed.connect(_refresh_footer)
 	_build_backdrop()
 	_style_buttons()
-	has_save = SaveManager.has_save()
 	tagline.text = GameConfig.GAME_TAGLINE
-	if has_save:
-		play_button.text = "CONTINUE"
-		play_button.subtitle = continue_text(SaveManager.peek_save())
-	else:
-		play_button.text = "PLAY"
-		play_button.subtitle = "Start a new run"
-	new_game_button.visible = has_save
+	_refresh_slots()
 	_refresh_legacy_button()
 	Events.legacy_changed.connect(_on_legacy_changed)
 	play_button.pressed.connect(_on_play)
@@ -371,7 +371,59 @@ func _on_play() -> void:
 
 
 func _on_new_game() -> void:
-	open_new_run(new_game_button)
+	open_slots()
+
+
+## v0.10 SAVE: what the big button and SAVE SLOTS show for the slots as they are now.
+func _refresh_slots() -> void:
+	SaveManager.use_best_slot()
+	has_save = SaveManager.has_save()
+	if has_save:
+		play_button.text = "CONTINUE"
+		var where := continue_text(SaveManager.peek_save())
+		if SaveManager.current_slot != 1 or SaveManager.used_slots().size() > 1:
+			where = tr("Slot %d") % SaveManager.current_slot + "  -  " + where
+		play_button.subtitle = where
+	else:
+		play_button.text = "PLAY"
+		play_button.subtitle = "Start a new run"
+	new_game_button.text = "SAVE SLOTS"
+	new_game_button.visible = has_save or SaveManager.has_any_save()
+
+
+## v0.10 SAVE: the SAVE SLOTS panel (a card per slot: CONTINUE / NEW RUN / DELETE).
+func open_slots() -> void:
+	if _leaving or slots_panel != null or new_run_panel != null:
+		return
+	slots_panel = SaveSlotsPanel.create()
+	slots_panel.continue_picked.connect(_on_slot_continue)
+	slots_panel.new_run_picked.connect(_on_slot_new_run)
+	slots_panel.closed.connect(func() -> void:
+		slots_panel = null
+		_refresh_slots()
+		(new_game_button if new_game_button.visible else play_button).grab_focus())
+	popups.add_child(slots_panel)
+	UiKit.cue(&"ui_open")
+
+
+func _on_slot_continue(slot: int) -> void:
+	slots_panel = null
+	if _leaving:
+		return
+	SaveManager.set_slot(slot)
+	TimeManager.reset()
+	if SaveManager.load_game():
+		_leave()
+	else:
+		_refresh_slots()
+		play_button.grab_focus()
+
+
+func _on_slot_new_run(slot: int) -> void:
+	slots_panel = null
+	_refresh_slots()
+	_new_run_slot = slot
+	open_new_run(new_game_button if new_game_button.visible else play_button)
 
 
 ## v0.9 RUN: the NEW RUN panel (grudge, players, legacy bonuses); START starts the game.
@@ -384,6 +436,7 @@ func open_new_run(back_focus: Control = null) -> void:
 	new_run_panel.started.connect(start_new_run)
 	new_run_panel.closed.connect(func() -> void:
 		new_run_panel = null
+		_new_run_slot = 0
 		if is_instance_valid(back_focus) and back_focus.is_visible_in_tree():
 			back_focus.grab_focus())
 	popups.add_child(new_run_panel)
@@ -408,6 +461,11 @@ func start_new_run() -> void:
 	new_run_panel = null
 	if _leaving:
 		return
+	# v0.10 SAVE: the run goes to the slot it was started for, and replaces that slot's
+	# old save right now (not only at the first autosave).
+	if _new_run_slot > 0:
+		SaveManager.set_slot(_new_run_slot)
+	SaveManager.delete_save()
 	GameState.reset()
 	Progress.reset()
 	Arcade.reset()
