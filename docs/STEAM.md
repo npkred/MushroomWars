@@ -117,6 +117,7 @@ with the same subdirectory. Files to sync (one row per pattern, not recursive):
 | File | What |
 |---|---|
 | `savegame.json` | the run (village, day, upgrades) |
+| `savegame_2.json`, `savegame_3.json` | save slots 2 and 3 (v0.10) |
 | `medals.json` | medals + lifetime stats (also re-sent to Steam as achievements at start) |
 | `arcade_records.json` | high score, best day, records |
 | `legacy.json` | meta progression between runs (v0.9 RUN stream; only if it ships) |

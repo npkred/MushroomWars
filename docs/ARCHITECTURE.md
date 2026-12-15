@@ -38,6 +38,7 @@ How the code is put together. If you add a system, signal or folder, update this
 | `Legacy` | `scripts/autoload/legacy.gd` | v0.9: meta progression between runs in `user://legacy.json`: legacy points (`pay_run()`), unlocks (`GameConfig.LEGACY_UNLOCKS`), grudge ladder. `persist` off in scripted runs |
 | `Platform` | `scripts/autoload/platform.gd` | v0.9: Steam glue through GodotSteam ONLY if it is installed and `GameConfig.STEAM_APP_ID` is set: achievements (= medals), leaderboard, rich presence, overlay pause, `is_steam_deck()`. See `docs/STEAM.md` |
 | `Playtest` | `scripts/autoload/playtest.gd` | v0.9: playtest logs (`user://playtest/run_<stamp>.json`, debug and "playtest" builds only) and the F8 feedback box. `tools/playtest_report.py` sums the logs up |
+| `Nav` | `scripts/autoload/nav.gd` | v0.10: path finding. One `AStarGrid2D` (16 px cells) over `GameConfig.WALK_AREA`, built from the layer-4 footprints that exist, rebuilt (deferred, once a frame at most) on `Events.nav_changed` / `building_built` / `building_wrecked` / `building_repaired`. `next_point_for(walker, to)` (cached path per walker, stuck handling), `next_point`, `find_path`, `is_walkable`, `nearest_walkable`, `request_rebuild`, signal `rebuilt`. Breakable blockers (group `nav_breakable`, barricade lots) cost 12x instead of closing the way. Rooms have no grid. |
 
 ## Stat modifiers (v0.6)
 Every derived stat in `GameState` ends in `Arcade.modify(base, stat)`:
@@ -347,6 +348,16 @@ sky and a Sprite2D with `terrain.gdshader` showing world x 0..1920 at 1:1.
 | `onboarding_setting_changed(enabled)` | SettingsPanel | Main/Tutorial |
 | `demo_ended(nights)` | DemoGate | Playtest |
 | `language_changed(code)` | `Loc.set_language()` | (Labels and Buttons re-translate themselves; hand-drawn text calls `tr()` every draw) |
+| **v0.10** | | |
+| `nav_changed` | whoever adds / removes something solid (ArmsField walls, the pond, blue huts) | Nav (rebuild) |
+| `crop_trampled(pos, team)` / `crop_stolen(pos, team, amount)` | CropSpot (`trample()`, `steal_bloom()`) | Raid, Audio |
+| `can_water_changed(water, capacity)` / `seed_selected(kind)` / `sprinkler_watered(site_id, count)` | GameState, FarmWorks, Sprinkler | FarmHud, Audio |
+| `fish_caught(kind, coins, big, pos)` / `fishing_changed(phase)` / `forage_picked(kind, pos, by)` / `forage_rolled(count)` | DayActivities (pond, forage spots) | fishing bar, Medals, Audio |
+| `furniture_bought(id)` / `home_changed` | GameState (HOME) | the red house room, its menus |
+| `build_mode_changed(active)` / `arms_piece_placed(kind, pos)` / `arms_piece_removed(kind, pos)` / `trap_sprung(kind, pos)` | ArmsBuildMode, ArmsField, traps | build bar, Audio |
+| `quests_changed` / `quest_completed(text, reward)` / `town_purchase(id)` / `town_changed` | TownDirector | quest tracker, town boards, Audio |
+| `field_raid_warned` / `field_thief_stopped` / `field_loot_lost` / `field_loot_recovered` | Main/Raid, thief jobs | HUD messages, Audio |
+| `blue_building_health_changed` / `blue_building_wrecked` / `blue_building_rebuilt` | BlueBuilding (his huts, the sentry) | Main/Raid, Audio |
 
 Note: `TimeManager.begin()` (new game / load) DOES emit `day_started` / `night_started`
 for the current phase, with `TimeManager.resuming == true` while it does. Anything that
@@ -386,6 +397,11 @@ stingers, records, night results for medals) checks `TimeManager.resuming` first
 | `local_players` | Main/Players | Find player 2's owner from anywhere |
 | `buddy` | Buddy (co-op player 2) | Find player 2's character, tests |
 | `tutorial` | Main/Tutorial | HUD, HudReveal, tests |
+| `water_source` | the well (v0.10) | where the can refills |
+| `nav_breakable` | ArmsField walls (v0.10) | Nav: passable at a high cost |
+| `arms_field`, `arms_piece`, `arms_wall`, `arms_trap`, `guard_snail`, `arms_quiver` | build-mode pieces, the snail, the quiver (v0.10) | build mode, tests; walls, traps and the snail are also `red_defense` |
+| `blue_building` | his working huts and the sentry (v0.10) | `Combat.can_hit()`, goals |
+| `home_room` | the red house's Home node (v0.10) | menus, tests |
 
 Prop scatter also reads `red_plot`, `blue_plot`, `red_house`, `blue_house`, `tree`,
 `build_site`, `interactable` and `blue_camp` to skip props that would land on them.
@@ -437,6 +453,7 @@ v0.9: `weapon_prev` (pad LB), `ui_tab_prev` / `ui_tab_next` (Q / E, pad LB / RB)
 again as `p2_<action>` for player 2 (no events until a pad joins). Gamepad events are added to the actions at
 runtime by `Controls` (`PAD_LAYOUT`), never in project.godot; pads reach `ui_*` directions only through
 `Controls._tick_nav` (key-like repeat). Rebound keys are kept in settings.cfg `[controls]`.
+v0.10: `build_mode` (B, pad L3) and `cycle_seed` (G, pad R3); both rebindable, with prompt tokens.
 F8 = playtest feedback box (playtest builds only).
 Guns aim at the mouse while it moved in the last `GUN_MOUSE_AIM_SEC`, else along the walk
 direction (+ aim assist). The shop reads Q/E for its tabs while it is open.
@@ -450,9 +467,9 @@ Enter / Space / E work once you used the keyboard to highlight one.
 | 0 | The world (tinted by NightTint) |
 | 1 | Player 2's half of the split screen (SplitScreen, v0.9) |
 | 2 | ScreenFx vignette. The grading `WorldEnvironment` touches layers up to here, never the UI |
-| 3 | HUD, RunBadge, P2Hud |
+| 3 | HUD, RunBadge, P2Hud; v0.10: FarmHud (water gauge, seed chip), quest tracker, build-mode bar, fishing bar (each made by its slot scene) |
 | 4 | ArcadeOverlay (score, XP bar, pops, callouts, perk cards) |
-| 5 | ShopMenu, BuildMenu, TownMenu (all `GameMenu`s) |
+| 5 | ShopMenu, BuildMenu, TownMenu (all `GameMenu`s); v0.10: town boards, furniture catalog, flower chest |
 | 6 | MetaOverlay (medal toasts, results screen), Tutorial (bubble, pointer) |
 | 7 | Pause-menu popups (medals, how to play, settings) from the HUD; MayhemUI (coin flyers, boss bar, screen flash) |
 | 8 | DemoEndScreen (demo builds) |
@@ -488,6 +505,8 @@ test runs in other worktrees.
   v0.8 sections: `14_neighbor_duel`, `23_villager_jobs`.
   v0.9 sections: `02_v09_core` (groundwork contracts), `03_loc`, `05_id`, `30_run`, `40_vs`,
   `64_onboarding`, `66_pad`, `90_ship`.
+  v0.10 sections: `02_v10_core` (groundwork contracts), `04_save`, `11_path`, `25_arms`, `31_farm_v10`,
+  `34_day`, `36_home`, `45_town`, `73_raid`.
   The difficulty is NORMAL in scripted runs, and the neighbor's dodge chance is 0 while
   `Arcade.paused` unless `GameState.neighbor_dodge_chance_override >= 0`.
 - `SMOKE_ONLY=<part of a file name>` (env var) runs only the matching sections, e.g.

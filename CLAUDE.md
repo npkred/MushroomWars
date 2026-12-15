@@ -60,9 +60,13 @@ showing the overworld and the flower-growing animation).
   style + store art, runs end (12 nights / 3 strikes) with legacy unlocks and grudge 0-10, local co-op / versus
   (split screen), guided tutorial + HUD reveal, gamepad + Steam (GodotSteam, optional), demo + export + trailer kit,
   languages (en es pt_BR fr de it). Save format v9.
+- v0.10.0: "More to do, more to defend" swarm (9 streams, notes `docs/swarm/v10-*.md`, decision 0019): flower kinds,
+  limited watering can + well, sprinkler, fishing + foraging, furniture + flower chest, the town (market, quests,
+  tinkerer, fortune teller), build mode (walls, traps, mines) + guard snail + arrows, field thieves + wreckable blue
+  huts, 3 save slots + mid-night saves, grid pathfinding (`Nav`), terrain tiles. Save format v11.
 - Art is rendered by the Python tools in `tools/` (`docs/ART_AND_ASSETS.md`, decision 0014);
   hand-made OpenToonz art can replace any file (`docs/OPENTOONZ_PIPELINE.md`).
-- Next up: see `docs/ROADMAP.md` (v0.9.x: playtests, balance from the playtest logs, store page).
+- Next up: see `docs/ROADMAP.md` (v0.10.x: balance by play and what the fast build left out; v0.9.x: playtests, store page).
 
 ## Gotchas
 - `docs/`, `reference/`, `tools/` contain a `.gdignore` so Godot does not import them.
@@ -114,8 +118,9 @@ showing the overworld and the flower-growing animation).
 - `ScreenFx` owns the only `WorldEnvironment` (grading up to canvas layer 2, never the HUD).
 - Perk cards pause the tree; scripted (`-s`) runs turn off `Arcade.persist` and
   `Arcade.offer_perks` automatically. Special perks live in `PerkEffects`, not in gameplay scripts.
-- Global `user://` files (`medals.json`, `arcade_records.json`, `settings.cfg`, `legacy.json`) and the save are
-  shared by every run, also parallel test runs in other worktrees: run the checks alone.
+- Global `user://` files (`medals.json`, `arcade_records.json`, `settings.cfg`, `legacy.json`) and the saves are
+  shared by every bare `godot -s` run. `tools/run_checks.sh` makes its own throw-away user folder on Linux (v0.10);
+  for anything else in parallel set your own `XDG_DATA_HOME`.
 - Waits owned by a node: `await Fx.node_timer(self, sec)`, not `get_tree().create_timer()` (pending
   timers and static caches at exit = "ObjectDB instances leaked"; caches drop in `_exit_tree`).
   A node timer stops while the tree is paused: code that pauses it must not await one of its own.
@@ -162,3 +167,23 @@ showing the overworld and the flower-growing animation).
   sync with `TitleLogo`): rerun it after a rename.
 - `Main/Demo` (DemoGate) ends demo builds (`GameConfig.DEMO_LAST_NIGHT`, feature tag "demo") and owns the playtest session;
   F8 = playtest feedback (playtest/debug builds). `override.cfg` only ever exists while `tools/make_trailer.sh` records.
+- v0.10 saved state per feature: `GameState.get_extra(&"farm")` (also `day`, `home`, `raid`, `arms`, `town`). It goes
+  through JSON (numbers come back as floats; a missing key = the default). UI must read it without creating it
+  (`TownDirector.peek()`): `02_v10_core` checks that a new game leaves `GameState.extras` empty.
+- `Nav` (autoload) = one `AStarGrid2D` over `WALK_AREA`, built from whatever layer-4 footprints exist. Walkers call
+  `Nav.next_point_for(self, target)` inside their steering function; add or remove something solid -> emit
+  `Events.nav_changed`; breakable blockers join group `nav_breakable`. Rooms have no grid. Tests that change solids
+  wait 3 physics frames before asking Nav.
+- Save slots: `SaveManager.current_slot` (slot 1 = `GameConfig.SAVE_PATH`). Nodes load in two passes: `load_data()`,
+  then an optional `load_data_late()` after the resumed phase signal. Save ids `player`, `neighbor`, `waves`,
+  `site_<lot>`; `Hut1..7` and `Lv2Sentry` (blue camp) are save keys too: never rename them.
+- Off in scripted runs (`Arcade.paused`) unless the override is set: the can's limit (`GameState.can_limit_override`),
+  sprinklers (`sprinkler_enabled_override`), the market (`market_enabled_override`), forage spots
+  (`DayActivities.forage_enabled_override`), field raids + the sentry (`Main/Raid.enabled_override`).
+- v0.10 HUD widgets are each feature's own CanvasLayer 3 (farm gauge, quest tracker, build bar, fishing bar), made by
+  its slot scene; town boards, furniture catalog and chest are `GameMenu`s on layer 5. Nobody edits `hud.gd`.
+- A test section that ends at night waits 40 frames at its end (`NightGlow.canvas_tint()` keeps its `CanvasModulate`
+  for 30 frames, also across a scene change: `40_vs` fails otherwise).
+- Flower kinds live in `FlowerCatalog`; a spot saves `kind` (missing = daisy). `CropSpot.steal_bloom(by)` returns the
+  kind's yield and `trample(by)` a bool; a thornrose may refuse both: respect the result.
+- Deleted old art comes back if you rerun `make_placeholder_art.py` or `extract_sprites_from_sketch.py`.

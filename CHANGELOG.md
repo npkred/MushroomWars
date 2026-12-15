@@ -3,6 +3,43 @@
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/),
 versions follow `application/config/version` in `project.godot`.
 
+## [0.10.0] - 2026-12-15
+"More to do, more to defend." The roadmap's idea list, its "Later" list and most known issues, built by nine parallel streams on a contract-first groundwork commit (brief `docs/swarm/BRIEF_v10.md`, notes `docs/swarm/v10-*.md`, decision 0019). Built as "the simplest version that works and is tested": every stream's notes list what was cut. Not in this build: online play and real recorded sounds.
+### Added
+- **Flower kinds** (`data/flowers/flower_catalog.gd`): the daisy plus **marigold** (quick), **sunflower** (big harvest), **thornrose** (pricks whoever steals or tramples it at night) and **moonbell** (grows only at night). The new **Seed Catalog** upgrade (shop, FARM tab, 4 levels) unlocks one kind per level; **[G]** / right stick click picks the seed, a chip on the HUD shows it. The kind is saved per spot.
+- **Watering can that runs dry + the well**: 12 pours (+6 per Big Watering Can level), a water gauge on the HUD, refill at the **well** west of the shop (hold E). Helpers, villagers and sprinklers are not limited.
+- **Sprinkler** building (village lot, village level 2, 3 levels): waters thirsty spots on the nearest fields on a timer.
+- **Fishing pond** east of your fields: hold E on the dock by day, wait for the bite, hit the timing bar (the gold middle is a BIG catch, x1.5). Five fish, a boot and a treasure. **Foraging**: 6 to 8 spots each dawn (berries, herbs, acorns, a rare truffle) for coins, wood or a little health. Upgrades: Fishing Rod, Basket.
+- **14 new perks (51), 24 new medals (90), 6 new daily goal kinds** for everything in this version.
+- **Decorate your house**: a mail-order catalog on the table (10 pieces, each on its own spot; sell for half). Comfort adds max health (+2 per point). **Flower chest** next to the bed: flowers wait there for a better price (30 + 5 per comfort point).
+- **The town behind the sign** (by day; a bell walks you out at dusk): a **market board** (the flower price changes every day; today's and tomorrow's price), a **quest board** (3 offers each dawn, 2 active; coins, wood or one of 8 trinkets with a run-long bonus), a **tinkerer** (repair kit, hired guard, fertilizer, spore stew) and a **fortune teller** (tonight and tomorrow night). A quest tracker sits under the score panel.
+- **Build mode** (**[B]** / left stick click): place **log walls**, **spike traps** and **bomb-shroom mines** anywhere free on your side (6 / 9 / 12 / 16 / 20 pieces by village level; E picks a piece up again). **Guard snail** (upgrade, bought once): bites raiders near the Town Hall, back at dawn.
+- **Arrows run out**: a 12-arrow quiver on the weapon card; R (or an empty bow) makes 4 arrows per wood. The bow hits harder and faster to make up for it.
+- **They come for your fields**: from night 2 thieves pick blooms and carry them home (knock one out and he drops the bundle) or stomp plants; from night 3 a quarter of each wave stomps plants first. One warning per night.
+- **Wreck his village**: his huts have health at night and pay coins, wood and score; a hut stands again at the second dawn, and every hut still down takes a raider out of the next night's waves (max 3). From his village level 2 a **Spore Sentry** shoots at you (laser tell first). His huts grow with his village level (new art for levels 2-5).
+- **Three save slots**: SAVE SLOTS on the title shows a card per slot (night, day, grudge, coins, WON / EMPTY) with CONTINUE / NEW RUN / DELETE; the last slot is remembered.
+- **Saves remember the night**: loading a save made mid-night restores where you were (also indoors) and your health, the neighbor, MEGA BLUE's health, the wave that was running and the health of every building and defense.
+- **Real pathfinding** (`Nav` autoload): the neighbor, MEGA BLUE, helpers, minions, raiders and villagers route around buildings on a grid that follows what is built, wrecked or placed. Walls and barricades count as "expensive", so a walled-in target gets attackers at the wall.
+- New `Events` signals, groups and test sections (`02_v10_core`, `04_save`, `11_path`, `25_arms`, `31_farm_v10`, `34_day`, `36_home`, `45_town`, `73_raid`); look checks `tests/shots/v10_*.gd`.
+### Changed
+- Save format **v11** (v10 added `game_state.extras`, one dictionary per feature; v11 the mid-night state). Old saves load as before.
+- The title's NEW GAME button is now SAVE SLOTS; starting a new run deletes that slot's old save at START.
+- `tools/run_checks.sh` runs in a private, throw-away user folder on Linux (an explicit `XDG_DATA_HOME` is still used as is), so two checkouts can test at once.
+- The ground is drawn as 16 tiles: a lamp only counts toward the 16-light limit of the tiles it touches.
+- `CropSpot.steal_bloom()` returns the kind's yield (2 to 5); a thornrose can refuse.
+- Bow: damage 12 -> 15, cooldown 0.7 -> 0.6 s, reach 560 -> 600.
+- Player 2 (co-op) can use the well and pick forage spots.
+### Fixed
+- A turret or mortar whose target blew up (a bomber) threw a script error every frame and stopped for the night.
+- Known issues closed: no real pathfinding (neighbor, helpers, raiders), mid-night loads putting everyone back at spawn with full health and wave 1, tests sharing `user://`, every lamp counting toward one light limit.
+### Removed
+- 30 unused v0.1-v0.5 pictures and 2 shaders (list in `docs/ART_AND_ASSETS.md`).
+### Known limits
+- Furniture has fixed spots (no free placing); player 2 cannot open the catalog, the chest, the town boards or build mode; the buddy's bow never runs out.
+- A mid-night load restarts the running wave in full and replays MEGA BLUE's intro; ammo and player 2's place are not saved.
+- Rooms have no path grid (walkers go straight indoors). In a headless benchmark a big night costs about 0.4 ms more per frame than before; the cause was not found (path searches measure 0.08 ms).
+- Numbers are first guesses: none of this was balanced by play.
+
 ## [0.9.0] - 2026-12-14
 "Ready for the store." A contract-first groundwork commit, then six parallel streams (ID identity art, RUN runs + legacy, VS two players, ONB onboarding, PAD controller + Steam, SHIP demo + release kit; brief `docs/swarm/BRIEF_v09.md`, notes `docs/swarm/v09-*.md`), then the lead merge and five languages. Decision 0018.
 ### Added

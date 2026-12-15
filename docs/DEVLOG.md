@@ -3,6 +3,26 @@
 Short dated notes: what you did, what you learned, what's next. Newest on top.
 This is the memory of the project; write in it every session, even a single line.
 
+## 2026-12-15: v0.10.0 "more to do, more to defend"
+- Asked: the roadmap's idea list, "Later" list and known issues, pasted whole. Groundwork commit
+  (save v10 `extras`, `Nav` stub, crop contract, scene slots, markers, brief), nine streams in
+  worktrees (FARM, DAY, HOME, RAID, RIVAL, ARMS, TOWN, SAVE, PATH), then merge. Decision 0019.
+- The usage limit stopped all nine minutes after the start. Six resumed from their transcripts,
+  three (no file written yet, worktree auto-removed) were started fresh. Then the owner asked for
+  speed: every stream got a "simplest version that works, one screenshot pass, one gate run"
+  message with its core list, and committed work in progress after every step.
+- Merged each stream as it finished (gate, push) instead of waiting for all: nine clean merges,
+  no conflict. Markers per stream in the shared files and "only the steering function body" /
+  "append at the end" rules for files with three editors did that.
+- Merge fixes: build mode asked Nav before its own pieces (a wall is "not walkable" for the real
+  grid); walls joined `nav_breakable`; player 2 may use the well and forage; the wreck-his-
+  buildings goal waits for a blue building; turret/mortar kept a freed target (found by PATH's
+  benchmark: raiders now reach the defenses).
+- Lesson: a new test section that ends at night must wait 40 frames: `NightGlow.canvas_tint()`
+  keeps its `CanvasModulate` for 30 frames, also across a scene change (broke `40_vs`).
+- Lesson: UI must read saved extras without creating them (`TownDirector.peek()`); `02_v10_core`
+  checks that a new game leaves `GameState.extras` empty.
+
 ## 2026-12-14: v0.9.0 "ready for the store"
 - Asked: "what would make this sell", then "do everything". Groundwork commit (new name, contracts,
   autoload stubs, Main slots, brief), six streams in worktrees (ID, RUN, VS, ONB, PAD, SHIP), then

@@ -5,12 +5,20 @@
    "scenes/ui/meta/results_screen.gd:448"
   ],
   "  (sleeping until morning)": [
-   "scenes/farm/crop_spot/crop_spot.gd:354"
+   "scenes/farm/crop_spot/crop_spot.gd:518"
+  ],
+  "  (sleeping until night)": [
+   "scenes/farm/crop_spot/crop_spot.gd:518"
   ],
   "  -  %d coins": [
+   "scenes/ui/title_screen/save_slots_panel.gd:217",
    "scenes/ui/title_screen/title_screen.gd:105"
   ],
+  "  -  [G] next seed": [
+   "scenes/farm/crop_spot/crop_spot.gd:533"
+  ],
   "  -  grudge %d": [
+   "scenes/ui/title_screen/save_slots_panel.gd:216",
    "scenes/ui/title_screen/title_screen.gd:104"
   ],
   "  -  SECRET": [
@@ -30,6 +38,21 @@
   ],
   " Lv %d": [
    "scenes/village/build_site/build_site.gd:98"
+  ],
+  "\"And the market? Flowers will fetch LESS tomorrow.\"": [
+   "scenes/town/ui/town_board.gd:596"
+  ],
+  "\"And the market? Flowers will fetch MORE tomorrow.\"": [
+   "scenes/town/ui/town_board.gd:594"
+  ],
+  "\"And the market? Flowers will fetch the same tomorrow.\"": [
+   "scenes/town/ui/town_board.gd:592"
+  ],
+  "\"Bits and bobs for brave mushrooms. One of each a day, no refunds!\"": [
+   "scenes/town/ui/town_board.gd:487"
+  ],
+  "\"Cross my palm with coins, little cap, and the moon will tell me what the nights bring...\"": [
+   "scenes/town/ui/town_board.gd:572"
   ],
   "\"We're closed for the night!\"": [
    "scenes/interiors/props/shopkeeper.gd:10"
@@ -68,18 +91,24 @@
   "%d / %d XP": [
    "scenes/ui/arcade/xp_bar.gd:120"
   ],
+  "%d coins today  -  %d coins tomorrow": [
+   "scenes/town/ui/town_board.gd:281"
+  ],
   "%d dmg": [
    "scenes/ui/shop_menu/shop_menu.gd:42"
   ],
   "%d FLOWERS  x%d": [
    "scenes/ui/shop_menu/shop_menu.gd:277"
   ],
+  "%d free floor cells can't be reached from the door": [
+   "scenes/home/home_layout.gd:127"
+  ],
   "%d HP": [
    "scenes/ui/build_menu/build_menu.gd:377",
    "scenes/ui/build_menu/build_menu.gd:483"
   ],
   "%d minions": [
-   "scenes/village/blue_camp/blue_camp.gd:80"
+   "scenes/village/blue_camp/blue_camp.gd:108"
   ],
   "%d new villagers moved in: %s!": [
    "scenes/village/red_village/red_village.gd:88"
@@ -92,6 +121,9 @@
   ],
   "%d px": [
    "scenes/ui/shop_menu/shop_menu.gd:47"
+  ],
+  "%d raid waves, up to %d raiders in one.": [
+   "scenes/town/ui/town_board.gd:624"
   ],
   "%d RAIDER LEFT": [
    "scenes/ui/hud/widgets/wave_badge.gd:138"
@@ -117,11 +149,17 @@
   "%s %d   -   Score %s   -   Level %d   -   Medals %d/%d": [
    "scenes/ui/hud/hud.gd:465"
   ],
+  "%s %d%%  -  the watering can is empty%s": [
+   "scenes/farm/crop_spot/crop_spot.gd:520"
+  ],
   "%s %d%%  -  water for %ds more%s": [
-   "scenes/farm/crop_spot/crop_spot.gd:357"
+   "scenes/farm/crop_spot/crop_spot.gd:523"
   ],
   "%s / click to swing": [
    "scenes/ui/hud/widgets/weapon_card.gd:175"
+  ],
+  "%s delivered! Comfort %d.": [
+   "scenes/home/furniture_menu.gd:196"
   ],
   "%s got knocked out! Back on their feet at dawn.": [
    "scenes/village/villager/villager.gd:658"
@@ -159,11 +197,20 @@
   "%s reload   1-6 / %s swap": [
    "scenes/ui/hud/widgets/weapon_card.gd:174"
   ],
+  "%s seeds": [
+   "scenes/farm/farm_works.gd:68"
+  ],
+  "%s sold.": [
+   "scenes/home/furniture_menu.gd:172"
+  ],
   "%s the %s got knocked out!": [
-   "scenes/characters/helper/helper.gd:519"
+   "scenes/characters/helper/helper.gd:523"
   ],
   "%s the %s moved into the village!": [
    "scenes/village/build_site/build_site.gd:235"
+  ],
+  "%s the hired guard takes his post.": [
+   "scenes/town/town_director.gd:506"
   ],
   "%s to swing": [
    "scenes/ui/hud/widgets/weapon_card.gd:172"
@@ -174,6 +221,9 @@
   "%s WRECKED!": [
    "scenes/ui/hud/hud.gd:360"
   ],
+  "%s! +%d coins": [
+   "scenes/day/pond/fishing.gd:234"
+  ],
   "%s! Only %d coins. A steal!": [
    "scenes/ui/shop_menu/shop_menu.gd:611"
   ],
@@ -183,8 +233,26 @@
   "%s: blaster": [
    "scenes/coop/versus/neighbor_pilot.gd:105"
   ],
+  "%s: cell %s is taken": [
+   "scenes/home/home_layout.gd:105"
+  ],
+  "%s: cell %s is taken by %s": [
+   "scenes/home/home_layout.gd:109"
+  ],
+  "%s: cell %s must stay free": [
+   "scenes/home/home_layout.gd:111"
+  ],
   "%s: key %d cleared.": [
    "scenes/ui/meta/settings_panel.gd:617"
+  ],
+  "%s: off the wall": [
+   "scenes/home/home_layout.gd:92"
+  ],
+  "%s: outside the floor grid": [
+   "scenes/home/home_layout.gd:100"
+  ],
+  "%s: wall cell %d is taken by %s": [
+   "scenes/home/home_layout.gd:96"
   ],
   "(Endless: the feud was already won.)": [
    "scenes/ui/meta/results_screen.gd:456"
@@ -192,21 +260,30 @@
   "*waves*": [
    "scenes/village/villager/village_lines.gd:49"
   ],
+  "+%d arrows": [
+   "scenes/arms/arms_quiver.gd:171"
+  ],
   "+%d bonus flower": [
-   "data/perks/perk_effects.gd:289"
+   "data/perks/perk_effects.gd:294"
   ],
   "+%d bonus flowers": [
-   "data/perks/perk_effects.gd:289"
+   "data/perks/perk_effects.gd:294"
   ],
   "+%d coin": [
+   "scenes/day/forage/forage_spot.gd:84",
    "scenes/ui/shop_menu/shop_menu.gd:45"
+  ],
+  "+%d coins": [
+   "scenes/arms/arms_field.gd:214",
+   "scenes/day/forage/forage_spot.gd:84",
+   "scenes/fun/target_range/target_range.gd:442",
+   "scenes/ui/hud/widgets/night_report.gd:70"
   ],
   "+%d COINS": [
    "scenes/fun/fun_director.gd:277"
   ],
-  "+%d coins": [
-   "scenes/fun/target_range/target_range.gd:442",
-   "scenes/ui/hud/widgets/night_report.gd:70"
+  "+%d coins  +%d wood": [
+   "scenes/village/blue_camp/blue_building.gd:215"
   ],
   "+%d coins!": [
    "scenes/ui/hud/widgets/combo_counter.gd:52"
@@ -218,11 +295,18 @@
    "scenes/ui/town_menu/town_menu.gd:379"
   ],
   "+%d flowers": [
-   "scenes/farm/crop_spot/crop_spot.gd:373"
+   "scenes/farm/crop_spot/crop_spot.gd:554"
+  ],
+  "+%d flowers back!": [
+   "scenes/raid/flower_bundle.gd:153"
   ],
   "+%d HP": [
+   "scenes/day/forage/forage_spot.gd:91",
    "scenes/mayhem/mayhem_director.gd:247",
    "scenes/ui/shop_menu/shop_menu.gd:41"
+  ],
+  "+%d max health. The flower chest holds %d.": [
+   "scenes/home/furniture_menu.gd:121"
   ],
   "+%d tax": [
    "scenes/village/red_village/red_village.gd:226"
@@ -236,8 +320,13 @@
   "+%d Village lots": [
    "scenes/ui/town_menu/town_menu.gd:381"
   ],
+  "+%d water": [
+   "scenes/farm/well/well.gd:94"
+  ],
   "+%d wood": [
-   "scenes/characters/helper/helper.gd:286",
+   "scenes/arms/arms_field.gd:216",
+   "scenes/characters/helper/helper.gd:288",
+   "scenes/day/forage/forage_spot.gd:87",
    "scenes/village/villager/villager.gd:531"
   ],
   "+%d WOOD": [
@@ -247,58 +336,82 @@
    "scenes/ui/arcade/xp_bar.gd:128"
   ],
   "+1 extra wood every time you get wood": [
-   "data/perks/perk_catalog.gd:52"
+   "data/perks/perk_catalog.gd:67"
   ],
   "+1 flower from every harvest": [
-   "data/perks/perk_catalog.gd:64"
+   "data/perks/perk_catalog.gd:94"
+  ],
+  "+12 max health": [
+   "data/quests/quest_catalog.gd:71"
   ],
   "+12% move speed": [
-   "data/perks/perk_catalog.gd:32"
+   "data/perks/perk_catalog.gd:47"
   ],
   "+15% coins when you sell flowers": [
-   "data/perks/perk_catalog.gd:50"
+   "data/perks/perk_catalog.gd:65"
   ],
   "+15% damage": [
-   "data/perks/perk_catalog.gd:30"
+   "data/perks/perk_catalog.gd:45"
   ],
   "+20 max HP.": [
    "data/game_config.gd:1107"
   ],
   "+20% damage, speed and max HP, +5% crits, +25% score": [
-   "data/perks/perk_catalog.gd:104"
+   "data/perks/perk_catalog.gd:150"
   ],
   "+20% score from everything": [
-   "data/perks/perk_catalog.gd:78"
+   "data/perks/perk_catalog.gd:108"
   ],
   "+20% XP from everything": [
-   "data/perks/perk_catalog.gd:56"
+   "data/perks/perk_catalog.gd:71"
   ],
   "+25 max HP": [
-   "data/perks/perk_catalog.gd:28"
+   "data/perks/perk_catalog.gd:43"
+  ],
+  "+25% damage, but you attack 10% slower": [
+   "data/perks/perk_catalog.gd:125"
+  ],
+  "+3% critical hit chance": [
+   "data/quests/quest_catalog.gd:69"
+  ],
+  "+3% golden flower chance": [
+   "data/quests/quest_catalog.gd:77"
+  ],
+  "+30% from everything you forage": [
+   "data/perks/perk_catalog.gd:78"
   ],
   "+35% knockback: send them flying": [
-   "data/perks/perk_catalog.gd:38"
+   "data/perks/perk_catalog.gd:53"
   ],
   "+5 damage with every weapon (fists, sword and bow), per level.": [
    "data/upgrades/player_strength.tres"
   ],
   "+50% damage, but -30% max HP": [
-   "data/perks/perk_catalog.gd:92"
+   "data/perks/perk_catalog.gd:135"
   ],
   "+6% critical hit chance": [
-   "data/perks/perk_catalog.gd:34"
+   "data/perks/perk_catalog.gd:49"
+  ],
+  "+6% damage": [
+   "data/quests/quest_catalog.gd:79"
   ],
   "+60 max HP, but 8% slower": [
-   "data/perks/perk_catalog.gd:70"
+   "data/perks/perk_catalog.gd:100"
   ],
   "+7% chance your flowers bloom golden": [
-   "data/perks/perk_catalog.gd:62"
+   "data/perks/perk_catalog.gd:92"
+  ],
+  "+8% move speed, and your plants grow 10% faster": [
+   "data/perks/perk_catalog.gd:123"
+  ],
+  "-%d flowers!": [
+   "scenes/raid/thief_job.gd:141"
   ],
   "0 flowers": [
    "scenes/ui/shop_menu/shop_menu.gd:252"
   ],
   "15% of your hits set off a spore blast": [
-   "data/perks/perk_catalog.gd:107"
+   "data/perks/perk_catalog.gd:153"
   ],
   "2 red shrooms": [
    "scenes/ui/legacy/new_run_panel.gd:20"
@@ -309,6 +422,9 @@
   "<  English  >": [
    "scenes/ui/meta/settings_panel.gd:714"
   ],
+  "[B] Build mode: log walls and traps for the night.": [
+   "scenes/arms/arms_field.gd:411"
+  ],
   "[E] Build a defense here": [
    "scenes/village/build_site/build_site.gd:95"
   ],
@@ -318,28 +434,58 @@
   "[E] Buy this field (%d coins)": [
    "scenes/farm/farm_plot/field_sign.gd:19"
   ],
+  "[E] Cast your line": [
+   "scenes/day/pond/fishing.gd:79"
+  ],
+  "[E] Chat": [
+   "scenes/town/town_folk.gd:45"
+  ],
   "[E] Chop tree (%d/%d)  +%d wood  -  hold E to keep chopping": [
    "scenes/world/tree/wood_tree.gd:71"
+  ],
+  "[E] Dig up the truffle": [
+   "scenes/day/forage/forage_spot.gd:19"
   ],
   "[E] Enter": [
    "scenes/world/door/door.gd:11"
   ],
   "[E] Enter shop": [
-   "scenes/world/overworld.tscn:101"
+   "scenes/world/overworld.tscn:105"
   ],
   "[E] Enter the Town Hall": [
-   "scenes/world/overworld.tscn:119"
+   "scenes/world/overworld.tscn:123"
+  ],
+  "[E] Fill the watering can (%d/%d) - hold E": [
+   "scenes/farm/well/well.gd:64"
+  ],
+  "[E] Flower chest (%d/%d)": [
+   "scenes/home/flower_chest.gd:28"
+  ],
+  "[E] Fortune teller": [
+   "scenes/town/town_area.gd:25"
+  ],
+  "[E] Furniture catalog": [
+   "scenes/home/catalog_table.gd:20"
+  ],
+  "[E] Gather the acorns": [
+   "scenes/day/forage/forage_spot.gd:19"
+  ],
+  "[E] Go home": [
+   "scenes/town/town_area.tscn:33"
   ],
   "[E] Go outside": [
    "scenes/interiors/blue_house_interior.tscn:49",
-   "scenes/interiors/red_house_interior.tscn:49",
+   "scenes/interiors/red_house_interior.tscn:58",
    "scenes/interiors/shop_interior.tscn:62"
+  ],
+  "[E] Go to town": [
+   "scenes/buildings/town_sign/town_sign.gd:35"
   ],
   "[E] Grab his coins (+%d)": [
    "scenes/interiors/props/loot_chest.gd:19"
   ],
   "[E] Harvest flowers": [
-   "scenes/farm/crop_spot/crop_spot.gd:350"
+   "scenes/farm/crop_spot/crop_spot.gd:510"
   ],
   "[E] Info": [
    "scenes/village/build_site/build_site.gd:103"
@@ -347,14 +493,29 @@
   "[E] Interact": [
    "scenes/ui/hud/hud.tscn:279"
   ],
+  "[E] Market board": [
+   "scenes/town/town_area.gd:23"
+  ],
   "[E] Open the supply crate": [
    "scenes/fun/supply_drop/supply_crate.gd:158"
   ],
-  "[E] Plant a seed (%d coin)": [
-   "scenes/farm/crop_spot/crop_spot.gd:348"
+  "[E] Pick the berries": [
+   "scenes/day/forage/forage_spot.gd:18"
   ],
-  "[E] Read sign": [
-   "scenes/buildings/town_sign/town_sign.gd:10"
+  "[E] Pick the herbs": [
+   "scenes/day/forage/forage_spot.gd:18"
+  ],
+  "[E] Pick up %s": [
+   "scenes/arms/pieces/arms_piece.gd:143"
+  ],
+  "[E] Plant %s (%d coins)": [
+   "scenes/farm/crop_spot/crop_spot.gd:531"
+  ],
+  "[E] Plant a seed (%d coin)": [
+   "scenes/farm/crop_spot/crop_spot.gd:529"
+  ],
+  "[E] Quest board": [
+   "scenes/town/town_area.gd:24"
   ],
   "[E] Sell %d flowers at the stall (+%d)": [
    "scenes/village/build_site/build_site.gd:102"
@@ -363,10 +524,14 @@
    "scenes/interiors/props/shopkeeper.gd:10"
   ],
   "[E] Sneak inside": [
-   "scenes/world/overworld.tscn:124"
+   "scenes/world/overworld.tscn:128"
   ],
   "[E] Steal blue flowers!": [
-   "scenes/farm/crop_spot/crop_spot.gd:344"
+   "scenes/farm/crop_spot/crop_spot.gd:504"
+  ],
+  "[E] Strike!": [
+   "scenes/day/pond/fishing.gd:83",
+   "scenes/day/pond/fishing_meter.gd:47"
   ],
   "[E] Take a nap (heal to full)": [
    "scenes/interiors/props/bed.gd:16"
@@ -377,8 +542,14 @@
   "[E] Target Range: practice round (best %d)": [
    "scenes/fun/target_range/target_range.gd:182"
   ],
+  "[E] Tinkerer": [
+   "scenes/town/town_area.gd:22"
+  ],
   "[E] Top up water (%ds left)  -  %s %d%%%s": [
-   "scenes/farm/crop_spot/crop_spot.gd:356"
+   "scenes/farm/crop_spot/crop_spot.gd:522"
+  ],
+  "[E] Town gate": [
+   "scenes/buildings/town_sign/town_sign.gd:36"
   ],
   "[E] Town Hall Lv %d  -  %d/%d villagers": [
    "scenes/buildings/town_hall/town_hall_board.gd:13"
@@ -387,16 +558,34 @@
    "scenes/village/build_site/build_site.gd:103"
   ],
   "[E] Water plant (%s) - hold E to water them all": [
-   "scenes/farm/crop_spot/crop_spot.gd:352"
+   "scenes/farm/crop_spot/crop_spot.gd:514"
+  ],
+  "[Space] Place   [Q] Next   [B] Done": [
+   "scenes/arms/ui/arms_build_bar.gd:104"
+  ],
+  "[Space] Place   [Q] Next   [R] Turn   [B] Done": [
+   "scenes/arms/ui/arms_build_bar.gd:106"
+  ],
+  "A better fishing rod: the fish bite sooner and every catch pays more. +10% per level.": [
+   "data/upgrades/day_fishing_rod.tres"
+  ],
+  "A bigger basket: every forage spot gives 25% more per level.": [
+   "data/upgrades/day_basket.tres"
   ],
   "A blood moon every 3rd night.": [
    "data/game_config.gd:1071"
+  ],
+  "A BLOOD MOON rises.": [
+   "scenes/town/ui/town_board.gd:620"
   ],
   "A building": [
    "scenes/ui/hud/hud.gd:356"
   ],
   "A BUILDING WAS WRECKED": [
    "scenes/ui/tutorial/tutorial.gd:101"
+  ],
+  "A calm moon.": [
+   "scenes/town/ui/town_board.gd:623"
   ],
   "A carnival shooting gallery. By day, step up to the counter (E): 20 seconds of pop-up targets, coins for your score once a day, and a best record to beat.": [
    "data/buildings/target_range.tres"
@@ -416,14 +605,29 @@
   "A guard moves in and defends the Town Hall at night. Lv 2: he gets a pistol. Lv 3: two guards with SMGs.": [
    "data/buildings/guard_hut.tres"
   ],
+  "A guard snail moved in beside your house!": [
+   "scenes/arms/snail/guard_snail.gd:86"
+  ],
+  "A hot bath after a long fight.": [
+   "data/furniture/furniture_catalog.gd:49"
+  ],
+  "A hot stove makes any house a home.": [
+   "data/furniture/furniture_catalog.gd:48"
+  ],
+  "A little table with a candle on it.": [
+   "data/furniture/furniture_catalog.gd:44"
+  ],
   "A loot goblin stole a sack of coins! Hit him to make him pay - before he escapes!": [
    "scenes/fun/loot_goblin/loot_goblin.gd:61"
   ],
   "a minion": [
-   "scenes/village/blue_camp/blue_camp.gd:80"
+   "scenes/village/blue_camp/blue_camp.gd:108"
   ],
   "A morel-dilemma.": [
    "scenes/village/villager/village_lines.gd:32"
+  ],
+  "A new flower to plant per level: Marigold (quick), Sunflower (huge harvest), Thornrose (thorns hurt thieves), Moonbell (grows at night).": [
+   "data/upgrades/farm_seed_catalog.tres"
   ],
   "A red-capped machine gun that tracks raiders and sprays them at night. Lv 3 adds a spore cannon.": [
    "data/buildings/spore_turret.tres"
@@ -431,14 +635,41 @@
   "A run lasts about {nights} nights. The last one is a blood-moon finale with MEGA BLUE. See the dawn with your Town Hall standing: HE MOVED OUT!": [
    "scenes/ui/meta/how_to_play.gd:48"
   ],
+  "A shady mushroom": [
+   "data/quests/quest_catalog.gd:56"
+  ],
+  "A slow, very tough snail moves in beside your house and bites raiders that come close. Knocked out, it is back at dawn.": [
+   "data/upgrades/arms_guard_snail.tres"
+  ],
+  "A squishy seat for tired stems.": [
+   "data/furniture/furniture_catalog.gd:40"
+  ],
+  "A sunny rug. Warm toes, happy shroom.": [
+   "data/furniture/furniture_catalog.gd:41"
+  ],
+  "A thief got home with %d of your flowers!": [
+   "scenes/raid/raid_director.gd:296"
+  ],
+  "A tough mercenary guards your Town Hall tonight.": [
+   "data/quests/quest_catalog.gd:92"
+  ],
   "A wall of sharpened stakes. Blocks the raiders' path, soaks up hits and spikes anyone who hacks at it.": [
    "data/buildings/barricade.tres"
+  ],
+  "A warm light for long nights.": [
+   "data/furniture/furniture_catalog.gd:43"
+  ],
+  "A water tower that waters the thirsty plants on your nearest field by itself. Lv 2: two fields, faster. Lv 3: every field, faster still.": [
+   "data/buildings/sprinkler.tres"
   ],
   "A woodcutter moves in and chops trees for you all day. Lv 2: two woodcutters. Lv 3: they chop faster.": [
    "data/buildings/woodcutter_hut.tres"
   ],
+  "Acorns": [
+   "data/game_config.gd:1389"
+  ],
   "Adrenaline": [
-   "data/perks/perk_catalog.gd:72"
+   "data/perks/perk_catalog.gd:102"
   ],
   "Agaric": [
    "scenes/village/villager/village_lines.gd:7"
@@ -458,7 +689,7 @@
    "scenes/ui/meta/settings_panel.gd:635"
   ],
   "All %d waves beaten! Village bonus +%d coins": [
-   "scenes/waves/wave_director.gd:301"
+   "scenes/waves/wave_director.gd:303"
   ],
   "ALL DONE!": [
    "scenes/ui/tutorial/tutorial.gd:411",
@@ -478,6 +709,9 @@
   ],
   "ALL WAVES CLEARED!": [
    "scenes/ui/hud/widgets/wave_badge.gd:73"
+  ],
+  "All your flowers grow much faster until dusk.": [
+   "data/quests/quest_catalog.gd:94"
   ],
   "Already empty. He refills it every morning...": [
    "scenes/interiors/props/loot_chest.gd:24"
@@ -501,29 +735,39 @@
    "data/game_config.gd:1068"
   ],
   "Angry Spores": [
-   "data/perks/perk_catalog.gd:30"
+   "data/perks/perk_catalog.gd:45"
   ],
   "Arcade Legend": [
-   "data/medals/medal_catalog.gd:63"
+   "data/medals/medal_catalog.gd:64"
   ],
   "ARCADE MAYHEM": [
    "scenes/ui/meta/how_to_play.gd:43"
+  ],
+  "Armchair": [
+   "data/furniture/furniture_catalog.gd:46"
   ],
   "Armed and Dangerous": [
    "data/game_config.gd:1063"
   ],
   "Armed to the Caps": [
-   "data/medals/medal_catalog.gd:50"
+   "data/medals/medal_catalog.gd:51"
   ],
   "Armory": [
    "data/buildings/armory.tres"
   ],
   "Arrows": [
    "scenes/ui/common/button_glyph.gd:67",
-   "scripts/autoload/controls.gd:96"
+   "scripts/autoload/controls.gd:99"
   ],
   "ARROWS": [
    "scenes/ui/shop_menu/shop_menu.gd:417"
+  ],
+  "Ask": [
+   "scenes/town/ui/town_board.gd:580",
+   "scenes/town/ui/town_board.gd:635"
+  ],
+  "ASK THE MOON": [
+   "scenes/town/ui/town_board.gd:580"
   ],
   "Attack": [
    "scenes/ui/meta/how_to_play.gd:70",
@@ -534,13 +778,13 @@
    "scenes/ui/meta/settings_panel.gd:513"
   ],
   "ATTACK / FIRE": [
-   "scripts/autoload/controls.gd:122"
+   "scripts/autoload/controls.gd:126"
   ],
   "Attack / shoot": [
    "scenes/ui/meta/how_to_play.gd:83"
   ],
   "Attack 10% faster": [
-   "data/perks/perk_catalog.gd:36"
+   "data/perks/perk_catalog.gd:51"
   ],
   "AUTO": [
    "scenes/ui/shop_menu/shop_menu.gd:419"
@@ -554,7 +798,7 @@
    "scenes/ui/meta/how_to_play.gd:88",
    "scenes/ui/meta/medals_screen.gd:97",
    "scenes/ui/meta/settings_panel.gd:222",
-   "scenes/ui/tutorial/tutorial_bubble.gd:301"
+   "scenes/ui/title_screen/save_slots_panel.gd:143"
   ],
   "back": [
    "scripts/autoload/loc.gd:36"
@@ -569,25 +813,31 @@
    "scenes/village/villager/village_lines.gd:57"
   ],
   "Bad Blood": [
-   "data/medals/medal_catalog.gd:102"
+   "data/medals/medal_catalog.gd:103"
   ],
   "Banner": [
-   "scenes/village/blue_camp/blue_camp.gd:22"
+   "scenes/village/blue_camp/blue_camp.gd:27"
   ],
   "BASICS": [
    "scenes/ui/meta/how_to_play.gd:27"
+  ],
+  "Beat 3 of the new blood moon bosses.": [
+   "data/medals/medal_catalog.gd:131"
   ],
   "Because we're fun-guys!": [
    "scenes/village/villager/village_lines.gd:14"
   ],
   "Below 40% HP: +40% damage, attack 25% faster": [
-   "data/perks/perk_catalog.gd:94"
+   "data/perks/perk_catalog.gd:137"
+  ],
+  "Berries": [
+   "data/game_config.gd:1387"
   ],
   "BERSERK!": [
-   "data/perks/perk_effects.gd:197"
+   "data/perks/perk_effects.gd:202"
   ],
   "Berserker": [
-   "data/perks/perk_catalog.gd:94"
+   "data/perks/perk_catalog.gd:137"
   ],
   "BEST %s": [
    "scenes/ui/arcade/score_panel.gd:147"
@@ -608,8 +858,17 @@
   "BETTER LUCK NEXT HARVEST": [
    "scenes/ui/meta/results_screen.gd:23"
   ],
+  "BIG %s! +%d coins": [
+   "scenes/day/pond/fishing.gd:234"
+  ],
   "Big Brain": [
-   "data/perks/perk_catalog.gd:56"
+   "data/perks/perk_catalog.gd:71"
+  ],
+  "BIG catches pay 50% more coins": [
+   "data/perks/perk_catalog.gd:121"
+  ],
+  "Big Spender": [
+   "data/medals/medal_catalog.gd:139"
   ],
   "Big swing that hits everything in front of you. Twice the damage of fists.": [
    "data/weapons/sword.tres"
@@ -620,6 +879,9 @@
   "BIG WIN!": [
    "scripts/autoload/arcade.gd:581"
   ],
+  "Big, red and very comfy.": [
+   "data/furniture/furniture_catalog.gd:46"
+  ],
   "Bigger Harvest": [
    "data/upgrades/farm_bigger_harvest.tres"
   ],
@@ -627,7 +889,7 @@
    "scenes/ui/shop_menu/shop_menu.gd:549"
   ],
   "Bksp": [
-   "scripts/autoload/controls.gd:101"
+   "scripts/autoload/controls.gd:104"
   ],
   "BLAM!": [
    "scenes/ui/meta/how_to_play.gd:408"
@@ -639,7 +901,7 @@
    "scripts/autoload/arcade.gd:63"
   ],
   "BLOCKED!": [
-   "scenes/characters/raider/raider.gd:523"
+   "scenes/characters/raider/raider.gd:527"
   ],
   "Blood Feud": [
    "data/game_config.gd:1071"
@@ -661,6 +923,9 @@
   ],
   "Blooming": [
    "scripts/autoload/loc.gd:33"
+  ],
+  "Blows up when an enemy comes close.": [
+   "scenes/arms/arms_catalog.gd:20"
   ],
   "Blue is the best color. Science.": [
    "scenes/village/villager/village_lines.gd:59"
@@ -692,6 +957,9 @@
   "BOMB READY": [
    "scenes/coop/versus/neighbor_pilot.gd:106"
   ],
+  "Bomb-Shroom": [
+   "scenes/arms/arms_catalog.gd:14"
+  ],
   "BOMBERS! They run at your buildings and blow up. Knock them out first!": [
    "scenes/waves/wave_director.gd:29"
   ],
@@ -699,7 +967,7 @@
    "scenes/fun/target_range/target_range.gd:37",
    "scenes/mayhem/boss/boss_brain.gd:647",
    "scripts/autoload/arcade.gd:56",
-   "data/medals/medal_catalog.gd:40"
+   "data/medals/medal_catalog.gd:41"
   ],
   "Bonk! Short reach, quick.": [
    "data/weapons/fists.tres"
@@ -731,8 +999,14 @@
   "BOSS": [
    "scenes/ui/arcade/score_panel.gd:224"
   ],
+  "Boss Collector": [
+   "data/medals/medal_catalog.gd:131"
+  ],
   "BOSS DOWN!": [
    "scripts/autoload/arcade.gd:516"
+  ],
+  "Bottomless Can": [
+   "data/perks/perk_catalog.gd:74"
   ],
   "Bought %s!": [
    "scenes/ui/shop_menu/shop_menu.gd:541"
@@ -741,28 +1015,40 @@
    "scenes/ui/shop_menu/shop_menu.gd:525"
   ],
   "Bouncy Cap": [
-   "data/perks/perk_catalog.gd:38"
+   "data/perks/perk_catalog.gd:53"
   ],
   "Bow": [
    "data/weapons/bow.tres"
   ],
+  "Braided Rug": [
+   "data/furniture/furniture_catalog.gd:34"
+  ],
+  "Bram": [
+   "scenes/town/town_folk.gd:16"
+  ],
   "Breakwater": [
-   "data/medals/medal_catalog.gd:73"
+   "data/medals/medal_catalog.gd:74"
+  ],
+  "Bring %d flowers": [
+   "data/quests/quest_catalog.gd:41"
+  ],
+  "Bring %d wood": [
+   "data/quests/quest_catalog.gd:43"
   ],
   "Bring a sweater. It's cold over there.": [
    "scenes/village/villager/village_lines.gd:30"
   ],
   "BRONZE": [
-   "data/medals/medal_catalog.gd:22"
+   "data/medals/medal_catalog.gd:23"
   ],
   "Brownie": [
    "scenes/village/villager/village_lines.gd:8"
   ],
   "Browse. Browse a lot.": [
-   "data/medals/medal_catalog.gd:91"
+   "data/medals/medal_catalog.gd:92"
   ],
   "Bruiser": [
-   "data/medals/medal_catalog.gd:41"
+   "data/medals/medal_catalog.gd:42"
   ],
   "BRUTAL": [
    "data/game_config.gd:898"
@@ -787,7 +1073,7 @@
    "scenes/ui/build_menu/build_menu.gd:360"
   ],
   "Build every kind of village building.": [
-   "data/medals/medal_catalog.gd:66"
+   "data/medals/medal_catalog.gd:67"
   ],
   "Build here: huts bring workers, homes bring villagers, defenses shoot raiders. Coins + wood.": [
    "scenes/ui/tutorial/tutorial.gd:99"
@@ -795,8 +1081,11 @@
   "BUILD IN YOUR VILLAGE": [
    "scenes/ui/build_menu/build_menu.gd:360"
   ],
+  "BUILD MODE": [
+   "scripts/autoload/controls.gd:129"
+  ],
   "Build or upgrade %d buildings": [
-   "data/goals/goal_catalog.gd:41"
+   "data/goals/goal_catalog.gd:47"
   ],
   "BUILDING": [
    "scenes/ui/town_menu/town_menu.gd:369",
@@ -818,9 +1107,10 @@
    "scenes/characters/helper/helper.gd:26"
   ],
   "Button Masher": [
-   "data/medals/medal_catalog.gd:87"
+   "data/medals/medal_catalog.gd:88"
   ],
   "BUY": [
+   "scenes/town/ui/town_board.gd:545",
    "scenes/ui/common/item_card.gd:352"
   ],
   "Buy": [
@@ -831,6 +1121,15 @@
   ],
   "buy / equip": [
    "scenes/ui/shop_menu/shop_menu.gd:230"
+  ],
+  "buy / sell": [
+   "scenes/home/furniture_menu.gd:105"
+  ],
+  "Buy 10 things in town.": [
+   "data/medals/medal_catalog.gd:139"
+  ],
+  "Buy 8 pieces of furniture.": [
+   "data/medals/medal_catalog.gd:124"
   ],
   "Buy another field west of the shop: 8 more spots. You can also buy it at its FOR SALE sign.": [
    "data/upgrades/farm_more_fields.tres"
@@ -860,8 +1159,11 @@
    "scenes/ui/arcade/arcade_overlay.gd:39"
   ],
   "Campfire": [
-   "scenes/village/blue_camp/blue_camp.gd:22",
-   "scenes/village/blue_camp/blue_camp.gd:153"
+   "scenes/village/blue_camp/blue_camp.gd:27",
+   "scenes/village/blue_camp/blue_camp.gd:185"
+  ],
+  "Can full!": [
+   "scenes/farm/well/well.gd:92"
   ],
   "Can mushrooms swim?": [
    "scenes/village/villager/village_lines.gd:36"
@@ -879,25 +1181,49 @@
    "scenes/village/villager/village_lines.gd:6"
   ],
   "Care Package": [
-   "data/medals/medal_catalog.gd:79"
+   "data/medals/medal_catalog.gd:80"
+  ],
+  "Catch %d enemies in traps": [
+   "data/quests/quest_catalog.gd:60"
+  ],
+  "Catch %d enemies in your traps": [
+   "data/goals/goal_catalog.gd:69"
+  ],
+  "Catch %d fish": [
+   "data/quests/quest_catalog.gd:36"
+  ],
+  "Catch %d fish at the pond": [
+   "data/goals/goal_catalog.gd:50"
   ],
   "Catch 10 loot goblins.": [
-   "data/medals/medal_catalog.gd:78"
+   "data/medals/medal_catalog.gd:79"
+  ],
+  "Catch 50 enemies in your traps.": [
+   "data/medals/medal_catalog.gd:133"
+  ],
+  "Catch 50 fish.": [
+   "data/medals/medal_catalog.gd:111"
   ],
   "Catch a loot goblin.": [
-   "data/medals/medal_catalog.gd:77"
+   "data/medals/medal_catalog.gd:78"
+  ],
+  "Catch every kind of fish in one game.": [
+   "data/medals/medal_catalog.gd:113"
   ],
   "CATCH ME!": [
    "scenes/fun/loot_goblin/loot_goblin.gd:39"
   ],
   "Catch the loot goblin": [
-   "data/goals/goal_catalog.gd:39"
+   "data/goals/goal_catalog.gd:45"
+  ],
+  "Catch your first fish.": [
+   "data/medals/medal_catalog.gd:110"
   ],
   "Ceruleo": [
    "scenes/village/villager/village_lines.gd:9"
   ],
   "Cha-Ching Crits": [
-   "data/perks/perk_catalog.gd:68"
+   "data/perks/perk_catalog.gd:98"
   ],
   "Champi": [
    "scenes/village/villager/village_lines.gd:7"
@@ -905,36 +1231,41 @@
   "Chanterelle": [
    "scenes/characters/helper/helper.gd:26"
   ],
+  "Check the market board before you sell your flowers.": [
+   "scenes/town/town_folk.gd:28"
+  ],
   "Chop %d wood": [
-   "data/goals/goal_catalog.gd:35"
+   "data/goals/goal_catalog.gd:41",
+   "data/quests/quest_catalog.gd:32"
   ],
   "Chop / farm": [
    "scenes/ui/tutorial/tutorial.gd:59"
   ],
   "Chop 100 wood.": [
-   "data/medals/medal_catalog.gd:36"
+   "data/medals/medal_catalog.gd:37"
   ],
   "Chop chop!": [
    "scenes/village/villager/village_lines.gd:65"
   ],
   "Clear %d raid waves": [
-   "data/goals/goal_catalog.gd:55"
+   "data/goals/goal_catalog.gd:65",
+   "data/quests/quest_catalog.gd:54"
   ],
   "Clear 25 raid waves.": [
-   "data/medals/medal_catalog.gd:73"
+   "data/medals/medal_catalog.gd:74"
   ],
   "Clear every raid wave of a night.": [
-   "data/medals/medal_catalog.gd:72"
+   "data/medals/medal_catalog.gd:73"
   ],
   "Clear every raid wave tonight": [
-   "data/goals/goal_catalog.gd:56"
+   "data/goals/goal_catalog.gd:66"
   ],
   "Click": [
    "scenes/ui/common/button_glyph.gd:67",
-   "scenes/ui/tutorial/tutorial.gd:898",
-   "scenes/ui/tutorial/tutorial.gd:905",
-   "scenes/ui/tutorial/tutorial.gd:910",
-   "scripts/autoload/controls.gd:346"
+   "scenes/ui/tutorial/tutorial.gd:900",
+   "scenes/ui/tutorial/tutorial.gd:907",
+   "scenes/ui/tutorial/tutorial.gd:912",
+   "scripts/autoload/controls.gd:352"
   ],
   "CLICK": [
    "scenes/ui/meta/how_to_play.gd:69"
@@ -952,8 +1283,12 @@
   "CLOSE UP": [
    "scenes/ui/shop_menu/shop_menu.gd:413"
   ],
+  "Closed for the night": [
+   "scenes/town/town_director.gd:418",
+   "scenes/town/town_director.gd:517"
+  ],
   "Clout": [
-   "data/perks/perk_catalog.gd:98"
+   "data/perks/perk_catalog.gd:141"
   ],
   "CO-OP": [
    "scenes/coop/local_players.gd:25",
@@ -966,6 +1301,9 @@
   "Coins buy guns, upgrades and buildings. A Spore Pistol is great for tonight!": [
    "scenes/ui/tutorial/tutorial.gd:54"
   ],
+  "Coins fly to you from further away": [
+   "data/quests/quest_catalog.gd:81"
+  ],
   "Coins in, carnage out. That's the deal.": [
    "scenes/ui/shop_menu/shop_menu.gd:54"
   ],
@@ -973,16 +1311,16 @@
    "scenes/ui/arcade/score_panel.gd:225"
   ],
   "Combo Crazy": [
-   "data/perks/perk_catalog.gd:82"
+   "data/perks/perk_catalog.gd:112"
   ],
   "Combo Crusher": [
-   "data/medals/medal_catalog.gd:44"
-  ],
-  "Combo Machine": [
    "data/medals/medal_catalog.gd:45"
   ],
+  "Combo Machine": [
+   "data/medals/medal_catalog.gd:46"
+  ],
   "Combo Starter": [
-   "data/medals/medal_catalog.gd:43"
+   "data/medals/medal_catalog.gd:44"
   ],
   "COMBO x%d!": [
    "scripts/autoload/arcade.gd:494"
@@ -994,6 +1332,16 @@
    "scenes/ui/shop_menu/shop_menu.gd:521",
    "scenes/ui/shop_menu/shop_menu.gd:537"
   ],
+  "COMFORT %d / %d": [
+   "scenes/home/furniture_menu.gd:120"
+  ],
+  "COMFORT +%d": [
+   "scenes/home/furniture_menu.gd:134",
+   "scenes/home/furniture_menu.gd:195"
+  ],
+  "COMFORT 0": [
+   "scenes/home/furniture_menu.gd:60"
+  ],
   "COMING LATER": [
    "scenes/ui/town_menu/town_menu.gd:159"
   ],
@@ -1004,10 +1352,11 @@
    "scripts/autoload/loc.gd:34"
   ],
   "Conscientious Objector": [
-   "data/medals/medal_catalog.gd:90"
+   "data/medals/medal_catalog.gd:91"
   ],
   "CONTINUE": [
-   "scenes/ui/title_screen/title_screen.gd:68"
+   "scenes/ui/title_screen/save_slots_panel.gd:168",
+   "scenes/ui/title_screen/title_screen.gd:382"
   ],
   "CONTROLLER": [
    "scenes/ui/meta/settings_panel.gd:389"
@@ -1029,7 +1378,7 @@
    "scenes/ui/town_menu/town_menu.gd:126"
   ],
   "Crate Expectations": [
-   "data/medals/medal_catalog.gd:80"
+   "data/medals/medal_catalog.gd:81"
   ],
   "Cremini": [
    "scenes/village/villager/village_lines.gd:8"
@@ -1038,24 +1387,27 @@
    "scripts/autoload/arcade.gd:56"
   ],
   "Critical hits do +50% more damage": [
-   "data/perks/perk_catalog.gd:60"
+   "data/perks/perk_catalog.gd:90"
   ],
   "CRUNCH!": [
    "scripts/autoload/arcade.gd:56"
   ],
   "D-pad": [
-   "scenes/ui/tutorial/tutorial.gd:908",
+   "scenes/ui/tutorial/tutorial.gd:910",
    "scenes/ui/tutorial/tutorial_bubble.gd:301",
-   "scripts/autoload/controls.gd:66",
-   "scripts/autoload/controls.gd:66",
-   "scripts/autoload/controls.gd:67",
-   "scripts/autoload/controls.gd:67"
+   "scripts/autoload/controls.gd:69",
+   "scripts/autoload/controls.gd:69",
+   "scripts/autoload/controls.gd:70",
+   "scripts/autoload/controls.gd:70"
   ],
   "D-pad / L-stick  choose  -  A  select  -  B  back  -  In game: R-stick aim, %s attack, %s interact, %s roll": [
-   "scenes/ui/title_screen/title_screen.gd:438"
+   "scenes/ui/title_screen/title_screen.gd:496"
   ],
   "Daily goals (top left) pay extra. Win the feud: survive the final night, or flatten his house on 3 different nights!": [
    "scenes/ui/tutorial/tutorial.gd:80"
+  ],
+  "Daisy": [
+   "data/flowers/flower_catalog.gd:29"
   ],
   "DAMAGE": [
    "scenes/ui/shop_menu/shop_menu.gd:48"
@@ -1076,6 +1428,9 @@
    "scenes/ui/hud/hud.gd:322",
    "scenes/ui/hud/hud.gd:409",
    "scenes/ui/hud/widgets/day_clock.gd:75"
+  ],
+  "Day %d": [
+   "scenes/ui/title_screen/save_slots_panel.gd:214"
   ],
   "Day %s: farming": [
    "scripts/autoload/platform.gd:139"
@@ -1106,16 +1461,20 @@
    "scenes/mayhem/boss/boss_aura.gd:73"
   ],
   "Deadeye": [
-   "data/medals/medal_catalog.gd:82"
+   "data/medals/medal_catalog.gd:83"
   ],
   "Deal %d damage to his house": [
-   "data/goals/goal_catalog.gd:47"
+   "data/goals/goal_catalog.gd:57",
+   "data/quests/quest_catalog.gd:52"
   ],
   "Deep Pockets": [
-   "data/medals/medal_catalog.gd:37"
+   "data/medals/medal_catalog.gd:38"
+  ],
+  "Deep Quiver": [
+   "data/perks/perk_catalog.gd:82"
   ],
   "Defeat MEGA BLUE under a blood moon.": [
-   "data/medals/medal_catalog.gd:48"
+   "data/medals/medal_catalog.gd:49"
   ],
   "DEFEATED!": [
    "scenes/mayhem/ui/boss_bar.gd:51"
@@ -1139,6 +1498,16 @@
   "Defenses guard your village against the night waves.": [
    "scenes/ui/build_menu/build_menu.gd:362"
   ],
+  "DELETE": [
+   "scenes/ui/title_screen/save_slots_panel.gd:176",
+   "scenes/ui/title_screen/save_slots_panel.gd:270"
+  ],
+  "DELETE SLOT %d?": [
+   "scenes/ui/title_screen/save_slots_panel.gd:253"
+  ],
+  "DELIVERED!": [
+   "scenes/home/furniture_menu.gd:188"
+  ],
   "DEMO": [
    "scenes/ui/title_screen/title_screen.gd:357",
    "scenes/ui/title_screen/title_screen.gd:358"
@@ -1157,6 +1526,9 @@
   ],
   "Difficulty x%s": [
    "scripts/autoload/legacy.gd:184"
+  ],
+  "Dig up 5 truffles.": [
+   "data/medals/medal_catalog.gd:118"
   ],
   "DMG": [
    "scenes/ui/shop_menu/shop_menu.gd:398"
@@ -1177,30 +1549,30 @@
    "scenes/village/villager/village_lines.gd:23"
   ],
   "Dodge %d attacks with a roll": [
-   "data/goals/goal_catalog.gd:50"
+   "data/goals/goal_catalog.gd:60"
   ],
   "Dodge 25 attacks with a roll.": [
-   "data/medals/medal_catalog.gd:46"
+   "data/medals/medal_catalog.gd:47"
   ],
   "Dodge roll": [
    "scenes/ui/meta/settings_panel.gd:514"
   ],
   "DODGE ROLL": [
    "scenes/ui/tutorial/tutorial.gd:66",
-   "scripts/autoload/controls.gd:123"
+   "scripts/autoload/controls.gd:127"
   ],
   "Dodge roll recharges 20% faster": [
-   "data/perks/perk_catalog.gd:44"
+   "data/perks/perk_catalog.gd:59"
   ],
   "DODGE!": [
    "scenes/characters/neighbor/neighbor_duel.gd:354"
   ],
   "DODGED!": [
-   "scenes/characters/player/player.gd:425",
+   "scenes/characters/player/player.gd:427",
    "scenes/coop/buddy/buddy.gd:781"
   ],
   "Dodging an attack: +40% damage and speed for 3 s": [
-   "data/perks/perk_catalog.gd:72"
+   "data/perks/perk_catalog.gd:102"
   ],
   "Don't step on me!": [
    "scenes/village/villager/village_lines.gd:43"
@@ -1211,11 +1583,20 @@
   "DONE": [
    "scenes/ui/build_menu/build_menu.gd:487"
   ],
+  "Dotty": [
+   "scenes/town/town_folk.gd:15"
+  ],
   "DOUBLE KO!": [
    "scripts/autoload/arcade.gd:60"
   ],
+  "DOWN": [
+   "scenes/town/ui/town_board.gd:307"
+  ],
   "Drink up, little flower!": [
    "scenes/village/villager/village_lines.gd:63"
+  ],
+  "DROP": [
+   "scenes/town/ui/town_board.gd:428"
   ],
   "e.g. Night 2: the gunners killed me before I saw them.": [
    "scenes/ship/feedback_box.gd:124"
@@ -1227,10 +1608,14 @@
    "data/upgrades/farm_bigger_harvest.tres"
   ],
   "Eagle Eye": [
-   "data/perks/perk_catalog.gd:34"
+   "data/perks/perk_catalog.gd:49"
+  ],
+  "Early Bird": [
+   "data/perks/perk_catalog.gd:123"
   ],
   "Earn %d coins selling flowers": [
-   "data/goals/goal_catalog.gd:34"
+   "data/goals/goal_catalog.gd:40",
+   "data/quests/quest_catalog.gd:28"
   ],
   "EASY": [
    "data/game_config.gd:898"
@@ -1239,7 +1624,8 @@
    "scenes/ui/common/ui_kit.gd:56"
   ],
   "EMPTY": [
-   "scenes/ui/hud/widgets/weapon_card.gd:238"
+   "scenes/ui/hud/widgets/weapon_card.gd:238",
+   "scenes/ui/title_screen/save_slots_panel.gd:203"
   ],
   "Empty": [
    "scripts/autoload/loc.gd:33"
@@ -1266,7 +1652,7 @@
    "scenes/ui/hud/hud.gd:419"
   ],
   "Enemies that hit you take 60% of your damage back": [
-   "data/perks/perk_catalog.gd:46"
+   "data/perks/perk_catalog.gd:61"
   ],
   "English": [
    "scripts/autoload/loc.gd:22"
@@ -1281,10 +1667,10 @@
    "scenes/characters/neighbor/neighbor_duel.gd:594"
   ],
   "Enter": [
-   "scripts/autoload/controls.gd:101",
-   "scripts/autoload/controls.gd:101",
-   "scripts/autoload/controls.gd:101",
-   "scripts/autoload/controls.gd:131"
+   "scripts/autoload/controls.gd:104",
+   "scripts/autoload/controls.gd:104",
+   "scripts/autoload/controls.gd:104",
+   "scripts/autoload/controls.gd:137"
   ],
   "Enter / talk": [
    "scenes/ui/tutorial/tutorial.gd:52"
@@ -1303,33 +1689,39 @@
   ],
   "Esc": [
    "scenes/ui/hud/hud.gd:597",
-   "scripts/autoload/controls.gd:101",
-   "scripts/autoload/controls.gd:131"
+   "scripts/autoload/controls.gd:104",
+   "scripts/autoload/controls.gd:137"
   ],
   "ESC": [
    "scenes/ui/meta/how_to_play.gd:77"
   ],
   "Escape": [
    "scenes/ui/hud/hud.gd:597",
-   "scripts/autoload/controls.gd:101"
+   "scripts/autoload/controls.gd:104"
   ],
   "Español": [
    "scripts/autoload/loc.gd:23"
   ],
   "Eternal Spore": [
-   "data/medals/medal_catalog.gd:55"
+   "data/medals/medal_catalog.gd:56"
   ],
   "Every critical hit drops 2 coins": [
-   "data/perks/perk_catalog.gd:68"
+   "data/perks/perk_catalog.gd:98"
   ],
   "Every dawn: +10% interest on your coins (max 25)": [
-   "data/perks/perk_catalog.gd:74"
+   "data/perks/perk_catalog.gd:104"
+  ],
+  "Every fish you catch heals 12 HP": [
+   "data/perks/perk_catalog.gd:84"
+  ],
+  "Every forage spot also gives 2 wood": [
+   "data/perks/perk_catalog.gd:86"
   ],
   "Every grudge level unlocked. Respect.": [
    "scenes/ui/legacy/new_run_panel.gd:317"
   ],
   "Every knock-out heals you 8 HP": [
-   "data/perks/perk_catalog.gd:48"
+   "data/perks/perk_catalog.gd:63"
   ],
   "Every run earns legacy points (nights, KOs, a win bonus). Spend them on the LEGACY screen for permanent unlocks.": [
    "scenes/ui/meta/how_to_play.gd:54"
@@ -1338,7 +1730,13 @@
    "scenes/ui/legacy/legacy_screen.gd:160"
   ],
   "Everybody falls down sometimes.": [
-   "data/medals/medal_catalog.gd:84"
+   "data/medals/medal_catalog.gd:85"
+  ],
+  "Everybody has gone home for the night.": [
+   "scenes/town/town_area.gd:63"
+  ],
+  "Everything blue is stronger, and something big comes with them.": [
+   "scenes/town/ui/town_board.gd:621"
   ],
   "EVERYTHING UNLOCKED!": [
    "scenes/ui/town_menu/town_menu.gd:398"
@@ -1347,19 +1745,22 @@
    "scenes/ui/shop_menu/shop_menu.gd:63"
   ],
   "Faceplant": [
-   "data/medals/medal_catalog.gd:84"
+   "data/medals/medal_catalog.gd:85"
   ],
   "FACEPLANT!": [
    "scripts/autoload/arcade.gd:62"
   ],
   "Fall at the very last hurdle.": [
-   "data/medals/medal_catalog.gd:105"
+   "data/medals/medal_catalog.gd:106"
   ],
   "Fall down. A lot.": [
-   "data/medals/medal_catalog.gd:85"
+   "data/medals/medal_catalog.gd:86"
   ],
   "Family Heirlooms": [
-   "data/medals/medal_catalog.gd:104"
+   "data/medals/medal_catalog.gd:105"
+  ],
+  "Family Portrait": [
+   "data/furniture/furniture_catalog.gd:45"
   ],
   "Fancy!": [
    "scenes/village/villager/village_lines.gd:52"
@@ -1388,9 +1789,12 @@
   "Farmhand Hut": [
    "data/buildings/farmhand_hut.tres"
   ],
+  "Fat Carp": [
+   "data/game_config.gd:1362"
+  ],
   "Fence": [
-   "scenes/village/blue_camp/blue_camp.gd:23",
-   "scenes/village/blue_camp/blue_camp.gd:25"
+   "scenes/village/blue_camp/blue_camp.gd:28",
+   "scenes/village/blue_camp/blue_camp.gd:30"
   ],
   "Fertile Soil": [
    "data/game_config.gd:1108"
@@ -1402,7 +1806,7 @@
    "data/game_config.gd:1019"
   ],
   "Feud for Life": [
-   "data/medals/medal_catalog.gd:103"
+   "data/medals/medal_catalog.gd:104"
   ],
   "Feud won": [
    "scripts/autoload/legacy.gd:177"
@@ -1439,16 +1843,43 @@
    "scenes/run/run_badge.gd:68"
   ],
   "FINAL WAVE!": [
-   "scenes/waves/wave_director.gd:211"
+   "scenes/waves/wave_director.gd:212"
   ],
   "Finally, a spa day!": [
    "scenes/village/villager/village_lines.gd:24"
   ],
+  "Finders Keepers": [
+   "data/medals/medal_catalog.gd:114"
+  ],
+  "Finish 15 quests for the town.": [
+   "data/medals/medal_catalog.gd:138"
+  ],
+  "Finish a quest for the town": [
+   "data/goals/goal_catalog.gd:52"
+  ],
   "Finish every daily goal in one day.": [
-   "data/medals/medal_catalog.gd:38"
+   "data/medals/medal_catalog.gd:39"
+  ],
+  "Finish the tutorial first": [
+   "scenes/arms/build/arms_build_mode.gd:80"
   ],
   "Fire": [
    "scenes/ui/tutorial/tutorial.gd:91"
+  ],
+  "Fish bite 25% sooner": [
+   "data/perks/perk_catalog.gd:76"
+  ],
+  "Fish Fry": [
+   "data/perks/perk_catalog.gd:84"
+  ],
+  "FISH ON!": [
+   "scenes/day/pond/fishing_meter.gd:34"
+  ],
+  "Fish up 5 old boots.": [
+   "data/medals/medal_catalog.gd:115"
+  ],
+  "Fish up a sunken treasure.": [
+   "data/medals/medal_catalog.gd:114"
   ],
   "FISTS": [
    "scenes/coop/versus/neighbor_pilot.gd:103"
@@ -1457,34 +1888,65 @@
    "data/weapons/fists.tres"
   ],
   "Five-Finger Discount": [
-   "data/medals/medal_catalog.gd:89"
+   "data/medals/medal_catalog.gd:90"
   ],
   "Fixer Upper": [
-   "data/medals/medal_catalog.gd:76"
+   "data/medals/medal_catalog.gd:77"
   ],
   "Flatten his house on 3 different nights and you win early. Raid him after his waves!": [
    "scenes/ui/meta/how_to_play.gd:50"
   ],
   "Flatten the neighbor's house.": [
-   "data/medals/medal_catalog.gd:47"
+   "data/medals/medal_catalog.gd:48"
   ],
   "FLATTENED!": [
    "scripts/autoload/arcade.gd:61"
   ],
   "Flawless Night": [
-   "data/medals/medal_catalog.gd:49"
+   "data/medals/medal_catalog.gd:50"
   ],
   "FLAWLESS!": [
    "scripts/autoload/arcade.gd:559"
   ],
+  "Fletcher": [
+   "data/medals/medal_catalog.gd:136"
+  ],
+  "FLOOR": [
+   "scenes/home/furniture_menu.gd:131",
+   "data/furniture/furniture_catalog.gd:30"
+  ],
+  "Floor Lamp": [
+   "data/furniture/furniture_catalog.gd:43"
+  ],
+  "FLOWER CHEST": [
+   "scenes/home/chest_menu.gd:24"
+  ],
   "Flower Glut": [
    "data/game_config.gd:1064"
   ],
+  "Flower Hoarder": [
+   "data/medals/medal_catalog.gd:125"
+  ],
   "Flower Power": [
-   "data/medals/medal_catalog.gd:33"
+   "data/medals/medal_catalog.gd:34"
+  ],
+  "Flower Snob": [
+   "data/medals/medal_catalog.gd:120"
+  ],
+  "Flower Stand": [
+   "data/furniture/furniture_catalog.gd:42"
+  ],
+  "FLOWER THIEVES!": [
+   "scenes/raid/raid_director.gd:197"
+  ],
+  "Flowers grow 8% faster": [
+   "data/quests/quest_catalog.gd:75"
   ],
   "Flowers grow faster. +25% growth speed per level.": [
    "data/upgrades/farm_fertilizer.tres"
+  ],
+  "Flowers in the chest wait for a better price. Today: %d coins each, the chest is worth %d.": [
+   "scenes/home/chest_menu.gd:121"
   ],
   "Flowers sell for 1 coin less.": [
    "data/game_config.gd:1064"
@@ -1492,8 +1954,26 @@
   "Flowers up, morale up, back... down.": [
    "scenes/village/villager/village_lines.gd:28"
   ],
+  "FLOWERS x%.1f": [
+   "scenes/town/ui/quest_tracker.gd:90"
+  ],
+  "for %s": [
+   "scenes/town/ui/town_board.gd:379"
+  ],
   "For the village!": [
    "scenes/village/villager/village_lines.gd:56"
+  ],
+  "Forage %d times": [
+   "data/quests/quest_catalog.gd:38"
+  ],
+  "Forage %d wild plants": [
+   "data/goals/goal_catalog.gd:51"
+  ],
+  "Forage Basket": [
+   "data/upgrades/day_basket.tres"
+  ],
+  "FORTUNE TELLER": [
+   "scenes/town/ui/town_board.gd:21"
   ],
   "Fought back": [
    "scenes/ui/hud/widgets/night_report.gd:12"
@@ -1543,7 +2023,10 @@
    "scenes/village/villager/village_lines.gd:6"
   ],
   "Fungus Maximus": [
-   "data/medals/medal_catalog.gd:95"
+   "data/medals/medal_catalog.gd:96"
+  ],
+  "FURNITURE CATALOG": [
+   "scenes/home/furniture_menu.gd:25"
   ],
   "GAME": [
    "scenes/ui/meta/settings_panel.gd:449"
@@ -1559,14 +2042,17 @@
   "GAMEPAD": [
    "scenes/ui/meta/how_to_play.gd:308"
   ],
+  "Gate keeper: \"We close at dusk. Finish up!\"": [
+   "scenes/town/town_director.gd:118"
+  ],
   "GET 'EM, BOYS!": [
    "scenes/mayhem/boss/boss_brain.gd:664"
   ],
   "Get knocked out 10 times.": [
-   "data/medals/medal_catalog.gd:85"
+   "data/medals/medal_catalog.gd:86"
   ],
   "Get knocked out. Happens to the best of us.": [
-   "data/medals/medal_catalog.gd:84"
+   "data/medals/medal_catalog.gd:85"
   ],
   "GET OFF MY LAWN!": [
    "scenes/ui/meta/results_screen.gd:23",
@@ -1576,22 +2062,22 @@
    "scenes/village/villager/village_lines.gd:56"
   ],
   "Get your first gun.": [
-   "data/medals/medal_catalog.gd:68"
+   "data/medals/medal_catalog.gd:69"
   ],
   "Getting hurt only costs 25% of your multiplier": [
-   "data/perks/perk_catalog.gd:80"
+   "data/perks/perk_catalog.gd:110"
   ],
   "Getting knocked out NUKES enemies around you. Keep your multiplier": [
-   "data/perks/perk_catalog.gd:102"
+   "data/perks/perk_catalog.gd:148"
   ],
   "Getting Spore-ious": [
-   "data/medals/medal_catalog.gd:58"
+   "data/medals/medal_catalog.gd:59"
   ],
   "Gilly": [
    "scenes/village/villager/village_lines.gd:6"
   ],
   "Glass Cannon": [
-   "data/perks/perk_catalog.gd:92"
+   "data/perks/perk_catalog.gd:135"
   ],
   "Glow": [
    "scenes/interiors/interior.gd:50"
@@ -1612,10 +2098,10 @@
    "scenes/fun/loot_goblin/loot_goblin.gd:226"
   ],
   "Goblin Hunter": [
-   "data/medals/medal_catalog.gd:77"
+   "data/medals/medal_catalog.gd:78"
   ],
   "Goblin Wrangler": [
-   "data/medals/medal_catalog.gd:78"
+   "data/medals/medal_catalog.gd:79"
   ],
   "Godot": [
    "scripts/autoload/boot.gd:47"
@@ -1624,7 +2110,7 @@
    "scripts/autoload/platform.gd:171"
   ],
   "GOLD": [
-   "data/medals/medal_catalog.gd:24"
+   "data/medals/medal_catalog.gd:25"
   ],
   "GOLD!": [
    "scenes/fun/target_range/target_range.gd:37",
@@ -1633,20 +2119,47 @@
   "GOLDEN": [
    "scenes/ui/arcade/score_panel.gd:226"
   ],
+  "Golden Bee": [
+   "data/quests/quest_catalog.gd:77"
+  ],
   "GOLDEN BLOOM": [
-   "scenes/farm/crop_spot/crop_spot.gd:526"
+   "scenes/farm/crop_spot/crop_spot.gd:744"
   ],
   "Golden Cap": [
    "data/game_config.gd:1115"
   ],
+  "Golden Hook": [
+   "data/perks/perk_catalog.gd:121"
+  ],
+  "Golden Hook +%d coins": [
+   "data/perks/perk_effects.gd:323"
+  ],
+  "Golden Koi": [
+   "data/game_config.gd:1364"
+  ],
   "Golden Thumb": [
-   "data/perks/perk_catalog.gd:62"
+   "data/perks/perk_catalog.gd:92"
   ],
   "GOLDEN! +%d coins": [
-   "scenes/farm/crop_spot/crop_spot.gd:246"
+   "scenes/farm/crop_spot/crop_spot.gd:308"
+  ],
+  "Gone Fishin'": [
+   "data/medals/medal_catalog.gd:110"
+  ],
+  "GOOD DAY  +%d%%": [
+   "scenes/town/ui/town_board.gd:312"
   ],
   "GOT IT!": [
    "scenes/ui/meta/how_to_play.gd:246"
+  ],
+  "Gramophone": [
+   "data/furniture/furniture_catalog.gd:47"
+  ],
+  "Granny Morel": [
+   "data/quests/quest_catalog.gd:26"
+  ],
+  "Great Wall of Shroom": [
+   "data/medals/medal_catalog.gd:134"
   ],
   "Great!": [
    "scenes/ship/feedback_box.gd:10"
@@ -1654,9 +2167,18 @@
   "GREAT!": [
    "scenes/ui/tutorial/tutorial.gd:415"
   ],
+  "Great-grandshroom keeps an eye on you.": [
+   "data/furniture/furniture_catalog.gd:45"
+  ],
   "Green Thumb": [
-   "data/medals/medal_catalog.gd:32",
-   "data/perks/perk_catalog.gd:64"
+   "data/medals/medal_catalog.gd:33",
+   "data/perks/perk_catalog.gd:94"
+  ],
+  "GROW %ds": [
+   "scenes/town/ui/quest_tracker.gd:99"
+  ],
+  "Grow some and come back!": [
+   "scenes/town/ui/town_board.gd:283"
   ],
   "GROW YOUR TOWN": [
    "scenes/ui/meta/how_to_play.gd:41"
@@ -1669,6 +2191,9 @@
   ],
   "Growing": [
    "scripts/autoload/loc.gd:33"
+  ],
+  "Grows at night, on one watering.": [
+   "data/flowers/flower_catalog.gd:39"
   ],
   "GROWTH": [
    "scenes/ui/shop_menu/shop_menu.gd:43"
@@ -1691,12 +2216,21 @@
   "Grudge levels, legacy unlocks and medals to chase": [
    "scenes/ship/demo_end_screen.gd:24"
   ],
+  "Grumpy Pike": [
+   "data/game_config.gd:1363"
+  ],
+  "GUARD": [
+   "scenes/town/ui/quest_tracker.gd:94"
+  ],
   "guard": [
    "scripts/autoload/loc.gd:35"
   ],
   "Guard Hut": [
    "scenes/ui/build_menu/build_menu.gd:215",
    "data/buildings/guard_hut.tres"
+  ],
+  "Guard Snail": [
+   "data/upgrades/arms_guard_snail.tres"
   ],
   "GUNNERS! A laser shows where they shoot: step aside or roll through the blue bullets.": [
    "scenes/waves/wave_director.gd:28"
@@ -1708,10 +2242,16 @@
    "scenes/ui/tutorial/tutorial.gd:90"
   ],
   "Haggled +%d coins": [
-   "data/perks/perk_effects.gd:294"
+   "data/perks/perk_effects.gd:299"
   ],
   "Haggler": [
-   "data/perks/perk_catalog.gd:50"
+   "data/perks/perk_catalog.gd:65"
+  ],
+  "HAND IN": [
+   "scenes/town/ui/town_board.gd:425"
+  ],
+  "HAND IN!": [
+   "scenes/town/ui/quest_tracker.gd:164"
   ],
   "Hands out guns at nightfall: villagers turn into a militia and defend the Town Hall. Lv 1: 2 pistols. Lv 2: 4 SMGs. Lv 3: 6 rifles.": [
    "data/buildings/armory.tres"
@@ -1726,22 +2266,29 @@
    "scenes/ui/tutorial/tutorial.gd:48"
   ],
   "Harvest %d flowers": [
-   "data/goals/goal_catalog.gd:33"
+   "data/goals/goal_catalog.gd:39",
+   "data/quests/quest_catalog.gd:26"
+  ],
+  "Harvest %d golden flowers": [
+   "data/quests/quest_catalog.gd:34"
   ],
   "Harvest 1,000 flowers.": [
-   "data/medals/medal_catalog.gd:34"
-  ],
-  "Harvest 10 golden flowers.": [
    "data/medals/medal_catalog.gd:35"
   ],
+  "Harvest 10 golden flowers.": [
+   "data/medals/medal_catalog.gd:36"
+  ],
   "Harvest 100 flowers.": [
-   "data/medals/medal_catalog.gd:33"
+   "data/medals/medal_catalog.gd:34"
+  ],
+  "Harvest 50 flowers that are not daisies.": [
+   "data/medals/medal_catalog.gd:120"
   ],
   "Harvest a golden flower": [
-   "data/goals/goal_catalog.gd:36"
+   "data/goals/goal_catalog.gd:42"
   ],
   "Harvest your first flower.": [
-   "data/medals/medal_catalog.gd:32"
+   "data/medals/medal_catalog.gd:33"
   ],
   "HARVEST!": [
    "scenes/ui/tutorial/tutorial.gd:46"
@@ -1750,13 +2297,13 @@
    "scenes/village/villager/village_lines.gd:63"
   ],
   "Have 3 helpers working for you.": [
-   "data/medals/medal_catalog.gd:65"
+   "data/medals/medal_catalog.gd:66"
   ],
   "Have you seen my spores?": [
    "scenes/village/villager/village_lines.gd:31"
   ],
   "Haymaker": [
-   "data/perks/perk_catalog.gd:60"
+   "data/perks/perk_catalog.gd:90"
   ],
   "He has a sword. He knows.": [
    "scenes/village/villager/village_lines.gd:27"
@@ -1775,7 +2322,7 @@
    "scenes/fun/target_range/target_range.gd:37"
   ],
   "Heal 8% of the damage you deal": [
-   "data/perks/perk_catalog.gd:66"
+   "data/perks/perk_catalog.gd:96"
   ],
   "Heal Cap": [
    "scenes/mayhem/powerups/powerup_catalog.gd:20"
@@ -1783,6 +2330,9 @@
   "HEAVY": [
    "scenes/ui/shop_menu/shop_menu.gd:26",
    "scenes/ui/shop_menu/shop_menu.gd:429"
+  ],
+  "Heavy Hitter": [
+   "data/perks/perk_catalog.gd:125"
   ],
   "HEHEHE": [
    "scenes/fun/loot_goblin/loot_goblin.gd:39"
@@ -1813,29 +2363,41 @@
    "scenes/village/villager/village_lines.gd:35"
   ],
   "High Roller": [
-   "data/medals/medal_catalog.gd:62"
+   "data/medals/medal_catalog.gd:63"
   ],
   "HIGH SCORE": [
    "scenes/ui/meta/results_screen.gd:238",
    "scenes/ui/title_screen/title_screen.gd:248"
   ],
+  "Hired Guard": [
+   "data/quests/quest_catalog.gd:91"
+  ],
+  "HIRED: he comes at dusk": [
+   "scenes/town/ui/town_board.gd:503"
+  ],
   "His flowers look tasty at night.": [
-   "data/medals/medal_catalog.gd:89"
+   "data/medals/medal_catalog.gd:90"
+  ],
+  "His village shoots back! Watch the laser, roll through the blue shots, then smash it.": [
+   "scenes/village/blue_camp/blue_sentry.gd:104"
   ],
   "HIT COMBO": [
    "scenes/ui/hud/widgets/combo_counter.gd:22"
   ],
   "Hits chain a spark to another enemy (40% damage)": [
-   "data/perks/perk_catalog.gd:88"
+   "data/perks/perk_catalog.gd:131"
+  ],
+  "Hoarder": [
+   "data/perks/perk_catalog.gd:80"
   ],
   "hold ": [
    "scenes/coop/buddy/buddy.gd:707"
   ],
   "Hold 1,000 coins at once.": [
-   "data/medals/medal_catalog.gd:37"
+   "data/medals/medal_catalog.gd:38"
   ],
   "Hold 5 perks in one game.": [
-   "data/medals/medal_catalog.gd:61"
+   "data/medals/medal_catalog.gd:62"
   ],
   "hold E": [
    "scenes/coop/buddy/buddy.gd:707"
@@ -1850,7 +2412,7 @@
    "scenes/ui/tutorial/tutorial.gd:45"
   ],
   "Holding a Grudge": [
-   "data/medals/medal_catalog.gd:101"
+   "data/medals/medal_catalog.gd:102"
   ],
   "HOME": [
    "scenes/ui/build_menu/build_menu.gd:13"
@@ -1860,7 +2422,7 @@
    "scripts/autoload/arcade.gd:61"
   ],
   "Home Wrecker": [
-   "data/medals/medal_catalog.gd:47"
+   "data/medals/medal_catalog.gd:48"
   ],
   "HOMES": [
    "scenes/ui/common/ui_kit.gd:56"
@@ -1896,18 +2458,27 @@
    "scenes/ui/build_menu/build_menu.gd:423",
    "scenes/ui/town_menu/town_menu.gd:330"
   ],
+  "Hurts and slows whoever steps on it.": [
+   "scenes/arms/arms_catalog.gd:19"
+  ],
+  "hut": [
+   "scenes/village/blue_camp/blue_building.gd:28"
+  ],
   "Hut": [
-   "scenes/village/blue_camp/blue_camp.gd:53",
+   "scenes/village/blue_camp/blue_camp.gd:60",
    "scenes/world/decor/prop_scatter.gd:678"
   ],
   "Huts bring a mushroom helper. Chop trees for wood ([E] on a tree).": [
    "scenes/ui/build_menu/build_menu.gd:363"
   ],
   "Hype Man": [
-   "data/perks/perk_catalog.gd:54"
+   "data/perks/perk_catalog.gd:69"
   ],
   "Hyphae": [
    "scenes/village/villager/village_lines.gd:8"
+  ],
+  "I hear flowers will fetch more tomorrow.": [
+   "scenes/town/town_folk.gd:30"
   ],
   "I joined the militia!": [
    "scenes/village/villager/village_lines.gd:37"
@@ -1945,11 +2516,20 @@
   "IN HAND": [
    "scenes/ui/shop_menu/shop_menu.gd:370"
   ],
+  "IN THE CHEST": [
+   "scenes/home/chest_menu.gd:50"
+  ],
   "IN THE FULL GAME": [
    "scenes/ship/demo_end_screen.gd:159"
   ],
   "In the menu": [
    "scripts/autoload/platform.gd:135"
+  ],
+  "IN YOUR BAG": [
+   "scenes/home/chest_menu.gd:44"
+  ],
+  "IN YOUR HOUSE": [
+   "scenes/home/furniture_menu.gd:143"
   ],
   "Indigus": [
    "scenes/village/villager/village_lines.gd:9"
@@ -1958,20 +2538,26 @@
    "scenes/characters/helper/helper.gd:27"
   ],
   "Insomniac": [
-   "data/medals/medal_catalog.gd:53"
+   "data/medals/medal_catalog.gd:54"
   ],
   "Interact": [
    "scenes/ui/meta/how_to_play.gd:75",
    "scenes/ui/meta/how_to_play.gd:84"
   ],
+  "Interior Decorator": [
+   "data/medals/medal_catalog.gd:124"
+  ],
   "INTERRUPTED!": [
    "scenes/characters/neighbor/neighbor.gd:232",
-   "scenes/characters/neighbor/neighbor.gd:569",
+   "scenes/characters/neighbor/neighbor.gd:565",
    "scenes/characters/neighbor/neighbor_duel.gd:266",
-   "scenes/characters/raider/raider.gd:337"
+   "scenes/characters/raider/raider.gd:341"
   ],
   "Into a soup?! Rest in peas.": [
    "scenes/village/villager/village_lines.gd:26"
+  ],
+  "Iron Stove": [
+   "data/furniture/furniture_catalog.gd:48"
   ],
   "Is it bedtime yet?": [
    "scenes/village/villager/village_lines.gd:61"
@@ -1991,6 +2577,18 @@
   "It came out as mold.": [
    "scenes/village/villager/village_lines.gd:20"
   ],
+  "It came with the house. So did the crumbs.": [
+   "data/furniture/furniture_catalog.gd:34"
+  ],
+  "It plays the same record. You love it anyway.": [
+   "data/furniture/furniture_catalog.gd:47"
+  ],
+  "It Was THIS Big": [
+   "data/medals/medal_catalog.gd:112"
+  ],
+  "It's a Trap!": [
+   "data/medals/medal_catalog.gd:133"
+  ],
   "It's locked.": [
    "scenes/world/door/door.gd:16"
   ],
@@ -2004,11 +2602,17 @@
    "scenes/fun/fun_director.gd:258",
    "scripts/autoload/arcade.gd:63"
   ],
+  "Jam, pickles and one jar nobody dares to open.": [
+   "data/furniture/furniture_catalog.gd:36"
+  ],
+  "Jar Shelf": [
+   "data/furniture/furniture_catalog.gd:36"
+  ],
   "JOIN IN": [
    "scenes/ui/meta/how_to_play.gd:61"
   ],
   "Just Looking": [
-   "data/medals/medal_catalog.gd:91"
+   "data/medals/medal_catalog.gd:92"
   ],
   "Just you": [
    "scenes/ui/legacy/new_run_panel.gd:19"
@@ -2023,19 +2627,32 @@
    "scenes/ui/shop_menu/shop_menu.gd:62"
   ],
   "Kaboom Spores": [
-   "data/perks/perk_catalog.gd:86"
+   "data/perks/perk_catalog.gd:129"
   ],
   "KABOOM!": [
-   "data/perks/perk_effects.gd:267"
+   "data/perks/perk_effects.gd:272"
   ],
   "KAPOW!": [
    "scripts/autoload/arcade.gd:56"
   ],
+  "KEEP IT": [
+   "scenes/ui/title_screen/save_slots_panel.gd:266"
+  ],
   "KEEP PLAYING": [
    "scenes/ui/meta/results_screen.gd:267"
   ],
+  "Keep the building lots free": [
+   "scenes/arms/arms_field.gd:158"
+  ],
+  "Keep the doorway free": [
+   "scenes/arms/arms_field.gd:161",
+   "scenes/arms/arms_field.gd:170"
+  ],
   "Keep the Town Hall standing. Bonus: smash HIS house (far east) for coins!": [
    "scenes/ui/tutorial/tutorial.gd:70"
+  ],
+  "Kept until your Town Hall drops below half: then it patches it up.": [
+   "data/quests/quest_catalog.gd:90"
   ],
   "KEYBOARD": [
    "scenes/ui/meta/settings_panel.gd:412"
@@ -2050,28 +2667,35 @@
    "scripts/autoload/arcade.gd:61"
   ],
   "Knock out %d enemies with guns": [
-   "data/goals/goal_catalog.gd:54"
+   "data/goals/goal_catalog.gd:64"
   ],
   "Knock out %d minions": [
-   "data/goals/goal_catalog.gd:51"
+   "data/goals/goal_catalog.gd:61",
+   "data/quests/quest_catalog.gd:50"
+  ],
+  "Knock out %d raiders": [
+   "data/quests/quest_catalog.gd:48"
   ],
   "Knock out 100 enemies with guns.": [
-   "data/medals/medal_catalog.gd:70"
+   "data/medals/medal_catalog.gd:71"
   ],
   "Knock out 100 enemies.": [
-   "data/medals/medal_catalog.gd:42"
+   "data/medals/medal_catalog.gd:43"
   ],
   "Knock out 25 enemies.": [
-   "data/medals/medal_catalog.gd:41"
+   "data/medals/medal_catalog.gd:42"
   ],
   "Knock out an enemy.": [
-   "data/medals/medal_catalog.gd:40"
+   "data/medals/medal_catalog.gd:41"
   ],
   "Knock out the neighbor": [
-   "data/goals/goal_catalog.gd:46"
+   "data/goals/goal_catalog.gd:56"
+  ],
+  "Knock out the neighbor %d times": [
+   "data/quests/quest_catalog.gd:46"
   ],
   "Knock-outs EXPLODE: blast and fling enemies nearby": [
-   "data/perks/perk_catalog.gd:86"
+   "data/perks/perk_catalog.gd:129"
   ],
   "KNOCKED OUT - back in %d s": [
    "scenes/coop/ui/p2_hud.gd:106"
@@ -2080,7 +2704,7 @@
    "scenes/coop/ui/p2_hud.gd:107"
   ],
   "Knocked out a blue minion! +%d coins": [
-   "scenes/characters/helper/helper.gd:517"
+   "scenes/characters/helper/helper.gd:521"
   ],
   "Knockouts": [
    "scenes/ship/demo_end_screen.gd:14",
@@ -2096,14 +2720,14 @@
    "scenes/ui/arcade/score_panel.gd:221"
   ],
   "Kp Enter": [
-   "scripts/autoload/controls.gd:101"
+   "scripts/autoload/controls.gd:104"
   ],
   "L-stick": [
    "scenes/ui/meta/how_to_play.gd:81",
-   "scenes/ui/tutorial/tutorial.gd:890",
-   "scripts/autoload/controls.gd:71",
-   "scripts/autoload/controls.gd:71",
-   "scripts/autoload/controls.gd:97"
+   "scenes/ui/tutorial/tutorial.gd:892",
+   "scripts/autoload/controls.gd:74",
+   "scripts/autoload/controls.gd:74",
+   "scripts/autoload/controls.gd:100"
   ],
   "L-stick move   R-stick aim   %s attack   %s reload   %s weapon   %s roll   %s interact   %s town   %s pause": [
    "scenes/ui/hud/hud.gd:599"
@@ -2112,34 +2736,43 @@
    "scenes/ui/town_menu/town_menu.gd:382"
   ],
   "Land %d critical hits": [
-   "data/goals/goal_catalog.gd:48"
+   "data/goals/goal_catalog.gd:58"
   ],
   "Land %d hits with guns": [
-   "data/goals/goal_catalog.gd:53"
+   "data/goals/goal_catalog.gd:63"
+  ],
+  "Land 10 BIG fish: strike in the gold zone.": [
+   "data/medals/medal_catalog.gd:112"
   ],
   "Land a 10-hit combo.": [
-   "data/medals/medal_catalog.gd:43"
-  ],
-  "Land a 25-hit combo.": [
    "data/medals/medal_catalog.gd:44"
   ],
-  "Land a 50-hit combo.": [
+  "Land a 25-hit combo.": [
    "data/medals/medal_catalog.gd:45"
+  ],
+  "Land a 50-hit combo.": [
+   "data/medals/medal_catalog.gd:46"
+  ],
+  "Landscape Painting": [
+   "data/furniture/furniture_catalog.gd:38"
   ],
   "LANGUAGE": [
    "scenes/ui/meta/settings_panel.gd:710"
   ],
   "Last Shroom Standing": [
-   "data/medals/medal_catalog.gd:98"
+   "data/medals/medal_catalog.gd:99"
   ],
   "LAUNCHER": [
    "scenes/ui/shop_menu/shop_menu.gd:26"
+  ],
+  "Lazy Gardener": [
+   "data/medals/medal_catalog.gd:122"
   ],
   "LB": [
    "scenes/ui/meta/how_to_play.gd:90",
    "scenes/ui/meta/how_to_play.gd:262",
    "scenes/ui/tutorial/tutorial_bubble.gd:301",
-   "scripts/autoload/controls.gd:64"
+   "scripts/autoload/controls.gd:67"
   ],
   "Leave some for me!": [
    "scenes/village/villager/village_lines.gd:67"
@@ -2164,7 +2797,10 @@
    "scripts/autoload/loc.gd:34"
   ],
   "Let 3 loot goblins get away.": [
-   "data/medals/medal_catalog.gd:92"
+   "data/medals/medal_catalog.gd:93"
+  ],
+  "Let your sprinklers water 200 plants.": [
+   "data/medals/medal_catalog.gd:122"
   ],
   "Level": [
    "scenes/ui/build_menu/build_menu.gd:436",
@@ -2196,10 +2832,13 @@
    "scenes/ui/tutorial/tutorial.gd:95"
   ],
   "Level-ups offer 1 more card. +3% crits": [
-   "data/perks/perk_catalog.gd:96"
+   "data/perks/perk_catalog.gd:139"
   ],
   "Lil' Cap": [
    "scenes/village/villager/village_lines.gd:7"
+  ],
+  "Lives Off the Land": [
+   "data/medals/medal_catalog.gd:117"
   ],
   "Load last save (start of the day)": [
    "scenes/ui/hud/hud.tscn:434"
@@ -2210,8 +2849,11 @@
   "Local co-op and versus: raid your friend's farm tonight": [
    "scenes/ship/demo_end_screen.gd:25"
   ],
+  "Local Hero": [
+   "data/medals/medal_catalog.gd:138"
+  ],
   "Lock and Load": [
-   "data/medals/medal_catalog.gd:68"
+   "data/medals/medal_catalog.gd:69"
   ],
   "LOCKED": [
    "scenes/ui/common/item_card.gd:190"
@@ -2223,13 +2865,16 @@
    "scenes/fun/fun_director.gd:254"
   ],
   "Locked (he's home)": [
-   "scenes/world/overworld.tscn:127"
+   "scenes/world/overworld.tscn:131"
   ],
   "Locked lot: opens at Town Hall Lv %d": [
    "scenes/village/build_site/build_site.gd:94"
   ],
   "Locked! %s first.": [
    "scenes/ui/shop_menu/shop_menu.gd:597"
+  ],
+  "Log Wall": [
+   "scenes/arms/arms_catalog.gd:12"
   ],
   "Long live the Mayor!": [
    "scenes/village/villager/village_lines.gd:50"
@@ -2247,16 +2892,19 @@
    "scenes/fun/loot_goblin/loot_goblin.gd:60"
   ],
   "Lose your house before night 3.": [
-   "data/medals/medal_catalog.gd:88"
+   "data/medals/medal_catalog.gd:89"
   ],
   "Lose your Town Hall on the Final Night.": [
-   "data/medals/medal_catalog.gd:105"
+   "data/medals/medal_catalog.gd:106"
   ],
   "LOSE: your Town Hall falls. Difficulty (EASY..BRUTAL) is in the settings, the grudge level is per run.": [
    "scenes/ui/meta/how_to_play.gd:30"
   ],
   "Losing fast is still fast.": [
-   "data/medals/medal_catalog.gd:88"
+   "data/medals/medal_catalog.gd:89"
+  ],
+  "Lovely day for a stroll, isn't it?": [
+   "scenes/town/town_folk.gd:22"
   ],
   "Lovely flowers! %d coins for you.": [
    "scenes/ui/shop_menu/shop_menu.gd:623"
@@ -2267,31 +2915,36 @@
   "LT": [
    "scenes/ui/meta/how_to_play.gd:85",
    "scenes/ui/tutorial/tutorial_bubble.gd:301",
-   "scripts/autoload/controls.gd:73"
+   "scripts/autoload/controls.gd:76"
   ],
   "Lucky Clover": [
-   "data/perks/perk_catalog.gd:96"
+   "data/perks/perk_catalog.gd:139",
+   "data/quests/quest_catalog.gd:69"
+  ],
+  "Lucky Rod": [
+   "data/upgrades/day_fishing_rod.tres"
   ],
   "Lucky Start": [
    "data/game_config.gd:1113"
   ],
   "Lumberjack": [
-   "data/perks/perk_catalog.gd:52"
+   "data/perks/perk_catalog.gd:67"
   ],
   "Lumbershroom": [
-   "data/medals/medal_catalog.gd:36"
+   "data/medals/medal_catalog.gd:37"
   ],
   "LV": [
    "scenes/ui/arcade/xp_bar.gd:158",
    "scenes/ui/common/art_stage.gd:95"
   ],
   "Lv": [
-   "scenes/village/blue_camp/blue_camp.gd:118",
-   "scenes/village/blue_camp/blue_camp.gd:161",
-   "scenes/village/blue_camp/blue_camp.gd:178",
+   "scenes/village/blue_camp/blue_camp.gd:149",
+   "scenes/village/blue_camp/blue_camp.gd:193",
+   "scenes/village/blue_camp/blue_camp.gd:215",
    "scenes/world/decor/prop_scatter.gd:680"
   ],
   "Lv %d": [
+   "scenes/arms/ui/arms_build_bar.gd:85",
    "scenes/ship/demo_end_screen.gd:89",
    "scenes/ui/shop_menu/shop_menu.gd:437",
    "scenes/ui/shop_menu/shop_menu.gd:460",
@@ -2314,6 +2967,15 @@
   "LV 1-%d": [
    "scenes/ui/build_menu/build_menu.gd:383"
   ],
+  "Magnet Stone": [
+   "data/quests/quest_catalog.gd:81"
+  ],
+  "Marigold": [
+   "data/flowers/flower_catalog.gd:32"
+  ],
+  "MARKET BOARD": [
+   "scenes/town/ui/town_board.gd:18"
+  ],
   "Market Stall": [
    "data/buildings/market_stall.tres"
   ],
@@ -2328,8 +2990,8 @@
   ],
   "Max level": [
    "scenes/ui/shop_menu/shop_menu.gd:547",
-   "scripts/autoload/game_state.gd:170",
-   "scripts/autoload/game_state.gd:212"
+   "scripts/autoload/game_state.gd:171",
+   "scripts/autoload/game_state.gd:213"
   ],
   "MAX LEVEL!": [
    "scenes/ui/build_menu/build_menu.gd:448",
@@ -2390,7 +3052,7 @@
    "data/game_config.gd:1069"
   ],
   "MEGA BLUE is down! +%d coins": [
-   "scenes/characters/neighbor/neighbor.gd:418"
+   "scenes/characters/neighbor/neighbor.gd:414"
   ],
   "MEGA BLUE under the blood moon, all six guns, every defense": [
    "scenes/ship/demo_end_screen.gd:23"
@@ -2403,7 +3065,7 @@
    "scenes/mayhem/mayhem_director.gd:150"
   ],
   "MEGA BRUISED": [
-   "data/medals/medal_catalog.gd:48"
+   "data/medals/medal_catalog.gd:49"
   ],
   "MEGA KO!": [
    "scripts/autoload/arcade.gd:60"
@@ -2425,6 +3087,9 @@
   "MENU": [
    "scenes/ui/common/game_menu.gd:18"
   ],
+  "Merchant's Scale": [
+   "data/quests/quest_catalog.gd:83"
+  ],
   "Message": [
    "scenes/ui/hud/hud.tscn:197"
   ],
@@ -2432,10 +3097,13 @@
    "scenes/ui/meta/settings_panel.gd:356"
   ],
   "Midas Shroom": [
-   "data/medals/medal_catalog.gd:35"
+   "data/medals/medal_catalog.gd:36"
   ],
   "Middle Management": [
-   "data/medals/medal_catalog.gd:65"
+   "data/medals/medal_catalog.gd:66"
+  ],
+  "Mind the bell: the gate closes at dusk.": [
+   "scenes/town/town_folk.gd:27"
   ],
   "MINE NOW!": [
    "scenes/fun/loot_goblin/loot_goblin.gd:39"
@@ -2443,11 +3111,20 @@
   "minion": [
    "scripts/autoload/loc.gd:35"
   ],
+  "Minnow": [
+   "data/game_config.gd:1360"
+  ],
   "MISSED ME!": [
    "scripts/autoload/arcade.gd:57"
   ],
+  "Missed! It got away": [
+   "scenes/day/pond/fishing.gd:144"
+  ],
   "Mmm... dirt.": [
    "scenes/village/villager/village_lines.gd:43"
+  ],
+  "Moonbell": [
+   "data/flowers/flower_catalog.gd:38"
   ],
   "More Farmland": [
    "data/upgrades/farm_more_fields.tres"
@@ -2464,6 +3141,12 @@
   "Morella": [
    "scenes/village/villager/village_lines.gd:7"
   ],
+  "Morning Dew Drop": [
+   "data/quests/quest_catalog.gd:75"
+  ],
+  "Moss": [
+   "scenes/town/town_folk.gd:17"
+  ],
   "Mossimo": [
    "scenes/village/villager/village_lines.gd:6"
   ],
@@ -2471,8 +3154,8 @@
    "scenes/ui/meta/how_to_play.gd:68"
   ],
   "Mouse": [
-   "scenes/ui/tutorial/tutorial.gd:895",
-   "scripts/autoload/controls.gd:98"
+   "scenes/ui/tutorial/tutorial.gd:897",
+   "scripts/autoload/controls.gd:101"
   ],
   "Move": [
    "scenes/ui/meta/how_to_play.gd:67",
@@ -2480,19 +3163,19 @@
    "scenes/ui/meta/settings_panel.gd:513"
   ],
   "MOVE DOWN": [
-   "scripts/autoload/controls.gd:121"
+   "scripts/autoload/controls.gd:125"
   ],
   "MOVE LEFT": [
-   "scripts/autoload/controls.gd:121"
+   "scripts/autoload/controls.gd:125"
   ],
   "MOVE RIGHT": [
-   "scripts/autoload/controls.gd:122"
+   "scripts/autoload/controls.gd:126"
   ],
   "MOVE UP": [
-   "scripts/autoload/controls.gd:121"
+   "scripts/autoload/controls.gd:125"
   ],
   "Moving Day": [
-   "data/medals/medal_catalog.gd:97"
+   "data/medals/medal_catalog.gd:98"
   ],
   "MULTI KO": [
    "scenes/ui/arcade/score_panel.gd:222"
@@ -2507,13 +3190,13 @@
    "data/upgrades/player_strength.tres"
   ],
   "Mushroom Royalty": [
-   "data/perks/perk_catalog.gd:104"
+   "data/perks/perk_catalog.gd:150"
   ],
   "MUSHROOM SHOP": [
    "scenes/ui/shop_menu/shop_menu.gd:83"
   ],
   "Mushroom Town": [
-   "data/medals/medal_catalog.gd:74"
+   "data/medals/medal_catalog.gd:75"
   ],
   "MUSIC": [
    "scenes/ui/meta/settings_panel.gd:17"
@@ -2534,7 +3217,7 @@
    "scenes/ui/meta/results_screen.gd:23"
   ],
   "Mycelium Master": [
-   "data/medals/medal_catalog.gd:60"
+   "data/medals/medal_catalog.gd:61"
   ],
   "Myco": [
    "scenes/village/villager/village_lines.gd:7"
@@ -2542,10 +3225,14 @@
   "Nameko": [
    "scenes/village/villager/village_lines.gd:8"
   ],
+  "Nasty Surprise": [
+   "data/perks/perk_catalog.gd:117"
+  ],
   "Navyn": [
    "scenes/village/villager/village_lines.gd:9"
   ],
   "NEED %d MORE": [
+   "scenes/home/furniture_menu.gd:182",
    "scenes/ui/build_menu/build_menu.gd:516",
    "scenes/ui/shop_menu/shop_menu.gd:521",
    "scenes/ui/shop_menu/shop_menu.gd:537",
@@ -2555,31 +3242,42 @@
    "scripts/autoload/legacy.gd:79"
   ],
   "NEED %d WOOD": [
+   "scenes/home/furniture_menu.gd:184",
    "scenes/ui/build_menu/build_menu.gd:518",
    "scenes/ui/shop_menu/shop_menu.gd:553"
   ],
   "Need a hand, Mayor?": [
    "scenes/village/villager/village_lines.gd:67"
   ],
+  "Needs no water. Nobody knows why.": [
+   "data/furniture/furniture_catalog.gd:35"
+  ],
+  "Needs Seed Catalog Lv %d": [
+   "scripts/autoload/game_state.gd:1298"
+  ],
   "Needs Town Hall Lv %d": [
-   "scripts/autoload/game_state.gd:122",
-   "scripts/autoload/game_state.gd:173",
-   "scripts/autoload/game_state.gd:291"
+   "scripts/autoload/game_state.gd:123",
+   "scripts/autoload/game_state.gd:174",
+   "scripts/autoload/game_state.gd:292",
+   "scripts/autoload/game_state.gd:1737"
   ],
   "Neighbor knocked out! +%d coins": [
-   "scenes/characters/neighbor/neighbor.gd:421"
+   "scenes/characters/neighbor/neighbor.gd:417"
   ],
   "Neighbor's flowers (steal them at night!)": [
-   "scenes/farm/crop_spot/crop_spot.gd:344"
+   "scenes/farm/crop_spot/crop_spot.gd:504"
   ],
   "Neighbor's garden": [
-   "scenes/farm/crop_spot/crop_spot.gd:345"
+   "scenes/farm/crop_spot/crop_spot.gd:505"
   ],
   "Neighbor's house": [
    "scenes/interiors/blue_house_interior.tscn:36"
   ],
   "Nest Egg": [
    "data/game_config.gd:1103"
+  ],
+  "Nettle": [
+   "scenes/town/town_folk.gd:18"
   ],
   "NEW BEST COMBO!": [
    "scenes/ui/hud/widgets/night_report.gd:61"
@@ -2588,7 +3286,7 @@
    "scenes/ui/arcade/score_panel.gd:147"
   ],
   "New field! 8 more spots to plant.": [
-   "scenes/farm/farm_plot/farm_plot.gd:105"
+   "scenes/farm/farm_plot/farm_plot.gd:111"
   ],
   "NEW GAME": [
    "scenes/ui/meta/results_screen.gd:280",
@@ -2614,7 +3312,15 @@
   ],
   "NEW RUN": [
    "scenes/ui/legacy/new_run_panel.gd:143",
-   "scenes/ui/meta/results_screen.gd:487"
+   "scenes/ui/meta/results_screen.gd:487",
+   "scenes/ui/title_screen/save_slots_panel.gd:172",
+   "scenes/ui/title_screen/save_slots_panel.gd:270"
+  ],
+  "NEW RUN IN SLOT %d?": [
+   "scenes/ui/title_screen/save_slots_panel.gd:253"
+  ],
+  "New seed: %s! %s  [G] switches seeds.": [
+   "scenes/farm/farm_works.gd:85"
   ],
   "NEW!": [
    "scenes/ui/arcade/perk_cards.gd:497",
@@ -2628,12 +3334,15 @@
   "NEXT LEVEL UNLOCKS": [
    "scenes/ui/town_menu/town_menu.gd:148"
   ],
+  "NEXT SEED": [
+   "scripts/autoload/controls.gd:129"
+  ],
   "Next weapon": [
    "scenes/ui/meta/how_to_play.gd:73",
    "scenes/ui/meta/how_to_play.gd:87"
   ],
   "NEXT WEAPON": [
-   "scripts/autoload/controls.gd:123"
+   "scripts/autoload/controls.gd:127"
   ],
   "Nice place!": [
    "scenes/village/villager/village_lines.gd:54"
@@ -2643,6 +3352,9 @@
   ],
   "NICE TRY, NEIGHBOR": [
    "scenes/ui/meta/results_screen.gd:24"
+  ],
+  "Nice Try, Neighbor": [
+   "data/medals/medal_catalog.gd:130"
   ],
   "Nice weather for growing.": [
    "scenes/village/villager/village_lines.gd:44"
@@ -2666,6 +3378,7 @@
    "scenes/run/run_badge.gd:70"
   ],
   "Night %d / %d": [
+   "scenes/ui/title_screen/save_slots_panel.gd:199",
    "scenes/ui/title_screen/title_screen.gd:101"
   ],
   "NIGHT %d SURVIVED!": [
@@ -2687,7 +3400,7 @@
    "scenes/ui/tutorial/tutorial.gd:60"
   ],
   "Night Owl": [
-   "data/medals/medal_catalog.gd:52"
+   "data/medals/medal_catalog.gd:53"
   ],
   "NIGHT STARS": [
    "scenes/ui/arcade/score_panel.gd:220"
@@ -2700,7 +3413,7 @@
    "scripts/autoload/legacy.gd:168"
   ],
   "No %s yet!": [
-   "scenes/characters/player/player.gd:761"
+   "scenes/characters/player/player.gd:766"
   ],
   "no app id (GameConfig.STEAM_APP_ID = 0)": [
    "scripts/autoload/platform.gd:168"
@@ -2717,6 +3430,15 @@
   "No fighting in daylight! Wait for the night.": [
    "scripts/utils/combat.gd:35"
   ],
+  "No run saved here yet.": [
+   "scenes/ui/title_screen/save_slots_panel.gd:204"
+  ],
+  "NO WOOD": [
+   "scenes/arms/ui/arms_quiver_chip.gd:97"
+  ],
+  "No wood for arrows!": [
+   "scenes/arms/arms_quiver.gd:113"
+  ],
   "Nobody invites him to anything.": [
    "scenes/village/villager/village_lines.gd:21"
   ],
@@ -2729,6 +3451,9 @@
   "None yet. Every run pays legacy points: spend them on the LEGACY screen.": [
    "scenes/ui/legacy/new_run_panel.gd:261"
   ],
+  "None yet. Some quests pay a trinket: a small bonus for the rest of the run.": [
+   "scenes/town/ui/town_board.gd:440"
+  ],
   "Noooo!": [
    "scenes/village/villager/village_lines.gd:58"
   ],
@@ -2738,32 +3463,57 @@
   "NORMAL": [
    "data/game_config.gd:898"
   ],
+  "NORMAL DAY": [
+   "scenes/town/ui/town_board.gd:308"
+  ],
   "Not a scratch on you or your house all night.": [
-   "data/medals/medal_catalog.gd:49"
+   "data/medals/medal_catalog.gd:50"
   ],
   "Not enough coins": [
+   "scenes/home/furniture_menu.gd:181",
+   "scenes/town/town_director.gd:424",
+   "scenes/town/town_director.gd:519",
+   "scenes/town/ui/town_board.gd:535",
    "scenes/ui/build_menu/build_menu.gd:515",
-   "scripts/autoload/game_state.gd:124",
-   "scripts/autoload/game_state.gd:176",
-   "scripts/autoload/game_state.gd:215"
+   "scripts/autoload/game_state.gd:125"
   ],
   "Not enough coins for seeds!": [
-   "scenes/farm/crop_spot/crop_spot.gd:369"
+   "scenes/farm/crop_spot/crop_spot.gd:549"
   ],
   "Not enough coins for this field (%d).": [
    "scenes/farm/farm_plot/field_sign.gd:27"
   ],
   "Not enough wood": [
+   "scenes/home/furniture_menu.gd:183",
    "scenes/ui/build_menu/build_menu.gd:517",
-   "scripts/autoload/game_state.gd:126",
-   "scripts/autoload/game_state.gd:178",
-   "scripts/autoload/game_state.gd:217"
+   "scripts/autoload/game_state.gd:127",
+   "scripts/autoload/game_state.gd:179",
+   "scripts/autoload/game_state.gd:218",
+   "scripts/autoload/game_state.gd:1511"
+  ],
+  "Not everything in the pond swims.": [
+   "data/medals/medal_catalog.gd:115"
+  ],
+  "Not for sale": [
+   "scenes/town/town_director.gd:416"
   ],
   "Not getting stepped on.": [
    "scenes/village/villager/village_lines.gd:18"
   ],
+  "Not here": [
+   "scenes/arms/arms_field.gd:143"
+  ],
   "Not in daylight! He'd see you. Come back at night.": [
-   "scenes/farm/crop_spot/crop_spot.gd:397"
+   "scenes/farm/crop_spot/crop_spot.gd:581"
+  ],
+  "Not now": [
+   "scenes/arms/build/arms_build_mode.gd:78",
+   "scenes/arms/build/arms_build_mode.gd:84",
+   "scenes/arms/build/arms_build_mode.gd:86",
+   "scenes/arms/build/arms_build_mode.gd:95"
+  ],
+  "Not on a field": [
+   "scenes/arms/arms_field.gd:154"
   ],
   "Not on my watch!": [
    "scenes/village/villager/village_lines.gd:57"
@@ -2775,16 +3525,22 @@
    "scripts/autoload/platform.gd:39"
   ],
   "Not That One!": [
-   "data/medals/medal_catalog.gd:93"
+   "data/medals/medal_catalog.gd:94"
   ],
   "Nothing built here": [
-   "scripts/autoload/game_state.gd:167"
+   "scripts/autoload/game_state.gd:168"
   ],
   "Nothing can be built on this lot yet.": [
    "scenes/ui/build_menu/build_menu.gd:184"
   ],
   "Nothing can hit you mid-roll. Roll when an enemy glows to wind up!": [
    "scenes/ui/tutorial/tutorial.gd:67"
+  ],
+  "Nothing left on the board. New jobs go up every morning.": [
+   "scenes/town/ui/town_board.gd:348"
+  ],
+  "Nothing to store": [
+   "scenes/home/chest_menu.gd:134"
   ],
   "NOW": [
    "scenes/ui/build_menu/build_menu.gd:435",
@@ -2805,7 +3561,20 @@
    "scenes/ship/feedback_box.gd:10"
   ],
   "old ": [
-   "scripts/autoload/controls.gd:370"
+   "scripts/autoload/controls.gd:376"
+  ],
+  "Old Boot": [
+   "data/game_config.gd:1365"
+  ],
+  "Old Cap": [
+   "scenes/town/town_folk.gd:19"
+  ],
+  "Old Truffle": [
+   "data/quests/quest_catalog.gd:30",
+   "data/quests/quest_catalog.gd:58"
+  ],
+  "Old Whetstone": [
+   "data/quests/quest_catalog.gd:79"
   ],
   "ON": [
    "scenes/ui/legacy/legacy_screen.gd:261"
@@ -2813,11 +3582,14 @@
   "ON FIRE!": [
    "scripts/autoload/arcade.gd:64"
   ],
+  "ON OFFER TODAY": [
+   "scenes/town/ui/town_board.gd:345"
+  ],
   "On Steam, Remote Play Together works too: your online friend shows up as a controller.": [
    "scenes/ui/meta/how_to_play.gd:64"
   ],
   "Once in a Blood Moon": [
-   "data/medals/medal_catalog.gd:56"
+   "data/medals/medal_catalog.gd:57"
   ],
   "One heavy slug that punches through three mushrooms in a row. Huge range.": [
    "data/weapons/rifle.tres"
@@ -2828,11 +3600,17 @@
   "ONLINE!": [
    "scenes/ui/meta/how_to_play.gd:509"
   ],
+  "Only daisy seeds so far. The Seed Catalog at the shop has more flowers!": [
+   "scenes/farm/farm_works.gd:55"
+  ],
   "Only in gravy.": [
    "scenes/village/villager/village_lines.gd:36"
   ],
   "Only on special days. Like every day.": [
    "scenes/village/villager/village_lines.gd:29"
+  ],
+  "Only on your side of the valley": [
+   "scenes/arms/arms_field.gd:141"
   ],
   "ONLY ONE": [
    "scenes/ui/build_menu/build_menu.gd:401"
@@ -2848,13 +3626,13 @@
    "scenes/fun/target_range/target_range.gd:37"
   ],
   "Open 10 supply crates.": [
-   "data/medals/medal_catalog.gd:79"
-  ],
-  "Open 50 supply crates.": [
    "data/medals/medal_catalog.gd:80"
   ],
+  "Open 50 supply crates.": [
+   "data/medals/medal_catalog.gd:81"
+  ],
   "Open a supply crate": [
-   "data/goals/goal_catalog.gd:38"
+   "data/goals/goal_catalog.gd:44"
   ],
   "Opening the store page... thank you!": [
    "scenes/ship/demo_end_screen.gd:260"
@@ -2869,16 +3647,16 @@
    "scenes/village/villager/village_lines.gd:59"
   ],
   "Overachiever": [
-   "data/medals/medal_catalog.gd:38"
+   "data/medals/medal_catalog.gd:39"
   ],
   "Own 5 legacy unlocks.": [
-   "data/medals/medal_catalog.gd:104"
+   "data/medals/medal_catalog.gd:105"
   ],
   "Own every gun in one game.": [
-   "data/medals/medal_catalog.gd:69"
+   "data/medals/medal_catalog.gd:70"
   ],
   "Own every weapon in one game.": [
-   "data/medals/medal_catalog.gd:50"
+   "data/medals/medal_catalog.gd:51"
   ],
   "OWNED": [
    "scenes/ui/common/item_card.gd:337",
@@ -2906,8 +3684,17 @@
   "P2 KO!": [
    "scenes/coop/local_players.gd:383"
   ],
+  "Pack Rat": [
+   "data/perks/perk_catalog.gd:86"
+  ],
+  "PACKED: it waits for trouble": [
+   "scenes/town/ui/town_board.gd:501"
+  ],
+  "PACKED: you eat it at dusk": [
+   "scenes/town/ui/town_board.gd:508"
+  ],
   "Pad": [
-   "scripts/autoload/controls.gd:339"
+   "scripts/autoload/controls.gd:345"
   ],
   "Party at the Town Hall!": [
    "scenes/village/villager/village_lines.gd:51"
@@ -2924,13 +3711,13 @@
    "scripts/autoload/arcade.gd:571"
   ],
   "Perk Hoarder": [
-   "data/medals/medal_catalog.gd:61"
+   "data/medals/medal_catalog.gd:62"
   ],
   "Perks": [
    "scenes/ui/meta/results_screen.gd:48"
   ],
   "Petal to the Metal": [
-   "data/medals/medal_catalog.gd:34"
+   "data/medals/medal_catalog.gd:35"
   ],
   "Pew pew!": [
    "scenes/village/villager/village_lines.gd:56"
@@ -2940,6 +3727,12 @@
   ],
   "pick": [
    "scripts/autoload/loc.gd:36"
+  ],
+  "Pick 10 forage spots.": [
+   "data/medals/medal_catalog.gd:116"
+  ],
+  "Pick 150 forage spots.": [
+   "data/medals/medal_catalog.gd:117"
   ],
   "Pick a card": [
    "scenes/ui/tutorial/tutorial.gd:97"
@@ -2960,16 +3753,28 @@
    "scenes/ui/meta/how_to_play.gd:62"
   ],
   "Pick-ups fly to you from 60 px further": [
-   "data/perks/perk_catalog.gd:42"
+   "data/perks/perk_catalog.gd:57"
+  ],
+  "Piece limit reached (%d)": [
+   "scripts/autoload/game_state.gd:1739"
+  ],
+  "PIECES": [
+   "scenes/arms/ui/arms_build_bar.gd:122"
   ],
   "PIERCE %d": [
    "scenes/ui/shop_menu/shop_menu.gd:423"
   ],
   "Piggy Bank": [
-   "data/perks/perk_catalog.gd:74"
+   "data/perks/perk_catalog.gd:104"
   ],
   "Piggy Bank: +%d coins interest!": [
-   "data/perks/perk_effects.gd:312"
+   "data/perks/perk_effects.gd:343"
+  ],
+  "Pip": [
+   "scenes/town/town_folk.gd:14"
+  ],
+  "Place 30 wall pieces.": [
+   "data/medals/medal_catalog.gd:134"
   ],
   "Plain feud": [
    "scenes/ui/legacy/new_run_panel.gd:304"
@@ -2978,7 +3783,8 @@
    "scenes/ui/tutorial/tutorial.gd:39"
   ],
   "Plant %d seeds": [
-   "data/goals/goal_catalog.gd:31"
+   "data/goals/goal_catalog.gd:37",
+   "data/quests/quest_catalog.gd:30"
   ],
   "PLANT A FEW MORE": [
    "scenes/ui/tutorial/tutorial.gd:43"
@@ -2996,10 +3802,10 @@
    "scenes/village/villager/village_lines.gd:63"
   ],
   "PLATINUM": [
-   "data/medals/medal_catalog.gd:25"
+   "data/medals/medal_catalog.gd:26"
   ],
   "PLAY": [
-   "scenes/ui/title_screen/title_screen.gd:71",
+   "scenes/ui/title_screen/title_screen.gd:388",
    "scenes/ui/title_screen/title_screen.tscn:147"
   ],
   "PLAY AGAIN": [
@@ -3048,7 +3854,7 @@
    "scenes/ui/shop_menu/shop_menu.gd:60"
   ],
   "Plot Armor": [
-   "data/perks/perk_catalog.gd:80"
+   "data/perks/perk_catalog.gd:110"
   ],
   "Plug in a controller any time: the button hints switch by themselves.": [
    "scenes/ui/meta/how_to_play.gd:34"
@@ -3063,7 +3869,19 @@
    "scenes/ui/legacy/legacy_screen.gd:168"
   ],
   "Poke the title logo 10 times.": [
-   "data/medals/medal_catalog.gd:87"
+   "data/medals/medal_catalog.gd:88"
+  ],
+  "Pond Perch": [
+   "data/game_config.gd:1361"
+  ],
+  "Pond Professor": [
+   "data/medals/medal_catalog.gd:113"
+  ],
+  "Pond Shark": [
+   "data/medals/medal_catalog.gd:111"
+  ],
+  "POOR DAY  %d%%": [
+   "scenes/town/ui/town_board.gd:315"
   ],
   "POP!": [
    "scripts/autoload/arcade.gd:58"
@@ -3075,11 +3893,20 @@
   "Português (Brasil)": [
    "scripts/autoload/loc.gd:24"
   ],
+  "Potted Plant": [
+   "data/furniture/furniture_catalog.gd:35"
+  ],
+  "Pouf": [
+   "data/furniture/furniture_catalog.gd:40"
+  ],
   "POWER-UP!": [
    "scenes/fun/fun_director.gd:246"
   ],
   "Practice round: no coins, but the record counts!": [
    "scenes/fun/target_range/target_range.gd:236"
+  ],
+  "PRESS %s!": [
+   "scenes/arms/ui/arms_quiver_chip.gd:97"
   ],
   "Press 1 / 2 / 3%s  or click a card": [
    "scenes/ui/arcade/perk_cards.gd:263"
@@ -3114,35 +3941,65 @@
   "Puffy": [
    "scenes/village/villager/village_lines.gd:7"
   ],
+  "Put 200 flowers in your storage chest.": [
+   "data/medals/medal_catalog.gd:125"
+  ],
+  "QUEST BOARD": [
+   "scenes/town/ui/town_board.gd:19"
+  ],
+  "QUEST DONE!": [
+   "scenes/town/town_director.gd:365"
+  ],
+  "Quest done: %s  +%d coins": [
+   "scenes/town/town_director.gd:353"
+  ],
+  "Quest done: %s  +%d wood": [
+   "scenes/town/town_director.gd:356"
+  ],
+  "Quest done: %s  You got the %s!": [
+   "scenes/town/town_director.gd:360"
+  ],
+  "QUESTS": [
+   "scenes/town/ui/quest_tracker.gd:155"
+  ],
+  "Quests pay 20% more": [
+   "data/quests/quest_catalog.gd:83"
+  ],
+  "Quests pay 25% more": [
+   "data/perks/perk_catalog.gd:119"
+  ],
   "Quick Feet": [
    "data/game_config.gd:1106"
   ],
   "Quick Hands": [
-   "data/perks/perk_catalog.gd:36"
+   "data/perks/perk_catalog.gd:51"
+  ],
+  "Quick: one watering is enough.": [
+   "data/flowers/flower_catalog.gd:33"
   ],
   "QUIT": [
    "scenes/ship/demo_end_screen.gd:183",
    "scenes/ui/title_screen/title_screen.tscn:202"
   ],
   "Quit to the title in the middle of a night.": [
-   "data/medals/medal_catalog.gd:86"
+   "data/medals/medal_catalog.gd:87"
   ],
   "R-stick": [
    "scenes/ui/meta/how_to_play.gd:82",
-   "scenes/ui/tutorial/tutorial.gd:895",
-   "scripts/autoload/controls.gd:72",
-   "scripts/autoload/controls.gd:72",
-   "scripts/autoload/controls.gd:98"
+   "scenes/ui/tutorial/tutorial.gd:897",
+   "scripts/autoload/controls.gd:75",
+   "scripts/autoload/controls.gd:75",
+   "scripts/autoload/controls.gd:101"
   ],
   "RAAAGE!": [
    "scenes/mayhem/powerups/powerup_catalog.gd:14"
   ],
   "Rage Quit": [
-   "data/medals/medal_catalog.gd:86",
-   "data/perks/perk_catalog.gd:102"
+   "data/medals/medal_catalog.gd:87",
+   "data/perks/perk_catalog.gd:148"
   ],
   "RAGE QUIT!!": [
-   "data/perks/perk_effects.gd:169"
+   "data/perks/perk_effects.gd:174"
   ],
   "Rage Shroom": [
    "scenes/mayhem/powerups/powerup_catalog.gd:14"
@@ -3171,14 +4028,17 @@
   "Raiders from the blue village! Protect your villagers and buildings.": [
    "scenes/waves/wave_director.gd:27"
   ],
+  "Rain Dance": [
+   "data/perks/perk_catalog.gd:115"
+  ],
   "Rain tomorrow?": [
    "scenes/village/villager/village_lines.gd:24"
   ],
   "Raise your Town Hall to level 3.": [
-   "data/medals/medal_catalog.gd:74"
+   "data/medals/medal_catalog.gd:75"
   ],
   "Raise your Town Hall to level 5.": [
-   "data/medals/medal_catalog.gd:75"
+   "data/medals/medal_catalog.gd:76"
   ],
   "RANGE": [
    "scenes/ui/shop_menu/shop_menu.gd:401"
@@ -3196,28 +4056,34 @@
    "scenes/ui/meta/how_to_play.gd:87",
    "scenes/ui/meta/how_to_play.gd:262",
    "scenes/ui/tutorial/tutorial_bubble.gd:301",
-   "scripts/autoload/controls.gd:64"
+   "scripts/autoload/controls.gd:67"
   ],
   "REACH": [
    "scenes/ui/shop_menu/shop_menu.gd:401"
   ],
   "Reach a %d-hit combo": [
-   "data/goals/goal_catalog.gd:49"
+   "data/goals/goal_catalog.gd:59"
   ],
   "Reach level 10.": [
-   "data/medals/medal_catalog.gd:59"
-  ],
-  "Reach level 20.": [
    "data/medals/medal_catalog.gd:60"
   ],
+  "Reach level 20.": [
+   "data/medals/medal_catalog.gd:61"
+  ],
   "Reach level 5.": [
-   "data/medals/medal_catalog.gd:58"
+   "data/medals/medal_catalog.gd:59"
   ],
   "Read the targets before you shoot.": [
-   "data/medals/medal_catalog.gd:93"
+   "data/medals/medal_catalog.gd:94"
   ],
   "Red smells like ketchup.": [
    "scenes/village/villager/village_lines.gd:60"
+  ],
+  "REFILL": [
+   "scenes/farm/farm_hud.gd:106"
+  ],
+  "Refill your watering can 25 times.": [
+   "data/medals/medal_catalog.gd:121"
   ],
   "Reinforcements": [
    "data/game_config.gd:1065"
@@ -3229,13 +4095,22 @@
    "scenes/ui/tutorial/tutorial.gd:91"
   ],
   "RELOAD": [
-   "scripts/autoload/controls.gd:123"
+   "scripts/autoload/controls.gd:127"
   ],
   "RELOADING": [
    "scenes/ui/hud/widgets/weapon_card.gd:205"
   ],
   "REMOTE PLAY": [
    "scenes/ui/meta/how_to_play.gd:63"
+  ],
+  "REPAIR KIT": [
+   "scenes/town/ui/quest_tracker.gd:92"
+  ],
+  "Repair Kit": [
+   "data/quests/quest_catalog.gd:89"
+  ],
+  "REPAIR KIT  +%d": [
+   "scenes/town/town_director.gd:483"
   ],
   "Repaired!": [
    "scenes/village/build_site/build_site.gd:375"
@@ -3247,7 +4122,7 @@
    "scenes/ui/meta/settings_panel.gd:415"
   ],
   "ress ": [
-   "scripts/autoload/controls.gd:370"
+   "scripts/autoload/controls.gd:376"
   ],
   "RESUME": [
    "scenes/ui/hud/hud.tscn:356"
@@ -3259,7 +4134,7 @@
    "scenes/ui/shop_menu/shop_menu.gd:26"
   ],
   "Right-click": [
-   "scripts/autoload/controls.gd:346"
+   "scripts/autoload/controls.gd:352"
   ],
   "Rockets. Big explosions. Everything nearby goes flying. Two in the tube.": [
    "data/weapons/rocket.tres"
@@ -3274,13 +4149,13 @@
    "scenes/ui/tutorial/tutorial.gd:94"
   ],
   "Roll Model": [
-   "data/perks/perk_catalog.gd:44"
+   "data/perks/perk_catalog.gd:59"
   ],
   "Rolling through enemies hits them (70% damage)": [
-   "data/perks/perk_catalog.gd:76"
+   "data/perks/perk_catalog.gd:106"
   ],
   "Rolling Thunder": [
-   "data/perks/perk_catalog.gd:76"
+   "data/perks/perk_catalog.gd:106"
   ],
   "Room": [
    "scenes/interiors/interior.gd:29"
@@ -3291,7 +4166,10 @@
   "RT": [
    "scenes/ui/meta/how_to_play.gd:83",
    "scenes/ui/tutorial/tutorial_bubble.gd:301",
-   "scripts/autoload/controls.gd:73"
+   "scripts/autoload/controls.gd:76"
+  ],
+  "RUG": [
+   "data/furniture/furniture_catalog.gd:30"
   ],
   "RULE": [
    "scenes/ui/legacy/legacy_screen.gd:13"
@@ -3305,6 +4183,9 @@
   "Russula": [
    "scenes/characters/helper/helper.gd:27"
   ],
+  "Sack of Fertilizer": [
+   "data/quests/quest_catalog.gd:93"
+  ],
   "Sad tears or evil tears?": [
    "scenes/village/villager/village_lines.gd:17"
   ],
@@ -3313,6 +4194,10 @@
   ],
   "SAVE & QUIT TO TITLE": [
    "scenes/ui/hud/hud.tscn:393"
+  ],
+  "SAVE SLOTS": [
+   "scenes/ui/title_screen/save_slots_panel.gd:135",
+   "scenes/ui/title_screen/title_screen.gd:390"
   ],
   "Scavenger": [
    "data/game_config.gd:1105"
@@ -3328,22 +4213,22 @@
    "scenes/ui/meta/how_to_play.gd:425"
   ],
   "Score %d at the Target Range": [
-   "data/goals/goal_catalog.gd:40"
+   "data/goals/goal_catalog.gd:46"
   ],
   "SCORE %d!": [
    "scenes/fun/target_range/target_range.gd:435"
   ],
   "Score 10,000 points in one game.": [
-   "data/medals/medal_catalog.gd:62"
-  ],
-  "Score 300 in one Target Range round.": [
-   "data/medals/medal_catalog.gd:81"
-  ],
-  "Score 50,000 points in one game.": [
    "data/medals/medal_catalog.gd:63"
   ],
-  "Score 600 in one Target Range round.": [
+  "Score 300 in one Target Range round.": [
    "data/medals/medal_catalog.gd:82"
+  ],
+  "Score 50,000 points in one game.": [
+   "data/medals/medal_catalog.gd:64"
+  ],
+  "Score 600 in one Target Range round.": [
+   "data/medals/medal_catalog.gd:83"
   ],
   "scripted run": [
    "scripts/autoload/platform.gd:52"
@@ -3352,10 +4237,13 @@
    "scenes/ui/meta/medals_screen.gd:226"
   ],
   "See the dawn after the Final Night with your Town Hall standing.": [
-   "data/medals/medal_catalog.gd:98"
+   "data/medals/medal_catalog.gd:99"
   ],
   "SEE YOU NEXT GAME!": [
    "scenes/ui/meta/settings_panel.gd:687"
+  ],
+  "Seed Catalog": [
+   "data/upgrades/farm_seed_catalog.tres"
   ],
   "Seeded": [
    "scripts/autoload/loc.gd:33"
@@ -3364,12 +4252,13 @@
    "scenes/ui/tutorial/tutorial.gd:41"
   ],
   "Seeing Stars": [
-   "data/medals/medal_catalog.gd:85"
+   "data/medals/medal_catalog.gd:86"
   ],
   "SELL +%d": [
    "scenes/ui/shop_menu/shop_menu.gd:278"
   ],
   "SELL ALL": [
+   "scenes/town/ui/town_board.gd:284",
    "scenes/ui/shop_menu/shop_menu.gd:257",
    "scenes/ui/shop_menu/shop_menu.gd:278"
   ],
@@ -3388,6 +4277,12 @@
   "Sell flowers right here in the village. At dusk it sells your leftover flowers for you. Lv 2+: market day coins every dawn.": [
    "data/buildings/market_stall.tres"
   ],
+  "SELL FOR %d?": [
+   "scenes/home/furniture_menu.gd:140"
+  ],
+  "SELL: %d + %d WOOD?": [
+   "scenes/home/furniture_menu.gd:140"
+  ],
   "SEMI-AUTO": [
    "scenes/ui/shop_menu/shop_menu.gd:419"
   ],
@@ -3395,10 +4290,10 @@
    "scenes/ship/feedback_box.gd:134"
   ],
   "Serial Evictor": [
-   "data/medals/medal_catalog.gd:100"
+   "data/medals/medal_catalog.gd:101"
   ],
   "Set It and Forget It": [
-   "data/medals/medal_catalog.gd:71"
+   "data/medals/medal_catalog.gd:72"
   ],
   "SETTINGS": [
    "scenes/ui/hud/hud.tscn:378",
@@ -3409,10 +4304,10 @@
    "data/weapons/shotgun.tres"
   ],
   "Sharpshooter": [
-   "data/medals/medal_catalog.gd:81"
+   "data/medals/medal_catalog.gd:82"
   ],
   "SHIELD BROKEN!": [
-   "scenes/characters/raider/raider.gd:534"
+   "scenes/characters/raider/raider.gd:538"
   ],
   "SHIELD RAIDERS! Bullets bounce off the front: hit them up close or from behind.": [
    "scenes/waves/wave_director.gd:30"
@@ -3421,7 +4316,7 @@
    "scenes/ui/meta/how_to_play.gd:74"
   ],
   "Shift": [
-   "scripts/autoload/controls.gd:131"
+   "scripts/autoload/controls.gd:137"
   ],
   "Shiitake": [
    "scenes/characters/helper/helper.gd:27"
@@ -3436,12 +4331,12 @@
    "scenes/ui/meta/how_to_play.gd:69"
   ],
   "Shoot the friendly cut-out at the Target Range.": [
-   "data/medals/medal_catalog.gd:93"
+   "data/medals/medal_catalog.gd:94"
   ],
   "Shoot the targets! (aim up at the booth)": [
    "scenes/fun/target_range/target_range.gd:173"
   ],
-  "Shoots arrows across the field. Hit him before he reaches your house! Arrows stop at buildings.": [
+  "Shoots arrows across the field. Hit him before he reaches your house! The quiver runs out: press R to whittle new arrows from wood.": [
    "data/weapons/bow.tres"
   ],
   "Shop": [
@@ -3451,7 +4346,7 @@
    "scenes/ui/build_menu/build_menu.gd:13"
   ],
   "Shop closed at night": [
-   "scenes/world/overworld.tscn:104"
+   "scenes/world/overworld.tscn:108"
   ],
   "Shopkeeper: \"Closed! Go protect your house!\"": [
    "scenes/interiors/props/shopkeeper.gd:15"
@@ -3466,19 +4361,19 @@
    "scenes/village/villager/village_lines.gd:27"
   ],
   "Show Off": [
-   "data/perks/perk_catalog.gd:78"
+   "data/perks/perk_catalog.gd:108"
   ],
   "SHROOM": [
    "data/game_config.gd:1018"
   ],
   "Shroom Destroyer": [
-   "data/medals/medal_catalog.gd:42"
+   "data/medals/medal_catalog.gd:43"
   ],
   "Shroom Feud": [
    "data/game_config.gd:1017"
   ],
   "Shroom Metropolis": [
-   "data/medals/medal_catalog.gd:75"
+   "data/medals/medal_catalog.gd:76"
   ],
   "Shroom Shredder": [
    "data/weapons/minigun.tres"
@@ -3489,6 +4384,9 @@
   "Shroomie": [
    "scenes/village/villager/village_lines.gd:6"
   ],
+  "Side Table": [
+   "data/furniture/furniture_catalog.gd:44"
+  ],
   "SIDEARM": [
    "scenes/ui/shop_menu/shop_menu.gd:25"
   ],
@@ -3496,7 +4394,7 @@
    "data/game_config.gd:1109"
   ],
   "SILVER": [
-   "data/medals/medal_catalog.gd:23"
+   "data/medals/medal_catalog.gd:24"
   ],
   "SIT DOWN!": [
    "scripts/autoload/arcade.gd:59"
@@ -3506,19 +4404,43 @@
    "scenes/ui/tutorial/tutorial_bubble.gd:66"
   ],
   "Slippery Customers": [
-   "data/medals/medal_catalog.gd:92"
+   "data/medals/medal_catalog.gd:93"
+  ],
+  "SLOT %d": [
+   "scenes/ui/title_screen/save_slots_panel.gd:157"
+  ],
+  "Slot %d": [
+   "scenes/ui/title_screen/title_screen.gd:385"
+  ],
+  "Slow and Deadly": [
+   "data/medals/medal_catalog.gd:135"
+  ],
+  "Slow and thirsty, huge harvest.": [
+   "data/flowers/flower_catalog.gd:35"
+  ],
+  "Smash his huts at night: loot for you, and a smaller raid tomorrow.": [
+   "scenes/raid/raid_director.gd:375"
+  ],
+  "Smelly Bait": [
+   "data/perks/perk_catalog.gd:76"
   ],
   "SMG": [
    "scenes/ui/shop_menu/shop_menu.gd:26"
   ],
   "Snack Break": [
-   "data/perks/perk_catalog.gd:48"
+   "data/perks/perk_catalog.gd:63"
+  ],
+  "Snack Scout": [
+   "data/medals/medal_catalog.gd:116"
+  ],
+  "Snail Shell Charm": [
+   "data/quests/quest_catalog.gd:71"
   ],
   "SO CLOSE!": [
    "scenes/ui/meta/results_screen.gd:498"
   ],
   "So Close!": [
-   "data/medals/medal_catalog.gd:105"
+   "data/medals/medal_catalog.gd:106"
   ],
   "SO LONG!": [
    "scenes/fun/loot_goblin/loot_goblin.gd:245",
@@ -3530,27 +4452,47 @@
   "SOD OFF!": [
    "scenes/ui/meta/results_screen.gd:23"
   ],
+  "Soggy Footwear": [
+   "data/medals/medal_catalog.gd:115"
+  ],
   "Sold flowers for %d coins!": [
    "scenes/ui/shop_menu/shop_menu.gd:624",
    "scenes/village/build_site/build_site.gd:122"
   ],
+  "Sold out today": [
+   "scenes/town/town_director.gd:420"
+  ],
   "SOLD!": [
+   "scenes/home/furniture_menu.gd:169",
    "scenes/ui/shop_menu/shop_menu.gd:524"
   ],
   "SOLD! No refunds!": [
    "scenes/ui/shop_menu/shop_menu.gd:59"
   ],
+  "Solid. Raiders have to break it.": [
+   "scenes/arms/arms_catalog.gd:18"
+  ],
   "SOLO": [
    "scenes/ui/legacy/new_run_panel.gd:19"
   ],
   "Some letters like being poked.": [
-   "data/medals/medal_catalog.gd:87"
+   "data/medals/medal_catalog.gd:88"
+  ],
+  "Some raiders are going for your fields! Stop them before they stomp your plants.": [
+   "scenes/raid/raid_director.gd:201"
   ],
   "Some thieves are just too fast.": [
-   "data/medals/medal_catalog.gd:92"
+   "data/medals/medal_catalog.gd:93"
+  ],
+  "Someone is standing there": [
+   "scenes/arms/arms_field.gd:174"
+  ],
+  "Something is in the way": [
+   "scenes/arms/arms_field.gd:149",
+   "scenes/arms/arms_field.gd:172"
   ],
   "Sometimes the best move is leaving.": [
-   "data/medals/medal_catalog.gd:86"
+   "data/medals/medal_catalog.gd:87"
   ],
   "Sorry, tree.": [
    "scenes/village/villager/village_lines.gd:65"
@@ -3559,10 +4501,10 @@
    "scenes/ui/meta/settings_panel.gd:18"
   ],
   "Sound off (M)": [
-   "scripts/autoload/audio.gd:626"
+   "scripts/autoload/audio.gd:666"
   ],
   "Sound on (M)": [
-   "scripts/autoload/audio.gd:626"
+   "scripts/autoload/audio.gd:666"
   ],
   "SOUND: OFF": [
    "scenes/ui/meta/settings_panel.gd:316"
@@ -3575,22 +4517,28 @@
    "scenes/ui/meta/how_to_play.gd:70"
   ],
   "Space": [
-   "scripts/autoload/controls.gd:131"
+   "scripts/autoload/controls.gd:137"
   ],
   "SPEED": [
    "scenes/ui/shop_menu/shop_menu.gd:49"
   ],
   "Speedrun Any%": [
-   "data/medals/medal_catalog.gd:88"
+   "data/medals/medal_catalog.gd:89"
   ],
   "Speedy Spores": [
    "scenes/mayhem/powerups/powerup_catalog.gd:18"
   ],
+  "Spicy Spore Stew": [
+   "data/quests/quest_catalog.gd:95"
+  ],
   "Spike Barricade": [
    "data/buildings/barricade.tres"
   ],
+  "Spike Trap": [
+   "scenes/arms/arms_catalog.gd:13"
+  ],
   "Spiky Cap": [
-   "data/perks/perk_catalog.gd:46"
+   "data/perks/perk_catalog.gd:61"
   ],
   "SPIN-UP": [
    "scenes/ui/shop_menu/shop_menu.gd:427"
@@ -3613,14 +4561,17 @@
    "scenes/ui/meta/how_to_play.gd:90"
   ],
   "Spore Lord": [
-   "data/medals/medal_catalog.gd:59",
-   "data/perks/perk_catalog.gd:107"
+   "data/medals/medal_catalog.gd:60",
+   "data/perks/perk_catalog.gd:153"
   ],
   "Spore Mist": [
-   "data/perks/perk_catalog.gd:40"
+   "data/perks/perk_catalog.gd:55"
   ],
   "Spore Pistol": [
    "data/weapons/pistol.tres"
+  ],
+  "Spore Sentry": [
+   "scenes/village/blue_camp/blue_building.gd:28"
   ],
   "SPORE STORM!": [
    "scripts/autoload/arcade.gd:60"
@@ -3646,8 +4597,11 @@
   "SPREAD": [
    "scenes/ui/shop_menu/shop_menu.gd:421"
   ],
+  "Sprinkler": [
+   "data/buildings/sprinkler.tres"
+  ],
   "Sprinkler Hat": [
-   "data/perks/perk_catalog.gd:90"
+   "data/perks/perk_catalog.gd:133"
   ],
   "Sprout": [
    "scripts/autoload/loc.gd:33"
@@ -3666,10 +4620,10 @@
    "scenes/ui/legacy/new_run_panel.gd:172",
    "scenes/ui/meta/how_to_play.gd:89",
    "scenes/ui/tutorial/tutorial_bubble.gd:301",
-   "scripts/autoload/controls.gd:65"
+   "scripts/autoload/controls.gd:68"
   ],
   "Start a new run": [
-   "scenes/ui/title_screen/title_screen.gd:72"
+   "scenes/ui/title_screen/title_screen.gd:389"
   ],
   "Start every run with +20 wood.": [
    "data/game_config.gd:1104"
@@ -3692,8 +4646,14 @@
   "STAY DOWN!": [
    "scripts/autoload/arcade.gd:59"
   ],
+  "Steady Hands": [
+   "data/perks/perk_catalog.gd:144"
+  ],
+  "Steal %d flowers from his field": [
+   "data/quests/quest_catalog.gd:56"
+  ],
   "Steal 50 of the neighbor's flowers.": [
-   "data/medals/medal_catalog.gd:89"
+   "data/medals/medal_catalog.gd:90"
   ],
   "Steam": [
    "scripts/autoload/platform.gd:170",
@@ -3709,20 +4669,42 @@
   "Stemuel": [
    "scenes/village/villager/village_lines.gd:7"
   ],
+  "STEW": [
+   "scenes/town/ui/quest_tracker.gd:96"
+  ],
   "Stick": [
-   "scripts/autoload/controls.gd:341"
+   "scripts/autoload/controls.gd:347"
   ],
   "Sticky Fingers": [
-   "data/perks/perk_catalog.gd:42"
+   "data/perks/perk_catalog.gd:57"
   ],
   "Stingy Neighbor": [
    "data/game_config.gd:1067"
   ],
   "Stole %d blue flowers! They sell just as well.": [
-   "scenes/farm/crop_spot/crop_spot.gd:394"
+   "scenes/farm/crop_spot/crop_spot.gd:578"
   ],
   "Stole %d!": [
-   "scenes/farm/crop_spot/crop_spot.gd:393"
+   "scenes/farm/crop_spot/crop_spot.gd:577"
+  ],
+  "Stop %d flower thieves": [
+   "data/goals/goal_catalog.gd:68",
+   "data/quests/quest_catalog.gd:58"
+  ],
+  "Stop 20 flower thieves.": [
+   "data/medals/medal_catalog.gd:127"
+  ],
+  "Stop, Thief!": [
+   "data/medals/medal_catalog.gd:127"
+  ],
+  "STORE %d": [
+   "scenes/home/chest_menu.gd:65"
+  ],
+  "store / take": [
+   "scenes/home/chest_menu.gd:68"
+  ],
+  "STORE ALL": [
+   "scenes/home/chest_menu.gd:64"
   ],
   "streak %d": [
    "scenes/fun/target_range/target_range.gd:441"
@@ -3748,6 +4730,15 @@
   "Sturdy Walls": [
    "data/upgrades/house_walls.tres"
   ],
+  "Sun Rug": [
+   "data/furniture/furniture_catalog.gd:41"
+  ],
+  "Sunflower": [
+   "data/flowers/flower_catalog.gd:34"
+  ],
+  "Sunken Treasure": [
+   "data/game_config.gd:1366"
+  ],
   "Supply crates hold +30% coins.": [
    "data/game_config.gd:1105"
   ],
@@ -3761,28 +4752,31 @@
    "scenes/ui/legacy/new_run_panel.gd:146"
   ],
   "Survive 10 nights in one game.": [
-   "data/medals/medal_catalog.gd:54"
-  ],
-  "Survive 20 nights in one game.": [
    "data/medals/medal_catalog.gd:55"
   ],
-  "Survive 3 nights in one game.": [
-   "data/medals/medal_catalog.gd:52"
-  ],
-  "Survive 5 nights in one game.": [
-   "data/medals/medal_catalog.gd:53"
-  ],
-  "Survive a blood moon night.": [
+  "Survive 20 nights in one game.": [
    "data/medals/medal_catalog.gd:56"
   ],
+  "Survive 3 nights in one game.": [
+   "data/medals/medal_catalog.gd:53"
+  ],
+  "Survive 5 nights in one game.": [
+   "data/medals/medal_catalog.gd:54"
+  ],
+  "Survive a blood moon night.": [
+   "data/medals/medal_catalog.gd:57"
+  ],
   "Survive a night without landing a single hit.": [
-   "data/medals/medal_catalog.gd:90"
+   "data/medals/medal_catalog.gd:91"
   ],
   "Survive till dawn!": [
    "scenes/run/run_badge.gd:65"
   ],
   "Survived": [
    "scenes/ui/hud/widgets/night_report.gd:12"
+  ],
+  "Swift Feather": [
+   "data/quests/quest_catalog.gd:73"
   ],
   "Switch": [
    "scenes/ui/tutorial/tutorial.gd:91"
@@ -3792,6 +4786,21 @@
   ],
   "tabs": [
    "scripts/autoload/loc.gd:36"
+  ],
+  "TAKE": [
+   "scenes/town/ui/town_board.gd:392"
+  ],
+  "TAKE %d": [
+   "scenes/home/chest_menu.gd:66"
+  ],
+  "Take a job from the board. It pays when the work is done, wherever you are.": [
+   "scenes/town/ui/town_board.gd:362"
+  ],
+  "Take a job from the quest board. The pay is good!": [
+   "scenes/town/town_folk.gd:25"
+  ],
+  "TAKE ALL": [
+   "scenes/home/chest_menu.gd:67"
   ],
   "take it": [
    "scenes/ui/arcade/perk_cards.gd:271"
@@ -3803,7 +4812,7 @@
    "scenes/ui/tutorial/tutorial.gd:50"
   ],
   "Tank Mode": [
-   "data/perks/perk_catalog.gd:70"
+   "data/perks/perk_catalog.gd:100"
   ],
   "Target Range": [
    "data/buildings/target_range.tres"
@@ -3865,6 +4874,9 @@
   "The %s it is.": [
    "scenes/ui/shop_menu/shop_menu.gd:513"
   ],
+  "The bell rings: the town closes for the night. Off you go!": [
+   "scenes/town/town_director.gd:138"
+  ],
   "The blue guy shops elsewhere. Losers.": [
    "scenes/ui/shop_menu/shop_menu.gd:56"
   ],
@@ -3875,28 +4887,103 @@
    "scenes/coop/local_players.gd:242"
   ],
   "The blue neighbor hired %s! He has %d now.": [
-   "scenes/village/blue_camp/blue_camp.gd:80"
+   "scenes/village/blue_camp/blue_camp.gd:108"
   ],
   "The blue village grew to Lv %d! More huts, more minions...": [
-   "scenes/village/blue_camp/blue_camp.gd:112"
+   "scenes/village/blue_camp/blue_camp.gd:143"
   ],
   "The boss yells a lot.": [
    "scenes/village/villager/village_lines.gd:61"
   ],
+  "The carpenter": [
+   "data/quests/quest_catalog.gd:32",
+   "data/quests/quest_catalog.gd:43"
+  ],
+  "The catch zone on the fishing bar is 35% wider": [
+   "data/perks/perk_catalog.gd:144"
+  ],
+  "The chest is empty": [
+   "scenes/home/chest_menu.gd:144"
+  ],
+  "The chest is full": [
+   "scenes/home/chest_menu.gd:134"
+  ],
+  "The cook": [
+   "data/quests/quest_catalog.gd:36"
+  ],
+  "the entry cell is taken": [
+   "scenes/home/home_layout.gd:117"
+  ],
   "The evil blue neighbor flattened your house on night %d!": [
    "scenes/main/main.gd:70"
+  ],
+  "THE FINAL NIGHT!": [
+   "scenes/town/ui/town_board.gd:618"
   ],
   "The first Town Hall upgrade costs half.": [
    "data/game_config.gd:1111"
   ],
+  "The fish don't bite at night": [
+   "scenes/day/pond/fishing.gd:79",
+   "scenes/day/pond/fishing.gd:105"
+  ],
+  "The florist": [
+   "data/quests/quest_catalog.gd:41"
+  ],
+  "The fortune teller reads the moon. Spooky stuff.": [
+   "scenes/town/town_folk.gd:26"
+  ],
+  "The herbalist": [
+   "data/quests/quest_catalog.gd:38"
+  ],
+  "The hills behind your fields, on a sunny day.": [
+   "data/furniture/furniture_catalog.gd:38"
+  ],
+  "The innkeeper": [
+   "data/quests/quest_catalog.gd:46"
+  ],
+  "The jeweller": [
+   "data/quests/quest_catalog.gd:34"
+  ],
+  "The market looks steady for tomorrow.": [
+   "scenes/town/town_folk.gd:32"
+  ],
+  "The mayor": [
+   "data/quests/quest_catalog.gd:28",
+   "data/quests/quest_catalog.gd:52",
+   "data/quests/quest_catalog.gd:62"
+  ],
   "The Mayor. He calls it 'decor'.": [
    "scenes/village/villager/village_lines.gd:33"
+  ],
+  "The neighbor brings his gun.": [
+   "scenes/town/ui/town_board.gd:626"
   ],
   "The neighbor carries his blaster from night 1.": [
    "data/game_config.gd:1063"
   ],
+  "The night watch": [
+   "data/quests/quest_catalog.gd:48",
+   "data/quests/quest_catalog.gd:50",
+   "data/quests/quest_catalog.gd:54"
+  ],
   "The real duel: he dodges, lunges, combos and lobs spore bombs.": [
    "data/game_config.gd:901"
+  ],
+  "The repair kit patched up your Town Hall!": [
+   "scenes/town/town_director.gd:484"
+  ],
+  "The road to town is closed.": [
+   "scenes/buildings/town_sign/town_sign.gd:25"
+  ],
+  "The run saved here is gone for good: %s": [
+   "scenes/ui/title_screen/save_slots_panel.gd:257"
+  ],
+  "The same price tomorrow: sell whenever you like.": [
+   "scenes/town/ui/town_board.gd:255"
+  ],
+  "The shop and your market stalls pay this price too. It changes every morning.": [
+   "scenes/town/ui/town_board.gd:285"
   ],
   "The shop pays more. +1 coin per flower, per level.": [
    "data/upgrades/farm_flower_quality.tres"
@@ -3904,17 +4991,60 @@
   "The Target Range is closed for today. Come back tomorrow!": [
    "scenes/fun/target_range/target_range.gd:216"
   ],
+  "The thieves got away at dawn with %d of your flowers.": [
+   "scenes/raid/raid_director.gd:217"
+  ],
+  "THE TINKERER": [
+   "scenes/town/ui/town_board.gd:20"
+  ],
+  "The tinkerer": [
+   "data/quests/quest_catalog.gd:60"
+  ],
+  "The tinkerer can fix anything. Even your Town Hall!": [
+   "scenes/town/town_folk.gd:24"
+  ],
+  "The town can wait: finish your first day first.": [
+   "scenes/town/town_director.gd:100"
+  ],
+  "The town gate is closed at night. Come back in the morning!": [
+   "scenes/town/town_director.gd:102"
+  ],
   "The Town Hall needs %d coins and %d wood. Chop some trees!": [
    "scenes/ui/shop_menu/shop_menu.gd:554"
   ],
+  "The town is closed.": [
+   "scenes/town/town_director.gd:98"
+  ],
+  "The trusty all-rounder.": [
+   "data/flowers/flower_catalog.gd:31"
+  ],
+  "The watering can is almost empty. Fill it up at the well next to the shop!": [
+   "scenes/farm/farm_works.gd:98"
+  ],
+  "The watering can is empty! Fill it up at the well.": [
+   "scenes/farm/crop_spot/crop_spot.gd:405",
+   "scenes/farm/crop_spot/crop_spot.gd:513"
+  ],
+  "The well  -  your watering can is full (%d/%d)": [
+   "scenes/farm/well/well.gd:63"
+  ],
+  "The well (your watering can is full)": [
+   "scenes/farm/well/well.gd:59"
+  ],
   "These need a drink.": [
    "scenes/village/villager/village_lines.gd:64"
+  ],
+  "They say flower prices will drop tomorrow.": [
+   "scenes/town/town_folk.gd:31"
+  ],
+  "They say the blue one cheats at cards.": [
+   "scenes/town/town_folk.gd:23"
   ],
   "They went with the wind.": [
    "scenes/village/villager/village_lines.gd:31"
   ],
   "Thicc Stem": [
-   "data/perks/perk_catalog.gd:28"
+   "data/perks/perk_catalog.gd:43"
   ],
   "Thick Cap": [
    "data/game_config.gd:1107"
@@ -3925,6 +5055,9 @@
   "Thicker mushroom walls. +50 max HP for your house per level.": [
    "data/upgrades/house_walls.tres"
   ],
+  "Thieves are sneaking to your fields! Knock them out before they carry your blooms home.": [
+   "scenes/raid/raid_director.gd:198"
+  ],
   "Thin Walls": [
    "data/game_config.gd:1070"
   ],
@@ -3934,11 +5067,17 @@
   "This lot opens at Town Hall Lv %d.": [
    "scenes/village/build_site/build_site.gd:117"
   ],
+  "Thornrose": [
+   "data/flowers/flower_catalog.gd:36"
+  ],
   "THORNS": [
    "scenes/ui/shop_menu/shop_menu.gd:42"
   ],
   "Thorns hurt the neighbor every time he hits your house. +3 damage per level.": [
    "data/upgrades/house_thorns.tres"
+  ],
+  "Thorns hurt tramplers and thieves.": [
+   "data/flowers/flower_catalog.gd:37"
   ],
   "Thorny Fence": [
    "data/upgrades/house_thorns.tres"
@@ -3947,7 +5086,10 @@
    "scenes/ui/meta/how_to_play.gd:49"
   ],
   "Three Strikes": [
-   "data/medals/medal_catalog.gd:99"
+   "data/medals/medal_catalog.gd:100"
+  ],
+  "Tick, tock. The night always comes.": [
+   "data/furniture/furniture_catalog.gd:37"
   ],
   "Timber!": [
    "scenes/village/villager/village_lines.gd:65"
@@ -3995,20 +5137,50 @@
   "Toadstool": [
    "scenes/characters/helper/helper.gd:27"
   ],
+  "TODAY": [
+   "scenes/town/ui/town_board.gd:252",
+   "data/quests/quest_catalog.gd:94"
+  ],
+  "Today is the better day: sell before the price drops!": [
+   "scenes/town/ui/town_board.gd:261"
+  ],
   "TODAY'S GOALS": [
    "scenes/ui/hud/widgets/goals_panel.gd:33",
    "scenes/ui/hud/widgets/goals_panel.gd:46"
+  ],
+  "TOMORROW": [
+   "scenes/town/ui/town_board.gd:253"
+  ],
+  "TOMORROW NIGHT": [
+   "scenes/town/ui/town_board.gd:589"
+  ],
+  "Tomorrow pays better: flowers you keep are worth more.": [
+   "scenes/town/ui/town_board.gd:258"
+  ],
+  "TONIGHT": [
+   "scenes/town/ui/town_board.gd:588",
+   "data/quests/quest_catalog.gd:92",
+   "data/quests/quest_catalog.gd:96"
+  ],
+  "Too close to another piece": [
+   "scenes/arms/arms_field.gd:146"
+  ],
+  "Too close to something you use": [
+   "scenes/arms/arms_field.gd:170"
   ],
   "TOO SLOW!": [
    "scenes/fun/loot_goblin/loot_goblin.gd:39",
    "scenes/fun/loot_goblin/loot_goblin.gd:246",
    "scripts/autoload/arcade.gd:57"
   ],
+  "Too slow! It got away": [
+   "scenes/day/pond/fishing.gd:203"
+  ],
   "Total to spend: %s": [
    "scenes/ui/meta/results_screen.gd:478"
   ],
   "Totem": [
-   "scenes/village/blue_camp/blue_camp.gd:23"
+   "scenes/village/blue_camp/blue_camp.gd:28"
   ],
   "TOUGHER": [
    "scenes/ui/town_menu/town_menu.gd:388",
@@ -4021,17 +5193,24 @@
    "scenes/ui/tutorial/tutorial.gd:93"
   ],
   "Tower": [
-   "scenes/village/blue_camp/blue_camp.gd:22",
-   "scenes/village/blue_camp/blue_camp.gd:25"
+   "scenes/village/blue_camp/blue_camp.gd:27",
+   "scenes/village/blue_camp/blue_camp.gd:30"
+  ],
+  "Town": [
+   "scenes/town/town_area.tscn:20"
   ],
   "TOWN": [
+   "scenes/town/ui/town_board.gd:38",
    "scenes/ui/shop_menu/shop_menu.gd:18"
-  ],
-  "TOWN ->  (The road to town is still being built. Coming soon!)": [
-   "scenes/buildings/town_sign/town_sign.gd:14"
   ],
   "Town Charter": [
    "data/game_config.gd:1111"
+  ],
+  "Town Darling": [
+   "data/perks/perk_catalog.gd:119"
+  ],
+  "Town gate: closed at night": [
+   "scenes/buildings/town_sign/town_sign.gd:36"
   ],
   "Town Hall": [
    "scenes/ui/meta/how_to_play.gd:76",
@@ -4042,7 +5221,7 @@
   ],
   "TOWN HALL": [
    "scenes/ui/town_menu/town_menu.gd:48",
-   "scripts/autoload/controls.gd:124"
+   "scripts/autoload/controls.gd:128"
   ],
   "TOWN HALL %d": [
    "scenes/ui/build_menu/build_menu.gd:489"
@@ -4067,10 +5246,16 @@
    "scenes/ui/shop_menu/shop_menu.gd:562"
   ],
   "Town Planner": [
-   "data/medals/medal_catalog.gd:66"
+   "data/medals/medal_catalog.gd:67"
   ],
   "Trigger Happy": [
-   "data/medals/medal_catalog.gd:70"
+   "data/medals/medal_catalog.gd:71"
+  ],
+  "Trinket": [
+   "scenes/town/ui/town_board.gd:225"
+  ],
+  "TRINKETS": [
+   "scenes/town/ui/town_board.gd:437"
   ],
   "TRIPLE KO!": [
    "scripts/autoload/arcade.gd:60"
@@ -4079,7 +5264,14 @@
    "scenes/village/villager/village_lines.gd:7"
   ],
   "Truffle": [
-   "scenes/characters/helper/helper.gd:26"
+   "scenes/characters/helper/helper.gd:26",
+   "data/game_config.gd:1390"
+  ],
+  "Truffle Nose": [
+   "data/perks/perk_catalog.gd:78"
+  ],
+  "Truffle Pig": [
+   "data/medals/medal_catalog.gd:118"
   ],
   "TRY AGAIN!": [
    "scripts/autoload/arcade.gd:62"
@@ -4101,19 +5293,29 @@
    "scenes/ui/meta/how_to_play.gd:31"
   ],
   "Unflattenable": [
-   "data/medals/medal_catalog.gd:54"
+   "data/medals/medal_catalog.gd:55"
   ],
   "Unknown building": [
-   "scripts/autoload/game_state.gd:118"
+   "scripts/autoload/game_state.gd:119"
+  ],
+  "Unknown flower": [
+   "scripts/autoload/game_state.gd:1295"
+  ],
+  "Unknown furniture": [
+   "scripts/autoload/game_state.gd:1504"
+  ],
+  "Unknown piece": [
+   "scenes/arms/arms_field.gd:137",
+   "scripts/autoload/game_state.gd:1734"
   ],
   "Unknown unlock": [
    "scripts/autoload/legacy.gd:75"
   ],
   "Unknown weapon": [
-   "scripts/autoload/game_state.gd:289"
+   "scripts/autoload/game_state.gd:290"
   ],
   "Unlock every other medal.": [
-   "data/medals/medal_catalog.gd:95"
+   "data/medals/medal_catalog.gd:96"
   ],
   "UNLOCKED": [
    "scenes/ui/meta/medals_screen.gd:262"
@@ -4129,10 +5331,13 @@
    "scenes/ui/arcade/score_panel.gd:227"
   ],
   "Untouchable": [
-   "data/medals/medal_catalog.gd:46"
+   "data/medals/medal_catalog.gd:47"
   ],
   "UNTOUCHABLE!": [
    "scripts/autoload/arcade.gd:353"
+  ],
+  "UP": [
+   "scenes/town/ui/town_board.gd:307"
   ],
   "UPGRADE": [
    "scenes/ui/build_menu/build_menu.gd:263",
@@ -4154,22 +5359,25 @@
    "scenes/ui/town_menu/town_menu.gd:348"
   ],
   "Upgrade village buildings 10 times.": [
-   "data/medals/medal_catalog.gd:76"
+   "data/medals/medal_catalog.gd:77"
   ],
   "Upgrade your Town Hall": [
-   "data/goals/goal_catalog.gd:42"
+   "data/goals/goal_catalog.gd:48"
   ],
   "UPGRADES": [
    "scenes/ui/town_menu/town_menu.gd:387"
   ],
+  "Urban Renewal": [
+   "data/medals/medal_catalog.gd:128"
+  ],
   "USE / FARM": [
-   "scripts/autoload/controls.gd:122"
+   "scripts/autoload/controls.gd:126"
   ],
   "Use / farm (hold)": [
    "scenes/ui/meta/settings_panel.gd:514"
   ],
   "Vampire Cap": [
-   "data/perks/perk_catalog.gd:66"
+   "data/perks/perk_catalog.gd:96"
   ],
   "Velvet": [
    "scenes/village/villager/village_lines.gd:8"
@@ -4190,7 +5398,7 @@
    "scenes/ui/build_menu/build_menu.gd:361"
   ],
   "VILLAGE DEFENDED!": [
-   "scenes/waves/wave_director.gd:300"
+   "scenes/waves/wave_director.gd:302"
   ],
   "Village level %d! New stuff in the shop!": [
    "scenes/ui/shop_menu/shop_menu.gd:561"
@@ -4231,14 +5439,17 @@
    "scenes/ui/tutorial/tutorial.gd:76"
   ],
   "Violence is optional. Sometimes.": [
-   "data/medals/medal_catalog.gd:90"
+   "data/medals/medal_catalog.gd:91"
   ],
   "Visit the shopkeeper 25 times.": [
-   "data/medals/medal_catalog.gd:91"
+   "data/medals/medal_catalog.gd:92"
   ],
   "VS": [
    "scenes/ui/meta/how_to_play.gd:495",
    "scenes/ui/title_screen/title_screen.gd:195"
+  ],
+  "Wait for a bite...": [
+   "scenes/day/pond/fishing.gd:81"
   ],
   "Walk": [
    "scenes/ui/tutorial/tutorial.gd:36"
@@ -4247,10 +5458,16 @@
    "data/game_config.gd:1106"
   ],
   "Walking Armory": [
-   "data/medals/medal_catalog.gd:69"
+   "data/medals/medal_catalog.gd:70"
+  ],
+  "WALL": [
+   "data/furniture/furniture_catalog.gd:30"
+  ],
+  "Wall Clock": [
+   "data/furniture/furniture_catalog.gd:37"
   ],
   "WASD": [
-   "scripts/autoload/controls.gd:97"
+   "scripts/autoload/controls.gd:100"
   ],
   "WASD move   Mouse aim   Click/Space attack   R reload   1-6/Q weapon   Shift roll   E interact   T town   M mute   Esc pause": [
    "scenes/ui/hud/hud.tscn:294"
@@ -4258,20 +5475,23 @@
   "WASD move  -  Mouse aim  -  Click/Space attack  -  R reload  -  1-6 weapons  -  Shift roll  -  E interact  -  T town  -  Esc pause": [
    "scenes/ui/title_screen/title_screen.tscn:233"
   ],
+  "Wash Tub": [
+   "data/furniture/furniture_catalog.gd:49"
+  ],
   "Water": [
    "scenes/ui/tutorial/tutorial.gd:42"
   ],
   "Water %d plants": [
-   "data/goals/goal_catalog.gd:32"
+   "data/goals/goal_catalog.gd:38"
   ],
   "WATER IT": [
    "scenes/ui/tutorial/tutorial.gd:40"
   ],
-  "Watering a plant also waters the thirsty plants around it. Bigger splash per level.": [
+  "Watering a plant also waters the thirsty plants around it (bigger splash per level). The can also holds 6 more pours per level.": [
    "data/upgrades/farm_watering_can.tres"
   ],
   "Waters thirsty plants around you, all by itself": [
-   "data/perks/perk_catalog.gd:90"
+   "data/perks/perk_catalog.gd:133"
   ],
   "WAVE %d / %d": [
    "scenes/ui/hud/widgets/wave_badge.gd:126"
@@ -4280,22 +5500,22 @@
    "scenes/ui/hud/widgets/wave_badge.gd:66"
   ],
   "Wave %d cleared! +%d coins": [
-   "scenes/waves/wave_director.gd:284"
+   "scenes/waves/wave_director.gd:286"
   ],
   "Wave %d of %d: %d raiders from the east!": [
-   "scenes/waves/wave_director.gd:229"
+   "scenes/waves/wave_director.gd:230"
   ],
   "WAVE %d!": [
-   "scenes/waves/wave_director.gd:211"
+   "scenes/waves/wave_director.gd:212"
   ],
   "WAVE 2/3": [
    "scenes/ui/meta/how_to_play.gd:409"
   ],
   "Wave Breaker": [
-   "data/medals/medal_catalog.gd:72"
+   "data/medals/medal_catalog.gd:73"
   ],
   "WAVE CLEARED!": [
-   "scenes/waves/wave_director.gd:283"
+   "scenes/waves/wave_director.gd:285"
   ],
   "We don't do that. Stop bragging.": [
    "scenes/village/villager/village_lines.gd:34"
@@ -4323,6 +5543,9 @@
   "WELL DONE!": [
    "scenes/ui/tutorial/tutorial.gd:415"
   ],
+  "Well, Well, Well": [
+   "data/medals/medal_catalog.gd:121"
+  ],
   "WHAM!": [
    "scripts/autoload/arcade.gd:56"
   ],
@@ -4341,11 +5564,17 @@
   "What's your five-year plan?": [
    "scenes/village/villager/village_lines.gd:18"
   ],
+  "WHEN NEEDED": [
+   "data/quests/quest_catalog.gd:90"
+  ],
   "Where's the snack table?": [
    "scenes/village/villager/village_lines.gd:54"
   ],
   "While it grows: plant and water more spots. Hold the button to do a whole row.": [
    "scenes/ui/tutorial/tutorial.gd:44"
+  ],
+  "Whittle 200 arrows.": [
+   "data/medals/medal_catalog.gd:136"
   ],
   "Who left a giant flower here?": [
    "scenes/village/villager/village_lines.gd:33"
@@ -4377,11 +5606,17 @@
   "WIDE SWING": [
    "scenes/ui/shop_menu/shop_menu.gd:415"
   ],
+  "Wild Herbs": [
+   "data/game_config.gd:1388"
+  ],
+  "Win 3 of his indoor ambushes.": [
+   "data/medals/medal_catalog.gd:130"
+  ],
   "Win at grudge %d to unlock grudge %d (%s). Wins at higher grudge pay more legacy points.": [
    "scenes/ui/legacy/new_run_panel.gd:314"
   ],
   "Win by flattening his house on 3 different nights.": [
-   "data/medals/medal_catalog.gd:99"
+   "data/medals/medal_catalog.gd:100"
   ],
   "WIN THE": [
    "scenes/ui/title_screen/title_screen.gd:326"
@@ -4390,25 +5625,28 @@
    "scenes/ui/meta/how_to_play.gd:29"
   ],
   "Win the feud 5 times.": [
-   "data/medals/medal_catalog.gd:100"
-  ],
-  "Win the feud at grudge level 10.": [
-   "data/medals/medal_catalog.gd:103"
-  ],
-  "Win the feud at grudge level 3 or higher.": [
    "data/medals/medal_catalog.gd:101"
   ],
-  "Win the feud at grudge level 6 or higher.": [
+  "Win the feud at grudge level 10.": [
+   "data/medals/medal_catalog.gd:104"
+  ],
+  "Win the feud at grudge level 3 or higher.": [
    "data/medals/medal_catalog.gd:102"
   ],
+  "Win the feud at grudge level 6 or higher.": [
+   "data/medals/medal_catalog.gd:103"
+  ],
   "Win the feud: he moves out.": [
-   "data/medals/medal_catalog.gd:97"
+   "data/medals/medal_catalog.gd:98"
   ],
   "Win the feud: hold out for %d nights, or flatten his house three times": [
    "scenes/ship/demo_end_screen.gd:22"
   ],
   "WISHLIST NOW": [
    "scenes/ship/demo_end_screen.gd:174"
+  ],
+  "WON": [
+   "scenes/ui/title_screen/save_slots_panel.gd:199"
   ],
   "Woo-hoo!": [
    "scenes/village/villager/village_lines.gd:50"
@@ -4425,6 +5663,9 @@
   "Woodpile": [
    "data/game_config.gd:1104"
   ],
+  "WORKING: %d s left": [
+   "scenes/town/ui/town_board.gd:506"
+  ],
   "WORKSHOP": [
    "scenes/ui/build_menu/build_menu.gd:13"
   ],
@@ -4433,6 +5674,13 @@
   ],
   "Worth every coin!": [
    "scenes/village/villager/village_lines.gd:55"
+  ],
+  "Wreck %d of his buildings": [
+   "data/goals/goal_catalog.gd:70",
+   "data/quests/quest_catalog.gd:62"
+  ],
+  "Wreck 15 buildings in his village.": [
+   "data/medals/medal_catalog.gd:128"
   ],
   "WRECKED": [
    "scenes/ui/town_menu/town_menu.gd:583"
@@ -4444,7 +5692,8 @@
    "scenes/ui/tutorial/tutorial.gd:102"
   ],
   "WRECKED!": [
-   "scenes/ui/common/art_stage.gd:107"
+   "scenes/ui/common/art_stage.gd:107",
+   "scenes/village/blue_camp/blue_building.gd:218"
   ],
   "Wrecked! It stops working until dawn (free repair).": [
    "scenes/ui/build_menu/build_menu.gd:456"
@@ -4460,10 +5709,20 @@
   ],
   "You already have one": [
    "scenes/ui/build_menu/build_menu.gd:399",
-   "scripts/autoload/game_state.gd:120"
+   "scripts/autoload/game_state.gd:121",
+   "scripts/autoload/game_state.gd:1506"
   ],
   "You already napped. Come back later.": [
    "scenes/interiors/props/bed.gd:21"
+  ],
+  "You can only build outdoors": [
+   "scenes/arms/build/arms_build_mode.gd:82"
+  ],
+  "You carry %d flowers": [
+   "scenes/town/ui/town_board.gd:279"
+  ],
+  "You carry one already": [
+   "scenes/town/town_director.gd:422"
   ],
   "You flattened his house on three different nights. He packed his bags!": [
    "scenes/ui/meta/results_screen.gd:29"
@@ -4475,10 +5734,13 @@
    "scenes/ui/tutorial/tutorial.gd:89"
   ],
   "You got knocked out! Respawning at home...": [
-   "scenes/characters/player/player.gd:520"
+   "scenes/characters/player/player.gd:522"
   ],
   "YOU HAVE %d": [
    "scenes/ui/build_menu/build_menu.gd:394"
+  ],
+  "You hit harder for the whole night.": [
+   "data/quests/quest_catalog.gd:96"
   ],
   "You made it! The Town Hall levels up your village: new guns, buildings and lots.": [
    "scenes/ui/tutorial/tutorial.gd:73"
@@ -4492,8 +5754,17 @@
   "You swiped %d coins from his chest!": [
    "scenes/interiors/props/loot_chest.gd:30"
   ],
+  "You walk 4% faster": [
+   "data/quests/quest_catalog.gd:73"
+  ],
   "YOU WIN!": [
    "scenes/ui/meta/how_to_play.gd:458"
+  ],
+  "You wrecked his %s! He needs %d days to rebuild it.": [
+   "scenes/village/blue_camp/blue_building.gd:228"
+  ],
+  "You wrecked one of his huts! His raids are smaller until he rebuilds it (%d days).": [
+   "scenes/village/blue_camp/blue_building.gd:226"
   ],
   "YOU'RE READY!": [
    "scenes/ui/tutorial/tutorial.gd:79"
@@ -4501,11 +5772,23 @@
   "Your %s was wrecked! It gets rebuilt at dawn.": [
    "scenes/village/build_site/build_site.gd:331"
   ],
+  "Your best blooms, shown off on a tall stand.": [
+   "data/furniture/furniture_catalog.gd:42"
+  ],
   "your buddy": [
    "scenes/coop/local_players.gd:242"
   ],
+  "YOUR FIELDS!": [
+   "scenes/raid/raid_director.gd:200"
+  ],
+  "Your guard snail hid in its shell. It comes back at dawn.": [
+   "scenes/arms/snail/guard_snail.gd:104"
+  ],
+  "Your guard snail knocks out 25 enemies.": [
+   "data/medals/medal_catalog.gd:135"
+  ],
   "Your house": [
-   "scenes/interiors/red_house_interior.tscn:36"
+   "scenes/interiors/red_house_interior.tscn:45"
   ],
   "Your house runs the village. Each level unlocks new lots, buildings and guns.": [
    "scenes/ui/shop_menu/shop_menu.gd:474"
@@ -4520,19 +5803,31 @@
    "scenes/village/build_site/build_site.gd:252"
   ],
   "Your multiplier builds 30% faster": [
-   "data/perks/perk_catalog.gd:82"
+   "data/perks/perk_catalog.gd:112"
   ],
   "Your multiplier never drops below x1.5": [
-   "data/perks/perk_catalog.gd:98"
+   "data/perks/perk_catalog.gd:141"
   ],
   "Your multiplier waits 2 s longer and drains 35% slower": [
-   "data/perks/perk_catalog.gd:54"
+   "data/perks/perk_catalog.gd:69"
   ],
   "Your plants grow 15% faster": [
-   "data/perks/perk_catalog.gd:40"
+   "data/perks/perk_catalog.gd:55"
   ],
   "Your plants grow 15% faster.": [
    "data/game_config.gd:1108"
+  ],
+  "YOUR QUESTS  %d / %d": [
+   "scenes/town/ui/town_board.gd:358"
+  ],
+  "Your quiver holds 6 more arrows": [
+   "data/perks/perk_catalog.gd:82"
+  ],
+  "Your sprinklers water 30% faster": [
+   "data/perks/perk_catalog.gd:115"
+  ],
+  "Your storage chest holds 20 more flowers": [
+   "data/perks/perk_catalog.gd:80"
   ],
   "YOUR TOWN HALL": [
    "scenes/ui/tutorial/tutorial.gd:72"
@@ -4543,8 +5838,11 @@
   "Your Town Hall has 20% less HP.": [
    "data/game_config.gd:1070"
   ],
+  "Your traps hit 30% harder": [
+   "data/perks/perk_catalog.gd:117"
+  ],
   "Your turrets and armed villagers knock out 25 enemies.": [
-   "data/medals/medal_catalog.gd:71"
+   "data/medals/medal_catalog.gd:72"
   ],
   "YOUR VILLAGE": [
    "scenes/ui/town_menu/town_menu.gd:174"
@@ -4558,14 +5856,20 @@
   "YOUR VILLAGERS ARE WORKING": [
    "scenes/ui/tutorial/tutorial.gd:86"
   ],
+  "Your watering can holds 4 more pours": [
+   "data/perks/perk_catalog.gd:74"
+  ],
+  "Your watering can is already full.": [
+   "scenes/farm/well/well.gd:80"
+  ],
   "Zap Cap": [
-   "data/perks/perk_catalog.gd:88"
+   "data/perks/perk_catalog.gd:131"
   ],
   "ZOOM ZOOM!": [
    "scenes/mayhem/powerups/powerup_catalog.gd:18"
   ],
   "Zoomies": [
-   "data/perks/perk_catalog.gd:32"
+   "data/perks/perk_catalog.gd:47"
   ],
   "Zzz... You feel fresh! (HP full)": [
    "scenes/interiors/props/bed.gd:26"

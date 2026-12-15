@@ -142,44 +142,52 @@ Tick things off and move them to `CHANGELOG.md` when done.
       TARGET RANGE booth).
 - [ ] Brighter dawn fireworks (cosmetic unlock)
 
-## Ideas for later versions
-- [ ] Sprinkler building
-- [ ] Fishing pond or foraging as a second daytime activity
-- [ ] Minions steal your flowers / trample fields; you raid his village (his huts, his defenses)
-- [ ] Raiders go for your fields too
-- [ ] Neighbor follows you indoors / ambushes you in his house
-- [ ] Decorate your house (buy furniture), storage chest for flowers
-- [ ] Different flower types
-- [ ] Neighbor tramples your flowers at night (`GameConfig` toggle)
-- [ ] Watering can with limited water + a well to refill it
-- [ ] More defenses: traps, a guard snail? Walls you can place freely, not only on lots
-- [ ] Arrow ammo for the bow (guns have magazines now)
-- [ ] Neighbor learns: buys his own upgrades with "his" coins (v0.8 made him fight smarter)
-- [ ] More bosses, or a new boss move every blood moon
-- [ ] More perks and medals (the catalogs are one line per entry)
-- [ ] Bigger blue-camp buildings that follow his village level (art)
+## v0.10.0: "More to do, more to defend" (DONE, swarm build)
+- [x] Sprinkler building
+- [x] Fishing pond and foraging as second daytime activities
+- [x] Minions steal your flowers / trample fields; you raid his village (his huts, his sentry)
+- [x] Raiders go for your fields too
+- [x] Decorate your house (furniture catalog), storage chest for flowers
+- [x] Different flower types (marigold, sunflower, thornrose, moonbell)
+- [x] Watering can with limited water + a well to refill it
+- [x] More defenses: spike traps, mines, a guard snail, walls you place freely (build mode)
+- [x] Arrow ammo for the bow
+- [x] More perks and medals (51 perks, 90 medals)
+- [x] Bigger blue-camp buildings that follow his village level
+- [x] TOWN area behind the sign: market, quests, tinkerer, fortune teller
+- [x] Multiple save slots (3)
+- [x] Real pathfinding for the neighbor, MEGA BLUE, helpers, raiders and villagers (`Nav`)
+- [x] Mid-night saves restore places, health, the boss and the running wave (save format v11)
+- [x] Tests in a private user folder (`tools/run_checks.sh`, Linux)
+- [x] Terrain in tiles (lamps no longer share one 16-light limit); old v0.1-v0.5 art deleted
+
+## v0.10.x: what the fast build left out (from the stream notes, `docs/swarm/v10-*.md`)
+- [ ] Balance pass by play: every v0.10 number is a first guess (can size, fish pay, quest
+      rewards, trap prices, thief counts, hut health, bow)
+- [ ] Furniture: free placing / moving, the trophy shelf that shows medals, the wall lantern
+- [ ] Sticky trap, slime trail and upgrades for the snail, repairing pieces with E
+- [ ] Raiders that choose to walk around a wall; walls are a strong decoy now
+- [ ] More blue defenses (the watchtower is decor), staged rebuild art, a night-report line for
+      stolen flowers
+- [ ] Player 2: catalog, chest, town boards, build mode, fishing, a quiver for the buddy
+- [ ] Mid-night load: restore single raiders, the neighbor's knock-out wait, ammo, player 2
+- [ ] Path grids inside rooms; separation for helpers and villagers; find the 0.4 ms per frame
+      the headless benchmark lost
+- [ ] Private test folder on macOS / Windows (the engine reads `XDG_DATA_HOME` only on Linux/BSD)
+- [ ] Perk cards and goals that know which features you have (a trap perk can come up early)
+- [ ] The tutorial does not teach the can, the well, seeds or build mode (one hint each)
+- [ ] Own sounds for the new things (every cue is mapped to an existing sound; wish lists in the notes)
+- [ ] Translations of the v0.10 text: machine first pass like v0.9, needs a native review
 
 ## Later
-- [ ] TOWN area behind the sign: more shops, quests
-- [ ] Multiple save slots
-- [ ] Online play (Remote Play Together covers it for now)
+- [ ] Online play (Steam Remote Play Together covers it for now; real netcode means rewriting
+      how the game keeps its state)
+- [ ] Real recorded sounds and music (same file names in `assets/audio/`, then
+      `tools/make_sounds.py --report`)
 
 ## Known issues
-- The neighbor has no real pathfinding: he walks straight and detours upward
-  when blocked. Fine around single buildings, but could jam in tight spaces.
-  MEGA BLUE walks with the same steering (`Neighbor._move_toward()`).
-- Leaving mid-night and loading puts everyone back at spawn (outside, even if you saved indoors).
-  Loading a blood-moon night brings MEGA BLUE back at full HP. Since v0.7 it also restarts the
-  night's raid waves from wave 1 (over the time that is left), with every building at full HP.
-- Helpers use the same cheap steering as the neighbor, so they can get stuck
-  for a moment between huts.
-- No arrow ammo yet: the bow is balanced by its long cooldown and lower damage.
-- Raiders steer the cheap way too (straight, short detours when blocked); a crowd can bunch up
-  at a barricade or a corner.
-- Sounds and music are synthesized; swap in real recordings any time
-  (same file names in `assets/audio/`, then rerun `tools/make_sounds.py --report`).
-- Up to 16 lights can touch one thing (Compatibility renderer). The terrain is one
-  thing under the whole overworld, so every lamp counts toward its 16.
-- All runs of the project share `user://` (save, medals, records, settings, legacy): tests run
-  in parallel worktrees clobber each other. Run `tools/run_checks.sh` alone.
-- The old v0.1-v0.5 art is still on disk (unused); see `docs/ART_AND_ASSETS.md`.
+- Sounds and music are synthesized; swap in real recordings any time.
+- Indoors nobody path-finds (rooms have no grid): walkers go straight.
+- A mid-night load restarts the running wave in full; MEGA BLUE's intro replays.
+- Bare `godot -s` runs still share `user://`; `tools/run_checks.sh` isolates itself on Linux only.
+- The pond's dock notch is a small pocket where a walker can hang for a moment.
