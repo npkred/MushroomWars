@@ -1,16 +1,19 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scenes/interiors/interior.gd" id="1_r"]
-[ext_resource type="Texture2D" path="res://assets/sprites/interiors/hd/house_red.png" id="2_r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/hd/house_red_home.png" id="2_r"]
 [ext_resource type="PackedScene" path="res://scenes/world/door/door.tscn" id="3_r"]
 [ext_resource type="Script" path="res://scenes/interiors/props/bed.gd" id="4_r"]
 [ext_resource type="Texture2D" path="res://assets/sprites/furniture/hd/bed_red.png" id="5_r"]
-[ext_resource type="Texture2D" path="res://assets/sprites/furniture/hd/table.png" id="6_r"]
-[ext_resource type="Texture2D" path="res://assets/sprites/furniture/hd/plant_pot.png" id="7_r"]
 [ext_resource type="Texture2D" path="res://assets/sprites/interiors/hd/house_red_window_night.png" id="a3_night"]
 [ext_resource type="Texture2D" path="res://assets/sprites/interiors/hd/house_red_sunbeam.png" id="a3_beam"]
 [ext_resource type="Texture2D" path="res://assets/sprites/interiors/hd/glow.png" id="a3_glow"]
 [ext_resource type="Texture2D" path="res://assets/sprites/interiors/hd/fire_strip.png" id="a3_fire"]
+[ext_resource type="Script" path="res://scenes/home/home_room.gd" id="h_room"]
+[ext_resource type="Script" path="res://scenes/home/catalog_table.gd" id="h_table"]
+[ext_resource type="Script" path="res://scenes/home/flower_chest.gd" id="h_chest"]
+[ext_resource type="Texture2D" path="res://assets/sprites/home/hd/catalog_table.png" id="h_table_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/home/hd/flower_chest_closed.png" id="h_chest_tex"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 70.0
@@ -18,11 +21,17 @@ radius = 70.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2"]
 size = Vector2(200, 50)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_3"]
-size = Vector2(140, 24)
+[sub_resource type="CircleShape2D" id="CircleShape2D_h_table"]
+radius = 55.0
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_4"]
-size = Vector2(40, 16)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h_table"]
+size = Vector2(150, 30)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_h_chest"]
+radius = 45.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h_chest"]
+size = Vector2(100, 30)
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_a3add"]
 blend_mode = 1
@@ -74,35 +83,59 @@ collision_mask = 0
 position = Vector2(0, -25.0)
 shape = SubResource("RectangleShape2D_2")
 
-[node name="Table" type="StaticBody2D" parent="."]
-position = Vector2(640, 360)
+[node name="Home" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("h_room")
+
+[node name="CatalogTable" type="Area2D" parent="Home"]
+position = Vector2(720, 291)
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("h_table")
+
+[node name="Sprite2D" type="Sprite2D" parent="Home/CatalogTable"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("h_table_tex")
+centered = false
+offset = Vector2(-150, -200)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Home/CatalogTable"]
+position = Vector2(0, -20)
+shape = SubResource("CircleShape2D_h_table")
+
+[node name="Body" type="StaticBody2D" parent="Home/CatalogTable"]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="Table"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Home/CatalogTable/Body"]
+position = Vector2(0, -15)
+shape = SubResource("RectangleShape2D_h_table")
+
+[node name="FlowerChest" type="Area2D" parent="Home"]
+position = Vector2(330, 291)
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("h_chest")
+
+[node name="Sprite2D" type="Sprite2D" parent="Home/FlowerChest"]
 scale = Vector2(0.5, 0.5)
-texture = ExtResource("6_r")
+texture = ExtResource("h_chest_tex")
 centered = false
-offset = Vector2(-150, -210)
+offset = Vector2(-95, -160)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Table"]
-position = Vector2(0, -12.0)
-shape = SubResource("RectangleShape2D_3")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Home/FlowerChest"]
+position = Vector2(0, -20)
+shape = SubResource("CircleShape2D_h_chest")
 
-[node name="Plant" type="StaticBody2D" parent="."]
-position = Vector2(880, 290)
+[node name="Body" type="StaticBody2D" parent="Home/FlowerChest"]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="Plant"]
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("7_r")
-centered = false
-offset = Vector2(-70, -200)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Plant"]
-position = Vector2(0, -8.0)
-shape = SubResource("RectangleShape2D_4")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Home/FlowerChest/Body"]
+position = Vector2(0, -15)
+shape = SubResource("RectangleShape2D_h_chest")
 
 [node name="WindowNight" type="Sprite2D" parent="."]
 visible = false

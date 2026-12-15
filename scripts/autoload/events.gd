@@ -262,6 +262,11 @@ signal crop_stolen(world_position: Vector2, team: int, amount: int)
 # --- v0.10 [DAY] signals: add below ---
 
 # --- v0.10 [HOME] signals: add below ---
+## You bought a furniture piece from the catalog (FurnitureCatalog id).
+signal furniture_bought(furniture_id: StringName)
+## The home changed: a piece was bought or sold, or flowers went in or out of the chest
+## (GameState.get_extra(&"home")). The room and its menus re-read it.
+signal home_changed
 
 # --- v0.10 [RAID] signals: add below ---
 

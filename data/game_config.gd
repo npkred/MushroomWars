@@ -1302,6 +1302,48 @@ const TOWN_AREA_ORIGIN := Vector2(6600, 0)
 # --- v0.10 [DAY] fishing, foraging; new perks, medals, goals: add below ---
 
 # --- v0.10 [HOME] furniture, storage chest: add below ---
+## The floor of the red house is a grid of cells (room-local px; the room is 960 x 540 and
+## the grid is exactly its walk rect). Every furniture piece has a fixed spot on it
+## (data/furniture/furniture_catalog.gd); solid pieces fill whole cells.
+const HOME_GRID_ORIGIN := Vector2(30, 250)
+const HOME_CELL := Vector2(60, 45)
+const HOME_GRID_SIZE := Vector2i(15, 6)
+## Floor cells of the fixtures (Rect2i(col, row, cols, rows)): the bed, the flower chest, the
+## catalog table. Nothing can be put there.
+const HOME_FIXTURE_CELLS: Array[Rect2i] = [Rect2i(0, 0, 4, 2), Rect2i(4, 0, 2, 1), Rect2i(10, 0, 3, 1)]
+## Cells that stay free of SOLID furniture (rugs may lie there): in front of the bed, the chest,
+## the fireplace and the catalog table, and the way in from the door.
+const HOME_KEEP_CLEAR_CELLS: Array[Rect2i] = [Rect2i(0, 2, 4, 1), Rect2i(4, 1, 2, 1), Rect2i(6, 0, 3, 1),
+	Rect2i(10, 1, 3, 1), Rect2i(6, 4, 3, 2)]
+## The cell you arrive on: every free cell must stay reachable from it (no walled-off corners).
+const HOME_ENTRY_CELL := Vector2i(7, 4)
+## The wall above the floor is one row of narrow cells for shelves, clocks and pictures.
+const HOME_WALL_ORIGIN_X := 30.0
+const HOME_WALL_CELL_W := 30.0
+const HOME_WALL_CELLS := 30
+## Wall cells taken by the window + fireplace and by the bookcase (first..last, inclusive).
+const HOME_WALL_BLOCKED: Array[Vector2i] = [Vector2i(5, 17), Vector2i(26, 29)]
+## Room y of the wall's foot: wall pieces are sorted as if they stood there (behind the floor).
+const HOME_WALL_LINE_Y := 228.0
+## Room y where the free wall starts (under the ceiling beam): the top of a wall cell.
+const HOME_WALL_TOP_Y := 70.0
+## A solid piece's body inside its cells: side margin, and how far above the cells' bottom edge
+## its feet stand / how deep the body is (a free row between two pieces stays walkable).
+const HOME_BODY_SIDE_MARGIN := 6.0
+const HOME_BODY_FEET_INSET := 4.0
+const HOME_BODY_DEPTH := 30.0
+## Somebody standing where a bought solid piece appears is moved this far (px) clear of it.
+const HOME_CHARACTER_MARGIN := 13.0
+## Selling a piece back gives this share of its price (coins and wood, rounded down).
+const HOME_SELL_REFUND := 0.5
+## Comfort = the comfort of every piece you own. Each point gives
+## this much max health (GameState.get_player_max_hp())...
+const HOME_COMFORT_HP_PER_POINT := 2
+## ...and room in the flower chest: base + per point (GameState.get_chest_capacity()).
+const HOME_CHEST_BASE_CAPACITY := 30
+const HOME_CHEST_CAPACITY_PER_COMFORT := 5
+## The chest menu's "STORE 10" / "TAKE 10" buttons.
+const HOME_CHEST_STEP := 10
 
 # --- v0.10 [RAID] field raids, trampling, his village as a target, blue camp art: add below ---
 
