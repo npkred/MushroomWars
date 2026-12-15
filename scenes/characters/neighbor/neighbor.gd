@@ -416,6 +416,7 @@ func _on_died() -> void:
 	var ambush_won := schemes.on_knocked_out()  # v0.10 [RIVAL] (before he is hidden)
 	var was_boss := boss != null
 	var boss_name := GameState.get_boss_name(boss.boss_kind) if was_boss else ""
+	var new_boss: bool = was_boss and boss.is_new_boss()
 	if was_boss:
 		boss.on_knocked_out()
 	var chest := Vector2(0, -26 - get_extra_height())
@@ -436,6 +437,8 @@ func _on_died() -> void:
 	Events.progress_made.emit(&"neighbor_ko", 1)
 	if was_boss:
 		Events.progress_made.emit(&"boss_ko", 1)
+		if new_boss:  # v0.10 [RIVAL]: a variant, or MEGA BLUE with a learned move
+			Medals.bump("new_bosses_beaten")
 		if boss_name == "MEGA BLUE":
 			Events.show_message.emit(tr("MEGA BLUE is down! +%d coins") % reward)
 		else:

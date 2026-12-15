@@ -279,7 +279,7 @@ signal rival_upgrade_bought(upgrade_id: StringName, level: int)
 ## &"snack_start" / &"snack" (his Flower Snack trick: munching / healed),
 ## &"twin_bomb" (the second spore bomb of his Twin Bombs trick), &"thugs" (hired thugs
 ## arrived at nightfall), &"farm_harvest" (he picked a bloom on his own plot),
-## &"purse_lost" (he dropped coins: a KO at night, his chest looted).
+## &"purse_lost" (a KO at night made him drop coins).
 signal rival_scheme(kind: StringName, world_position: Vector2)
 
 # --- v0.10 [ARMS] signals: add below ---

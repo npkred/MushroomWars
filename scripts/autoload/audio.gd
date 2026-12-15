@@ -296,7 +296,6 @@ const CUE_SOUNDS := {
 	&"rival_thugs": [&"raider_warcry", -4.0, true], &"rival_ambush_won": [&"star", 0.0, false],
 	&"boss_leap_windup": [&"boss_windup", -1.0, true], &"boss_leap_land": [&"slam", 0.0, true],
 	&"boss_barrage_windup": [&"boss_windup", -3.0, true], &"boss_barrage_throw": [&"swing", -2.0, true],
-	&"mold_pool": [&"splat", -3.0, true],
 	#
 	# v0.10 [ARMS] cues (existing sounds only): add below
 	#

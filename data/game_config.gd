@@ -1340,15 +1340,11 @@ const RIVAL_COINS_PER_DAMAGE := 0.2
 const RIVAL_DAMAGE_INCOME_CAP := 16
 const RIVAL_INCOME_CAP := 36
 const RIVAL_INCOME_CAP_PER_NIGHT := 3
-## Knock him out at night and he drops this share of his purse (keep him poor!). Looting
-## the chest in his house costs him RIVAL_CHEST_LOSS of it on top (once a night).
+## Knock him out at night and he drops this share of his purse (keep him poor!).
 const RIVAL_KO_LOSS := 0.2
-const RIVAL_CHEST_LOSS := 0.15
 ## The dawn message about his shopping waits this long (the dawn banner and the night
-## report come first). His notice board (the ledger: what he owns, what he earned) stands
-## here, next to his house.
+## report come first).
 const RIVAL_ANNOUNCE_DELAY_SEC := 2.5
-const RIVAL_NOTICE_POS := Vector2(1062, 902)
 ## Upgrades he may buy per dawn (the cap that keeps it fair), from this day on.
 const RIVAL_BUYS_PER_DAWN: Array[int] = [1, 1, 1, 2]
 const RIVAL_SHOP_FROM_DAY := 2
@@ -1421,16 +1417,22 @@ const RIVAL_POUNCE_RADIUS := 44.0
 const RIVAL_DOOR_WALK_TIMEOUT_SEC := 14.0
 
 ## BOSSES: every blood moon after the first adds one move to the boss's set, in this order
-## (leap = jumps on you over a target ring, barrage = a volley of spore bombs with rings,
-## rampage = three charges in a row). From the second blood moon the boss may be a variant:
-## RIVAL_BOSS_VARIANT_EVERY-th blood moons bring MEGA MOLD (never on the Final Night).
-const RIVAL_BOSS_MOVES: Array[StringName] = [&"leap", &"barrage", &"rampage"]
+## (leap = jumps on you over a target ring, barrage = a volley of spore bombs with rings).
+## From the second blood moon the boss may be a variant: RIVAL_BOSS_VARIANT_EVERY-th blood
+## moons bring MEGA MOLD (never on the Final Night).
+const RIVAL_BOSS_MOVES: Array[StringName] = [&"leap", &"barrage"]
+## What the intro message says about tonight's new move.
+const RIVAL_BOSS_MOVE_TEXTS := {&"leap": "MEGA LEAP (get out of the ring!)", &"barrage": "SPORE BARRAGE (keep moving!)"}
+## How often a learned move replaces the slam / charge he would have picked.
+const BOSS_EXTRA_MOVE_CHANCE := 0.45
 const RIVAL_BOSS_KINDS: Array[StringName] = [&"mega_blue", &"mega_mold"]
 const RIVAL_BOSS_NAMES := {&"mega_blue": "MEGA BLUE", &"mega_mold": "MEGA MOLD"}
 const RIVAL_BOSS_VARIANT_EVERY := 2
-## LEAP: the ring follows you for the first part of the tell, then locks; he lands on it.
+## LEAP: the ring follows you for the first BOSS_LEAP_LOCK_AT of the tell, then locks; he
+## jumps (BOSS_LEAP_AIR_SEC in the air) and lands on it.
 const BOSS_LEAP_WINDUP_SEC := 1.1
 const BOSS_LEAP_LOCK_AT := 0.55
+const BOSS_LEAP_AIR_SEC := 0.5
 const BOSS_LEAP_MIN_RANGE := 170.0
 const BOSS_LEAP_MAX_RANGE := 560.0
 const BOSS_LEAP_RADIUS := 105.0
@@ -1447,23 +1449,13 @@ const BOSS_BARRAGE_SCATTER := 130.0
 const BOSS_BARRAGE_DAMAGE := 11
 const BOSS_BARRAGE_RADIUS := 78.0
 const BOSS_BARRAGE_RECOVER_SEC := 0.7
-## RAMPAGE: charges in a row; the follow-up tells are this much shorter.
-const BOSS_RAMPAGE_CHARGES := 3
-const BOSS_RAMPAGE_WINDUP_MULT := 0.6
-## MEGA MOLD (the variant): slower and wider than MEGA BLUE, with the barrage from the
-## start; his slam leaves MOLD_POOLS puddles of mold that bubble for MOLD_POOL_ARM_SEC (the
-## tell: a dashed ring fills up), then hurt whoever stands in them every MOLD_POOL_TICK_SEC
-## for MOLD_POOL_SEC. Same health and reward as MEGA BLUE.
-const MOLD_SPEED_MULT := 0.9
-const MOLD_MOVE_COOLDOWN_MULT := 0.9
-const MOLD_POOLS := 3
-const MOLD_POOL_RADIUS := 62.0
-const MOLD_POOL_DISTANCE := 190.0
-const MOLD_POOL_ARM_SEC := 0.9
-const MOLD_POOL_SEC := 6.0
-const MOLD_POOL_TICK_SEC := 0.5
-## One tick = his swipe damage x this.
-const MOLD_POOL_DAMAGE_MULT := 0.3
+## He only throws from this far away.
+const BOSS_BARRAGE_MIN_RANGE := 120.0
+## MEGA MOLD (the variant, own sheet boss_mega_mold.png): slower on his feet than MEGA
+## BLUE but his moves come quicker, and he knows the barrage from the start. Same health
+## and reward. MOLD_TINT recolours MEGA BLUE's sheet if the mold sheet is missing.
+const MOLD_SPEED_MULT := 0.85
+const MOLD_MOVE_COOLDOWN_MULT := 0.8
 const MOLD_TINT := Color(0.62, 1.0, 0.5)
 
 # --- v0.10 [ARMS] traps, guard snail, free walls, arrows: add below ---

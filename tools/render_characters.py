@@ -25,6 +25,7 @@ Output (all at 2x, shown at scale 0.5 in Godot), one row of frames per sheet:
       (buddy = v0.9 co-op player 2: the hero's body, yellow-orange cap, own face)
       FRAME_W x FRAME_H = 160 x 144, feet (anchor) at (80, 140)
   assets/sprites/characters/hd/boss_mega_blue.png
+  assets/sprites/characters/hd/boss_mega_mold.png   (v0.10: the boss variant, same layout)
       352 x 320 frames, feet (anchor) at (176, 314)
 Frame order (same in every sheet, see FRAMES and docs/swarm/a1-characters.md):
   0 idle_a  1 idle_b  2-5 walk  6 windup  7 strike  8 hurt  9 ko  10 roll
@@ -1184,6 +1185,10 @@ CHARACTERS = {
                        face="salesman", seed=53, spot_layout=1, bowtie=True),
     "boss_mega_blue": dict(cap=(30, 62, 200), spots=(232, 236, 226), stem=(200, 182, 160), limbs=(30, 26, 40),
                            face="boss", seed=67, spot_layout=1, boss=True, cap_scale=(1.12, 1.06, 1.12)),
+    # v0.10 [RIVAL]: MEGA MOLD, the boss variant (BossBrain.boss_kind &"mega_mold"): a wide,
+    # flat, toxic green cap with sickly spots on a grey-green body. Same frames as MEGA BLUE.
+    "boss_mega_mold": dict(cap=(78, 138, 36), spots=(214, 236, 112), stem=(172, 180, 138), limbs=(36, 46, 30),
+                           face="boss", seed=71, spot_layout=3, boss=True, cap_scale=(1.3, 0.92, 1.26)),
 }
 
 # v0.7 villagers (V1): smaller (VILLAGER_LAYOUT), hats, cap shades, own faces.

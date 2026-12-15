@@ -7,11 +7,10 @@ extends Node2D
 ## HIS PURSE (GameState.get_extra(&"rival")): pocket money at nightfall, coins for the
 ## blooms he picks on his own plot, for flowers his side steals from you
 ## (Events.crop_stolen) and for damage done to you and your Town Hall at night, capped
-## per night. A knock-out at night (and looting his chest) costs him a share. At dawn he
-## buys up to GameState.get_rival_buys_per_dawn() upgrades in a fixed order
-## (GameState.get_rival_next_purchase()): Events.rival_upgrade_bought, a message a moment
-## later, and his notice board next to his house (rival_notice.gd -> the ledger popup,
-## rival_ledger.gd) lists everything he owns.
+## per night. A knock-out at night costs him a share. At dawn he buys up to
+## GameState.get_rival_buys_per_dawn() upgrades in a fixed order
+## (GameState.get_rival_next_purchase()): Events.rival_upgrade_bought and, a moment
+## later, a message that names what he bought and what it does.
 ##
 ## SCHEMES, at night, while he is his plain AI self:
 ##   trample  GameState.get_neighbor_trample_trips() trips at RIVAL_TRAMPLE_AT of the
@@ -30,8 +29,6 @@ extends Node2D
 ## by hand (neighbor.schemes.start_trample() ...). Schemes are also off while the
 ## tutorial runs, as MEGA BLUE, and while player 2 drives him (versus).
 
-const LEDGER := preload("res://scenes/rival/rival_ledger.gd")
-const NOTICE := preload("res://scenes/rival/rival_notice.gd")
 const HELPER_SCENE := preload("res://scenes/characters/helper/helper.tscn")
 ## Rooms he follows you into (other streams' rooms stay safe).
 const FOLLOW_ROOMS: Array[StringName] = [&"RedHouseInterior", &"ShopInterior", &"BlueHouseInterior"]
@@ -47,8 +44,6 @@ var enabled_override: int = -1
 var ambush_chance_override: float = -1.0
 ## Tests / shots: seconds between dawn and the shopping message (-1 = the config's).
 var announce_delay_override: float = -1.0
-var ledger: RivalLedger = null
-var notice: Area2D = null
 var thugs: Array[Node] = []
 ## The last dawn message about his shopping (tests, shots).
 var last_announcement: String = ""
@@ -64,9 +59,7 @@ var _saw_enter: bool = false
 var _chase_memory: float = 0.0
 var _menu_open: bool = false
 var _house_hp: int = -1
-var _chest_was_looted: bool = false
 var _lurk_door: Door = null
-var _told_board: bool = false
 
 
 func _ready() -> void:
@@ -81,10 +74,6 @@ func _ready() -> void:
 	Events.area_changed.connect(_on_area_changed)
 	Events.menu_visibility_changed.connect(func(open: bool) -> void: _menu_open = open)
 	Events.rival_scheme.connect(_on_rival_scheme)
-	ledger = LEDGER.new()
-	ledger.name = "Ledger"
-	add_child(ledger)
-	_make_notice.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -143,7 +132,6 @@ func _on_night_started(_day: int) -> void:
 	_hide_time = 0.0
 	_saw_enter = false
 	_chase_memory = 0.0
-	_chest_was_looted = _chest_looted()
 	_clear_lurk_hint()
 	if not is_enabled():
 		return
@@ -182,7 +170,6 @@ func _physics_process(delta: float) -> void:
 	var chasing_you: bool = neighbor.state == Neighbor.State.CHASE_PLAYER \
 		and (neighbor._chase_target == null or neighbor._chase_target.is_in_group("player"))
 	_chase_memory = 1.0 if chasing_you else maxf(0.0, _chase_memory - delta)
-	_chest_step()
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player == null:
 		return
@@ -326,23 +313,6 @@ func _on_neighbor_knocked_out() -> void:
 		_purse_lost(neighbor.get_parent(), neighbor.global_position, lost)
 
 
-## Looting the chest in his house costs him a share of his purse too (once a night).
-func _chest_step() -> void:
-	var looted := _chest_looted()
-	if looted and not _chest_was_looted:
-		var room := _room(HIS_ROOM)
-		var lost := GameState.rival_lose_share(GameConfig.RIVAL_CHEST_LOSS)
-		if lost > 0 and room != null:
-			_purse_lost(room, (room.get_node("Chest") as Node2D).global_position, lost)
-	_chest_was_looted = looted
-
-
-func _chest_looted() -> bool:
-	var room := _room(HIS_ROOM)
-	var chest := room.get_node_or_null("Chest") if room != null else null
-	return chest != null and chest.get("looted") == true
-
-
 func _purse_lost(parent: Node, at: Vector2, lost: int) -> void:
 	Fx.float_text(parent, at + Vector2(0, 34), tr("His purse: -%d") % lost, PURSE_COLOR)
 	Events.rival_scheme.emit(&"purse_lost", at)
@@ -374,9 +344,6 @@ func _announce(bought: Array[StringName]) -> void:
 		await Fx.node_timer(self, delay)
 	Events.show_message.emit(text)
 	Events.sfx_cue.emit(&"rival_bought", Vector2.ZERO)
-	if not _told_board:
-		_told_board = true
-		Events.show_message.emit("His notice board next to his house lists everything he owns.")
 
 
 # --- Helpers --------------------------------------------------------------------------------------
@@ -394,15 +361,3 @@ func _room(room_name: StringName) -> Interior:
 func _tutorial_active() -> bool:
 	var tutorial := get_tree().get_first_node_in_group("tutorial")
 	return tutorial != null and tutorial.has_method("is_active") and tutorial.call("is_active") == true
-
-
-## His notice board (the ledger), next to his house.
-func _make_notice() -> void:
-	var world := _world()
-	if world == null or notice != null:
-		return
-	notice = NOTICE.new()
-	notice.name = "RivalNotice"
-	notice.set("ledger", ledger)
-	world.add_child(notice)
-	notice.global_position = GameConfig.RIVAL_NOTICE_POS

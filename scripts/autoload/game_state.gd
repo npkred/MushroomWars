@@ -1288,7 +1288,7 @@ func get_extra(key: StringName) -> Dictionary:
 ## The neighbor's own economy, his night schemes and the growing boss (numbers:
 ## GameConfig "[RIVAL]"; saved state: get_extra(&"rival") = {coins, levels {id: level},
 ## last (the last upgrade bought), bought [{day, id, level}], income {source: coins} of
-## this night, income_night, last_income (yesterday's, for the ledger)}).
+## this night, income_night, last_income (yesterday's)}).
 
 ## Tests / shots: which boss hulks out (&"" = by blood moon, MEGA BLUE while Arcade.paused).
 var rival_boss_kind_override: StringName = &""
@@ -1422,7 +1422,7 @@ func rival_buy(id: StringName) -> bool:
 	return true
 
 
-## Dawn: the income of the night that just ended moves to "last_income" (the ledger).
+## Dawn: the income of the night that just ended moves to "last_income".
 func rival_close_night() -> void:
 	var rival := get_extra(&"rival")
 	var income = rival.get("income")
@@ -1579,11 +1579,6 @@ func get_boss_extra_moves(night: int = -1) -> Array[StringName]:
 func get_boss_new_move(night: int = -1) -> StringName:
 	var moves := get_boss_extra_moves(night)
 	return moves[moves.size() - 1] if not moves.is_empty() else &""
-
-
-## One tick of a mold pool (MEGA MOLD).
-func get_mold_pool_damage() -> int:
-	return maxi(1, roundi(get_boss_move_damage(GameConfig.BOSS_SWIPE_DAMAGE) * GameConfig.MOLD_POOL_DAMAGE_MULT))
 
 
 # --- v0.10 [ARMS] (vars and derived stats): add below ---
