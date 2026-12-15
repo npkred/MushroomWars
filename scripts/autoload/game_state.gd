@@ -448,8 +448,8 @@ func get_watering_radius() -> float:
 	return get_upgrade_value(&"farm_watering_can")
 
 func get_flower_price() -> int:
-	return get_market_price(maxi(1, GameConfig.FLOWER_SELL_PRICE + int(get_upgrade_value(&"farm_flower_quality")) \
-		- get_grudge_flower_price_cut()))  # v0.9 [RUN]: Flower Glut (grudge); v0.10 [TOWN]: x today's market
+	return get_market_price(maxi(1, roundi(maxi(1, GameConfig.FLOWER_SELL_PRICE + int(get_upgrade_value(&"farm_flower_quality")) \
+		- get_grudge_flower_price_cut()) * get_season_price_factor())))  # v0.9 [RUN]: Flower Glut (grudge); v0.10 [TOWN]: x today's market; v0.11 [SEASON]: x the season
 
 ## The neighbor gets tougher every night so upgrades stay important.
 ## (Blood moon nights multiply enemy HP and damage.)
@@ -545,6 +545,7 @@ func get_wave_size(night: int, wave: int, blue_level: int = 1) -> int:
 	if is_blood_moon_night(night):
 		size *= GameConfig.WAVE_BLOOD_MOON_SIZE_MULT
 	size *= get_run_wave_size_mult()  # v0.9 [RUN]: Angry Mobs (grudge)
+	size *= get_weather_raid_size_mult(night)  # v0.11 [SEASON]: storm = fewer, heat = more
 	return clampi(floori(size + 0.001), 1, GameConfig.WAVE_RAIDERS_MAX)
 
 ## Coins for beating one wave / every wave of `night` (blood moon x2).
@@ -559,7 +560,8 @@ func get_all_waves_bonus(night: int) -> int:
 ## Raider stats tonight (kind: &"grunt", &"gunner", &"bomber", &"shield").
 func get_raider_max_hp(kind: StringName) -> int:
 	return roundi((int(GameConfig.RAIDER_HP.get(kind, 25)) \
-		+ int(GameConfig.RAIDER_HP_PER_NIGHT.get(kind, 5)) * (day_number - 1)) * _enemy_hp_multiplier())
+		+ int(GameConfig.RAIDER_HP_PER_NIGHT.get(kind, 5)) * (day_number - 1)) * _enemy_hp_multiplier() \
+		* get_weather_raid_hp_mult())  # v0.11 [SEASON]: storm raiders are tougher
 
 func get_raider_damage(kind: StringName) -> int:
 	return roundi((int(GameConfig.RAIDER_DAMAGE.get(kind, 6)) \
@@ -687,6 +689,8 @@ func get_defense_stat(building_id: StringName, stat: StringName, level: int) -> 
 	var value := float(values[clampi(level - 1, 0, values.size() - 1)]) if values is Array else float(values)
 	if stat in GameConfig.DEFENSE_DAMAGE_STATS and value > 0.0:
 		value = maxf(1.0, Arcade.modify(value, &"defense_damage"))
+	if stat == &"range":
+		value *= get_weather_turret_range_mult()  # v0.11 [SEASON]: fog
 	return value
 
 
@@ -1890,7 +1894,8 @@ func get_rival_damage_mult() -> float:
 
 ## The neighbor's walk speed (before rage).
 func get_neighbor_speed() -> float:
-	return GameConfig.NEIGHBOR_SPEED * (1.0 + float(GameConfig.RIVAL_UPGRADES[&"speed"].value) * get_rival_level(&"speed"))
+	return GameConfig.NEIGHBOR_SPEED * (1.0 + float(GameConfig.RIVAL_UPGRADES[&"speed"].value) * get_rival_level(&"speed")) \
+		* get_weather_speed_mult()  # v0.11 [SEASON]: snow
 
 
 ## Hired thugs: extra minions at his side each night (they don't come back when knocked out).
@@ -2339,6 +2344,111 @@ func get_season() -> StringName:
 
 
 # --- v0.11 [SEASON] (vars and derived stats): add below ---
+## Seasons and weather change the rules only while "live": the real game. Scripted runs
+## (Arcade.paused / `godot -s`) keep clear weather and x1.0 everywhere, so old tests behave
+## as before. Tests: -1 = automatic, 0 = never, 1 = always.
+var season_enabled_override: int = -1
+## Tests: pins the weather of EVERY day ("" = the real roll). forecast_override pins tomorrow's.
+var weather_override: StringName = &""
+var forecast_override: StringName = &""
+
+
+func is_season_live() -> bool:
+	if season_enabled_override >= 0:
+		return season_enabled_override == 1
+	return not Arcade.paused and not is_scripted_run()
+
+
+## The season of any day (get_season() = today's).
+func get_season_on(day: int) -> StringName:
+	return GameConfig.SEASONS[(maxi(day, 1) - 1) / GameConfig.SEASON_DAYS % GameConfig.SEASONS.size()]
+
+
+## 1..SEASON_DAYS: which day of its season `day` is (-1 = today).
+func get_day_in_season(day: int = -1) -> int:
+	return (maxi(day_number if day < 0 else day, 1) - 1) % GameConfig.SEASON_DAYS + 1
+
+
+## The weather of `day` (-1 = today; it lasts from that dawn to the next, night included):
+## clear, rain, storm, heat, snow or fog. Rolled from the run's seed and the season's table
+## (GameConfig.WEATHER_TABLE), so tomorrow's is known today. Day 1 is always clear.
+func get_weather(day: int = -1) -> StringName:
+	if not is_season_live():
+		return &"clear"
+	if weather_override != &"":
+		return weather_override
+	if day < 0:
+		day = day_number
+	if day <= 1:
+		return &"clear"
+	var table: Dictionary = GameConfig.WEATHER_TABLE[get_season_on(day)]
+	var total := 0.0
+	for kind in table:
+		total += float(table[kind])
+	var roll := make_town_rng(day, 11).randf() * total
+	for kind in table:
+		roll -= float(table[kind])
+		if roll <= 0.0:
+			return kind
+	return &"clear"
+
+
+## Tomorrow's weather (the HUD chip shows it).
+func get_forecast() -> StringName:
+	if forecast_override != &"" and is_season_live():
+		return forecast_override
+	return get_weather(day_number + 1)
+
+
+## x the growth clock of a spot growing `kind` today: the season's row + the weather.
+func get_season_growth(kind: StringName) -> float:
+	if not is_season_live():
+		return 1.0
+	var row: Dictionary = GameConfig.SEASON_GROWTH[get_season()]
+	return float(row.get(kind, row["default"])) * float(GameConfig.WEATHER_GROWTH.get(get_weather(), 1.0))
+
+
+## x how fast a watered spot dries today (0 = rain keeps it wet).
+func get_weather_dry_mult() -> float:
+	return float(GameConfig.WEATHER_DRY.get(get_weather(), 1.0))
+
+
+## x the flower price in the season of the day the market looks at.
+func get_season_price_factor() -> float:
+	if not is_season_live():
+		return 1.0
+	return float(GameConfig.SEASON_PRICE[get_season_on(_market_day if _market_day > 0 else day_number)])
+
+
+## x walk speed outdoors in today's weather (snow). The player gets it through the state
+## mods `season_weather` (Main/Season switches them off indoors).
+func get_weather_speed_mult() -> float:
+	return float(GameConfig.WEATHER_SPEED.get(get_weather(), 1.0))
+
+
+## x turret range in today's weather (fog).
+func get_weather_turret_range_mult() -> float:
+	return float(GameConfig.WEATHER_TURRET_RANGE.get(get_weather(), 1.0))
+
+
+## Night raids know the weather of their day: x raiders per wave / x raider health.
+func get_weather_raid_size_mult(night: int = -1) -> float:
+	return float((GameConfig.WEATHER_RAID.get(get_weather(night), [1.0, 1.0]) as Array)[0])
+
+
+func get_weather_raid_hp_mult() -> float:
+	return float((GameConfig.WEATHER_RAID.get(get_weather(), [1.0, 1.0]) as Array)[1])
+
+
+## True while the pond is iced over (snow): no fishing.
+func is_pond_frozen() -> bool:
+	return get_weather() == &"snow"
+
+
+## What a lightning bolt does to the red side (x LIGHTNING_ENEMY_MULT to the blue side).
+func get_lightning_damage(enemy: bool = false) -> int:
+	var damage := GameConfig.LIGHTNING_DAMAGE + GameConfig.LIGHTNING_DAMAGE_PER_DAY * maxi(0, day_number - 1)
+	return roundi(damage * (GameConfig.LIGHTNING_ENEMY_MULT if enemy else 1.0))
 
 # --- v0.11 [SKILL] (vars and derived stats): add below ---
 

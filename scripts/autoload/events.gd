@@ -345,6 +345,14 @@ signal town_changed
 signal items_changed(id: StringName, count: int)
 
 # --- v0.11 [SEASON] signals: add below ---
+## Today's weather is known (every dawn, and once after a load / new game): clear, rain,
+## storm, heat, snow, fog. Ask GameState.get_weather() any time.
+signal weather_changed(kind: StringName)
+## A new season began (dawn of its first day; also once after a load / new game).
+signal season_changed(season: StringName)
+## Lightning: a strike is coming at `world_position` (the tell) / it hit there.
+signal lightning_warned(world_position: Vector2, radius: float)
+signal lightning_struck(world_position: Vector2, radius: float)
 
 # --- v0.11 [SKILL] signals: add below ---
 

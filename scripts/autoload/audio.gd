@@ -328,6 +328,8 @@ const CUE_SOUNDS := {
 	# v0.10 [PATH] cues (existing sounds only): add below
 	#
 	# v0.11 [SEASON] cues (existing sounds only): add below
+	&"thunder": [&"explosion_big", -1.0, true], &"thunder_tell": [&"shine", -7.0, true],
+	&"weather_rain": [&"water", -5.0, false], &"season_turn": [&"village_upgrade", -6.0, false],
 	#
 	# v0.11 [SKILL] cues (existing sounds only): add below
 	#

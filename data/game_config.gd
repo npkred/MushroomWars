@@ -1878,6 +1878,90 @@ const SEASON_DAYS := 3
 const SEASONS: Array[StringName] = [&"spring", &"summer", &"autumn", &"winter"]
 
 # --- v0.11 [SEASON] numbers: add below ---
+## Everything below only counts while GameState.is_season_live() (the real game, or a test's
+## season_enabled_override): scripted runs keep clear weather and x1.0 everywhere.
+##
+## Growth speed per season and flower kind (x the growth clock; a missing kind = "default").
+const SEASON_GROWTH := {
+	&"spring": {"default": 1.15, &"moonbell": 1.0},
+	&"summer": {"default": 1.0, &"sunflower": 1.3, &"marigold": 1.15, &"moonbell": 0.85},
+	&"autumn": {"default": 0.95, &"thornrose": 1.25, &"marigold": 1.0, &"sunflower": 0.85, &"moonbell": 1.15},
+	&"winter": {"default": 0.6, &"sunflower": 0.45, &"thornrose": 0.75, &"moonbell": 1.1},
+}
+## What flowers fetch per season (x the market price): plenty in spring, scarce in winter.
+const SEASON_PRICE := {&"spring": 0.9, &"summer": 1.0, &"autumn": 1.1, &"winter": 1.35}
+## One line per season for the banner at its first dawn.
+const SEASON_BLURB := {
+	&"spring": "Everything grows fast. Flowers are cheap.",
+	&"summer": "Sunflowers love it. Watch the heat.",
+	&"autumn": "Thornroses thrive. Prices climb.",
+	&"winter": "Slow fields, short light, top prices. Moonbells don't mind.",
+}
+const SEASON_NAMES := {&"spring": "Spring", &"summer": "Summer", &"autumn": "Autumn", &"winter": "Winter"}
+const SEASON_COLORS := {&"spring": Color(0.55, 0.95, 0.5), &"summer": Color(1.0, 0.85, 0.3),
+	&"autumn": Color(1.0, 0.6, 0.25), &"winter": Color(0.7, 0.88, 1.0)}
+## World look per season: [screen tint (multiplied over the world), ground tint, tree tint].
+const SEASON_LOOK := {
+	&"spring": [Color(1.0, 1.0, 1.0), Color(1.0, 1.04, 0.98), Color(1.0, 1.05, 1.0)],
+	&"summer": [Color(1.0, 0.985, 0.94), Color(1.05, 1.03, 0.9), Color(0.98, 1.0, 0.92)],
+	&"autumn": [Color(1.0, 0.95, 0.86), Color(1.14, 0.98, 0.72), Color(1.3, 0.86, 0.5)],
+	&"winter": [Color(0.84, 0.9, 1.0), Color(1.5, 1.42, 1.7), Color(1.12, 1.2, 1.32)],
+}
+## Winter days are darker (the day length stays): x the screen tint's brightness at noon.
+const WINTER_DAY_LIGHT := 0.9
+
+const WEATHERS: Array[StringName] = [&"clear", &"rain", &"storm", &"heat", &"snow", &"fog"]
+const WEATHER_NAMES := {&"clear": "Clear", &"rain": "Rain", &"storm": "Storm", &"heat": "Heat wave",
+	&"snow": "Snow", &"fog": "Fog"}
+## What the dawn message says about today's weather.
+const WEATHER_TIPS := {
+	&"clear": "",
+	&"rain": "Rain: the fields water themselves and your can fills up.",
+	&"storm": "Storm: free water, but keep away from the lightning marks! Fewer, tougher raiders tonight.",
+	&"heat": "Heat wave: plants dry out fast. A thirsty mob comes tonight.",
+	&"snow": "Snow: everyone is slow outdoors and the pond is frozen.",
+	&"fog": "Fog: you can't see far and your turrets can't either.",
+}
+## Weather weights per season (rolled per day from the run's seed; day 1 is always clear).
+const WEATHER_TABLE := {
+	&"spring": {&"clear": 45, &"rain": 35, &"fog": 12, &"storm": 8},
+	&"summer": {&"clear": 45, &"heat": 30, &"storm": 15, &"rain": 10},
+	&"autumn": {&"clear": 35, &"rain": 25, &"fog": 25, &"storm": 15},
+	&"winter": {&"clear": 30, &"snow": 50, &"fog": 20},
+}
+## How fast a watered spot dries (x; 0 = it never dries: rain keeps it wet).
+const WEATHER_DRY := {&"rain": 0.0, &"storm": 0.0, &"heat": 1.7, &"snow": 0.8}
+## Growth (x) on top of the season's.
+const WEATHER_GROWTH := {&"rain": 1.1, &"snow": 0.9}
+## Walk speed outdoors (x) for the player, the neighbor and the raiders.
+const WEATHER_SPEED := {&"snow": 0.88}
+## Turret range (x) and how far the fog lets you see (fraction of the screen's half height).
+const WEATHER_TURRET_RANGE := {&"fog": 0.7}
+const FOG_SIGHT := 0.62
+## Night raids by weather: [x raiders per wave, x raider health].
+const WEATHER_RAID := {&"storm": [0.7, 1.35], &"heat": [1.2, 0.85], &"snow": [0.85, 1.0]}
+## Seconds between two rain passes over the fields (thirsty spots get water; the can one pour).
+const RAIN_PASS_SEC := 4.0
+## Lightning (storms): seconds between strikes, the tell before the bolt, its radius (ground px),
+## damage to you and yours (+ per day) and x that against the blue side.
+const LIGHTNING_EVERY_SEC := Vector2(4.5, 8.0)
+const LIGHTNING_TELL_SEC := 1.2
+const LIGHTNING_RADIUS := 58.0
+const LIGHTNING_DAMAGE := 14
+const LIGHTNING_DAMAGE_PER_DAY := 1.5
+const LIGHTNING_ENEMY_MULT := 3.0
+## Share of strikes aimed right at the player / at a random enemy (the rest: somewhere in view).
+const LIGHTNING_AT_PLAYER := 0.3
+const LIGHTNING_AT_ENEMY := 0.35
+## The HUD chip (1920x1080 UI space).
+const SEASON_CHIP_RECT := Rect2(1100, 20, 240, 50)
+## Screen tint per weather (x the season's), and the fog's colour.
+const WEATHER_TINT := {&"rain": Color(0.8, 0.85, 0.95), &"storm": Color(0.62, 0.67, 0.82),
+	&"heat": Color(1.0, 0.92, 0.78), &"snow": Color(0.93, 0.96, 1.0), &"fog": Color(0.88, 0.9, 0.92)}
+const FOG_COLOR := Color(0.17, 0.19, 0.23, 0.94)
+## Ground decor: puddles (rain, storm) and snow patches (winter, more when it snows).
+const PUDDLE_COUNT := 18
+const SNOW_PATCH_COUNT := 46
 
 # --- v0.11 [SKILL] numbers: add below ---
 
