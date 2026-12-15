@@ -16,14 +16,19 @@ ten **grudge levels**. Play it **solo**, in **local co-op** (a second mushroom j
 or **versus** (your friend IS the neighbor), in split screen.
 
 What's in it:
-- **Farm and build**: plant, water, harvest, golden flowers, five fields, a Town Hall with
-  5 levels, villagers who pay tax and work your fields, huts, homes, an armory, a market,
-  a target range, and four defenses (turret, barricade, mortar, tesla shroom).
+- **Farm and build**: plant, water, harvest, golden flowers, five flower kinds, a watering
+  can you refill at the well, sprinklers, five fields, a Town Hall with 5 levels, villagers
+  who pay tax and work your fields, huts, homes, an armory, a market, a target range, four
+  defenses (turret, barricade, mortar, tesla shroom) and a **build mode** for walls, spike
+  traps and mines anywhere on your side.
+- **More to do by day**: fish at the pond, forage, take quests and watch flower prices in
+  the **town** behind the sign, furnish your house and stash flowers in the chest.
 - **Fight**: fists, sword, bow and six guns (pistol to minigun) with mouse or twin-stick
-  aim; raid waves of grunts, gunners, bombers and shield bearers; a neighbor who dodges,
+  aim; raid waves of grunts, gunners, bombers and shield bearers; thieves who go for your
+  flowers; his huts and sentry to wreck in return; a guard snail; a neighbor who dodges,
   lunges and lobs spore bombs; **MEGA BLUE** on blood-moon nights.
-- **Arcade spice**: score and multiplier, XP and 37 perk cards, KO launches, power-ups,
-  supply drops, a loot goblin, daily goals, night stars and 66 medals.
+- **Arcade spice**: score and multiplier, XP and 51 perk cards, KO launches, power-ups,
+  supply drops, a loot goblin, daily goals, night stars and 90 medals. Three save slots.
 - **Made to be picked up**: a guided first day and night, a HUD that grows with you, full
   **gamepad** support with matching button prompts, key rebinding, Steam Deck friendly,
   EASY to BRUTAL difficulty, and **6 languages** (English, Español, Português (Brasil),
@@ -134,7 +139,12 @@ MushroomWars/
 │   ├── village/           build_site/ (lots + huts), blue_camp/ (the neighbor's minions)
 │   ├── characters/        player/ (red), neighbor/ (blue), helper/ (both teams' helpers)
 │   ├── buildings/         house/, shop/, town_sign/, common/ (HD art helpers, shadows, night glow)
-│   ├── farm/              farm_plot/ (soil + spots), crop_spot/ (one plant)
+│   ├── farm/              farm_plot/ (soil + spots), crop_spot/ (one plant), v0.10: well/, sprinkler/, farm HUD
+│   ├── day/               v0.10: pond + fishing, forage spots
+│   ├── home/              v0.10: furniture catalog, flower chest (the red house room)
+│   ├── town/              v0.10: the town street, market / quest boards, tinkerer, fortune teller
+│   ├── arms/              v0.10: build mode, walls, traps, mines, guard snail, quiver
+│   ├── raid/              v0.10: field thieves, field raiders, flower bundles
 │   ├── mayhem/            KO launches, coin flights, power-ups, MEGA BLUE boss
 │   ├── run/               v0.9: the run (Final Night, strikes, victory), run badge, dawn fireworks
 │   ├── coop/              v0.9: player 2 (buddy, versus pilot), split screen, P2 HUD

@@ -16,7 +16,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="Shroom Feud"
 config/description="Farm by day. Raid your neighbor by night."
-config/version="0.9.0"
+config/version="0.10.0"
 run/main_scene="res://scenes/ui/title_screen/title_screen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/branding/icon.png"

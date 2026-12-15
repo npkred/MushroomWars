@@ -74,7 +74,7 @@ The feel of an old Flash/Miniclip game: something pops, dings or levels up every
   do, drains after 4 s of nothing, halves its bonus when you get hurt and resets when
   you are knocked out. x3 / x5 / x8 shout ON FIRE! / UNSTOPPABLE! / GODLIKE!.
 - **XP and level-ups**: XP fills levels. Each level-up stops the game for a
-  **LEVEL UP!** screen: pick 1 of 3 perk cards (mouse or 1-3). 37 perks in 4 rarities;
+  **LEVEL UP!** screen: pick 1 of 3 perk cards (mouse or 1-3). 51 perks in 4 rarities;
   stat perks (+damage, +HP, faster attacks...) and special ones (knock-outs explode,
   hits chain sparks, lifesteal, a sprinkler hat that waters for you, interest at dawn).
   Rarer cards get likelier the higher your level.
