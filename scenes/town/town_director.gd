@@ -158,6 +158,9 @@ func _on_night_started(night: int) -> void:
 		_spawn_guard.call_deferred()
 	if int(town.get("stew_night", 0)) == night and not Arcade.has_buff(STEW_BUFF):
 		Arcade.add_buff(STEW_BUFF, {&"damage": [0.0, GameConfig.TINKER_STEW_DAMAGE]}, maxf(1.0, TimeManager.time_left))
+	# Dusk ends the fertilizer, whatever the clock did meanwhile.
+	if Arcade.has_buff(FERTILIZER_BUFF):
+		Arcade.add_buff(FERTILIZER_BUFF, {&"growth": [0.0, 1.0]}, 0.05)
 	if is_player_in_town():
 		send_home()
 	Events.town_changed.emit()

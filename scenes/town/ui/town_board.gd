@@ -107,11 +107,19 @@ func _refresh() -> void:
 		&"fortune":
 			_build_fortune()
 	if keep != "":
-		var again := buttons.get(keep) as Button
-		if again and not again.disabled:
-			again.grab_focus.call_deferred()
-		else:
-			_focus_default.call_deferred()
+		_restore_focus.call_deferred(keep)
+
+
+## After a rebuild: the button with the same name gets the focus back (the page may have
+## been rebuilt again meanwhile, so it is looked up now, not when the rebuild happened).
+func _restore_focus(key: String) -> void:
+	if not visible:
+		return
+	var again := buttons.get(key) as Button
+	if is_instance_valid(again) and again.is_inside_tree() and not again.disabled:
+		again.grab_focus()
+	else:
+		_focus_default()
 
 
 # --- Small builders -----------------------------------------------------------------------
