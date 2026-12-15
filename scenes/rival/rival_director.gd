@@ -24,10 +24,11 @@ extends Node2D
 ##   thugs    the Hired Thugs he bought show up next to his home at nightfall (summoned
 ##            minions: no respawn, gone at dawn).
 ##
-## Off in scripted runs (while Arcade.paused) unless enabled_override is 1: the purse
-## does not fill, he buys nothing and starts no scheme. Tests may still start a scheme
-## by hand (neighbor.schemes.start_trample() ...). Schemes are also off while the
-## tutorial runs, as MEGA BLUE, and while player 2 drives him (versus).
+## Off while Arcade.paused (tests) and in every scripted (-s) run (shots, the trailer)
+## unless enabled_override is 1 (GameState.is_rival_live()): the purse does not fill, he
+## buys nothing and starts no scheme. Tests may still start a scheme by hand
+## (neighbor.schemes.start_trample() ...). Schemes are also off while the tutorial runs,
+## as MEGA BLUE, and while player 2 drives him (versus).
 
 const HELPER_SCENE := preload("res://scenes/characters/helper/helper.tscn")
 ## Rooms he follows you into (other streams' rooms stay safe).
@@ -38,7 +39,7 @@ const PURSE_COLOR := Color(0.62, 0.82, 1.0)
 ## Thugs get helper indexes from here on (names and posts differ from the camp's minions).
 const THUG_INDEX := 40
 
-## -1 = auto (off while Arcade.paused: scripted runs), 0 = off, 1 = on.
+## -1 = auto (on in the real game only: GameState.is_rival_live()), 0 = off, 1 = on.
 var enabled_override: int = -1
 ## Tests / shots: tonight's ambush chance (-1 = GameState.get_ambush_chance()).
 var ambush_chance_override: float = -1.0
@@ -85,7 +86,7 @@ func _exit_tree() -> void:
 func is_enabled() -> bool:
 	if enabled_override >= 0:
 		return enabled_override == 1
-	return not Arcade.paused
+	return GameState.is_rival_live()
 
 
 func get_neighbor() -> Neighbor:

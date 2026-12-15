@@ -108,10 +108,13 @@ night, `income_night`, `last_income`. No `SAVE_VERSION` change. For a "what he b
 list: `GameState.get_rival_purchases()`, `get_rival_upgrade_name(id, level)`,
 `get_rival_upgrade_text(id, level)`, `get_rival_coins()`, `get_rival_last_income()`.
 
-Tests and shots: `Main/Rival` is off while `Arcade.paused` unless
-`RivalDirector.enabled_override = 1` (0 = off). Also `ambush_chance_override`,
-`announce_delay_override`, `GameState.rival_boss_kind_override`,
-`GameState.rival_boss_moves_override`. The boss is plain MEGA BLUE while `Arcade.paused`.
+Tests, shots and the trailer: `Main/Rival` and the boss calendar only run in the real game
+(`GameState.is_rival_live()`: not while `Arcade.paused`, and never in a scripted `-s` run,
+so shot and trailer scripts that unpause the arcade layer play as before). A script that
+wants them sets `RivalDirector.enabled_override = 1` (0 = off),
+`GameState.rival_boss_kind_override` and `GameState.rival_boss_moves_override`. Also
+`ambush_chance_override` and `announce_delay_override`. The calendar without those rules:
+`GameState.get_boss_kind_for(night)`, `get_boss_extra_move_count_for(night)`.
 
 ## Cuts (asked to finish fast)
 
@@ -152,6 +155,9 @@ Tests and shots: `Main/Rival` is off while `Arcade.paused` unless
    `RIVAL_BOSS_NAMES`, `RIVAL_BOSS_MOVE_TEXTS` (shown through `tr()`).
 6. `docs/ARCHITECTURE.md`: the two signals above, `Main/Rival`, the "Schemes" child.
    `CLAUDE.md` gotchas worth a line: he can be in a room (`Neighbor.current_interior`);
-   `Main/Rival` is off while `Arcade.paused`; `BossBrain.boss_kind`.
-7. Balance to watch in playtests: his purse (about one upgrade a night at most) and the
+   `Main/Rival` and the boss calendar are off while `Arcade.paused` and in every scripted
+   run unless their overrides are set; `BossBrain.boss_kind`.
+7. A v0.10 screenshot tour or trailer that should show his schemes or the new bosses has
+   to switch them on (the overrides above): on their own they stay off there.
+8. Balance to watch in playtests: his purse (about one upgrade a night at most) and the
    ambush chance.

@@ -566,17 +566,22 @@ func _check_bosses(t) -> void:
 	await _begin(t)
 	var mayhem = t.current_scene.get_node("Mayhem")
 	var moon: int = GameConfig.BLOOD_MOON_EVERY
-	# Which boss, which moves (the real rule needs Arcade.paused off for a moment).
-	arcade.paused = false
-	var second: Array = gs.get_boss_extra_moves(moon * 2)
-	var last: Array = gs.get_boss_extra_moves(gs.run_nights)
-	t.check(gs.get_boss_kind(moon) == &"mega_blue" and gs.get_boss_extra_moves(moon).is_empty(), "first blood moon: MEGA BLUE as you know him")
-	t.check(gs.get_boss_kind(moon * 2) == &"mega_mold" and second.size() == 1 and second[0] == &"leap",
-		"second blood moon: the variant MEGA MOLD, and the boss has learned the leap")
-	t.check(gs.get_boss_kind(gs.run_nights) == &"mega_blue" and last.size() == 2 and last[1] == &"barrage" and gs.get_boss_new_move(gs.run_nights) == &"barrage",
+	# Which boss, which moves: the calendar of the real game (GameState.is_rival_live()).
+	t.check(gs.get_boss_kind_for(moon) == &"mega_blue" and gs.get_boss_extra_move_count_for(moon) == 0, "first blood moon: MEGA BLUE as you know him")
+	t.check(gs.get_boss_kind_for(moon * 2) == &"mega_mold" and gs.get_boss_extra_move_count_for(moon * 2) == 1,
+		"second blood moon: the variant MEGA MOLD, and the boss has learned a move")
+	t.check(gs.get_boss_kind_for(gs.run_nights) == &"mega_blue" and gs.get_boss_extra_move_count_for(gs.run_nights) == 2,
 		"Final Night: MEGA BLUE with both new moves")
+	t.check(gs.get_boss_kind(moon * 2) == &"mega_blue" and gs.get_boss_extra_moves(moon * 2).is_empty(), "tests: always plain MEGA BLUE")
+	arcade.paused = false
+	t.check(not gs.is_rival_live() and not director.is_enabled() and gs.get_boss_kind(moon * 2) == &"mega_blue"
+		and gs.get_boss_extra_moves(moon * 2).is_empty(), "scripted runs with the arcade layer on (shots, the trailer): his plans and the calendar stay off")
 	arcade.paused = true
-	t.check(gs.get_boss_kind(moon * 2) == &"mega_blue" and gs.get_boss_extra_moves(moon * 2).is_empty(), "scripted runs: always plain MEGA BLUE")
+	gs.rival_boss_moves_override = 2
+	var both: Array = gs.get_boss_extra_moves(moon)
+	t.check(both.size() == 2 and both[0] == &"leap" and both[1] == &"barrage" and gs.get_boss_new_move(moon) == &"barrage",
+		"rival_boss_moves_override: the leap first, then the barrage")
+	gs.rival_boss_moves_override = -1
 	gs.rival_boss_kind_override = &"mega_mold"
 	t.check(gs.get_boss_kind(moon) == &"mega_mold" and gs.get_boss_name(&"mega_mold") == "MEGA MOLD", "rival_boss_kind_override picks the kind")
 	gs.rival_boss_kind_override = &""

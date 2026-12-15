@@ -21,8 +21,8 @@ extends Node
 ## on later blood moons (GameState.get_boss_extra_moves()), each with its tell:
 ##   LEAP     a target ring follows you, locks, and he jumps on it (leave the ring)
 ##   BARRAGE  "SPORE BARRAGE!", then a volley of spore bombs: every bomb shows its ring
-## Scripted runs (Arcade.paused) get plain MEGA BLUE with the v0.6 set unless
-## GameState.rival_boss_kind_override / rival_boss_moves_override are set.
+## Tests (Arcade.paused) and every scripted (-s) run get plain MEGA BLUE with the v0.6
+## set unless GameState.rival_boss_kind_override / rival_boss_moves_override are set.
 ##
 ## ART: uses A1's sheet SHEET_PATH if it exists (frames: see FRAME_*), else the
 ## normal neighbor sprite scaled BOSS_SCALE with a dark tint (and it follows

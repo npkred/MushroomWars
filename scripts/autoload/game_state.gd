@@ -1290,10 +1290,17 @@ func get_extra(key: StringName) -> Dictionary:
 ## last (the last upgrade bought), bought [{day, id, level}], income {source: coins} of
 ## this night, income_night, last_income (yesterday's)}).
 
-## Tests / shots: which boss hulks out (&"" = by blood moon, MEGA BLUE while Arcade.paused).
+## Tests / shots: which boss hulks out (&"" = by blood moon in the real game, else MEGA BLUE).
 var rival_boss_kind_override: StringName = &""
-## Tests / shots: how many extra boss moves (-1 = by blood moon, none while Arcade.paused).
+## Tests / shots: how many extra boss moves (-1 = by blood moon in the real game, else none).
 var rival_boss_moves_override: int = -1
+
+
+## His own plans (Main/Rival's auto mode, the boss calendar) run in the real game only:
+## off while Arcade.paused (tests) and in every scripted (-s) run, so tests, shots and the
+## trailer play as before unless they set an override.
+func is_rival_live() -> bool:
+	return not Arcade.paused and not _is_scripted_run()
 
 
 ## Levels he has bought of one of GameConfig.RIVAL_UPGRADES.
@@ -1545,30 +1552,38 @@ func get_blood_moon_index(night: int = -1) -> int:
 	return count
 
 
-## Which boss hulks out on `night` (GameConfig.RIVAL_BOSS_KINDS): every
+## The boss calendar itself (no override, no is_rival_live()): every
 ## RIVAL_BOSS_VARIANT_EVERY-th blood moon brings MEGA MOLD, the Final Night never.
+func get_boss_kind_for(night: int) -> StringName:
+	var index := get_blood_moon_index(night)
+	if index >= 2 and index % GameConfig.RIVAL_BOSS_VARIANT_EVERY == 0 and not is_final_night(night):
+		return &"mega_mold"
+	return &"mega_blue"
+
+
+## Which boss hulks out on `night` (GameConfig.RIVAL_BOSS_KINDS).
 func get_boss_kind(night: int = -1) -> StringName:
 	if rival_boss_kind_override != &"":
 		return rival_boss_kind_override
-	if Arcade.paused:
+	if not is_rival_live():
 		return &"mega_blue"
-	var n := day_number if night < 0 else night
-	var index := get_blood_moon_index(n)
-	if index >= 2 and index % GameConfig.RIVAL_BOSS_VARIANT_EVERY == 0 and not is_final_night(n):
-		return &"mega_mold"
-	return &"mega_blue"
+	return get_boss_kind_for(day_number if night < 0 else night)
 
 
 func get_boss_name(kind: StringName) -> String:
 	return String(GameConfig.RIVAL_BOSS_NAMES.get(kind, GameConfig.RIVAL_BOSS_NAMES[&"mega_blue"]))
 
 
-## The moves the boss has learned by `night` on top of his v0.6 set: one more of
-## GameConfig.RIVAL_BOSS_MOVES per blood moon after the first.
+## The calendar itself: one more of GameConfig.RIVAL_BOSS_MOVES per blood moon after the first.
+func get_boss_extra_move_count_for(night: int) -> int:
+	return clampi(get_blood_moon_index(night) - 1, 0, GameConfig.RIVAL_BOSS_MOVES.size())
+
+
+## The moves the boss has learned by `night` on top of his v0.6 set.
 func get_boss_extra_moves(night: int = -1) -> Array[StringName]:
 	var count := rival_boss_moves_override
 	if count < 0:
-		count = 0 if Arcade.paused else get_blood_moon_index(night) - 1
+		count = get_boss_extra_move_count_for(day_number if night < 0 else night) if is_rival_live() else 0
 	var list: Array[StringName] = []
 	for i in clampi(count, 0, GameConfig.RIVAL_BOSS_MOVES.size()):
 		list.append(GameConfig.RIVAL_BOSS_MOVES[i])
