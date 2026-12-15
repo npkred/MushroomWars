@@ -448,8 +448,8 @@ func get_watering_radius() -> float:
 	return get_upgrade_value(&"farm_watering_can")
 
 func get_flower_price() -> int:
-	return maxi(1, GameConfig.FLOWER_SELL_PRICE + int(get_upgrade_value(&"farm_flower_quality")) \
-		- get_grudge_flower_price_cut())  # v0.9 [RUN]: Flower Glut (grudge)
+	return get_market_price(maxi(1, GameConfig.FLOWER_SELL_PRICE + int(get_upgrade_value(&"farm_flower_quality")) \
+		- get_grudge_flower_price_cut()))  # v0.9 [RUN]: Flower Glut (grudge); v0.10 [TOWN]: x today's market
 
 ## The neighbor gets tougher every night so upgrades stay important.
 ## (Blood moon nights multiply enemy HP and damage.)
@@ -1287,6 +1287,113 @@ func get_extra(key: StringName) -> Dictionary:
 # --- v0.10 [ARMS] (vars and derived stats): add below ---
 
 # --- v0.10 [TOWN] (vars and derived stats): add below ---
+## THE MARKET (v0.10 TOWN): the flower price moves every dawn. One factor per day, worked
+## out from the run's seed (saved in get_extra(&"town")) and the day number, so the market
+## board can show tomorrow's price today. The numbers: GameConfig.MARKET_FACTORS.
+## Tests pin it: >= 0.0 = always this factor (whatever the day); -1.0 = the real one.
+var market_factor_override: float = -1.0
+## -1 = automatic (see is_market_active()), 0 = always off (x1.0), 1 = always on.
+var market_enabled_override: int = -1
+## get_flower_price_on(): the day get_market_price() looks at (-1 = today, 0 = no market).
+var _market_day: int = -1
+
+
+## False = the price never moves (x1.0): scripted runs (tests, screenshot tours: exact coin
+## numbers) and while Arcade.paused, unless market_enabled_override / market_factor_override say so.
+func is_market_active() -> bool:
+	if market_enabled_override >= 0:
+		return market_enabled_override == 1
+	return not Arcade.paused and not is_scripted_run()
+
+
+## True when a test or screenshot script drives the game (`godot -s script`).
+static func is_scripted_run() -> bool:
+	var loop := Engine.get_main_loop()
+	return loop != null and loop.get_script() != null
+
+
+## The run's town seed (market days, quest offers), made on first use. Scripted runs get a
+## fixed one and never touch the global random numbers.
+func get_town_seed() -> int:
+	var town := get_extra(&"town")
+	if int(town.get("seed", 0)) <= 0:
+		town["seed"] = 4242 if is_scripted_run() else randi_range(1, 999999)
+	return int(town["seed"])
+
+
+## A random number generator that gives the same numbers for the same run, day and purpose.
+func make_town_rng(day: int, salt: int = 0) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(get_town_seed() * 7919 + day * 104729 + salt * 15485863) + 1
+	return rng
+
+
+## The market factor before the "no two poor days in a row" rule.
+func _raw_market_factor(day: int) -> float:
+	if day <= 1:
+		return 1.0
+	var total := 0.0
+	for row: Array in GameConfig.MARKET_FACTORS:
+		total += float(row[1])
+	var roll := make_town_rng(day, 1).randf() * total
+	for row: Array in GameConfig.MARKET_FACTORS:
+		roll -= float(row[1])
+		if roll <= 0.0:
+			return float(row[0])
+	return 1.0
+
+
+## What flowers fetch on `day` (-1 = today) compared with a normal day: 1.0 = normal,
+## 1.4 = 40% more. Day 1 is always normal; a poor day never follows a poor one.
+func get_market_factor(day: int = -1) -> float:
+	if market_factor_override >= 0.0:
+		return market_factor_override
+	if not is_market_active():
+		return 1.0
+	if day < 0:
+		day = day_number
+	var factor := _raw_market_factor(day)
+	if factor < 1.0 and _raw_market_factor(day - 1) < 1.0:
+		return 1.0
+	return factor
+
+
+## `normal` (a flower's price on a normal day) at the market of the day asked for.
+func get_market_price(normal: int) -> int:
+	if _market_day == 0:
+		return normal
+	return maxi(1, roundi(normal * get_market_factor(_market_day)))
+
+
+## The flower price on another day (the market board: tomorrow = day_number + 1).
+func get_flower_price_on(day: int) -> int:
+	_market_day = maxi(1, day)
+	var price := get_flower_price()
+	_market_day = -1
+	return price
+
+
+## The flower price on a normal market day (upgrades and grudge counted).
+func get_normal_flower_price() -> int:
+	_market_day = 0
+	var price := get_flower_price()
+	_market_day = -1
+	return price
+
+
+## Coins (or wood) a quest pays: perks can raise it (Arcade stat "quest_reward").
+func get_quest_reward(base: int) -> int:
+	return maxi(1, roundi(Arcade.modify(float(base), &"quest_reward")))
+
+
+## What the tinkerer asks for `id` today / the fortune teller for a reading.
+func get_tinker_price(id: StringName) -> int:
+	var row: Array = GameConfig.TINKER_PRICES.get(id, [0, 0])
+	return int(row[0]) + int(row[1]) * maxi(0, day_number - 1)
+
+
+func get_fortune_price() -> int:
+	return GameConfig.FORTUNE_PRICE + GameConfig.FORTUNE_PRICE_PER_DAY * maxi(0, day_number - 1)
 
 # --- v0.10 [SAVE] (vars and derived stats): add below ---
 

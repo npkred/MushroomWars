@@ -1310,6 +1310,70 @@ const TOWN_AREA_ORIGIN := Vector2(6600, 0)
 # --- v0.10 [ARMS] traps, guard snail, free walls, arrows: add below ---
 
 # --- v0.10 [TOWN] the town area, shops, quests: add below ---
+## THE TOWN (scenes/town/, decision 0007: a room in the same world; notes docs/swarm/v10-town.md).
+## The street: room size and where you can walk, relative to TOWN_AREA_ORIGIN. Keep in sync
+## with tools/render_v10_town.py (ROOM_W / ROOM_H / HOUSE_BASE_Y: the backdrop is painted for them).
+const TOWN_ROOM_SIZE := Vector2(1280, 540)
+const TOWN_WALK_RECT := Rect2(36, 312, 1208, 206)
+## Where you appear (room-local) and where the way home stands.
+const TOWN_ENTRY_POS := Vector2(150, 420)
+const TOWN_EXIT_POS := Vector2(64, 372)
+## Where you stand after leaving if Overworld/Markers/TownOutside is missing (same spot).
+const TOWN_OUTSIDE_POS := Vector2(1760, 884)
+## The places along the street: room-local feet positions (the art is bottom-centre anchored).
+const TOWN_PLACES := {
+	&"tinker": Vector2(392, 318), &"market": Vector2(566, 316),
+	&"quests": Vector2(806, 316), &"fortune": Vector2(984, 322),
+}
+## Seconds before dusk at which the gate keeper warns you (a short bell); at dusk the bell
+## rings and you are walked back out.
+const TOWN_CLOSING_WARN_SEC := 12.0
+## Townsfolk strolling in the street, their speed (px/s) and how long they stand about (s).
+const TOWN_FOLK_COUNT := 4
+const TOWN_FOLK_SPEED := 46.0
+const TOWN_FOLK_PAUSE_SEC := Vector2(1.5, 5.0)
+
+## THE MARKET: the flower price changes every dawn (GameState.get_market_factor(), inside
+## get_flower_price()). [factor, weight]: how likely each kind of day is. Day 1 is always a
+## normal day and a poor day never follows a poor one. Per run (the seed is saved), so the
+## board can show tomorrow's price. Off (x1.0) in scripted runs (tests): see is_market_active().
+const MARKET_FACTORS := [[0.6, 1.0], [0.8, 3.0], [1.0, 5.0], [1.2, 3.0], [1.4, 2.0], [1.8, 0.7]]
+## From here on the tracker and the board call the day GOOD / POOR.
+const MARKET_GOOD_FACTOR := 1.15
+const MARKET_POOR_FACTOR := 0.9
+
+## QUESTS (data/quests/quest_catalog.gd, TownDirector). New offers every dawn; accepted
+## quests stay until they are done or dropped.
+const QUEST_OFFERS := 3
+const QUEST_ACTIVE_MAX := 2
+## A trinket quest asks for this much more, shows up from this day on, with this chance per dawn.
+const QUEST_TRINKET_TARGET_MULT := 1.5
+const QUEST_TRINKET_FROM_DAY := 2
+const QUEST_TRINKET_CHANCE := 0.45
+## Chance that a (non-trinket) offer pays wood instead of coins, and wood per coin of reward.
+const QUEST_WOOD_CHANCE := 0.25
+const QUEST_WOOD_PER_COIN := 0.16
+## Arcade score for a finished quest.
+const QUEST_SCORE := 250
+
+## THE TINKERER: one of each per day. id -> [coins, coins per day after the first].
+const TINKER_PRICES := {
+	&"repair_kit": [45, 8], &"guard": [35, 7], &"fertilizer": [25, 5], &"stew": [30, 6],
+}
+## Repair kit: kept until your Town Hall drops below TRIGGER of its HP, then patches HEAL of it.
+const TINKER_REPAIR_TRIGGER := 0.5
+const TINKER_REPAIR_HEAL := 0.35
+## Hired guard (tonight only): HP x this, and where he waits by your house.
+const TINKER_GUARD_HP_MULT := 2.0
+const TINKER_GUARD_OFFSET := Vector2(96, 44)
+const TINKER_GUARD_GUN := &"pistol"
+## Fertilizer: growth x this until dusk. Spore stew: damage x this for the coming night.
+const TINKER_FERTILIZER_GROWTH := 1.5
+const TINKER_STEW_DAMAGE := 1.2
+
+## THE FORTUNE TELLER: coins for a reading (once a day; + per day after the first).
+const FORTUNE_PRICE := 8
+const FORTUNE_PRICE_PER_DAY := 2
 
 # --- v0.10 [SAVE] save slots, mid-night saves: add below ---
 
