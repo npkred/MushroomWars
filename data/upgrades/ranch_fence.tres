@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/upgrade_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"ranch_fence"
+display_name = "Ranch: Strong Fence"
+description = "Level 1: rustlers need twice as long to break in. Level 2: they cannot get in at all."
+category = 1
+max_level = 2
+base_cost = 55
+cost_multiplier = 2.0
+value_per_level = 1.0

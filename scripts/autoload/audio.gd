@@ -340,6 +340,13 @@ const CUE_SOUNDS := {
 	# v0.11 [FOLK] cues (existing sounds only): add below
 	#
 	# v0.11 [RANCH] cues (existing sounds only): add below
+	&"ranch_pet": [&"boing", -6.0, true], &"ranch_collect": [&"harvest", -2.0, true],
+	&"ranch_feed": [&"plant", -2.0, true], &"ranch_buy": [&"villager_cheer", -3.0, false],
+	&"ranch_built": [&"building_repair", 0.0, true], &"ranch_baby": [&"shine", -2.0, true],
+	&"ranch_alarm": [&"goblin_laugh", -3.0, false], &"ranch_saved": [&"star", 0.0, false],
+	&"ranch_lost": [&"fun_fail", -5.0, false], &"ranch_watch": [&"raider_warcry", -6.0, true],
+	&"ranch_rattle": [&"impact_wood", -5.0, true],
+
 	#
 }
 ## Cue -> how far away it may still be heard (an alert: ALERT_FLOOR_DB at worst,
