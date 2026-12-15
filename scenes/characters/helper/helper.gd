@@ -85,6 +85,8 @@ var home_site: Node = null
 var work_speed: float = 1.0
 ## v0.7: a guard's gun (null / unarmed = spear).
 var gun: VillageGun = null
+## v0.10 [RAID]: a minion's job for the night (ThiefJob); its tick() runs instead of the raid.
+var night_job: RefCounted = null
 
 
 ## Call before add_child().
@@ -368,6 +370,8 @@ func _kick_gun() -> void:
 
 
 func _raid() -> void:
+	if night_job != null and night_job.tick(get_physics_process_delta_time()):  # v0.10 [RAID]
+		return
 	var house = get_tree().get_first_node_in_group("red_house")
 	if house == null or house.is_destroyed():
 		_move_to(home_position, GameConfig.HELPER_SPEED)

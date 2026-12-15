@@ -284,6 +284,20 @@ signal furniture_bought(furniture_id: StringName)
 signal home_changed
 
 # --- v0.10 [RAID] signals: add below ---
+## Tonight's field raid begins: his minions (thieves, stompers) or raiders head for your
+## fields. Sent once per night, with the warning message. thieves = sneaking minions planned.
+signal field_raid_warned(night: int, thieves: int)
+## A thief, stomper or field raider was knocked out on the job (flowers = what he dropped).
+signal field_thief_stopped(world_position: Vector2, flowers: int)
+## A thief got away with `amount` of your flowers (home, or still out at dawn).
+signal field_loot_lost(amount: int)
+## A dropped flower bundle was picked back up.
+signal field_loot_recovered(amount: int, world_position: Vector2)
+## One of the neighbor's buildings (building_id = its node name under BlueCamp; kind
+## &"hut" or &"sentry") lost health / was wrecked / stands again.
+signal blue_building_health_changed(building_id: String, current: int, maximum: int)
+signal blue_building_wrecked(building_id: String, kind: StringName, world_position: Vector2)
+signal blue_building_rebuilt(building_id: String, kind: StringName)
 
 # --- v0.10 [RIVAL] signals: add below ---
 

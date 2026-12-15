@@ -12,6 +12,11 @@ extends Node2D
 ##
 ## Children: Hut1..Hut7 (Sprite2D + Body), shown as he hires; Lv<N><Thing>
 ## anchors that get their art when the blue village reaches level N.
+##
+## v0.10 [RAID]: the huts and the Spore Sentry (Lv2Sentry) are BlueBuildings: their art
+## follows his village level, they have health at night and can be wrecked (see
+## blue_building.gd, blue_sentry.gd). This script tells them when they stand, his
+## level, and at dawn (or after loading) to repair / rebuild from the saved state.
 
 const HELPER_SCENE := preload("res://scenes/characters/helper/helper.tscn")
 const VILLAGER_SCENE := preload("res://scenes/village/villager/villager.tscn")
@@ -39,7 +44,9 @@ func _ready() -> void:
 	_rng.seed = 9137
 	Events.day_started.connect(_on_day_started)
 	Events.night_started.connect(_on_night_started)
-	Events.game_loaded.connect(func() -> void: _sync_level(false))
+	Events.game_loaded.connect(func() -> void:
+		_sync_level(false)
+		_sync_buildings(false, false))
 	for hut in _huts():
 		_show_hut(hut, false)
 	_make_decor()
@@ -56,8 +63,27 @@ func _huts() -> Array[Node2D]:
 
 
 func _show_hut(hut: Node2D, on: bool) -> void:
-	hut.visible = on
-	(hut.get_node("Body") as StaticBody2D).collision_layer = 8 if on else 0
+	(hut as BlueBuilding).set_standing(on)
+
+
+## v0.10 [RAID]: every building of his that can be wrecked (huts, the sentry).
+func get_buildings() -> Array[BlueBuilding]:
+	var list: Array[BlueBuilding] = []
+	for child in get_children():
+		if child is BlueBuilding:
+			list.append(child)
+	return list
+
+
+## v0.10 [RAID]: buildings catch up with the saved state. dawn = last night's dents are
+## repaired and ruins whose time is up stand again (animate shows it).
+func _sync_buildings(dawn: bool, animate: bool) -> void:
+	var changed := false
+	for building in get_buildings():
+		if (building.repair_at_dawn(animate) if dawn else building.sync_state(false)) and building.is_standing():
+			changed = true
+	if changed:
+		Events.nav_changed.emit()
 
 
 func hire_up_to_target(announce: bool) -> void:
@@ -76,6 +102,8 @@ func hire_up_to_target(announce: bool) -> void:
 			Fx.burst(get_parent(), hut.global_position + Vector2(0, -20), &"build")
 		Events.helper_hired.emit(GameConfig.Team.BLUE, GameConfig.HelperJob.MINION)
 		hired += 1
+	if hired > 0:
+		Events.nav_changed.emit()  # v0.10: new solid huts
 	if announce and hired > 0:
 		Events.show_message.emit(tr("The blue neighbor hired %s! He has %d now.") % ["a minion" if hired == 1 else tr("%d minions") % hired, minions.size()])
 
@@ -83,6 +111,7 @@ func hire_up_to_target(announce: bool) -> void:
 func _on_day_started(_day: int) -> void:
 	hire_up_to_target(not TimeManager.resuming)
 	_sync_level(not TimeManager.resuming)
+	_sync_buildings(true, not TimeManager.resuming)
 	for v in villagers:
 		if is_instance_valid(v):
 			v.begin_day()
@@ -104,6 +133,8 @@ func _sync_level(announce: bool) -> void:
 	var grew := new_level > level and level > 0
 	var changed := new_level != level
 	level = new_level
+	for building in get_buildings():
+		building.set_village_level(level)
 	_refresh_decor(announce and grew)
 	_sync_villagers()
 	if changed:
@@ -115,8 +146,8 @@ func _sync_level(announce: bool) -> void:
 
 func _make_decor() -> void:
 	for child in get_children():
-		if not child.name.begins_with("Lv"):
-			continue
+		if not child.name.begins_with("Lv") or child is BlueBuilding:
+			continue  # (the Spore Sentry builds itself)
 		var thing := String(child.name).substr(3)
 		var art: String = DECOR_ART.get(thing, "")
 		var tex := BuildingArt.load_tex(ART_DIR + art + ".png") if art != "" else null
@@ -143,6 +174,7 @@ func _make_decor() -> void:
 			body.name = "Body"
 			body.collision_layer = 0
 			body.collision_mask = 0
+			body.add_to_group("blue_building")  # v0.10: his own bullets fly through
 			var shape := CollisionShape2D.new()
 			var rect := RectangleShape2D.new()
 			rect.size = DECOR_SOLID[thing]
@@ -163,10 +195,15 @@ func _refresh_decor(animate: bool) -> void:
 		var need := int(String(child.name).substr(2, 1))
 		var on := level >= need
 		var was: bool = (child as Node2D).visible
-		(child as Node2D).visible = on
-		var body := child.get_node_or_null("Body") as StaticBody2D
-		if body:
-			body.collision_layer = 8 if on else 0
+		if child is BlueBuilding:
+			(child as BlueBuilding).set_standing(on)
+		else:
+			(child as Node2D).visible = on
+			var body := child.get_node_or_null("Body") as StaticBody2D
+			if body:
+				body.collision_layer = 8 if on else 0
+		if on and not was:
+			Events.nav_changed.emit()  # v0.10: something solid may have appeared
 		if on and not was and animate:
 			Fx.pop(child as Node2D, 0.3)
 			Fx.burst(get_parent(), (child as Node2D).global_position + Vector2(0, -20), &"build")
