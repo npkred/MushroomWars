@@ -29,7 +29,7 @@ worktree branch often (every finished piece), so nothing is lost if you are stop
   `get_items()`, `has_items({id: n})`, `take_items({id: n}) -> bool`; signal
   `Events.items_changed(id, count)`. Saved in extras `"bag"`. Reading never creates it.
   Coins, flowers and wood stay their own counters (`GameState.coins`, `flowers`, `wood`).
-- **Items**: `ItemCatalog.get_item(id)` / `get_name(id)` / `all()`. You list YOUR items in
+- **Items**: `ItemCatalog.get_item(id)` / `name_of(id)` / `all()`. You list YOUR items in
   `data/items/items_<stream>.gd` (`const ITEMS`), one dictionary each:
   `{"id": &"stone", "name": "Stone", "desc": "...", "icon": "res://...png", "kind": &"material", "price": 2}`.
   Kinds: `material`, `food`, `gear`, `gift`, `product`, `tool`.

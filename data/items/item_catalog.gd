@@ -40,6 +40,6 @@ static func all() -> Array:
 
 
 ## Translated display name (the id if unknown).
-static func get_name(id: StringName) -> String:
+static func name_of(id: StringName) -> String:
 	var item := get_item(id)
 	return TranslationServer.translate(String(item.get("name", String(id))))
