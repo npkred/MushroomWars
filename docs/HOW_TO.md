@@ -6,8 +6,17 @@ GODOT=/path/to/godot tools/run_checks.sh
 ```
 This boots the real game for 5 s (it fails on any script error) and runs `tests/smoke_test.gd`.
 The full smoke test takes a few minutes (timeout 420 s). While working on one feature, run
-only the matching sections: `SMOKE_ONLY=72_waves godot --headless --path . -s res://tests/smoke_test.gd`
-(any part of a file name in `tests/sections/`). Always run the whole thing before a commit.
+only the matching sections: `SMOKE_ONLY=72_waves GODOT=/path/to/godot tools/run_checks.sh`
+(any part of a file name in `tests/sections/`, several with commas). Always run the whole
+thing before a commit.
+
+The checks use a private, throw-away user folder (v0.10, Linux): saves, settings and records
+of a test run never touch your own, and two checkouts can test at the same time. To keep the
+files, pick the folder yourself: `XDG_DATA_HOME=/some/folder GODOT=... tools/run_checks.sh`.
+Running the smoke test by hand uses your real user folder unless you do the same:
+`XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . -s res://tests/smoke_test.gd`.
+On macOS and Windows there is no private folder yet (run the checks alone); see
+`docs/SAVE_SYSTEM.md`.
 
 ## Take screenshots without playing
 ```bash
