@@ -1275,6 +1275,169 @@ func get_extra(key: StringName) -> Dictionary:
 
 
 # --- v0.10 [FARM] (vars and derived stats): add below ---
+## Saved in get_extra(&"farm"): "can_used" (pours used since the last refill; missing = a
+## full can), "seed" (the flower kind planted next; missing = daisy), "told_low" (the
+## first "can is almost empty" hint was shown).
+## Tests: -1 = automatic (the can only runs dry in the real game: never while
+## Arcade.paused, i.e. in scripted runs, and never while the guided tutorial runs),
+## 0 = never runs dry, 1 = always limited.
+var can_limit_override: int = -1
+## Tests: -1 = automatic (sprinklers don't run by themselves while Arcade.paused, i.e. in
+## scripted runs), 0 = never, 1 = always. Sprinkler.pulse() can always be called by hand.
+var sprinkler_enabled_override: int = -1
+
+
+# Flower kinds (data/flowers/flower_catalog.gd) ...
+
+## Why `kind` can't be planted yet ("" = unlocked).
+func get_flower_lock_problem(kind: StringName) -> String:
+	if not FlowerCatalog.has_kind(kind):
+		return "Unknown flower"
+	var need := FlowerCatalog.get_unlock_level(kind)
+	if need > get_upgrade_level(GameConfig.SEED_CATALOG_UPGRADE):
+		return tr("Needs Seed Catalog Lv %d") % need
+	return ""
+
+
+## The kinds you can plant now, in FlowerCatalog.ORDER (the daisy is always there).
+func get_unlocked_flowers() -> Array[StringName]:
+	var list: Array[StringName] = []
+	for kind in FlowerCatalog.ORDER:
+		if get_flower_lock_problem(kind) == "":
+			list.append(kind)
+	return list
+
+
+## The seed the player plants next (the daisy when the saved one is unknown or locked).
+func get_selected_seed() -> StringName:
+	var kind := FlowerCatalog.clean_id(get_extra(&"farm").get("seed", FlowerCatalog.DEFAULT))
+	return kind if get_flower_lock_problem(kind) == "" else FlowerCatalog.DEFAULT
+
+
+## Picks the seed to plant next. False if that kind is locked or unknown.
+func select_seed(kind: StringName) -> bool:
+	if get_flower_lock_problem(kind) != "":
+		return false
+	if kind == get_selected_seed():
+		return true
+	get_extra(&"farm")["seed"] = String(kind)
+	Events.seed_selected.emit(kind)
+	return true
+
+
+## The next (step 1) or previous (-1) unlocked seed; returns the one now selected.
+func cycle_seed(step: int = 1) -> StringName:
+	var list := get_unlocked_flowers()
+	var at := list.find(get_selected_seed())
+	select_seed(list[posmod(maxi(at, 0) + step, list.size())])
+	return get_selected_seed()
+
+
+## Coins for one seed of `kind` ("" = the selected seed).
+func get_seed_cost(kind: StringName = &"") -> int:
+	return FlowerCatalog.get_seed_cost(get_selected_seed() if kind == &"" else kind)
+
+
+## Seconds per growth stage of `kind` (Fertilizer and perks speed the clock up
+## instead: get_growth_multiplier()).
+func get_flower_stage_sec(kind: StringName) -> float:
+	return FlowerCatalog.get_stage_sec(kind)
+
+
+## Growth seconds one watering of `kind` lasts.
+func get_flower_water_sec(kind: StringName) -> float:
+	return FlowerCatalog.get_water_sec(kind)
+
+
+## Flowers from harvesting ONE of your spots of `kind`: the kind's yield plus what
+## Bigger Harvest adds (roll_harvest_amount() is the daisy's roll).
+func roll_flower_harvest(kind: StringName) -> int:
+	return maxi(1, roll_harvest_amount() + FlowerCatalog.get_yield(kind) - GameConfig.FLOWERS_PER_SPOT)
+
+
+## What a Thornrose does to whoever tramples or steals it.
+func get_flower_thorn_damage() -> int:
+	return GameConfig.FLOWER_THORN_DAMAGE + GameConfig.FLOWER_THORN_DAMAGE_PER_DAY * maxi(0, day_number - 1)
+
+
+# Watering can ...
+
+## Pours the can holds: the base + CAN_POURS_PER_LEVEL per Big Watering Can level (perks: can_capacity).
+func get_can_capacity() -> int:
+	var base := GameConfig.CAN_BASE_POURS + GameConfig.CAN_POURS_PER_LEVEL * get_upgrade_level(&"farm_watering_can")
+	return maxi(1, roundi(Arcade.modify(float(base), &"can_capacity")))
+
+
+## Pours left in the can.
+func get_can_water() -> int:
+	return clampi(get_can_capacity() - int(get_extra(&"farm").get("can_used", 0)), 0, get_can_capacity())
+
+
+## False while pouring is free: scripted runs (Arcade.paused) and the guided tutorial,
+## so the first day works as before. See can_limit_override.
+func is_can_limited() -> bool:
+	if can_limit_override == 0 or can_limit_override == 1:
+		return can_limit_override == 1
+	if Arcade.paused:
+		return false
+	var tutorial := get_tree().get_first_node_in_group("tutorial") if is_inside_tree() else null
+	return not (tutorial != null and tutorial.has_method("is_active") and tutorial.is_active())
+
+
+## True if the player can pour now (water left, or the can is not limited).
+func has_can_water() -> bool:
+	return not is_can_limited() or get_can_water() > 0
+
+
+## At or below GameConfig.CAN_LOW_FRACTION of the can (and it can run dry at all).
+func is_can_low() -> bool:
+	return is_can_limited() and get_can_water() <= floori(get_can_capacity() * GameConfig.CAN_LOW_FRACTION)
+
+
+## One pour by the player (or the co-op buddy). False = the can is empty, nothing poured.
+func use_can_water() -> bool:
+	if not is_can_limited():
+		return true
+	if get_can_water() <= 0:
+		return false
+	var farm := get_extra(&"farm")
+	farm["can_used"] = int(farm.get("can_used", 0)) + 1
+	Events.can_water_changed.emit(get_can_water(), get_can_capacity())
+	return true
+
+
+## Fills the can (max_pours < 0: to the brim; else at most that many pours, one pull at
+## the well). Returns the pours added. Any `water_source` may call it.
+func refill_watering_can(max_pours: int = -1) -> int:
+	var farm := get_extra(&"farm")
+	var used := clampi(int(farm.get("can_used", 0)), 0, get_can_capacity())
+	var added := used if max_pours < 0 else mini(used, max_pours)
+	farm["can_used"] = used - added
+	if added > 0:
+		Events.can_water_changed.emit(get_can_water(), get_can_capacity())
+	return added
+
+
+# Sprinkler (the building; data/buildings/sprinkler.tres) ...
+
+func _sprinkler_level_index(site_id: String) -> int:
+	return clampi(get_building_level(site_id), 1, GameConfig.SPRINKLER_INTERVAL_SEC.size()) - 1
+
+
+## Seconds between two pulses of the sprinkler on `site_id` (perks: sprinkler_speed).
+func get_sprinkler_interval(site_id: String) -> float:
+	return GameConfig.SPRINKLER_INTERVAL_SEC[_sprinkler_level_index(site_id)] \
+		/ maxf(0.1, Arcade.modify(1.0, &"sprinkler_speed"))
+
+
+## Thirsty spots it waters per pulse.
+func get_sprinkler_spots(site_id: String) -> int:
+	return GameConfig.SPRINKLER_SPOTS[_sprinkler_level_index(site_id)]
+
+
+## How many of the nearest unlocked fields it reaches.
+func get_sprinkler_fields(site_id: String) -> int:
+	return GameConfig.SPRINKLER_FIELDS[_sprinkler_level_index(site_id)]
 
 # --- v0.10 [DAY] (vars and derived stats): add below ---
 

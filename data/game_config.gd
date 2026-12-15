@@ -1298,6 +1298,34 @@ const PLAYTEST_BLAST_MEMORY_SEC := 0.6
 const TOWN_AREA_ORIGIN := Vector2(6600, 0)
 
 # --- v0.10 [FARM] flower kinds, watering can + well, sprinkler: add below ---
+## Flower kinds live in data/flowers/flower_catalog.gd (one line per kind: seed cost,
+## growing time, thirst, yield, twist). The daisy keeps SEED_COST, GROWTH_STAGE_SEC,
+## WATER_LASTS_SEC and FLOWERS_PER_SPOT above.
+## Upgrade that unlocks the kinds (one per level, in FlowerCatalog.ORDER).
+const SEED_CATALOG_UPGRADE := &"farm_seed_catalog"
+## Thornrose: damage to whoever tramples or steals it (from the "growing" stage on),
+## + per day so it keeps up with the raiders. A thief it knocks out takes nothing.
+const FLOWER_THORN_DAMAGE := 18
+const FLOWER_THORN_DAMAGE_PER_DAY := 3
+const FLOWER_THORN_KNOCKBACK := 150.0
+## Watering can: pours it holds (one E on a plant = one pour, splash included), and
+## how many more per Big Watering Can level. Helpers, villagers and sprinklers don't use it.
+const CAN_BASE_POURS := 12
+const CAN_POURS_PER_LEVEL := 6
+## The HUD gauge turns red (and the well shows a drop) at or below this fraction.
+const CAN_LOW_FRACTION := 0.25
+## The well: pours per pull, seconds per pull (hold E keeps pulling), reach of its E.
+const WELL_PULL_POURS := 6
+const WELL_PULL_SEC := 0.4
+## Where the well stands (world px; between the homestead fields and the shop).
+const WELL_POSITION := Vector2(-4, 652)
+## Sprinkler building, per level (index = level - 1): seconds between pulses, thirsty
+## spots watered per pulse, and how many of the nearest unlocked fields it reaches.
+const SPRINKLER_INTERVAL_SEC: Array[float] = [5.0, 4.0, 3.0]
+const SPRINKLER_SPOTS: Array[int] = [2, 3, 4]
+const SPRINKLER_FIELDS: Array[int] = [1, 2, 5]
+## Seconds the little water arc flies from the pipe to the plant.
+const SPRINKLER_ARC_SEC := 0.55
 
 # --- v0.10 [DAY] fishing, foraging; new perks, medals, goals: add below ---
 
