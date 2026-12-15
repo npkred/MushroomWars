@@ -1880,6 +1880,77 @@ const SEASONS: Array[StringName] = [&"spring", &"summer", &"autumn", &"winter"]
 # --- v0.11 [SEASON] numbers: add below ---
 
 # --- v0.11 [SKILL] numbers: add below ---
+## Skills replace the perk cards: you get better at what you do (scenes/skills, data/skills).
+const SKILL_MAX_LEVEL := 10
+## XP needed to go from level n to n+1 (index n-1). 1095 in all.
+const SKILL_XP_TABLE: Array[int] = [15, 30, 50, 75, 105, 140, 180, 225, 275]
+## The levels that unlock a technique choice (two options each).
+const SKILL_TECH_LEVELS: Array[int] = [3, 6, 10]
+## Events.progress_made kind -> [skill, xp per unit, most xp one report can give].
+const SKILL_XP_SOURCES := {
+	&"plant": [&"farming", 1.0, 4], &"water": [&"farming", 1.0, 4], &"harvest": [&"farming", 1.0, 6],
+	&"golden": [&"farming", 8.0, 8], &"weather_day": [&"farming", 10.0, 10],
+	&"dodge": [&"combat", 2.0, 2], &"wave_cleared": [&"combat", 6.0, 6], &"defend_field": [&"combat", 5.0, 10],
+	&"wreck_blue": [&"combat", 8.0, 16], &"creature": [&"combat", 6.0, 18], &"loot": [&"combat", 3.0, 6],
+	&"equip": [&"combat", 2.0, 2],
+	&"wood": [&"woodcraft", 2.0, 16], &"build": [&"woodcraft", 15.0, 15], &"craft": [&"woodcraft", 6.0, 18],
+	&"trap": [&"woodcraft", 3.0, 9],
+	&"fish": [&"fishing", 16.0, 16],
+	&"mine": [&"mining", 6.0, 18], &"explore": [&"mining", 15.0, 30],
+	&"cook": [&"cooking", 12.0, 36], &"eat": [&"cooking", 5.0, 10], &"forage": [&"cooking", 6.0, 12],
+	&"ranch": [&"husbandry", 8.0, 24], &"pet": [&"husbandry", 3.0, 6],
+	&"gift": [&"charm", 10.0, 20], &"friend": [&"charm", 30.0, 30], &"story": [&"charm", 25.0, 25],
+	&"quest": [&"charm", 20.0, 20], &"sell": [&"charm", 0.1, 25],
+}
+## These kinds also come from helpers and villagers: they only count while the PLAYER is doing it.
+const SKILL_PLAYER_ONLY: Array[StringName] = [&"plant", &"water", &"harvest", &"golden", &"wood"]
+## Combat xp that does not come through progress_made: one of your hits, your KO, a boss KO, a BIG fish.
+const SKILL_XP_HIT := 1
+const SKILL_XP_KO := 8
+const SKILL_XP_BOSS_KO := 50
+const SKILL_XP_BIG_FISH := 8
+## Your KO = an enemy you hit this many msec ago at most.
+const SKILL_KO_WINDOW_MSEC := 3000
+## What every level above 1 gives (the skills screen shows it with these numbers).
+const SKILL_FARMING_GROWTH_PER_LEVEL := 0.02        # flowers grow faster
+const SKILL_COMBAT_DAMAGE_PER_LEVEL := 0.02         # weapon damage
+const SKILL_WOODCRAFT_BONUS_CHANCE_PER_LEVEL := 0.04  # chance of +1 wood per tree you fell
+const SKILL_FISHING_ZONE_PER_LEVEL := 0.025         # wider catch zone, and fish bite sooner
+const SKILL_MINING_BONUS_CHANCE_PER_LEVEL := 0.04   # chance of +1 stone per rock
+const SKILL_COOKING_HEAL_PER_LEVEL := 2             # health when you eat
+const SKILL_HUSBANDRY_COINS_PER_LEVEL := 1          # coins per product collected
+const SKILL_CHARM_SALE_PER_LEVEL := 0.01            # tip on flower sales, and 3x that on quest rewards
+const SKILL_CHARM_QUEST_FACTOR := 3.0
+## Technique numbers (the ones that are not plain stat mods in SkillCatalog).
+const SKILL_FAT_BLOOMS_CHANCE := 0.25
+const SKILL_SECOND_WIND_HEAL := 6
+const SKILL_LUMBERJACK_WOOD := 2
+const SKILL_TIMBER_BARON_WOOD := 10
+const SKILL_SCRAP_SAVER_SHARE := 0.25
+const SKILL_FISH_MARKET_BONUS := 0.5
+const SKILL_FISH_SUPPER_HEAL := 10
+const SKILL_PROSPECTOR_CHANCE := 0.25
+const SKILL_GEM_EYE_CHANCE := 0.06
+const SKILL_MOTHER_LODE_EVERY := 10
+const SKILL_MONSTER_HUNTER_COINS := 8
+const SKILL_HEARTY_MEALS_HEAL := 15
+const SKILL_SECOND_HELPING_CHANCE := 0.25
+const SKILL_WELL_FED_SEC := 40.0
+const SKILL_WELL_FED_BONUS := 0.10
+const SKILL_FULL_BELLY_MAX_HP := 30
+const SKILL_FULL_BASKETS_CHANCE := 0.20
+const SKILL_PRIZE_ANIMALS_CHANCE := 0.35
+const SKILL_ANIMAL_FRIEND_HEAL := 4
+const SKILL_ANIMAL_FRIEND_COINS := 2
+const SKILL_MARKET_STALL_COINS := 5
+const SKILL_GOLDEN_FLEECE_COINS := 12
+const SKILL_HAGGLER_BONUS := 0.10
+const SKILL_SILVER_TONGUE_BONUS := 0.20
+const SKILL_REGIFT_CHANCE := 0.30
+const SKILL_TOWN_FAVORITE_COINS := 2
+const SKILL_FOLK_HERO_COINS := 50
+## The "new technique" chip (HUD canvas, 1920x1080): left edge, above CRAFT's meal chip.
+const SKILL_CHIP_RECT := Rect2(20, 636, 300, 54)
 
 # --- v0.11 [CRAFT] numbers: add below ---
 ## THE CRAFT YARD (v0.12 CRAFT): a workbench and a cooking pot south of the road by your house.

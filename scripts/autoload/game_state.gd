@@ -2341,6 +2341,126 @@ func get_season() -> StringName:
 # --- v0.11 [SEASON] (vars and derived stats): add below ---
 
 # --- v0.11 [SKILL] (vars and derived stats): add below ---
+## Skills live in extras "skill": {"xp": {skill: xp}, "picks": {"farming_3": technique id}}.
+## Reading never creates it. The rules (who earns what) are in Main/Skills (SkillsDirector).
+func get_skill_xp(skill: StringName) -> int:
+	var data = extras.get("skill")
+	var xp = data.get("xp") if data is Dictionary else null
+	return int(xp.get(String(skill), 0)) if xp is Dictionary else 0
+
+
+## 1..GameConfig.SKILL_MAX_LEVEL (farming, combat, woodcraft, fishing, mining, cooking, husbandry, charm).
+func get_skill_level(skill: StringName) -> int:
+	return SkillCatalog.level_for_xp(get_skill_xp(skill))
+
+
+## The technique picked for a skill at a technique level (&"" = none yet).
+func get_technique_pick(skill: StringName, level: int) -> StringName:
+	var data = extras.get("skill")
+	var picks = data.get("picks") if data is Dictionary else null
+	return StringName(String(picks.get(SkillCatalog.slot_key(skill, level), ""))) if picks is Dictionary else &""
+
+
+func has_technique(id: StringName) -> bool:
+	var tech := SkillCatalog.get_technique(id)
+	return not tech.is_empty() and get_technique_pick(tech.skill, int(tech.level)) == id
+
+
+## Every technique picked this run (ids).
+func get_techniques() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for tech in SkillCatalog.TECHNIQUES:
+		if get_technique_pick(tech.skill, int(tech.level)) == tech.id:
+			out.append(tech.id)
+	return out
+
+
+## Levels above 1 x the skill's per-level number (GameConfig.SKILL_*_PER_LEVEL).
+func get_skill_bonus(skill: StringName) -> float:
+	var steps := get_skill_level(skill) - 1
+	match skill:
+		&"farming":
+			return steps * GameConfig.SKILL_FARMING_GROWTH_PER_LEVEL
+		&"combat":
+			return steps * GameConfig.SKILL_COMBAT_DAMAGE_PER_LEVEL
+		&"woodcraft":
+			return steps * GameConfig.SKILL_WOODCRAFT_BONUS_CHANCE_PER_LEVEL
+		&"fishing":
+			return steps * GameConfig.SKILL_FISHING_ZONE_PER_LEVEL
+		&"mining":
+			return steps * GameConfig.SKILL_MINING_BONUS_CHANCE_PER_LEVEL
+		&"cooking":
+			return float(steps * GameConfig.SKILL_COOKING_HEAL_PER_LEVEL)
+		&"husbandry":
+			return float(steps * GameConfig.SKILL_HUSBANDRY_COINS_PER_LEVEL)
+		&"charm":
+			return steps * GameConfig.SKILL_CHARM_SALE_PER_LEVEL
+	return 0.0
+
+
+## The stat mods of the skill LEVELS (Arcade state "skill_levels"; {} at level 1 everywhere).
+func get_skill_level_mods() -> Dictionary:
+	var mods := {}
+	var farming := get_skill_bonus(&"farming")
+	if farming > 0.0:
+		mods[&"growth"] = [0.0, 1.0 + farming]
+	var combat := get_skill_bonus(&"combat")
+	if combat > 0.0:
+		mods[&"damage"] = [0.0, 1.0 + combat]
+	var fishing := get_skill_bonus(&"fishing")
+	if fishing > 0.0:
+		mods[&"fish_zone"] = [0.0, 1.0 + fishing]
+		mods[&"fish_bite_time"] = [0.0, 1.0 - fishing]
+	var charm := get_skill_bonus(&"charm")
+	if charm > 0.0:
+		mods[&"quest_reward"] = [0.0, 1.0 + charm * GameConfig.SKILL_CHARM_QUEST_FACTOR]
+	return mods
+
+
+## The stat mods of the picked techniques, stacked (Arcade state "skill_techniques").
+func get_skill_technique_mods() -> Dictionary:
+	var mods := {}
+	for id in get_techniques():
+		var tech_mods: Dictionary = SkillCatalog.get_technique(id).get("mods", {})
+		for stat in tech_mods:
+			var m: Array = mods.get(stat, [0.0, 1.0])
+			mods[stat] = [m[0] + float(tech_mods[stat][0]), m[1] * float(tech_mods[stat][1])]
+	return mods
+
+
+## Flower-sale tip share from Charm: the level bonus + Haggler / Silver Tongue.
+func get_skill_sale_bonus() -> float:
+	var bonus := get_skill_bonus(&"charm")
+	if has_technique(&"haggler"):
+		bonus += GameConfig.SKILL_HAGGLER_BONUS
+	if has_technique(&"silver_tongue"):
+		bonus += GameConfig.SKILL_SILVER_TONGUE_BONUS
+	return bonus
+
+
+## Coins on top of every ranch product you collect (Husbandry level + techniques).
+func get_skill_product_coins() -> int:
+	var coins := roundi(get_skill_bonus(&"husbandry"))
+	if has_technique(&"market_stall"):
+		coins += GameConfig.SKILL_MARKET_STALL_COINS
+	if has_technique(&"golden_fleece"):
+		coins += GameConfig.SKILL_GOLDEN_FLEECE_COINS
+	return coins
+
+
+## Chance of a second product per product collected.
+func get_skill_second_product_chance() -> float:
+	var chance := 0.0
+	if has_technique(&"full_baskets"):
+		chance += GameConfig.SKILL_FULL_BASKETS_CHANCE
+	if has_technique(&"prize_animals"):
+		chance += GameConfig.SKILL_PRIZE_ANIMALS_CHANCE
+	return chance
+
+
+## Health a meal gives on top of what the meal does (Cooking level + Hearty Meals).
+func get_skill_meal_heal() -> int:
+	return roundi(get_skill_bonus(&"cooking")) + (GameConfig.SKILL_HEARTY_MEALS_HEAL if has_technique(&"hearty_meals") else 0)
 
 # --- v0.11 [CRAFT] (vars and derived stats): add below ---
 ## Saved in extras "craft": {"bench": tier, "pot": tier, "meal": id, "meal_left": sec,

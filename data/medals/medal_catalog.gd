@@ -59,7 +59,8 @@ const MEDALS: Array[Dictionary] = [
 	{"id": &"level_5", "name": "Getting Spore-ious", "desc": "Reach level 5.", "tier": &"bronze", "icon": &"star", "stat": "best_level", "target": 5},
 	{"id": &"level_10", "name": "Spore Lord", "desc": "Reach level 10.", "tier": &"silver", "icon": &"star", "stat": "best_level", "target": 10},
 	{"id": &"level_20", "name": "Mycelium Master", "desc": "Reach level 20.", "tier": &"gold", "icon": &"star", "stat": "best_level", "target": 20},
-	{"id": &"perks_5", "name": "Perk Hoarder", "desc": "Hold 5 perks in one game.", "tier": &"silver", "icon": &"cards", "stat": "best_perks", "target": 5},
+	# v0.12 SKILL: was "Perk Hoarder" (perk cards are off); the id stays (it is the key in medals.json).
+	{"id": &"perks_5", "name": "Bag of Tricks", "desc": "Learn 5 skill techniques in one game.", "tier": &"silver", "icon": &"cards", "stat": "best_techniques", "target": 5},
 	{"id": &"score_10k", "name": "High Roller", "desc": "Score 10,000 points in one game.", "tier": &"gold", "icon": &"trophy", "stat": "best_score", "target": 10000},
 	{"id": &"score_50k", "name": "Arcade Legend", "desc": "Score 50,000 points in one game.", "tier": &"platinum", "icon": &"trophy", "stat": "best_score", "target": 50000},
 	# --- Village ---------------------------------------------------------------
@@ -137,6 +138,44 @@ const MEDALS: Array[Dictionary] = [
 	# Town: quests, the shops behind the sign
 	{"id": &"quests_15", "name": "Local Hero", "desc": "Finish 15 quests for the town.", "tier": &"gold", "icon": &"check", "stat": "quests_done", "target": 15},
 	{"id": &"town_buys_10", "name": "Big Spender", "desc": "Buy 10 things in town.", "tier": &"bronze", "icon": &"coins", "stat": "town_purchases", "target": 10},
+	# --- v0.12: a deeper game. The stats come from the v0.12 streams (the brief's table in
+	# docs/swarm/BRIEF_v11.md; docs/swarm/v11-skill.md lists which stream bumps what). ---
+	# Skill: levels and techniques (scenes/skills)
+	{"id": &"skill_levels_10", "name": "Quick Learner", "desc": "Gain 10 skill levels.", "tier": &"bronze", "icon": &"book", "stat": "skill_levels", "target": 10},
+	{"id": &"skill_levels_100", "name": "Lifelong Learner", "desc": "Gain 100 skill levels.", "tier": &"gold", "icon": &"book", "stat": "skill_levels", "target": 100},
+	{"id": &"skill_max", "name": "Master of One", "desc": "Reach level 10 in a skill.", "tier": &"gold", "icon": &"star", "stat": "best_skill_level", "target": 10},
+	{"id": &"techniques_12", "name": "Jack of All Trades", "desc": "Learn 12 skill techniques in one game.", "tier": &"platinum", "icon": &"cards", "stat": "best_techniques", "target": 12},
+	# Season: the calendar and the weather
+	{"id": &"seasons_4", "name": "Four Seasons", "desc": "Live through 4 seasons.", "tier": &"bronze", "icon": &"sun", "stat": "seasons_seen", "target": 4},
+	{"id": &"seasons_20", "name": "Old Almanac", "desc": "Live through 20 seasons.", "tier": &"silver", "icon": &"hourglass", "stat": "seasons_seen", "target": 20},
+	{"id": &"storms_5", "name": "Storm Chaser", "desc": "Get through 5 storms.", "tier": &"silver", "icon": &"bolt", "stat": "storms_survived", "target": 5},
+	# Craft: the workbench and the cooking pot
+	{"id": &"crafted_10", "name": "Handy", "desc": "Craft 10 things.", "tier": &"bronze", "icon": &"hammer", "stat": "items_crafted", "target": 10},
+	{"id": &"crafted_100", "name": "Workshop Wizard", "desc": "Craft 100 things.", "tier": &"gold", "icon": &"hammer", "stat": "items_crafted", "target": 100},
+	{"id": &"meals_10", "name": "Home Cooking", "desc": "Cook 10 meals.", "tier": &"bronze", "icon": &"pot", "stat": "meals_cooked", "target": 10},
+	{"id": &"meals_75", "name": "Head Chef", "desc": "Cook 75 meals.", "tier": &"gold", "icon": &"pot", "stat": "meals_cooked", "target": 75},
+	# Wild: rocks, creatures, the mine, the ruins
+	{"id": &"rocks_25", "name": "Rock Solid", "desc": "Mine 25 rocks.", "tier": &"bronze", "icon": &"pickaxe", "stat": "rocks_mined", "target": 25},
+	{"id": &"rocks_300", "name": "Quarry Master", "desc": "Mine 300 rocks.", "tier": &"gold", "icon": &"pickaxe", "stat": "rocks_mined", "target": 300},
+	{"id": &"creatures_20", "name": "Pest Control", "desc": "Beat 20 meadow creatures.", "tier": &"bronze", "icon": &"bug", "stat": "creatures_beaten", "target": 20},
+	{"id": &"creatures_150", "name": "Top of the Food Chain", "desc": "Beat 150 meadow creatures.", "tier": &"gold", "icon": &"bug", "stat": "creatures_beaten", "target": 150},
+	{"id": &"depth_5", "name": "Going Down", "desc": "Go down 5 floors of the mine.", "tier": &"silver", "icon": &"pickaxe", "stat": "mine_depth", "target": 5},
+	{"id": &"depth_30", "name": "Bottom Dweller", "desc": "Go down 30 floors of the mine.", "tier": &"gold", "icon": &"gem", "stat": "mine_depth", "target": 30},
+	{"id": &"relics_3", "name": "Dig Site", "desc": "Dig up 3 relics.", "tier": &"silver", "icon": &"trophy", "stat": "relics_found", "target": 3},
+	# Gear: loot and equipment
+	{"id": &"gear_10", "name": "Dressed to Kill", "desc": "Find 10 pieces of gear.", "tier": &"bronze", "icon": &"shield", "stat": "gear_found", "target": 10},
+	{"id": &"rare_gear_5", "name": "Shiny!", "desc": "Find 5 pieces of rare or better gear.", "tier": &"silver", "icon": &"gem", "stat": "rare_gear_found", "target": 5},
+	{"id": &"rare_gear_25", "name": "Treasure Hunter", "desc": "Find 25 pieces of rare or better gear.", "tier": &"gold", "icon": &"crown", "stat": "rare_gear_found", "target": 25},
+	# Folk: gifts, friends, the feud's story
+	{"id": &"gifts_10", "name": "Thoughtful", "desc": "Give 10 gifts.", "tier": &"bronze", "icon": &"gift", "stat": "gifts_given", "target": 10},
+	{"id": &"gifts_60", "name": "Spore Santa", "desc": "Give 60 gifts.", "tier": &"gold", "icon": &"gift", "stat": "gifts_given", "target": 60},
+	{"id": &"friends_3", "name": "The Good Kind of Neighbor", "desc": "Make 3 friends.", "tier": &"silver", "icon": &"heart", "stat": "friends_made", "target": 3},
+	{"id": &"friends_12", "name": "Everybody's Buddy", "desc": "Make 12 friends.", "tier": &"gold", "icon": &"heart", "stat": "friends_made", "target": 12},
+	{"id": &"story_6", "name": "The Whole Story", "desc": "Unlock 6 chapters of the feud's story.", "tier": &"gold", "icon": &"book", "stat": "story_chapters", "target": 6},
+	# Ranch: animals and what they make
+	{"id": &"products_20", "name": "Farm Fresh", "desc": "Collect 20 animal products.", "tier": &"bronze", "icon": &"paw", "stat": "products_collected", "target": 20},
+	{"id": &"products_250", "name": "Ranch Tycoon", "desc": "Collect 250 animal products.", "tier": &"gold", "icon": &"paw", "stat": "products_collected", "target": 250},
+	{"id": &"animals_4", "name": "Petting Zoo", "desc": "Own 4 animals.", "tier": &"silver", "icon": &"paw", "stat": "animals_owned", "target": 4},
 ]
 
 static var _by_id: Dictionary = {}
