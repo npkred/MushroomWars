@@ -37,7 +37,7 @@ const HAND_HEIGHT := 17.0
 ## Interactables the buddy may use (scripts by file name); InteractProxies only for
 ## supply crates. Everything else (shop, build lots, Town Hall board, bed...) opens
 ## player 1's menus, so it stays player 1's.
-const USABLE_SCRIPTS: Array[String] = ["crop_spot.gd", "wood_tree.gd", "door.gd", "loot_chest.gd"]
+const USABLE_SCRIPTS: Array[String] = ["crop_spot.gd", "wood_tree.gd", "door.gd", "loot_chest.gd", "well.gd"]
 const ACTIONS: Array[StringName] = [&"attack", &"dodge", &"interact", &"reload", &"switch_weapon"]
 
 @onready var sprite: Sprite2D = $Sprite2D
