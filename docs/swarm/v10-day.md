@@ -175,6 +175,13 @@ the player owns a trap.
    time, change `rain_dance` to x0.77.
 8. Split screen: the timing bar sits bottom centre of the whole screen.
 9. `make_medal_art.py`: run with `--missing` after adding badges.
+10. Test order trap (found by the gate, not a DAY bug): `NightGlow.canvas_tint()`
+    (`scenes/buildings/common/night_glow.gd`) does not look for the `CanvasModulate` again
+    for 30 frames after a lookup, also when the scene was changed in between. A test
+    section that ends within 30 frames of nightfall makes the next section start with a
+    WHITE tint, and `40_vs` ("same area: no tint correction") fails. `34_day` now waits 40
+    frames at its end. Other new sections that end at night may need the same, or reset
+    `_tint_retry_frame` when the cached node is gone.
 
 ## Cut (the owner asked for speed)
 
