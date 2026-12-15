@@ -77,7 +77,7 @@ func run(t) -> void:
 	nav.rebuilt.connect(_on_rebuilt)
 	var version: int = nav.get_version()
 	var upper := _wall(ysort, Rect2(1420, 480, 16, 150))
-	var lower := _wall(ysort, Rect2(1420, 700, 16, 200))
+	var lower := _wall(ysort, Rect2(1420, 700, 16, GameConfig.WALK_AREA.end.y - 690.0))
 	for i in 5:
 		events.nav_changed.emit()
 	nav.request_rebuild()

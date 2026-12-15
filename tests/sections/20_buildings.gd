@@ -123,12 +123,13 @@ func run(t) -> void:
 				on_road += 1
 				print("    prop on the road: ", s.name)
 		t.check(on_road == 0, "no prop on the road")
-	var walk: Rect2 = GameConfig.WALK_AREA
+	# v0.11: solid props may sit in the south meadow (Nav paths around them), never in the village band.
+	var walk := Rect2(GameConfig.WALK_AREA.position, Vector2(GameConfig.WALK_AREA.size.x, 450.0))
 	var solid_in_walk := 0
 	for b in bodies:
 		if b.collision_layer != 8 or walk.grow(4.0).has_point(b.position):
 			solid_in_walk += 1
-	t.check(solid_in_walk == 0, "solid props (%d) stay out of the walk area" % bodies.size())
+	t.check(solid_in_walk == 0, "solid props (%d) stay out of the village band" % bodies.size())
 
 	# --- The neighbor still reaches your house at night ---------------------------
 	await t.new_game()
