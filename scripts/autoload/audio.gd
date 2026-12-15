@@ -281,6 +281,9 @@ const CUE_SOUNDS := {
 	# v0.9 [PAD] cues (existing sounds only): add below
 	# v0.9 [SHIP] cues (existing sounds only): add below
 	# v0.10 [FARM] cues (existing sounds only): add below
+	&"can_empty": [&"dry_fire", -4.0, false], &"can_low": [&"ammo_low", -8.0, false],
+	&"can_full": [&"shine", -8.0, false], &"seed_pick": [&"card_flip", -6.0, false],
+	&"sprinkler": [&"water", -9.0, true], &"thorn_prick": [&"impact_flesh", -4.0, true],
 	#
 	# v0.10 [DAY] cues (existing sounds only): add below
 	#

@@ -27,6 +27,17 @@ extends Area2D
 ##   PlantSprite one picture per stage (seeds, sprout, leafy, buds, bloom), red for
 ##               your plots, blue for the neighbor's, metallic gold for golden blooms.
 ##               PLANT_VARIANTS looks per stage, picked per spot.
+##
+## v0.10 [FARM] flower kinds (data/flowers/flower_catalog.gd): `kind` is what grows here
+## (saved; a missing kind = the daisy, the old flower). A kind brings its own seed cost,
+## seconds per stage, thirst and yield, and maybe a twist: the Moonbell only grows at
+## night, the Thornrose pricks whoever tramples or steals it (trample() / steal_bloom(),
+## the `by` argument; a thief its thorns knock out takes nothing). Art per kind and stage:
+## plant_<kind>_<stage>_<variant>.png (tools/render_v10_farm.py); pictures can differ in
+## size, the stem base always sits PLANT_BASE_PX above the bottom-centre.
+## The player (and the co-op buddy) plant GameState.get_selected_seed() and pour from the
+## watering can (GameState.use_can_water()); helpers, villagers, the sprinkler and the
+## splash of the Big Watering Can don't use the can. Blue spots only grow daisies.
 
 enum Stage { EMPTY, SEEDED, SPROUT, GROWING, BUDDING, BLOOMING }
 
@@ -45,6 +56,10 @@ const THIRSTY_COLOR := Color(1.0, 0.35, 0.3)
 ## Watering is allowed once the water meter is below this fraction.
 const WATER_TOPUP_BELOW := 0.6
 const FLOWER_TEXT_COLOR := Color(1.0, 0.6, 0.65)
+## Every plant picture keeps its stem base this many texture px above its bottom-centre.
+const PLANT_BASE_PX := 10.0
+## Seconds between two "the can is empty" messages (holding E must not spam them).
+const CAN_EMPTY_MESSAGE_SEC := 1.5
 
 @onready var plant_pivot: Node2D = $PlantPivot
 @onready var plant_sprite: Sprite2D = $PlantPivot/PlantSprite
@@ -68,6 +83,8 @@ var show_details: bool = false
 var claimed_by: Node = null
 ## This bloom is a golden flower (bonus coins). Saved.
 var golden: bool = false
+## v0.10: the flower kind growing here (FlowerCatalog id). Saved; set by plant().
+var kind: StringName = FlowerCatalog.DEFAULT
 
 var _highlighted: bool = false
 var _time: float = 0.0
@@ -83,9 +100,19 @@ var _golden_fx: Node2D
 var _variant: int = 0
 ## Shown alpha of the wet patch (eases toward the water meter).
 var _wet_alpha: float = 0.0
+## The kind's numbers, cached by _set_kind() (asked every frame while it grows).
+var _stage_sec: float = GameConfig.GROWTH_STAGE_SEC
+var _water_sec: float = GameConfig.WATER_LASTS_SEC
+var _night_only: bool = false
+## Soft glow of a night flower (Moonbell), made on demand.
+var _night_fx: NightGlow
+## The plant picture's height against the daisy's (taller plants: higher drop and tag).
+var _tall: float = 1.0
 
 ## Loaded plant textures, shared by every spot ("red_3_1" -> Texture2D).
 static var _textures: Dictionary = {}
+## Engine time (msec) of the last "the can is empty" message.
+static var _can_empty_said_msec: int = -100000
 
 
 func _ready() -> void:
@@ -115,9 +142,22 @@ func setup(p_plot: Node, p_team: int, p_index: int, mirrored: bool) -> void:
 	_update_wet(0.0, true)
 
 
-## The plant texture for a colour ("red", "blue", "gold"), stage 1..5 and variant.
+## The plant texture for a colour ("red", "blue", "gold") or a flower kind ("marigold"...),
+## stage 1..5 and variant.
 static func get_plant_texture(colour: String, p_stage: int, variant: int) -> Texture2D:
-	var key := "%s_%d_%d" % [colour, p_stage, variant]
+	return _texture("%s_%d_%d" % [colour, p_stage, variant])
+
+
+## v0.10: the picture of a RED plant of `p_kind` (golden blooms have their own per kind).
+static func get_kind_texture(p_kind: StringName, p_stage: int, variant: int, p_golden: bool = false) -> Texture2D:
+	if p_golden and p_stage == Stage.BLOOMING:
+		if FlowerCatalog.get_art_name(p_kind) == "red":
+			return get_plant_texture("gold", p_stage, variant)
+		return _texture("gold_%s_%d" % [p_kind, variant])
+	return get_plant_texture(FlowerCatalog.get_art_name(p_kind), p_stage, variant)
+
+
+static func _texture(key: String) -> Texture2D:
 	if not _textures.has(key):
 		_textures[key] = load("%splant_%s.png" % [ART_DIR, key])
 	return _textures[key]
@@ -131,10 +171,10 @@ func _process(delta: float) -> void:
 			_splash = 1.0
 	elif _splash > 0.0:
 		_splash = maxf(0.0, _splash - delta * 2.5)
-	if is_growing() and water > 0.0 and (TimeManager.is_day() or GameConfig.GROWS_AT_NIGHT):
+	if is_growing() and water > 0.0 and can_grow_now():
 		water = maxf(0.0, water - delta)
 		progress += delta * GameState.get_growth_multiplier()
-		if progress >= GameConfig.GROWTH_STAGE_SEC:
+		if progress >= _stage_sec:
 			progress = 0.0
 			stage = (stage + 1) as Stage
 			if stage == Stage.BLOOMING:
@@ -165,9 +205,25 @@ func is_thirsty() -> bool:
 	return is_growing() and water <= 0.0
 
 
+## The plant grows (and drinks) right now: by day, the night flowers (Moonbell) by night.
+func can_grow_now() -> bool:
+	if _night_only:
+		return TimeManager.is_night()
+	return TimeManager.is_day() or GameConfig.GROWS_AT_NIGHT
+
+
 ## Water can be added (empty enough to be worth it).
 func can_water() -> bool:
-	return is_growing() and water < GameConfig.WATER_LASTS_SEC * WATER_TOPUP_BELOW
+	return is_growing() and water < _water_sec * WATER_TOPUP_BELOW
+
+
+## Seconds per growth stage / growth seconds per watering of the kind growing here.
+func get_stage_sec() -> float:
+	return _stage_sec
+
+
+func get_water_sec() -> float:
+	return _water_sec
 
 
 ## True if the owner has something to do here (neighbor AI and helpers).
@@ -181,8 +237,8 @@ func has_player_action() -> bool:
 	if team != GameConfig.Team.RED:
 		return stage == Stage.BLOOMING and TimeManager.is_night()
 	if stage == Stage.EMPTY:
-		return GameState.coins >= GameConfig.SEED_COST
-	return stage == Stage.BLOOMING or can_water()
+		return GameState.coins >= GameState.get_seed_cost()
+	return stage == Stage.BLOOMING or (can_water() and GameState.has_can_water())
 
 
 ## Lower = E prefers this one. Thirsty and ready plants come first.
@@ -201,7 +257,9 @@ func get_stage_name() -> String:
 
 # --- Actions (no cost checks; callers handle coins) -----------------------------
 
-func plant() -> void:
+## `p_kind`: a FlowerCatalog id ("" or unknown = the daisy; blue spots always grow daisies).
+func plant(p_kind: StringName = &"") -> void:
+	_set_kind(p_kind if team == GameConfig.Team.RED else FlowerCatalog.DEFAULT)
 	stage = Stage.SEEDED
 	progress = 0.0
 	water = 0.0
@@ -214,7 +272,7 @@ func plant() -> void:
 
 func water_plant() -> void:
 	_water_before_pour = water
-	water = GameConfig.WATER_LASTS_SEC
+	water = _water_sec
 	_pour = 1.0
 	queue_redraw()
 	if team == GameConfig.Team.RED:
@@ -226,16 +284,20 @@ func water_plant() -> void:
 func harvest() -> int:
 	if stage != Stage.BLOOMING:
 		return 0
+	var picked := kind
 	stage = Stage.EMPTY
 	progress = 0.0
 	water = 0.0
+	_set_kind(FlowerCatalog.DEFAULT)
 	_refresh_visual(true)
 	var parent := _fx_parent()
-	Fx.burst(parent, global_position + Vector2(0, -16), &"petals", Color(0.6, 0.75, 1.0) if team != GameConfig.Team.RED else Color.WHITE)
+	Fx.burst(parent, global_position + Vector2(0, -16), &"petals", Color(0.6, 0.75, 1.0) if team != GameConfig.Team.RED else _petal_color(picked))
 	if team != GameConfig.Team.RED:
 		return GameConfig.FLOWERS_PER_SPOT
-	var amount := GameState.roll_harvest_amount()
+	var amount := GameState.roll_flower_harvest(picked)
 	Events.progress_made.emit(&"harvest", amount)
+	if picked != FlowerCatalog.DEFAULT:
+		Medals.bump("rare_flowers")
 	if golden:
 		_set_golden(false)
 		var coins := GameState.get_golden_coins()
@@ -254,13 +316,17 @@ func harvest() -> int:
 # and may change what happens inside, never the names or the return values) -------------
 
 ## Something stomped on this spot: whatever grows here is lost. Returns true if a plant died.
-func trample(_by: Node = null) -> bool:
+## (A Thornrose pricks `by` first; if that knocks it out the plant lives: false.)
+func trample(by: Node = null) -> bool:
 	if stage == Stage.EMPTY:
+		return false
+	if _prick(by):
 		return false
 	stage = Stage.EMPTY
 	progress = 0.0
 	water = 0.0
 	claimed_by = null
+	_set_kind(FlowerCatalog.DEFAULT)
 	_set_golden(false)
 	_refresh_visual(true)
 	Fx.burst(_fx_parent(), global_position, &"dust", Color(0.75, 0.6, 0.45), 0.5)
@@ -269,19 +335,75 @@ func trample(_by: Node = null) -> bool:
 
 
 ## A thief picks this bloom (no coins, no goals, no golden bonus). Returns the flowers
-## taken; 0 = nothing to steal here.
-func steal_bloom(_by: Node = null) -> int:
+## taken (the kind's yield); 0 = nothing to steal here, or a Thornrose knocked the thief out.
+func steal_bloom(by: Node = null) -> int:
 	if stage != Stage.BLOOMING:
 		return 0
+	if _prick(by):
+		return 0
+	var amount := FlowerCatalog.get_yield(kind)
 	stage = Stage.EMPTY
 	progress = 0.0
 	water = 0.0
 	claimed_by = null
+	_set_kind(FlowerCatalog.DEFAULT)
 	_set_golden(false)
 	_refresh_visual(true)
 	Fx.burst(_fx_parent(), global_position + Vector2(0, -16), &"petals", Color(0.6, 0.75, 1.0))
-	Events.crop_stolen.emit(global_position, team, GameConfig.FLOWERS_PER_SPOT)
-	return GameConfig.FLOWERS_PER_SPOT
+	Events.crop_stolen.emit(global_position, team, amount)
+	return amount
+
+
+# --- v0.10 [FARM] flower kinds ---------------------------------------------------------
+
+## Sets what grows here and caches the kind's numbers (unknown = the daisy).
+func _set_kind(p_kind: StringName) -> void:
+	kind = p_kind if FlowerCatalog.has_kind(p_kind) else FlowerCatalog.DEFAULT
+	_stage_sec = GameState.get_flower_stage_sec(kind)
+	_water_sec = GameState.get_flower_water_sec(kind)
+	_night_only = FlowerCatalog.is_night_only(kind)
+
+
+## True if this plant has thorns that prick right now (a Thornrose that has grown some).
+func has_thorns() -> bool:
+	return team == GameConfig.Team.RED and stage >= Stage.GROWING and FlowerCatalog.has_thorns(kind)
+
+
+## A Thornrose hurts whoever tramples or steals it: one hit by Combat's rules (enemies,
+## at night). Returns true if that knocked `by` out, so the plant is left alone.
+func _prick(by: Node) -> bool:
+	if by == null or not is_instance_valid(by) or not has_thorns():
+		return false
+	var target := Combat.target_of(by)
+	if not Combat.try_hit_defense(target, GameState.get_flower_thorn_damage(), self, global_position, GameConfig.FLOWER_THORN_KNOCKBACK):
+		return false
+	Events.sfx_cue.emit(&"thorn_prick", global_position)
+	Fx.burst(_fx_parent(), global_position + Vector2(0, -18), &"leaves", Color(0.45, 0.75, 0.4), 0.6)
+	Fx.pop(plant_pivot, 0.18)
+	return target.has_method("is_knocked_out") and bool(target.call("is_knocked_out"))
+
+
+## The kind a helper or villager plants here: the one the player planted last on this
+## field (FarmPlot.seed_kind), the daisy if that is not unlocked.
+func get_helper_seed() -> StringName:
+	if team != GameConfig.Team.RED or plot == null or not plot.has_method("get_seed_kind"):
+		return FlowerCatalog.DEFAULT
+	var seed_kind: StringName = plot.get_seed_kind()
+	return seed_kind if GameState.get_flower_lock_problem(seed_kind) == "" else FlowerCatalog.DEFAULT
+
+
+func _petal_color(p_kind: StringName) -> Color:
+	return Color.WHITE if p_kind == FlowerCatalog.DEFAULT else FlowerCatalog.get_color(p_kind).lerp(Color.WHITE, 0.35)
+
+
+## "The can is empty": a message and a click, not more often than CAN_EMPTY_MESSAGE_SEC.
+func _say_can_empty() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _can_empty_said_msec < int(CAN_EMPTY_MESSAGE_SEC * 1000.0):
+		return
+	_can_empty_said_msec = now
+	Events.show_message.emit("The watering can is empty! Fill it up at the well.")
+	Events.sfx_cue.emit(&"can_empty", global_position)
 
 
 func _on_bloomed() -> void:
@@ -346,9 +468,13 @@ func _fx_parent() -> Node:
 ## Returns false if there was nothing it could do.
 func work_as_helper() -> bool:
 	if stage == Stage.EMPTY:
-		if not GameState.try_spend(GameConfig.SEED_COST):
-			return false
-		plant()
+		# The field's kind; if the coins don't reach, a daisy goes in instead.
+		var seed_kind := get_helper_seed()
+		if not GameState.try_spend(GameState.get_seed_cost(seed_kind)):
+			if seed_kind == FlowerCatalog.DEFAULT or not GameState.try_spend(GameConfig.SEED_COST):
+				return false
+			seed_kind = FlowerCatalog.DEFAULT
+		plant(seed_kind)
 		water_plant()
 	elif stage == Stage.BLOOMING:
 		GameState.add_flowers(harvest())
@@ -379,16 +505,33 @@ func get_interact_prompt() -> String:
 		return "Neighbor's garden"
 	match stage:
 		Stage.EMPTY:
-			return tr("[E] Plant a seed (%d coin)") % GameConfig.SEED_COST
+			return _plant_prompt()
 		Stage.BLOOMING:
 			return "[E] Harvest flowers"
 	if is_thirsty():
+		if not GameState.has_can_water():
+			return "The watering can is empty! Fill it up at the well."
 		return tr("[E] Water plant (%s) - hold E to water them all") % get_stage_name()
-	var pct := int(progress / GameConfig.GROWTH_STAGE_SEC * 100.0)
-	var note := "  (sleeping until morning)" if TimeManager.is_night() and not GameConfig.GROWS_AT_NIGHT else ""
+	var pct := int(progress / _stage_sec * 100.0)
+	var note := ""
+	if not can_grow_now():
+		note = tr("  (sleeping until night)") if _night_only else "  (sleeping until morning)"
+	if can_water() and not GameState.has_can_water():
+		return tr("%s %d%%  -  the watering can is empty%s") % [get_stage_name(), pct, note]
 	if can_water():
 		return tr("[E] Top up water (%ds left)  -  %s %d%%%s") % [ceili(water), get_stage_name(), pct, note]
 	return tr("%s %d%%  -  water for %ds more%s") % [get_stage_name(), pct, ceili(water), note]
+
+
+## "[E] Plant ..." for the selected seed (the daisy keeps the old text).
+func _plant_prompt() -> String:
+	var seed_kind := GameState.get_selected_seed()
+	var text := tr("[E] Plant a seed (%d coin)") % GameConfig.SEED_COST
+	if seed_kind != FlowerCatalog.DEFAULT:
+		text = tr("[E] Plant %s (%d coins)") % [tr(FlowerCatalog.get_display_name(seed_kind)), GameState.get_seed_cost(seed_kind)]
+	if GameState.get_unlocked_flowers().size() > 1:
+		text += tr("  -  [G] next seed")
+	return text
 
 
 func interact(player: Node) -> void:
@@ -396,17 +539,24 @@ func interact(player: Node) -> void:
 		_interact_with_neighbor_spot(player)
 		return
 	if stage == Stage.EMPTY:
-		if GameState.try_spend(GameConfig.SEED_COST):
-			plant()
+		var seed_kind := GameState.get_selected_seed()
+		if GameState.try_spend(GameState.get_seed_cost(seed_kind)):
+			plant(seed_kind)
+			if plot and plot.has_method("set_seed_kind"):
+				plot.set_seed_kind(seed_kind)
 			_play_player_action(player, &"plant", GameConfig.PLANT_SEC)
 		else:
 			Events.show_message.emit("Not enough coins for seeds!")
 	elif stage == Stage.BLOOMING:
+		var text_color := FLOWER_TEXT_COLOR if kind == FlowerCatalog.DEFAULT else FlowerCatalog.get_color(kind)
 		var amount := harvest()
 		GameState.add_flowers(amount)
-		Fx.float_text(_fx_parent(), global_position, tr("+%d flowers") % amount, FLOWER_TEXT_COLOR)
+		Fx.float_text(_fx_parent(), global_position, tr("+%d flowers") % amount, text_color)
 		_play_player_action(player, &"harvest", GameConfig.HARVEST_SEC)
 	elif can_water():
+		if not GameState.use_can_water():
+			_say_can_empty()
+			return
 		water_plant()
 		Fx.burst(_fx_parent(), global_position + Vector2(0, -8), &"water")
 		if plot and plot.has_method("splash_water"):
@@ -443,6 +593,7 @@ func _refresh_visual(animate: bool) -> void:
 	plant_sprite.visible = stage != Stage.EMPTY
 	hill_sprite.visible = stage != Stage.EMPTY
 	_apply_plant_texture()
+	_update_night_fx()
 	if stage != Stage.EMPTY and animate:
 		Fx.pop(plant_pivot, 0.12)
 	queue_redraw()
@@ -453,13 +604,38 @@ func _refresh_visual(animate: bool) -> void:
 func _apply_plant_texture() -> void:
 	if stage == Stage.EMPTY:
 		return
-	var colour := "red" if team == GameConfig.Team.RED else "blue"
-	if golden and stage == Stage.BLOOMING:
-		colour = "gold"
-	plant_sprite.texture = get_plant_texture(colour, int(stage), _variant)
+	if team == GameConfig.Team.RED:
+		plant_sprite.texture = get_kind_texture(kind, int(stage), _variant, golden)
+	else:
+		plant_sprite.texture = get_plant_texture("blue", int(stage), _variant)
+	# Pictures differ in size per kind: keep the stem base on the spot.
+	var size := plant_sprite.texture.get_size()
+	plant_sprite.offset = Vector2(-size.x / 2.0, PLANT_BASE_PX - size.y)
+	_tall = maxf(1.0, (size.y - PLANT_BASE_PX) / 90.0)
 
 
-## The plant texture's colour name, for tests ("red", "blue", "gold").
+## A night flower (Moonbell) glows softly in the dark once it has leaves.
+func _update_night_fx() -> void:
+	var wanted := _night_only and stage >= Stage.GROWING
+	if wanted and _night_fx == null:
+		_night_fx = NightGlow.new()
+		_night_fx.name = "NightFx"
+		_night_fx.texture = Fx.TEX_SOFT
+		_night_fx.self_modulate = Color(0.55, 0.8, 1.0)
+		_night_fx.strength = 0.5
+		_night_fx.flicker = 0.06
+		plant_pivot.add_child(_night_fx)
+	elif not wanted and _night_fx:
+		_night_fx.queue_free()
+		_night_fx = null
+	if _night_fx:
+		var grown := float(stage - Stage.GROWING) / 2.0
+		_night_fx.position = Vector2(0, lerpf(-14.0, -30.0, grown))
+		_night_fx.scale = Vector2.ONE * lerpf(0.7, 1.25, grown)
+
+
+## The plant texture's colour name, for tests ("red", "blue", "gold"; v0.10: the kind's
+## name for the new flowers, "gold" for their golden blooms too).
 func get_plant_colour() -> String:
 	if plant_sprite.texture == null:
 		return ""
@@ -502,7 +678,7 @@ func _draw_overlay() -> void:
 		overlay.draw_arc(Vector2.ZERO, 12.0 + 22.0 * (1.0 - _splash), 0.0, TAU, 24, Color(DROP_COLOR, _splash), 3.0)
 		overlay.draw_set_transform(Vector2.ZERO)
 	if is_thirsty():
-		var top := Vector2(0, -14.0 - 7.0 * float(stage) + sin(_time * 4.0) * 3.0)
+		var top := Vector2(0, -14.0 - 7.0 * float(stage) * _tall + sin(_time * 4.0) * 3.0)
 		overlay.draw_colored_polygon(PackedVector2Array([top + Vector2(0, -9), top + Vector2(-5, 0), top + Vector2(5, 0)]), DROP_COLOR)
 		overlay.draw_circle(top, 5.0, DROP_COLOR)
 		overlay.draw_arc(top, 5.0, 0.0, PI, 8, Color.BLACK, 1.5)
@@ -510,12 +686,18 @@ func _draw_overlay() -> void:
 
 # --- Save --------------------------------------------------------------------
 
+## "kind" is only written for the new flowers: a missing kind = the daisy.
 func save_data() -> Dictionary:
-	return {"stage": int(stage), "progress": progress, "water": water, "golden": golden}
+	var data := {"stage": int(stage), "progress": progress, "water": water, "golden": golden}
+	if kind != FlowerCatalog.DEFAULT and stage != Stage.EMPTY:
+		data["kind"] = String(kind)
+	return data
 
 
 func load_data(data: Dictionary) -> void:
 	stage = clampi(int(data.get("stage", 0)), 0, Stage.BLOOMING) as Stage
+	var saved_kind := FlowerCatalog.clean_id(data.get("kind", FlowerCatalog.DEFAULT))
+	_set_kind(saved_kind if team == GameConfig.Team.RED and stage != Stage.EMPTY else FlowerCatalog.DEFAULT)
 	progress = float(data.get("progress", 0.0))
 	water = float(data.get("water", 0.0))
 	_set_golden(bool(data.get("golden", false)) and stage == Stage.BLOOMING and team == GameConfig.Team.RED)
@@ -536,7 +718,7 @@ func _water_fraction() -> float:
 	var shown := water
 	if _pour > 0.0:
 		shown = lerpf(_water_before_pour, water, 1.0 - _pour)
-	return clampf(shown / GameConfig.WATER_LASTS_SEC, 0.0, 1.0)
+	return clampf(shown / _water_sec, 0.0, 1.0)
 
 
 ## Small bar under the plant: how much water is left.
@@ -556,14 +738,18 @@ func _draw_info_tag() -> void:
 	var font := Fx.TITLE_FONT
 	_tag.draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))
 	var box := Rect2(-96, -190, 192, 70) if is_growing() else Rect2(-96, -172, 192, 52)
+	# Tall plants (Sunflower): the tag sits above the head.
+	box.position.y -= (_tall - 1.0) * 100.0 * float(stage) / float(Stage.BLOOMING)
 	_tag.draw_style_box(_tag_style(), box)
 	var title := tr("GOLDEN BLOOM" if golden else get_stage_name())
+	if kind != FlowerCatalog.DEFAULT and not golden:
+		title = tr(FlowerCatalog.get_display_name(kind))
 	if is_growing():
 		title += "  %d/4" % int(stage)
 	var title_color := Color(1, 0.85, 0.3) if golden else Color(1, 0.98, 0.92)
 	_tag.draw_string(font, box.position + Vector2(10, 24), title, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 20, 20, title_color)
 	var bar_w := box.size.x - 20
-	var growth := 1.0 if stage == Stage.BLOOMING else progress / GameConfig.GROWTH_STAGE_SEC
+	var growth := 1.0 if stage == Stage.BLOOMING else progress / _stage_sec
 	_draw_bar(Rect2(box.position + Vector2(10, 32), Vector2(bar_w, 10)), growth, GROW_COLOR)
 	if is_growing():
 		_draw_bar(Rect2(box.position + Vector2(10, 50), Vector2(bar_w, 10)), _water_fraction(), DROP_COLOR)

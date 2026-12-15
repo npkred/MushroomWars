@@ -17,6 +17,7 @@ const PATHS: Array[String] = [
 	"res://data/buildings/mortar.tres",
 	"res://data/buildings/tesla_shroom.tres",
 	# v0.10 [FARM] (sprinkler...): add below
+	"res://data/buildings/sprinkler.tres",
 	#
 	# v0.10 [ARMS] (lot-built defenses, if any): add below
 	#

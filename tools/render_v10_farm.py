@@ -21,7 +21,10 @@ Outputs (2x art, shown at scale 0.5), all under assets/sprites/farm/:
   hd/up_seeds.png (192x192)                          shop icon of the Seed Catalog upgrade
   hd/well.png + well_shadow.png                      the well (bottom-centre anchor)
   hd/sprinkler.png, _lv2, _lv3, _ruin (+ _shadow)    the sprinkler building per level
+  hd/sprinkler_head.png + _shadow                    the little pipe head at a watered field
   sprinkler.png                                      1x fallback (BuildingData.texture)
+The sprinkler group prints where the nozzles are (world px from the node origin): keep
+NOZZLES in scenes/farm/sprinkler/sprinkler.gd in sync with it.
 
 Deterministic (fixed seeds). Needs: Python 3, numpy, scipy, pillow.
 """
@@ -506,11 +509,400 @@ def build_plants():
 
 
 # =============================================================================
+# Icons (flat HUD / shop style of tools/make_ui_art.py)
+# =============================================================================
+
+def _ui():
+    import make_ui_art as mu
+    mu.OUT = OUT_HD
+    return mu
+
+
+def _icon_stem(mu, ic, x=50.0, top=52.0, col="#3f9a35", leaf="#56b847"):
+    ic.part(mu._rect(x - 3, top, x + 3, 96, 2), col, bevel=2, gloss=0.4)
+    ic.part(mu._poly([(x, 80), (x - 22, 68), (x - 24, 76), (x - 6, 86)]), leaf, bevel=2.5, gloss=0.4)
+    ic.part(mu._poly([(x, 72), (x + 22, 60), (x + 24, 68), (x + 6, 78)]), leaf, bevel=2.5, gloss=0.4)
+
+
+def seed_icon(kind, size=96):
+    """One flower head per kind on a short stem: the HUD seed chip."""
+    mu = _ui()
+    ic = mu.Icon(size)
+    cx, cy = 50.0, 38.0
+    if kind == "daisy":
+        _icon_stem(mu, ic)
+        for k in range(6):
+            a = math.radians(k * 60 - 90)
+            ic.part(mu._ellipse(cx + 19 * math.cos(a), cy + 19 * math.sin(a), 14.5, 14.5), "#e8322a", bevel=4, gloss=0.6)
+        ic.part(mu._ellipse(cx, cy, 12, 12), "#ffd23a", bevel=4, gloss=0.8)
+    elif kind == "marigold":
+        _icon_stem(mu, ic)
+        for ring, (r, n, col, pr) in enumerate(((25, 11, "#d2500a", 9.5), (17, 9, "#f07a10", 9.0), (9, 6, "#ffa51e", 8.0))):
+            for k in range(n):
+                a = math.radians(k * 360.0 / n + ring * 17)
+                ic.part(mu._ellipse(cx + r * math.cos(a), cy + r * math.sin(a), pr, pr), col, bevel=3, gloss=0.5)
+        ic.part(mu._ellipse(cx, cy, 7, 7), "#ffc846", bevel=3, gloss=0.7)
+    elif kind == "sunflower":
+        _icon_stem(mu, ic, col="#4a8f2c", leaf="#6ab03c")
+        for k in range(14):
+            a = math.radians(k * 360.0 / 14)
+            tip = (cx + 35 * math.cos(a), cy + 35 * math.sin(a))
+            l = (cx + 16 * math.cos(a - 0.36), cy + 16 * math.sin(a - 0.36))
+            r = (cx + 16 * math.cos(a + 0.36), cy + 16 * math.sin(a + 0.36))
+            ic.part(mu._poly([l, tip, r]), "#fcc418" if k % 2 == 0 else "#f0a80c", bevel=2.5, gloss=0.5)
+        ic.part(mu._ellipse(cx, cy, 18, 18), "#5a341a", bevel=6, gloss=0.5)
+        ic.part(mu._ellipse(cx, cy, 10, 10), "#7a4a22", bevel=3, gloss=0.4)
+    elif kind == "thornrose":
+        _icon_stem(mu, ic, col="#5a3a2a", leaf="#2f7a3a")
+        for x, y, dx in ((47, 70, -9), (53, 62, 9), (47, 88, -9)):
+            ic.part(mu._poly([(x, y - 4), (x + dx, y), (x, y + 4)]), "#3a2418", bevel=1.2, gloss=0.3)
+        ic.part(mu._ellipse(cx, cy, 30, 28), "#a80f52", bevel=7, gloss=0.5)
+        ic.part(mu._ellipse(cx - 9, cy + 6, 19, 18), "#de2270", bevel=5, gloss=0.6)
+        ic.part(mu._ellipse(cx + 10, cy + 3, 18, 19), "#f04a8a", bevel=5, gloss=0.6)
+        ic.part(mu._ellipse(cx + 1, cy - 8, 15, 13), "#de2270", bevel=4, gloss=0.6)
+        ic.part(mu._ellipse(cx + 1, cy - 2, 8, 7), "#ff8ab4", bevel=3, gloss=0.7)
+        ic.part(mu._ellipse(cx + 1, cy - 2, 3.5, 3), "#a80f52", bevel=1.5, gloss=0.3)
+    else:  # moonbell
+        ic.part(mu._poly([(36, 96), (40, 40), (58, 16), (66, 18), (48, 44), (44, 96)]), "#468c78", bevel=2.5, gloss=0.4)
+        ic.part(mu._poly([(40, 84), (16, 74), (16, 82), (36, 92)]), "#70be9e", bevel=2.5, gloss=0.4)
+        ic.part(mu._ellipse(63, 86, 5, 6), "#fff6c0", bevel=2.5, gloss=0.9)
+        ic.part(mu._poly([(40, 62), (86, 62), (94, 82), (82, 76), (74, 86), (63, 76), (52, 86), (44, 76), (32, 82)]), "#8f88e6", bevel=4, gloss=0.6)
+        ic.part(mu._ellipse(63, 46, 23, 26), "#b4aef6", bevel=9, gloss=0.8)
+        ic.part(mu._rect(40, 46, 86, 66, 3), "#b4aef6", bevel=6, gloss=0.5)
+        ic.part(mu._ellipse(20, 24, 12, 12), "#fff1a8", bevel=4, gloss=0.8)
+        ic.part(mu._ellipse(26, 20, 10, 10), (0.0, 0.0, 0.0), flat=True)
+        ic.alpha[ic.mask(mu._ellipse(26, 20, 10, 10)) > 0.5] = 0.0
+        ic.highlight(mu._rect(48, 30, 56, 60, 4), 0.4, 1.5)
+    return ic
+
+
+def up_seeds_icon(size=192):
+    """Seed Catalog (shop): a seed packet with a flower on it, loose seeds beside it."""
+    mu = _ui()
+    ic = mu.Icon(size)
+    ic.part(mu._poly(mu._rot([(22, 20), (72, 20), (76, 92), (18, 92)], -7)), "#f2e2c0", bevel=5, gloss=0.3)
+    ic.part(mu._poly(mu._rot([(20, 12), (74, 12), (73, 26), (21, 26)], -7)), "#d6453a", bevel=3, gloss=0.4)
+    fx, fy = 45.0, 58.0
+    for k in range(6):
+        a = math.radians(k * 60 - 90)
+        ic.part(mu._ellipse(fx + 12 * math.cos(a), fy + 12 * math.sin(a), 9, 9), "#f07a10" if k % 2 else "#de2270", bevel=3, gloss=0.6)
+    ic.part(mu._ellipse(fx, fy, 7.5, 7.5), "#ffd23a", bevel=3, gloss=0.8)
+    for x, y, d in ((84, 50, 20), (90, 66, -30), (80, 80, 50), (92, 86, 10)):
+        ic.part(mu._poly(mu._rot([(x - 5, y), (x, y - 3.2), (x + 5, y), (x, y + 3.2)], d, x, y)), "#8a5a2a", bevel=1.5, gloss=0.5)
+    ic.part(mu._poly([(80, 34), (88, 18), (92, 22), (84, 38)]), "#56b847", bevel=2, gloss=0.4)
+    ic.part(mu._poly([(82, 36), (74, 24), (70, 28), (80, 40)]), "#3f9a35", bevel=2, gloss=0.4)
+    ic.highlight(mu._rect(26, 30, 34, 84, 3), 0.3, 1.5)
+    return ic
+
+
+def build_icons():
+    made = []
+    for kind in ("daisy",) + KINDS:
+        ic = seed_icon(kind)
+        path = ic.save("seed_" + kind)
+        WRITTEN.append(path)
+        made.append(Image.open(path))
+        print("wrote", os.path.relpath(path, ROOT))
+    path = up_seeds_icon().save("up_seeds")
+    WRITTEN.append(path)
+    made.append(Image.open(path))
+    print("wrote", os.path.relpath(path, ROOT))
+    if PREVIEW_DIR:
+        sheet = Image.new("RGBA", (96 * 5 + 192 + 70, 212), (60, 50, 44, 255))
+        for i, im in enumerate(made):
+            sheet.alpha_composite(im, (10 + i * 106, 10 if i == 5 else 58))
+        os.makedirs(PREVIEW_DIR, exist_ok=True)
+        sheet = sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST)
+        sheet.save(os.path.join(PREVIEW_DIR, "icons.png"))
+        print("preview", os.path.join(PREVIEW_DIR, "icons.png"))
+
+
+# =============================================================================
+# The well and the sprinkler (SDF ray marcher of tools/render_buildings.py)
+# =============================================================================
+
+WELL_BASE_OFF = 12          # the node origin is 6 world px in front of the ring's centre
+SPRINKLER_BASE_OFF = 16     # like the huts (render_buildings.HUT_BASE_OFF)
+HEAD_BASE_OFF = 8
+## Sprinkler cap (base, top, rim, spots): water-teal, so it reads as "the water thing"
+## (the neighbor's blue is a royal blue; this is green-teal).
+SPRINKLER_CAP = ("#2f9c8e", "#55c2ae", "#1a6a62", "#f0f6e6")
+WELL_CAP = ("#d8492f", "#ee7350", "#a02a1a", "#f6ead0")
+COPPER = dict(color="#b8703a", rust="#3f8f78", rust_amt=0.16, spec=0.9, shin=50.0)
+BRASS = dict(color="#d8a93a", rust="#6b5a2a", rust_amt=0.1, spec=1.0, shin=70.0)
+
+
+def _rb():
+    import render_buildings as rb
+    return rb
+
+
+def _bucket(rb, x0, y0, z0, seed, s=1.0):
+    wood = rb.PlankWallMat(n_planks=10, colors=("#a87a48", "#9a6c3c"), seed=seed, nails=(), moss=0.0)
+    hoop = rb.MetalMat(color="#4a4642", seed=seed + 1)
+    body = rb.Prim(lambda x, y, z: rb.smax(rb.sd_cone(x, y - 12 * s, z, 12.0 * s, 9.0 * s, 12.0 * s),
+                                           -rb.sd_cyl(x, y - 24 * s, z, 10.0 * s, 9.0 * s), 1.0), wood, pos=(x0, y0, z0))
+    water = rb.Prim(lambda x, y, z: rb.sd_cyl(x, y - 19 * s, z, 10.2 * s, 0.6), rb.GlassMat(tint="#2f7fb4", glow_amt=0.0),
+                    pos=(x0, y0, z0))
+    hoops = rb.Prim(lambda x, y, z: np.minimum(rb.sd_torus(x, y - 5 * s, z, 10.2 * s, 1.2), rb.sd_torus(x, y - 20 * s, z, 11.8 * s, 1.2)),
+                    hoop, pos=(x0, y0, z0))
+    handle = rb.Prim(lambda x, y, z: np.maximum(rb.sd_torus_front(x, y - 24 * s, z, 12.0 * s, 1.0), -(y - 24 * s)), hoop,
+                     pos=(x0, y0, z0))
+    return [body, water, hoops, handle]
+
+
+def build_well():
+    rb = _rb()
+    rb.new_scene()
+    seed = 3101
+    stone = rb.StoneMat(freq=0.105, seed=seed, moss=0.5)
+    cap_stone = rb.StoneMat(colors=("#a9a59c", "#98938a", "#b7b0a2"), freq=0.16, seed=seed + 1, moss=0.25)
+    post_mat = rb.BoardMat(colors=("#8a5a33", "#7b4f2c", "#96643a"), width=7.0, axis=1, seed=seed + 2)
+    beam_mat = rb.BoardMat(colors=("#9a6a3a", "#8a5c32"), width=6.0, axis=0, seed=seed + 3)
+    rope = rb.NoiseMat("#d9c48a", "#b89e62", freq=0.5, bump=0.8, bump_freq=1.2)
+    iron = rb.MetalMat(color="#3a3632", rust_amt=0.35, seed=seed + 4)
+    water = rb.GlassMat(tint="#2f7fb4", glow_amt=0.0)
+    capc = WELL_CAP
+    cap_mat = rb.CapMat(capc[0], capc[1], capc[2], capc[3], seed=seed + 5, spot_freq=0.05, spot_size=0.34, spot_keep=0.4,
+                        height_span=46.0, gloss=0.55)
+    R, r_in, h = 38.0, 28.0, 36.0
+    ring = rb.Sub(rb.Prim(lambda x, y, z: rb.sd_cyl(x, y - h / 2, z, R, h / 2, 2.0), stone),
+                  rb.Prim(lambda x, y, z: rb.sd_cyl(x, y - h / 2 - 8, z, r_in, h / 2), stone))
+    rim = rb.Prim(lambda x, y, z: rb.sd_torus(x, y - h, z, (R + r_in) / 2, 6.0), cap_stone)
+    pool = rb.Prim(lambda x, y, z: rb.sd_cyl(x, y - (h - 7), z, r_in + 1.0, 0.7), water)
+    step = rb.Prim(lambda x, y, z: rb.sd_box(x, y - 3, z, 20.0, 3.5, 8.0, 2.0), cap_stone, pos=(-6.0, 0.0, R + 7.0))
+    top = 128.0
+    posts = [rb.Prim(lambda x, y, z: rb.sd_box(x, y - (h + top) / 2, z, 4.2, (top - h) / 2 + 4, 4.2, 1.0), post_mat, pos=(px, 0, 0))
+             for px in (-R + 4.0, R - 4.0)]
+    axle_y = 98.0
+    axle = rb.Prim(lambda x, y, z: rb.sd_capsule(x, y, z, (-R + 2, axle_y, 0), (R + 6, axle_y, 0), 3.6), beam_mat)
+    spool = rb.Prim(lambda x, y, z: rb.sd_capsule(x, y, z, (-11, axle_y, 0), (11, axle_y, 0), 5.6), rope)
+    crank = rb.Prim(lambda x, y, z: np.minimum(rb.sd_capsule(x, y, z, (R + 6, axle_y, 0), (R + 6, axle_y - 15, 3), 1.9),
+                                               rb.sd_capsule(x, y, z, (R + 6, axle_y - 15, 3), (R + 17, axle_y - 15, 3), 2.3)), iron)
+    line = rb.Prim(lambda x, y, z: rb.sd_capsule(x, y, z, (3, axle_y - 4, 5), (3, 72, 5), 1.2), rope)
+    cap = rb.Prim(rb.cap_sdf(60.0, 36.0, 15.0, 7.0, rz=50.0), cap_mat, pos=(0, top + 6.0, 0))
+    under = rb.Prim(lambda x, y, z: rb.sd_cyl(x, y - (top + 1), z, 44.0, 2.2, 1.0), beam_mat)
+    parts = [ring, rim, pool, step, axle, spool, crank, line, cap, under] + posts + _bucket(rb, 3.0, 47.0, 5.0, seed + 6, 0.92)
+    return rb.U(*parts)
+
+
+def render_well():
+    rb = _rb()
+    W, H = 220, 260
+    cam = rb.Cam(W, H, (W / 2, H - WELL_BASE_OFF), tilt=rb.HOUSE_TILT)
+    res = rb.render(build_well(), cam, bounds=(-90, 90, -5, 190, -70, 70), shadow_pad=(170, 96),
+                    shadow_center=(0.0, WELL_BASE_OFF))
+    return res, cam
+
+
+def _nozzle(rb, x0, y0, z0, seed, s=1.0):
+    """A brass sprinkler head: a ball with a T bar and two little jets."""
+    brass = rb.MetalMat(seed=seed, **BRASS)
+    ball = rb.Prim(lambda x, y, z: rb.sd_sphere(x, y, z, 4.6 * s), brass, pos=(x0, y0, z0))
+    bar = rb.Prim(lambda x, y, z: rb.sd_capsule(x, y, z, (-13 * s, 1 * s, 0), (13 * s, 1 * s, 0), 2.3 * s), brass, pos=(x0, y0, z0))
+    tips = rb.Prim(lambda x, y, z: np.minimum(rb.sd_capsule(x, y, z, (-13 * s, 1 * s, 0), (-15 * s, 5 * s, 2 * s), 2.0 * s),
+                                              rb.sd_capsule(x, y, z, (13 * s, 1 * s, 0), (15 * s, 5 * s, -2 * s), 2.0 * s)),
+                   brass, pos=(x0, y0, z0))
+    return [ball, bar, tips]
+
+
+def _standpipe(rb, x0, z0, h, seed):
+    copper = rb.MetalMat(seed=seed, **COPPER)
+    iron = rb.MetalMat(color="#3a3632", rust_amt=0.3, seed=seed + 1)
+    pipe = rb.Prim(lambda x, y, z: rb.sd_capsule(x, y, z, (0, 0, 0), (0, h, 0), 3.3), copper, pos=(x0, 0, z0))
+    collar = rb.Prim(lambda x, y, z: np.minimum(rb.sd_torus(x, y - 4, z, 5.0, 2.4), rb.sd_torus(x, y - (h - 5), z, 4.2, 1.8)),
+                     iron, pos=(x0, 0, z0))
+    return [pipe, collar] + _nozzle(rb, x0, h + 3.0, z0, seed + 2)
+
+
+def sprinkler_nozzles(level):
+    """Nozzle heads (x, y, z in render units) of the sprinkler at `level`."""
+    heads = [(76.0, 61.0, 46.0)]
+    if level >= 2:
+        heads.append((-76.0, 53.0, 46.0))
+    if level >= 3:
+        heads.append((0.0, 75.0 + 96.0 + 4.0 + 40.0 + 20.0, 0.0))
+    return heads
+
+
+def build_sprinkler(level):
+    rb = _rb()
+    rb.new_scene()
+    seed = 3200
+    stone = rb.StoneMat(freq=0.1, seed=seed, moss=0.45)
+    staves = rb.PlankWallMat(n_planks=16, colors=("#a8763e", "#99683a", "#b78548", "#8f6034"), seed=seed + 1, nails=(), moss=14.0)
+    leg_mat = rb.BoardMat(colors=("#7a5232", "#6b4628", "#86603c"), width=6.0, axis=1, seed=seed + 2)
+    deck = rb.BoardMat(colors=("#b07e48", "#a2713e"), width=12.0, axis=0, seed=seed + 3)
+    hoop_mat = rb.MetalMat(seed=seed + 4, **(BRASS if level >= 3 else dict(color="#3f3b38", rust_amt=0.4)))
+    copper = rb.MetalMat(seed=seed + 5, **COPPER)
+    capc = SPRINKLER_CAP
+    cap_mat = rb.CapMat(capc[0], capc[1], capc[2], capc[3], seed=seed + 6, spot_freq=0.045, spot_size=0.34, spot_keep=0.4,
+                        height_span=60.0, gloss=0.6)
+    tank_h = {1: 70.0, 2: 84.0, 3: 96.0}[level]
+    tank_r = {1: 38.0, 2: 42.0, 3: 44.0}[level]
+    deck_y = 72.0
+    parts = [rb.Prim(lambda x, y, z: rb.sd_cyl(x, y - 5, z, 60.0, 5.0, 2.5), stone)]
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            parts.append(rb.Prim(lambda x, y, z, sx=sx, sz=sz: rb.sd_capsule(x, y, z, (sx * 38.0, 8, sz * 28.0), (sx * 31.0, deck_y, sz * 23.0), 4.4),
+                                 leg_mat))
+        parts.append(rb.Prim(lambda x, y, z, sx=sx: np.minimum(
+            rb.sd_capsule(x, y, z, (sx * 37.0, 16, 28.0), (-sx * 32.0, deck_y - 8, 24.0), 2.4),
+            rb.sd_capsule(x, y, z, (sx * 37.0, 16, -28.0), (-sx * 32.0, deck_y - 8, -24.0), 2.4)), leg_mat))
+    parts.append(rb.Prim(lambda x, y, z: rb.sd_cyl(x, y - deck_y, z, tank_r + 8.0, 3.0, 1.0), deck))
+
+    def tank(x, y, z):
+        t = np.clip((y - deck_y - 3) / tank_h, 0, 1)
+        r = tank_r + 3.5 * np.sin(np.pi * t)
+        return np.maximum((np.sqrt(x * x + z * z) - r) * 0.95, np.maximum(deck_y + 3 - y, y - deck_y - 3 - tank_h))
+    parts.append(rb.Prim(tank, staves))
+    hoops_y = [deck_y + 3 + tank_h * f for f in ((0.14, 0.5, 0.86) if level == 1 else (0.12, 0.38, 0.64, 0.88))]
+
+    def hoops(x, y, z):
+        d = np.full(np.shape(x), 1e9, np.float32)
+        for hy in hoops_y:
+            t = (hy - deck_y - 3) / tank_h
+            d = np.minimum(d, rb.sd_torus(x, y - hy, z, tank_r + 3.5 * math.sin(math.pi * t) + 0.8, 1.9))
+        return d
+    parts.append(rb.Prim(hoops, hoop_mat))
+    cap_y = deck_y + 3 + tank_h + 4.0
+    crx = tank_r + {1: 16.0, 2: 19.0, 3: 22.0}[level]
+    parts.append(rb.Prim(rb.cap_sdf(crx, 40.0, 15.0, 6.0, rz=crx * 0.86), cap_mat, pos=(0, cap_y, 0)))
+    # A water drop on the tank front (blue glass, lit rim).
+    drop_y = deck_y + 3 + tank_h * 0.52
+    drop = rb.Prim(lambda x, y, z: rb.smin(rb.sd_sphere(x, y + 3, z, 9.5), rb.sd_cone(x, y - 9, z, 9.0, 7.0, 0.6), 3.0) * 0.9,
+                   rb.GlassMat(tint="#3f9fe0", glow_amt=0.0), pos=(0, drop_y, tank_r + 4.0))
+    plate = rb.Prim(lambda x, y, z: rb.sd_cyl(x, z, y, 17.0, 2.0, 1.0), rb.Mat(color="#f1e8d2", spec=0.2, shin=20), pos=(0, drop_y + 2, tank_r + 1.5))
+    parts += [plate, drop]
+    # Pipes: down from the tank, along the ground to the standpipes.
+    feeds = [(76.0, 46.0)] + ([(-76.0, 46.0)] if level >= 2 else [])
+    for fx, fz in feeds:
+        parts.append(rb.Prim(lambda x, y, z, fx=fx, fz=fz: np.minimum(np.minimum(
+            rb.sd_capsule(x, y, z, (fx * 0.34, deck_y - 2, 30.0), (fx * 0.34, 12, 36.0), 3.0),
+            rb.sd_capsule(x, y, z, (fx * 0.34, 12, 36.0), (fx, 8, fz), 3.0)), 1e9), copper))
+    parts += _standpipe(rb, 76.0, 46.0, 58.0, seed + 10)
+    if level >= 2:
+        parts += _standpipe(rb, -76.0, 46.0, 50.0, seed + 20)
+        # A glass water gauge on the tank's right side.
+        parts.append(rb.Prim(lambda x, y, z: rb.sd_capsule(x, y, z, (0, deck_y + 14, 0), (0, deck_y + tank_h - 8, 0), 3.0),
+                             rb.GlassMat(tint="#3f9fe0", glow_amt=0.0), pos=(tank_r * 0.72, 0, tank_r * 0.74)))
+    if level >= 3:
+        mast_top = cap_y + 40.0 + 17.0
+        parts.append(rb.Prim(lambda x, y, z: rb.sd_capsule(x, y, z, (0, cap_y + 30, 0), (0, mast_top, 0), 2.8), copper))
+        parts += _nozzle(rb, 0.0, mast_top + 3.0, 0.0, seed + 30, 1.15)
+        parts.append(rb.Prim(lambda x, y, z: rb.sd_torus(x, y - (cap_y - 3), z, crx * 0.93, 2.2), rb.MetalMat(seed=seed + 31, **BRASS)))
+    return rb.U(*parts)
+
+
+def build_sprinkler_ruin():
+    import render_village as rv
+    rb = _rb()
+    wall = rb.PlankWallMat(n_planks=16, colors=("#8a6236", "#7a5630", "#96703e"), seed=3251, nails=(), moss=20.0, damage=3)
+    copper = rb.MetalMat(seed=3252, **COPPER)
+    scene = rv._ruin(SPRINKLER_CAP, 3250, r_bot=42.0, cap_rx=96.0, wall=wall)
+    # A bent standpipe still standing beside it.
+    pipe = rb.Prim(lambda x, y, z: np.minimum(rb.sd_capsule(x, y, z, (76, 0, 46), (72, 30, 46), 3.3),
+                                              rb.sd_capsule(x, y, z, (72, 30, 46), (58, 44, 50), 3.3)), copper)
+    return rb.U(scene, pipe)
+
+
+def render_sprinkler(level):
+    rb = _rb()
+    W, H = 320, 340
+    cam = rb.Cam(W, H, (W / 2, H - SPRINKLER_BASE_OFF), tilt=rb.HOUSE_TILT)
+    scene = build_sprinkler_ruin() if level == 0 else build_sprinkler(level)
+    res = rb.render(scene, cam, bounds=(-150, 150, -5, 300, -110, 110), shadow_pad=(300, 170),
+                    shadow_center=(0.0, SPRINKLER_BASE_OFF))
+    return res, cam
+
+
+def build_sprinkler_head():
+    rb = _rb()
+    rb.new_scene()
+    seed = 3300
+    stone = rb.StoneMat(freq=0.2, seed=seed, moss=0.5)
+    parts = [rb.Prim(lambda x, y, z: rb.sd_cyl(x, y - 3, z, 11.0, 3.0, 2.0), stone)]
+    parts += _standpipe(rb, 0.0, 0.0, 40.0, seed + 1)
+    iron = rb.MetalMat(color="#b23a2a", rust_amt=0.1, spec=0.6, seed=seed + 5)
+    parts.append(rb.Prim(lambda x, y, z: rb.sd_torus_front(x, y - 20, z - 5.5, 5.5, 1.5), iron))
+    return rb.U(*parts)
+
+
+def render_sprinkler_head():
+    rb = _rb()
+    W, H = 80, 96
+    cam = rb.Cam(W, H, (W / 2, H - HEAD_BASE_OFF), tilt=rb.HOUSE_TILT)
+    res = rb.render(build_sprinkler_head(), cam, bounds=(-40, 40, -5, 70, -30, 30), shadow_pad=(70, 40),
+                    shadow_center=(0.0, HEAD_BASE_OFF), outline=1.8, ink=0.45, ink_depth=8.0, contact_reach=22.0)
+    return res, cam
+
+
+def _to_world(cam, base_off, x, y, z):
+    """Render-space point -> world px from the node origin (the sprite's bottom-centre)."""
+    return round(x / 2.0, 1), round(-((y * cam.c - z * cam.s) + base_off) / 2.0, 1)
+
+
+def _write(rb, res, name, shadow=True):
+    paths = rb.write_building(res, OUT_HD, name, shadow=shadow, glow=False)
+    for path in paths:
+        WRITTEN.append(path)
+        print("wrote", os.path.relpath(path, ROOT), Image.open(path).size)
+    return Image.open(paths[0])
+
+
+def build_well_art():
+    rb = _rb()
+    res, cam = render_well()
+    img = _write(rb, res, "well")
+    print("well: bucket at world px", _to_world(cam, WELL_BASE_OFF, 3.0, 60.0, 5.0), "(Well.BUCKET_OFFSET)")
+    if PREVIEW_DIR:
+        _preview([img], "well.png")
+
+
+def build_sprinkler_art():
+    rb = _rb()
+    made = []
+    for level in (1, 2, 3, 0):
+        res, cam = render_sprinkler(level)
+        name = {0: "sprinkler_ruin", 1: "sprinkler", 2: "sprinkler_lv2", 3: "sprinkler_lv3"}[level]
+        img = _write(rb, res, name)
+        made.append(img)
+        if level > 0:
+            print("sprinkler lv%d nozzles (world px):" % level,
+                  [_to_world(cam, SPRINKLER_BASE_OFF, *p) for p in sprinkler_nozzles(level)])
+        if level == 1:
+            # 1x picture (BuildingData.texture; build menu card + fallback).
+            small = img.resize((img.width // 2, img.height // 2), Image.LANCZOS)
+            save(small, "sprinkler.png")
+    res, cam = render_sprinkler_head()
+    made.append(_write(rb, res, "sprinkler_head"))
+    print("sprinkler_head nozzle (world px):", _to_world(cam, HEAD_BASE_OFF, 0.0, 44.0, 0.0), "(FieldNozzle.HEAD_OFFSET)")
+    if PREVIEW_DIR:
+        _preview(made, "sprinkler.png")
+
+
+def _preview(images, name):
+    w = sum(im.width for im in images) + 20 * (len(images) + 1)
+    h = max(im.height for im in images) + 40
+    sheet = Image.new("RGBA", (w, h), (96, 132, 66, 255))
+    x = 20
+    for im in images:
+        sheet.alpha_composite(im, (x, h - 20 - im.height))
+        x += im.width + 20
+    os.makedirs(PREVIEW_DIR, exist_ok=True)
+    sheet.save(os.path.join(PREVIEW_DIR, name))
+    print("preview", os.path.join(PREVIEW_DIR, name))
+
+
+# =============================================================================
 # Main
 # =============================================================================
 
 GROUPS = {
     "plants": lambda: build_plants(),
+    "icons": lambda: build_icons(),
+    "well": lambda: build_well_art(),
+    "sprinkler": lambda: build_sprinkler_art(),
 }
 
 if __name__ == "__main__":

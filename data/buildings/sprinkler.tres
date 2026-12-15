@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/buildings/building_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/farm/sprinkler.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"sprinkler"
+display_name = "Sprinkler"
+description = "A water tower that waters the thirsty plants on your nearest field by itself. Lv 2: two fields, faster. Lv 3: every field, faster still."
+coin_cost = 60
+wood_cost = 15
+job = 0
+max_count = 1
+texture = ExtResource("2_tex")
+footprint = Vector2(70, 22)
+category = &"work"
+lot_kind = &"village"
+unlock_village_level = 2
+max_level = 3
+level_coin_costs = Array[int]([110, 220])
+level_wood_costs = Array[int]([25, 45])
+max_hp = 110
+hp_per_level = 50
+scene_path = "res://scenes/farm/sprinkler/sprinkler.tscn"

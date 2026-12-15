@@ -12,6 +12,10 @@ extends Node2D
 ## Extra fields (v0.4): unlock_level > 0 means the field is for sale until the
 ## "More Farmland" upgrade reaches that level. Locked fields show a faint
 ## outline and a FOR SALE sign (field_sign.gd) where you can buy them.
+##
+## v0.10 [FARM]: the field remembers the flower kind the player planted on it last
+## (`seed_kind`, saved): farmhands and villagers plant that kind here. Sprinklers ask
+## get_thirsty_spots().
 
 ## Spot centres in plot pixels (the 198x95 footprint).
 ## KEEP IN SYNC with SPOT_CENTERS in tools/render_props.py (and the older
@@ -38,6 +42,8 @@ const CROP_SPOT_SCENE_PATH := "res://scenes/farm/crop_spot/crop_spot.tscn"
 @onready var for_sale_sign: Area2D = $ForSaleSign
 
 var spots: Array[CropSpot] = []
+## v0.10: the flower kind (FlowerCatalog id) the player planted last on this field.
+var seed_kind: StringName = FlowerCatalog.DEFAULT
 
 
 func _ready() -> void:
@@ -114,6 +120,25 @@ func splash_water(center: CropSpot, radius: float) -> void:
 			spot.water_plant()
 
 
+## v0.10: the kind helpers plant here (CropSpot.get_helper_seed() checks it is unlocked).
+func get_seed_kind() -> StringName:
+	return seed_kind
+
+
+func set_seed_kind(kind: StringName) -> void:
+	seed_kind = kind if FlowerCatalog.has_kind(kind) else FlowerCatalog.DEFAULT
+
+
+## v0.10: the plants that have run dry, the ones closest to blooming first (sprinklers).
+func get_thirsty_spots() -> Array[CropSpot]:
+	var list: Array[CropSpot] = []
+	for spot in spots:
+		if spot.is_thirsty():
+			list.append(spot)
+	list.sort_custom(func(a: CropSpot, b: CropSpot) -> bool: return a.stage > b.stage)
+	return list
+
+
 ## First spot that needs planting, watering or harvesting (neighbor AI and helpers).
 func get_next_job() -> CropSpot:
 	for spot in spots:
@@ -128,10 +153,15 @@ func save_data() -> Dictionary:
 	var list := []
 	for spot in spots:
 		list.append(spot.save_data())
-	return {"spots": list}
+	var data := {"spots": list}
+	# v0.10: only written for the new flowers (a missing "seed" = the daisy).
+	if seed_kind != FlowerCatalog.DEFAULT:
+		data["seed"] = String(seed_kind)
+	return data
 
 
 func load_data(data: Dictionary) -> void:
+	seed_kind = FlowerCatalog.clean_id(data.get("seed", FlowerCatalog.DEFAULT))
 	var list: Array = data.get("spots", [])
 	for i in mini(list.size(), spots.size()):
 		spots[i].load_data(list[i])

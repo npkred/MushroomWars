@@ -258,6 +258,12 @@ signal crop_trampled(world_position: Vector2, team: int)
 signal crop_stolen(world_position: Vector2, team: int, amount: int)
 
 # --- v0.10 [FARM] signals: add below ---
+## The watering can's water changed: pours left and how many it holds.
+signal can_water_changed(water: int, capacity: int)
+## The seed the player plants next changed (a FlowerCatalog id).
+signal seed_selected(kind: StringName)
+## A sprinkler (the building on `site_id`) watered `count` thirsty spots.
+signal sprinkler_watered(site_id: String, count: int)
 
 # --- v0.10 [DAY] signals: add below ---
 

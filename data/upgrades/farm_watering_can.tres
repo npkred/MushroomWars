@@ -6,7 +6,7 @@
 script = ExtResource("1_data")
 id = &"farm_watering_can"
 display_name = "Big Watering Can"
-description = "Watering a plant also waters the thirsty plants around it. Bigger splash per level."
+description = "Watering a plant also waters the thirsty plants around it (bigger splash per level). The can also holds 6 more pours per level."
 category = 1
 max_level = 2
 base_cost = 20
