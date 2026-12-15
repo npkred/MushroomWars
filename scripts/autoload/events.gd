@@ -347,6 +347,14 @@ signal items_changed(id: StringName, count: int)
 # --- v0.11 [SEASON] signals: add below ---
 
 # --- v0.11 [SKILL] signals: add below ---
+## A skill earned xp (GameState.get_skill_xp(skill) is the new total).
+signal skill_xp_gained(skill: StringName, amount: int)
+## A skill reached a new level (2..GameConfig.SKILL_MAX_LEVEL).
+signal skill_level_up(skill: StringName, level: int)
+## A technique was picked (SkillCatalog.TECHNIQUES id); kept for the run.
+signal technique_chosen(skill: StringName, technique_id: StringName)
+## Skill levels, picks or pending choices changed (new game and load too): redraw.
+signal skills_changed
 
 # --- v0.11 [CRAFT] signals: add below ---
 

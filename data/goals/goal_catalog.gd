@@ -32,6 +32,10 @@ extends RefCounted
 ##   stopped), wreck_blue (buildings wrecked in his village).
 ##   Their "needs" ("quests", "traps", "blue_village") are not known to
 ##   Progress._is_available() yet: an unknown need counts as met.
+## v0.12 kinds (docs/swarm/BRIEF_v11.md; docs/swarm/v11-skill.md): mine (rocks), creature
+##   (meadow creatures beaten), craft, cook, eat, ranch (products collected), pet, gift,
+##   loot (gear picked up), skill_up (a skill level gained; SkillsDirector reports it).
+##   needs: "wild", "craft", "ranch", "folk", "gear", "skills" (Progress._is_available()).
 
 const DAY_GOALS := [
 	{"kind": "plant", "text": "Plant %d seeds", "base": 8, "per_day": 2, "max": 32, "reward": 6, "reward_per_day": 2},
@@ -50,6 +54,16 @@ const DAY_GOALS := [
 	{"kind": "fish", "text": "Catch %d fish at the pond", "base": 2, "per_day": 0.25, "max": 5, "reward": 10, "reward_per_day": 2, "from_day": 2},
 	{"kind": "forage", "text": "Forage %d wild plants", "base": 3, "per_day": 0.25, "max": 6, "reward": 8, "reward_per_day": 2, "from_day": 2},
 	{"kind": "quest", "text": "Finish a quest for the town", "base": 1, "per_day": 0, "max": 1, "reward": 14, "reward_per_day": 3, "from_day": 3, "needs": "quests"},
+	# v0.12 a deeper game
+	{"kind": "skill_up", "text": "Gain a skill level", "base": 1, "per_day": 0, "max": 1, "reward": 10, "reward_per_day": 2, "from_day": 2, "needs": "skills"},
+	{"kind": "mine", "text": "Mine %d rocks", "base": 4, "per_day": 0.5, "max": 10, "reward": 10, "reward_per_day": 2, "from_day": 2, "needs": "wild"},
+	{"kind": "creature", "text": "Beat %d meadow creatures", "base": 2, "per_day": 0.34, "max": 6, "reward": 12, "reward_per_day": 2, "from_day": 2, "needs": "wild"},
+	{"kind": "craft", "text": "Craft %d things", "base": 1, "per_day": 0.2, "max": 3, "reward": 10, "reward_per_day": 2, "from_day": 2, "needs": "craft"},
+	{"kind": "cook", "text": "Cook %d meals", "base": 1, "per_day": 0.2, "max": 3, "reward": 10, "reward_per_day": 2, "from_day": 3, "needs": "craft"},
+	{"kind": "eat", "text": "Eat a meal", "base": 1, "per_day": 0, "max": 1, "reward": 8, "reward_per_day": 2, "from_day": 3, "needs": "craft"},
+	{"kind": "ranch", "text": "Collect %d animal products", "base": 2, "per_day": 0.34, "max": 6, "reward": 10, "reward_per_day": 2, "from_day": 2, "needs": "ranch"},
+	{"kind": "pet", "text": "Pet %d animals", "base": 2, "per_day": 0.2, "max": 4, "reward": 8, "reward_per_day": 2, "from_day": 2, "needs": "ranch"},
+	{"kind": "gift", "text": "Give %d gifts", "base": 1, "per_day": 0.2, "max": 3, "reward": 10, "reward_per_day": 2, "from_day": 2, "needs": "folk"},
 ]
 
 const NIGHT_GOALS := [
@@ -68,6 +82,8 @@ const NIGHT_GOALS := [
 	{"kind": "defend_field", "text": "Stop %d flower thieves", "base": 1, "per_day": 0.34, "max": 5, "reward": 12, "reward_per_day": 3, "from_day": 2, "needs": "minions"},
 	{"kind": "trap", "text": "Catch %d enemies in your traps", "base": 2, "per_day": 0.34, "max": 8, "reward": 10, "reward_per_day": 2, "from_day": 3, "needs": "traps"},
 	{"kind": "wreck_blue", "text": "Wreck %d of his buildings", "base": 1, "per_day": 0.2, "max": 3, "reward": 14, "reward_per_day": 3, "from_day": 3, "needs": "blue_village"},
+	# v0.12
+	{"kind": "loot", "text": "Pick up a piece of gear", "base": 1, "per_day": 0, "max": 1, "reward": 14, "reward_per_day": 3, "from_day": 4, "needs": "gear"},
 ]
 
 

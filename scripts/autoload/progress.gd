@@ -122,7 +122,27 @@ func _is_available(template: Dictionary, day: int) -> bool:
 			return not GameState.is_village_maxed()
 		"blue_village":  # v0.10: something of his must stand to be wrecked
 			return not get_tree().get_nodes_in_group(&"blue_building").is_empty()
+		# v0.11 [SKILL]: the v0.12 goals are only offered when their thing is in the game.
+		"wild":
+			return _slot_live("Overworld/YSort/Wild")
+		"craft":
+			return not get_tree().get_nodes_in_group(&"workstation").is_empty()
+		"ranch":  # the player has started a ranch (its saved state exists)
+			return GameState.extras.get("ranch") is Dictionary and not GameState.extras.ranch.is_empty()
+		"folk":
+			return not get_tree().get_nodes_in_group(&"gift_target").is_empty()
+		"gear":
+			return _slot_live("Gear")
+		"skills":
+			return not get_tree().get_nodes_in_group(&"skills_director").is_empty()
 	return true
+
+
+## v0.11 [SKILL]: a v0.12 slot scene of the running game has a script (its stream is in).
+func _slot_live(path: String) -> bool:
+	var main := get_tree().current_scene if is_inside_tree() else null
+	var slot := main.get_node_or_null(path) if main else null
+	return slot != null and slot.get_script() != null
 
 
 func _fun_director() -> Node:

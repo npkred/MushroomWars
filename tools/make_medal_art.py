@@ -530,6 +530,88 @@ def icon_snail(d):
     d.line(pts, fill=0, width=13, joint="curve")
 
 
+def icon_pickaxe(d):
+    """v0.12: mining."""
+    d.line([(150, 440), (360, 150)], fill=215, width=40)                  # handle
+    d.ellipse([128, 418, 172, 462], fill=215)
+    d.arc([70, 40, 520, 490], 190, 292, fill=255, width=58)              # head (a curved pick)
+    d.polygon([(64, 300), (118, 250), (132, 330)], fill=255)             # left point
+    d.polygon([(420, 34), (486, 70), (408, 96)], fill=255)               # right point
+    d.rounded_rectangle([318, 110, 398, 190], radius=16, fill=235)       # socket
+    d.line([(336, 128), (380, 172)], fill=110, width=10)
+
+
+def icon_pot(d):
+    """v0.12: cooking."""
+    for x in (190, 256, 322):                                            # steam
+        d.arc([x - 36, 40, x + 36, 112], 90, 270, fill=215, width=18)
+        d.arc([x - 36, 112, x + 36, 184], 270, 90, fill=215, width=18)
+    d.rounded_rectangle([44, 250, 120, 300], radius=22, fill=215)        # handles
+    d.rounded_rectangle([392, 250, 468, 300], radius=22, fill=215)
+    d.pieslice([96, 40, 416, 470], 0, 180, fill=255)                     # bowl
+    d.rectangle([96, 226, 416, 258], fill=255)
+    d.rounded_rectangle([76, 196, 436, 250], radius=24, fill=240)        # rim
+    d.line([(120, 300), (392, 300)], fill=120, width=12)
+    d.arc([150, 250, 362, 440], 30, 150, fill=160, width=12)
+
+
+def icon_bug(d):
+    """v0.12: meadow creatures."""
+    for y0, y1 in ((190, 120), (270, 270), (350, 420)):                  # legs
+        d.line([(170, y0), (62, y1)], fill=210, width=22)
+        d.line([(342, y0), (450, y1)], fill=210, width=22)
+    d.line([(214, 110), (160, 36)], fill=210, width=16)                  # feelers
+    d.line([(298, 110), (352, 36)], fill=210, width=16)
+    d.ellipse([176, 70, 336, 200], fill=235)                             # head
+    d.ellipse([128, 150, 384, 460], fill=255)                            # shell
+    d.line([(256, 160), (256, 456)], fill=0, width=12)
+    for x, y, r in ((196, 250, 26), (316, 250, 26), (206, 350, 22), (306, 350, 22)):
+        d.ellipse([x - r, y - r, x + r, y + r], fill=130)
+    d.ellipse([212, 112, 238, 138], fill=0)
+    d.ellipse([274, 112, 300, 138], fill=0)
+
+
+def icon_gift(d):
+    """v0.12: gifts for the folk."""
+    d.ellipse([130, 44, 262, 170], fill=235)                             # bow
+    d.ellipse([250, 44, 382, 170], fill=235)
+    d.ellipse([172, 80, 228, 136], fill=0)
+    d.ellipse([284, 80, 340, 136], fill=0)
+    d.rounded_rectangle([70, 150, 442, 240], radius=18, fill=255)        # lid
+    d.rounded_rectangle([96, 240, 416, 462], radius=18, fill=225)        # box
+    d.rectangle([224, 150, 288, 462], fill=150)                          # ribbon
+    d.line([(96, 246), (416, 246)], fill=0, width=10)
+    d.ellipse([222, 108, 290, 176], fill=255)                            # knot
+
+
+def icon_paw(d):
+    """v0.12: ranch animals."""
+    for x, y, rx, ry in ((120, 210, 46, 60), (208, 124, 48, 64), (304, 124, 48, 64), (392, 210, 46, 60)):
+        d.ellipse([x - rx, y - ry, x + rx, y + ry], fill=255)            # toes
+    d.ellipse([146, 236, 366, 440], fill=255)                            # pad
+    d.ellipse([120, 320, 250, 460], fill=255)
+    d.ellipse([262, 320, 392, 460], fill=255)
+    d.arc([196, 300, 316, 400], 200, 340, fill=170, width=14)
+
+
+def icon_book(d):
+    """v0.12: skills and story."""
+    d.polygon([(256, 120), (60, 84), (60, 404), (256, 440)], fill=255)   # left page
+    d.polygon([(256, 120), (452, 84), (452, 404), (256, 440)], fill=235)  # right page
+    d.line([(256, 120), (256, 440)], fill=0, width=12)
+    for y in (180, 236, 292, 348):
+        d.line([(100, y - 22), (222, y)], fill=140, width=11)
+        d.line([(290, y), (412, y - 22)], fill=140, width=11)
+    d.polygon([(40, 110), (60, 84), (60, 404), (256, 440), (452, 404), (452, 84), (472, 110), (472, 440),
+               (256, 478), (40, 440)], fill=200)                         # cover
+    d.polygon([(256, 132), (72, 98), (72, 396), (256, 430)], fill=255)
+    d.polygon([(256, 132), (440, 98), (440, 396), (256, 430)], fill=240)
+    d.line([(256, 132), (256, 430)], fill=0, width=10)
+    for y in (190, 246, 302, 358):
+        d.line([(104, y - 22), (224, y)], fill=140, width=11)
+        d.line([(288, y), (408, y - 22)], fill=140, width=11)
+
+
 ICONS = {name[5:]: fn for name, fn in globals().items() if name.startswith("icon_")}
 
 

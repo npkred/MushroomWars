@@ -330,6 +330,8 @@ const CUE_SOUNDS := {
 	# v0.11 [SEASON] cues (existing sounds only): add below
 	#
 	# v0.11 [SKILL] cues (existing sounds only): add below
+	&"skill_up": [&"level_up", -2.0, false], &"technique_ready": [&"shine", -1.0, false],
+	&"technique_pick": [&"stamp", -1.0, false], &"technique_arm": [&"card_flip", -4.0, false],
 	#
 	# v0.11 [CRAFT] cues (existing sounds only): add below
 	#
