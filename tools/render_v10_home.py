@@ -112,10 +112,12 @@ def render_armchair():
         # the spiral seam of the roll
         ring_tube(c, cx, base - 102, 12, 44.5, 1.2, Mat((120, 24, 30), spec=0.2), n=28)
         c.sphere((cx, base - 102, 46), 3.4, Mat((236, 214, 170), spec=0.3))
-    # a little cream cushion with mushroom dots
-    cush = quilt_tex([(244, 232, 206), (240, 224, 190)], 15, 2, pattern="patch")
-    c.ellipsoid((132, base - 86, 36), (30, 22, 9), Mat((244, 232, 206), spec=0.15, trans=0.2), rot=-0.18, tex=cush,
-                bump=lambda ctx: fbm(ctx["X"] * 0.07, ctx["Y"] * 0.1, 2, seed=3) * 1.2 * ctx["w"])
+    # a little golden cushion with a button
+    cush = fabric((238, 190, 78), 6, 0.09)
+    c.ellipsoid((132, base - 86, 36), (30, 22, 9), Mat((238, 190, 78), spec=0.15, trans=0.2), rot=-0.18, tex=cush,
+                bump=lambda ctx: (fbm(ctx["X"] * 0.07, ctx["Y"] * 0.1, 2, seed=3) * 1.2
+                                  - 2.0 * np.exp(-(ctx["u"] ** 2 + ctx["v"] ** 2) / 0.02)) * ctx["w"])
+    c.sphere((132, base - 86, 44.5), 2.6, Mat((150, 40, 44), spec=0.4))
     c.shadow_blob(115, base + 1, 104, 10, alpha=0.42)
     return render(c)
 
@@ -434,12 +436,30 @@ def items_jars_home(c, rng, yb):
     potted_flower(c, 208, yb, 16, "red", rng, 0.8)
 
 
+MEDAL_STANDS = (30, 68, 172, 210)   # x of the four medal stands on the trophy shelf (2x px)
+
+
 def items_trophy_home(c, rng, yb):
     # the big cup in the middle; the four little stands hold the medals (drawn in the game)
-    trophy(c, 120, yb, 16, 1.15)
-    for x in (30, 68, 172, 210):
-        c.tube([(x, yb - 1, 15), (x, yb - 6, 15)], 13, WOOD_DARK.but(col=(96, 60, 34)))
-        c.ellipsoid((x, yb - 7, 16), (13, 3.5, 6), Mat((150, 30, 34), spec=0.2))
+    gold = BRASS.but(col=(240, 190, 62))
+    dark = WOOD_DARK.but(col=(92, 58, 32))
+    x = 120
+    face_front(c, rect(x - 17, yb - 9, x + 17, yb), 15, dark, bevel=2.5, height=2)
+    c.tube([(x, yb - 9, 17), (x, yb - 22, 17)], [5.5, 3.2], gold)
+    c.sphere((x, yb - 16, 18), 5.0, gold)
+    cup = [(x - 19, yb - 52), (x + 19, yb - 52), (x + 15, yb - 34), (x + 6, yb - 23), (x - 6, yb - 23), (x - 15, yb - 34)]
+    c.slab(cup, 12, 2, gold, bevel=3, zfn=lambda X, Y: 13.0 * np.sqrt(np.clip(1 - ((X - x) / 20.0) ** 2, 0, 1)))
+    c.ellipsoid((x, yb - 52, 16), (19, 4.5, 9), gold.but(col=(150, 104, 30)))
+    c.tube([(x - 19, yb - 52, 16), (x - 10, yb - 49.5, 24), (x, yb - 48.5, 26), (x + 10, yb - 49.5, 24), (x + 19, yb - 52, 16)], 1.6, gold)
+    for e in (-1, 1):
+        ring_tube(c, x + e * 21, yb - 40, 7, 16, 2.2, gold, n=22)
+    # a star on the cup
+    star = [(x + math.cos(a) * (6.5 if k % 2 == 0 else 2.8), yb - 39 + math.sin(a) * (6.5 if k % 2 == 0 else 2.8))
+            for k, a in enumerate(np.linspace(-math.pi / 2, 1.5 * math.pi, 11)[:-1])]
+    c.slab(star, 27, 0.8, Mat((255, 236, 150), spec=1.2, shin=60, metal=1.0), bevel=1.2)
+    for sx in MEDAL_STANDS:
+        face_front(c, rect(sx - 14, yb - 7, sx + 14, yb), 15, dark, bevel=2.5, height=2)
+        face_top(c, rect(sx - 13, yb - 12, sx + 13, yb - 6), yb - 6, 15.5, Mat((150, 30, 34), spec=0.15), bevel=1.5, height=1)
 
 
 def render_wall_lantern():
@@ -572,7 +592,7 @@ def render_flower_chest(open_):
             lf = (((X - ccx - sgn * 34) / 15.0) ** 2 + ((Y - ccy - 6 + sgn * (X - ccx - sgn * 34) * 0.25) / 5.5) ** 2) < 1
             col = np.where(lf[..., None], lin((70, 140, 70)), col)
         return col
-    face_front(c, rect(40, y0 + 8, 150, y0 + 62), 21, paint, bevel=2, height=0.4, tex=poppy)
+    face_front(c, rect(40, y0 + 8, 150, y0 + 62), 22.2, paint, bevel=1.5, height=0.4, tex=poppy)
     rng = np.random.default_rng(17)
     if not open_:
         lid = lambda X, Y: 9.0 * np.sqrt(np.clip(1 - ((Y - (y0 - 18)) / 26.0) ** 2, 0, 1))
