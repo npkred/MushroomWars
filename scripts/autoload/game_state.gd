@@ -2348,6 +2348,94 @@ func get_season() -> StringName:
 
 # --- v0.11 [GEAR] (vars and derived stats): add below ---
 
+## Tests: >= 0 replaces every gear drop chance (1.0 = always). -1 = GameConfig, and no drops at
+## all in scripted runs (Arcade.paused).
+var gear_drop_chance_override: float = -1.0
+
+
+## The piece worn in a slot (&"" = nothing). Reading never creates the "gear" extra.
+func get_equipped(slot: StringName) -> StringName:
+	var gear = extras.get("gear")
+	if not (gear is Dictionary):
+		return &""
+	var worn = gear.get("equipped")
+	return StringName(String(worn.get(String(slot), ""))) if worn is Dictionary else &""
+
+
+## Upgrade level 0..GEAR_MAX_LEVEL of a piece (it belongs to the piece's id: every copy has it).
+func get_gear_level(id: StringName) -> int:
+	var gear = extras.get("gear")
+	if not (gear is Dictionary):
+		return 0
+	var levels = gear.get("levels")
+	return clampi(int(levels.get(String(id), 0)), 0, GameConfig.GEAR_MAX_LEVEL) if levels is Dictionary else 0
+
+
+## A piece's stat mods ({stat: [add, mult]}) at an upgrade level (-1 = the level it has now).
+func get_gear_mods(id: StringName, level: int = -1) -> Dictionary:
+	var k := 1.0 + GameConfig.GEAR_LEVEL_BONUS * (get_gear_level(id) if level < 0 else level)
+	var out := {}
+	var mods: Dictionary = GearCatalog.get_piece(id).get("mods", {})
+	for stat in mods:
+		out[stat] = [float(mods[stat][0]) * k, 1.0 + (float(mods[stat][1]) - 1.0) * k]
+	return out
+
+
+## Share of every hit your gear shrugs off (0..GEAR_ARMOR_CAP), from the &"armor" stat.
+func get_gear_armor() -> float:
+	return clampf(Arcade.modify(0.0, &"armor"), 0.0, GameConfig.GEAR_ARMOR_CAP)
+
+
+## Chance that a knock-out of `kind` (GEAR_DROP_CHANCE keys) drops a piece.
+func get_gear_drop_chance(kind: StringName) -> float:
+	if gear_drop_chance_override >= 0.0:
+		return gear_drop_chance_override
+	if Arcade.paused:
+		return 0.0
+	return float(GameConfig.GEAR_DROP_CHANCE.get(kind, 0.0))
+
+
+## Rarity weights (same order as GEAR_RARITIES) for a night and the difficulty, never below
+## `min_rarity` (bosses drop rare or better).
+func get_gear_rarity_weights(night: int = -1, min_rarity: int = 0) -> Array[float]:
+	var n := maxi(1, day_number if night < 0 else night) - 1
+	var luck: float = GameConfig.GEAR_LUCK_BY_DIFFICULTY[clampi(difficulty, 0, GameConfig.GEAR_LUCK_BY_DIFFICULTY.size() - 1)]
+	var out: Array[float] = []
+	for i in GameConfig.GEAR_RARITIES.size():
+		var w := maxf(0.0, GameConfig.GEAR_RARITY_WEIGHTS[i] + GameConfig.GEAR_RARITY_WEIGHTS_PER_NIGHT[i] * n)
+		if i > 0:
+			w *= luck
+		out.append(0.0 if i < min_rarity else maxf(w, 0.01))
+	return out
+
+
+## What the next upgrade level of a piece costs: {"ore": n, "crystal": n, "coins": n} ({} = maxed
+## or not gear). forge = at the tinkerer's.
+func get_gear_upgrade_cost(id: StringName, forge: bool = false) -> Dictionary:
+	var piece := GearCatalog.get_piece(id)
+	var level := get_gear_level(id)
+	if piece.is_empty() or level >= GameConfig.GEAR_MAX_LEVEL:
+		return {}
+	var coins: float = GameConfig.GEAR_UPGRADE_COINS[level] * GameConfig.GEAR_UPGRADE_RARITY_COST[GearCatalog.rarity_index(id)]
+	if forge:
+		coins *= GameConfig.GEAR_TINKER_DISCOUNT
+	return {"ore": GameConfig.GEAR_UPGRADE_ORE[level], "crystal": GameConfig.GEAR_UPGRADE_CRYSTAL[level], "coins": roundi(coins)}
+
+
+## Ore you get for breaking a piece up.
+func get_gear_salvage_ore(id: StringName) -> int:
+	if GearCatalog.get_piece(id).is_empty():
+		return 0
+	return GameConfig.GEAR_SALVAGE_ORE[GearCatalog.rarity_index(id)] + get_gear_level(id)
+
+
+## Coins for one item sold from the bag (full price inside the shop, BAG_SELL_FACTOR elsewhere).
+func get_item_sell_price(id: StringName, at_shop: bool = false) -> int:
+	var price := int(ItemCatalog.get_item(id).get("price", 0))
+	if price <= 0:
+		return 0
+	return price if at_shop else maxi(1, roundi(price * GameConfig.BAG_SELL_FACTOR))
+
 # --- v0.11 [FOLK] (vars and derived stats): add below ---
 
 # --- v0.11 [RANCH] (vars and derived stats): add below ---

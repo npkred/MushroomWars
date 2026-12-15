@@ -336,6 +336,10 @@ const CUE_SOUNDS := {
 	# v0.11 [WILD] cues (existing sounds only): add below
 	#
 	# v0.11 [GEAR] cues (existing sounds only): add below
+	&"gear_drop": [&"shine", -3.0, true], &"gear_drop_rare": [&"golden", -2.0, true],
+	&"gear_pickup": [&"powerup", -2.0, true], &"gear_equip": [&"card_flip", -3.0, false],
+	&"gear_upgrade": [&"building_upgrade", -4.0, false], &"gear_salvage": [&"hammer", -2.0, false],
+	&"gear_thorns": [&"impact_flesh", -3.0, true],
 	#
 	# v0.11 [FOLK] cues (existing sounds only): add below
 	#

@@ -1886,6 +1886,53 @@ const SEASONS: Array[StringName] = [&"spring", &"summer", &"autumn", &"winter"]
 # --- v0.11 [WILD] numbers: add below ---
 
 # --- v0.11 [GEAR] numbers: add below ---
+## The four equipment slots, in bag-screen order, and the rarities from worst to best.
+const GEAR_SLOTS: Array[StringName] = [&"head", &"body", &"hand", &"charm"]
+const GEAR_RARITIES: Array[StringName] = [&"common", &"rare", &"epic", &"legendary"]
+const GEAR_RARITY_NAMES := {&"common": "COMMON", &"rare": "RARE", &"epic": "EPIC", &"legendary": "LEGENDARY"}
+const GEAR_SLOT_NAMES := {&"head": "HEAD", &"body": "BODY", &"hand": "HAND", &"charm": "CHARM"}
+const GEAR_RARITY_COLORS := {&"common": Color(0.82, 0.84, 0.8), &"rare": Color(0.35, 0.68, 1.0),
+	&"epic": Color(0.78, 0.45, 1.0), &"legendary": Color(1.0, 0.72, 0.2)}
+## Chance that a knocked-out enemy (Events.enemy_knocked_out kind) or an opened crate drops a piece.
+## &"creature" = WILD's creatures (group wild_creature), whatever kind name they use.
+const GEAR_DROP_CHANCE := {&"minion": 0.05, &"raider": 0.07, &"neighbor": 0.3, &"boss": 1.0, &"goblin": 0.6,
+	&"creature": 0.06, &"crate": 0.25}
+## Rarity weights (common, rare, epic, legendary) on night 1, and what each later night adds.
+const GEAR_RARITY_WEIGHTS: Array[float] = [72.0, 22.0, 5.0, 1.0]
+const GEAR_RARITY_WEIGHTS_PER_NIGHT: Array[float] = [-3.0, 1.5, 1.0, 0.5]
+## Harder difficulties find better pieces: the non-common weights are multiplied by this.
+const GEAR_LUCK_BY_DIFFICULTY: Array[float] = [0.8, 1.0, 1.3, 1.6]
+## The worst rarity a boss / the loot goblin may drop (index into GEAR_RARITIES).
+const GEAR_BOSS_MIN_RARITY := 1
+const GEAR_GOBLIN_MIN_RARITY := 1
+## At most this many pieces drop per night from ordinary enemies (bosses, goblin, crates don't count).
+const GEAR_DROPS_PER_NIGHT := 3
+const GEAR_PICKUP_LIFETIME_SEC := 60.0
+const GEAR_PICKUP_RADIUS := 26.0
+## Upgrading a piece: +1..+3. Each level adds this share of the piece's bonuses.
+const GEAR_MAX_LEVEL := 3
+const GEAR_LEVEL_BONUS := 0.25
+## Cost of the NEXT level (index = current level): ore, crystal, coins; coins x the rarity factor.
+const GEAR_UPGRADE_ORE: Array[int] = [2, 4, 6]
+const GEAR_UPGRADE_CRYSTAL: Array[int] = [0, 1, 2]
+const GEAR_UPGRADE_COINS: Array[int] = [30, 70, 140]
+const GEAR_UPGRADE_RARITY_COST: Array[float] = [1.0, 1.5, 2.2, 3.0]
+## The tinkerer works cheaper than you do on your own (coins only).
+const GEAR_TINKER_DISCOUNT := 0.7
+## Ore from salvaging a piece, by rarity (plus 1 per upgrade level).
+const GEAR_SALVAGE_ORE: Array[int] = [1, 2, 4, 8]
+## Selling from the bag: this share of an item's price anywhere, the full price inside the shop.
+const BAG_SELL_FACTOR := 0.5
+## Armor (a gear stat): the largest share of a hit a full set may shrug off.
+const GEAR_ARMOR_CAP := 0.6
+## Legendary effects.
+const GEAR_CROWN_HEAL := 4            # Sporeking Crown: HP back per knock-out
+const GEAR_THORN_DAMAGE := 14         # Bramble Mail: burst around you when hit...
+const GEAR_THORN_RADIUS := 110.0
+const GEAR_THORN_KNOCKBACK := 260.0
+const GEAR_THORN_COOLDOWN_SEC := 3.0  # ...at most this often
+const GEAR_MOON_DAMAGE_MULT := 1.3    # Moonfang: damage at night
+const GEAR_CLOVER_COINS := 3          # Lucky Clover: extra coins per knock-out
 
 # --- v0.11 [FOLK] numbers: add below ---
 

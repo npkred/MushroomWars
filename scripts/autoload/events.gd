@@ -353,6 +353,13 @@ signal items_changed(id: StringName, count: int)
 # --- v0.11 [WILD] signals: add below ---
 
 # --- v0.11 [GEAR] signals: add below ---
+## Equipment changed (a piece put on / taken off / upgraded): slot &"" = everything (a load).
+signal gear_changed(slot: StringName)
+## A piece of gear fell on the ground / was picked up (rarity = GameConfig.GEAR_RARITIES).
+signal gear_dropped(item_id: StringName, world_position: Vector2, rarity: StringName)
+signal gear_picked_up(item_id: StringName, rarity: StringName)
+## Open the bag screen. forge = at the tinkerer's (cheaper upgrades).
+signal open_bag_requested(forge: bool)
 
 # --- v0.11 [FOLK] signals: add below ---
 
