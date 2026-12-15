@@ -1285,6 +1285,99 @@ func get_extra(key: StringName) -> Dictionary:
 # --- v0.10 [RIVAL] (vars and derived stats): add below ---
 
 # --- v0.10 [ARMS] (vars and derived stats): add below ---
+## Build-mode pieces (walls, traps, mines; scenes/arms/). One number of a piece
+## (GameConfig.ARMS_PIECES; 0 if unknown). Damage goes through the perk stat "trap_damage".
+func get_arms_stat(kind: StringName, stat: StringName) -> float:
+	var row: Dictionary = GameConfig.ARMS_PIECES.get(kind, {})
+	if not row.has(stat):
+		return 0.0
+	var value := float(row[stat])
+	if stat in GameConfig.ARMS_DAMAGE_STATS and value > 0.0:
+		value = maxf(1.0, Arcade.modify(value, &"trap_damage"))
+	return value
+
+## Price of a piece: coins (x) and wood (y).
+func get_arms_cost(kind: StringName) -> Vector2i:
+	var row: Dictionary = GameConfig.ARMS_PIECES.get(kind, {})
+	return Vector2i(int(row.get(&"coins", 0)), int(row.get(&"wood", 0)))
+
+## What you get back for picking a piece up (E).
+func get_arms_refund(kind: StringName) -> Vector2i:
+	var cost := get_arms_cost(kind)
+	return Vector2i(floori(cost.x * GameConfig.ARMS_REFUND), floori(cost.y * GameConfig.ARMS_REFUND))
+
+## Pieces you may have standing at once (grows with the village level).
+func get_arms_cap() -> int:
+	return GameConfig.ARMS_PIECE_CAP[clampi(village_level - 1, 0, GameConfig.ARMS_PIECE_CAP.size() - 1)]
+
+## Pieces standing now (the saved list in get_extra(&"arms")).
+func get_arms_count() -> int:
+	var pieces = get_extra(&"arms").get("pieces", [])
+	return (pieces as Array).size() if pieces is Array else 0
+
+## Why piece `kind` can't be placed right now ("" = it can): village level, the cap,
+## money. (Where it may stand is the ArmsField's job: get_place_problem().)
+func get_arms_problem(kind: StringName) -> String:
+	if not GameConfig.ARMS_PIECES.has(kind):
+		return "Unknown piece"
+	var unlock := int(GameConfig.ARMS_PIECES[kind].get(&"unlock", 1))
+	if unlock > village_level:
+		return tr("Needs Town Hall Lv %d") % unlock
+	if get_arms_count() >= get_arms_cap():
+		return tr("Piece limit reached (%d)") % get_arms_cap()
+	var cost := get_arms_cost(kind)
+	if coins < cost.x:
+		return "Not enough coins"
+	if wood < cost.y:
+		return "Not enough wood"
+	return ""
+
+## What E on a worn piece costs: coins (x) and wood (y) for the missing share
+## (walls: wood for the lost HP; traps: coins for the used charges). (0, 0) = nothing to fix.
+func get_arms_repair_cost(kind: StringName, missing_share: float) -> Vector2i:
+	if missing_share <= 0.0:
+		return Vector2i.ZERO
+	var row: Dictionary = GameConfig.ARMS_PIECES.get(kind, {})
+	var share := clampf(missing_share, 0.0, 1.0)
+	var coin_cost := int(row.get(&"rearm_coins", 0))
+	var wood_cost := int(row.get(&"repair_wood", 0))
+	return Vector2i(ceili(coin_cost * share) if coin_cost > 0 else 0, ceili(wood_cost * share) if wood_cost > 0 else 0)
+
+## What a blue walker that is no raider (the neighbor, a minion, a boss) does to a wall
+## it is shoved against, per ARMS_WALL_SHOVE_TICK.
+func get_wall_shove_damage(boss: bool = false) -> int:
+	var base := GameConfig.ARMS_WALL_SHOVE_DAMAGE * (GameConfig.ARMS_BOSS_SHOVE_MULT if boss else 1.0)
+	return maxi(1, roundi(base * _enemy_damage_multiplier()))
+
+## The guard snail: 0 = not bought, else the level of the "arms_guard_snail" upgrade.
+func get_snail_level() -> int:
+	return clampi(get_upgrade_level(&"arms_guard_snail"), 0, GameConfig.SNAIL_HP.size())
+
+func get_snail_max_hp() -> int:
+	return GameConfig.SNAIL_HP[maxi(get_snail_level(), 1) - 1]
+
+## Its bite counts as a defense ("defense_damage" perks and buffs apply).
+func get_snail_damage() -> int:
+	return maxi(1, roundi(Arcade.modify(GameConfig.SNAIL_DAMAGE[maxi(get_snail_level(), 1) - 1], &"defense_damage")))
+
+func get_snail_speed() -> float:
+	return GameConfig.SNAIL_SPEED[maxi(get_snail_level(), 1) - 1]
+
+## Arrows a full quiver holds (the "arms_quiver" upgrade, the perk stat "arrow_capacity").
+func get_arrow_capacity() -> int:
+	return maxi(1, roundi(Arcade.modify(GameConfig.ARROW_QUIVER + get_upgrade_value(&"arms_quiver"), &"arrow_capacity")))
+
+## Arrows in the quiver now (saved in get_extra(&"arms"); a missing value = full).
+func get_arrows() -> int:
+	var capacity := get_arrow_capacity()
+	return clampi(int(get_extra(&"arms").get("arrows", capacity)), 0, capacity)
+
+func set_arrows(count: int) -> void:
+	get_extra(&"arms")["arrows"] = clampi(count, 0, get_arrow_capacity())
+
+## Wood needed to whittle `arrows` arrows (R with the bow).
+func get_arrow_craft_wood(arrows: int) -> int:
+	return ceili(float(maxi(arrows, 0)) / GameConfig.ARROWS_PER_WOOD)
 
 # --- v0.10 [TOWN] (vars and derived stats): add below ---
 
