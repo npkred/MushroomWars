@@ -1,0 +1,525 @@
+#!/usr/bin/env python3
+"""v0.10 FARM art: flower kinds, the well, the sprinkler, seed icons.
+
+    python3 tools/render_v10_farm.py                 # everything
+    python3 tools/render_v10_farm.py plants icons    # groups: plants icons well sprinkler
+    python3 tools/render_v10_farm.py --preview DIR   # also writes contact sheets to DIR
+
+Three existing tools are used as libraries, so the new art matches the old:
+  * tools/render_props.py (the farm's G-buffer renderer): plants per kind and stage,
+    same light, outline and anchor rule as the v0.6 plants.
+  * tools/render_buildings.py (the SDF ray marcher of the buildings): the well and the
+    sprinkler, with their `_shadow` layers (and `_lv2`, `_lv3`, `_ruin` for the sprinkler).
+  * tools/make_ui_art.py (flat HUD / shop icons): seed icons and the Seed Catalog icon.
+
+Outputs (2x art, shown at scale 0.5), all under assets/sprites/farm/:
+  hd/plant_<kind>_<stage 1..5>_<variant 0..2>.png   kind = marigold sunflower thornrose moonbell
+  hd/plant_gold_<kind>_<variant>.png                golden bloom of that kind
+      The stem base (the CropSpot origin) is at (width / 2, height - 10), like the daisy's
+      80x100 picture with its anchor at (40, 90). Sizes differ per kind (PLANT_SIZES).
+  hd/seed_<kind>.png (96x96)                         HUD seed chip (also daisy)
+  hd/up_seeds.png (192x192)                          shop icon of the Seed Catalog upgrade
+  hd/well.png + well_shadow.png                      the well (bottom-centre anchor)
+  hd/sprinkler.png, _lv2, _lv3, _ruin (+ _shadow)    the sprinkler building per level
+  sprinkler.png                                      1x fallback (BuildingData.texture)
+
+Deterministic (fixed seeds). Needs: Python 3, numpy, scipy, pillow.
+"""
+import math
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import render_props as rp  # noqa: E402
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+OUT = os.path.join(ROOT, "assets/sprites/farm")
+OUT_HD = os.path.join(OUT, "hd")
+VARIANTS = 3
+KINDS = ("marigold", "sunflower", "thornrose", "moonbell")
+## Canvas per kind (2x px). The stem base sits at (w / 2, h - 10).
+PLANT_SIZES = {"marigold": (80, 100), "sunflower": (100, 156), "thornrose": (92, 112), "moonbell": (92, 116)}
+
+PAL = {
+    "marigold": dict(petal=(250, 128, 14), dark=(196, 62, 6), light=(255, 196, 70), centre=(170, 70, 10),
+                     stamen=(255, 214, 90), mat=dict(spec=0.3, shin=24, trans=0.5)),
+    "sunflower": dict(petal=(252, 196, 24), dark=(222, 122, 8), light=(255, 236, 110), centre=(70, 40, 20),
+                      stamen=(130, 84, 34), mat=dict(spec=0.3, shin=24, trans=0.55)),
+    "thornrose": dict(petal=(222, 34, 112), dark=(110, 8, 52), light=(255, 120, 170), centre=(120, 10, 50),
+                      stamen=(250, 208, 96), mat=dict(spec=0.4, shin=30, trans=0.45)),
+    "moonbell": dict(petal=(186, 178, 250), dark=(104, 96, 204), light=(240, 244, 255), centre=(250, 250, 210),
+                     stamen=(190, 255, 240), mat=dict(spec=0.5, shin=40, trans=0.7)),
+}
+GOLD = rp.FLOWER_COLOURS["gold"]
+## Leaves, young leaves and stems per kind.
+GREENS = {
+    "marigold": ((70, 138, 44), (126, 190, 64), (92, 146, 52)),
+    "sunflower": ((74, 142, 40), (128, 192, 60), (104, 152, 52)),
+    "thornrose": ((34, 96, 46), (86, 150, 60), (96, 62, 44)),
+    "moonbell": ((52, 128, 112), (112, 190, 168), (70, 140, 120)),
+}
+WRITTEN = []
+PREVIEW_DIR = None
+
+
+def save(img, rel):
+    path = os.path.join(OUT, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path, optimize=True)
+    WRITTEN.append(path)
+    print("wrote", os.path.relpath(path, ROOT), img.size)
+
+
+def lin(c):
+    return rp.lin(c)
+
+
+def leaf_mats(kind):
+    leaf, young, stem = GREENS[kind]
+    return (rp.Mat(leaf, spec=0.28, shin=22, trans=0.55), rp.Mat(young, spec=0.3, shin=22, trans=0.6),
+            rp.Mat(stem, spec=0.25, shin=20, trans=0.3))
+
+
+# =============================================================================
+# Flower heads
+# =============================================================================
+
+def _basis(facing):
+    F = rp.unit(facing)
+    e1 = rp.unit(np.cross(F, (0, 0, 1.0))) if abs(F[2]) < 0.99 else np.array((1.0, 0, 0))
+    e2 = rp.unit(np.cross(F, e1))
+    return F, e1, e2
+
+
+def petal_rings(c, centre, facing, rings, pal, rng, golden=False, width=0.62, ruffle=0.35, cup=0.35, lift=0.22,
+                ray=False):
+    """Rings of petals around `centre` facing `facing`. rings: (count, length, beta, phase offset);
+    beta = 0 lies flat in the flower's plane, pi/2 stands straight up along `facing`.
+    ray = long narrow petals (sunflower) instead of round cupped ones."""
+    centre = np.asarray(centre, float)
+    F, e1, e2 = _basis(facing)
+    m = rp.Mat(pal["petal"], **pal["mat"])
+    back = lambda ctx: np.broadcast_to(lin(pal["petal"]) * (0.8 if golden else 1.15), ctx["U"].shape + (3,))
+    phase = rng.uniform(0, 2 * math.pi)
+    for ring, (count, L, beta, off) in enumerate(rings):
+        for k in range(count):
+            phi = phase + (k + off) * 2 * math.pi / count + rng.uniform(-0.12, 0.12)
+            radial = math.cos(phi) * e1 + math.sin(phi) * e2
+            d = rp.unit(math.cos(beta) * radial + math.sin(beta) * F)
+            side = rp.unit(np.cross(F, radial))
+            Lk = L * rng.uniform(0.92, 1.06)
+
+            def fn(U, V, d=d, side=side, L=Lk, ring=ring, phi=phi):
+                s = U
+                t = V * 2 - 1
+                if ray:
+                    w = np.sin(math.pi * np.clip(s, 0, 1) ** 0.75) ** 0.9 * L * width
+                else:
+                    w = np.sqrt(np.clip(1 - ((s - 0.58) / 0.47) ** 2, 0, 1))
+                    w = np.maximum(w, 0.3 * np.clip(s / 0.16, 0, 1)) * L * width
+                a = s * L
+                b = t * w
+                rf = ruffle * np.sin(t * 7.0 + phi * 3) * s ** 2 * (1.0 if ring == 0 else 0.5)
+                up = cup * (b * b) / L + lift * a * a / L + rf
+                P = centre + a[..., None] * d + b[..., None] * side + up[..., None] * F
+                return P, w > 0.04
+            c.surface(fn, m, tex=rp.petal_tex(pal, golden, seed=int(phi * 100) % 97), back_tex=back)
+
+
+def marigold_head(c, centre, facing, radius, pal, rng, golden=False):
+    """A ruffled pom-pom: three tight rings of short broad petals."""
+    rings = [(9, radius, 0.25, 0.0), (8, radius * 0.78, 0.7, 0.5), (6, radius * 0.5, 1.1, 0.25)]
+    petal_rings(c, centre, facing, rings, pal, rng, golden, width=0.7, ruffle=0.9, cup=0.25, lift=0.3)
+    F = rp.unit(facing)
+    cm = rp.Mat(pal["centre"], spec=0.5 if not golden else 1.2, shin=40, metal=1.0 if golden else 0.0)
+    c.ellipsoid(tuple(np.asarray(centre, float) + F * radius * 0.3), (radius * 0.22, radius * 0.2, radius * 0.2), cm)
+
+
+def sunflower_head(c, centre, facing, radius, pal, rng, golden=False):
+    """Long ray petals around a big seed disc."""
+    centre = np.asarray(centre, float)
+    F = rp.unit(facing)
+    rings = [(15, radius, 0.12, 0.0), (13, radius * 0.86, 0.32, 0.5)]
+    petal_rings(c, centre, facing, rings, pal, rng, golden, width=0.2, ruffle=0.12, cup=0.5, lift=0.12, ray=True)
+    disc_r = radius * 0.5
+    dark, mid, core = lin(pal["centre"]), lin(pal["stamen"]), lin((120, 130, 40) if not golden else (255, 226, 120))
+
+    def tex(ctx):
+        u, v = ctx["u"], ctx["v"]
+        rr = np.sqrt(u * u + v * v)
+        ang = np.arctan2(v, u)
+        dots = np.cos(ang * 13 + rr * 15.0) * np.cos(ang * -8 + rr * 15.0)
+        col = rp.mix(dark, mid, np.clip(dots * 0.5 + 0.35, 0, 1) * rp.smoothstep(0.15, 0.5, rr))
+        return rp.mix(col, core, (1 - rp.smoothstep(0.0, 0.34, rr)) * 0.7)
+
+    def bump(ctx):
+        u, v = ctx["u"], ctx["v"]
+        rr = np.sqrt(u * u + v * v)
+        ang = np.arctan2(v, u)
+        return (np.cos(ang * 13 + rr * 15.0) * np.cos(ang * -8 + rr * 15.0)) * 0.35 * ctx["w"]
+    dm = rp.Mat(pal["centre"], spec=0.25 if not golden else 1.2, shin=20, metal=1.0 if golden else 0.0)
+    c.ellipsoid(tuple(centre + F * radius * 0.16), (disc_r, disc_r * (0.72 + 0.28 * abs(F[2])), radius * 0.2), dm,
+                tex=tex, bump=bump)
+
+
+def rose_head(c, centre, facing, radius, pal, rng, golden=False):
+    """Layered, cupped petals spiralling into a tight heart."""
+    rings = [(6, radius, 0.38, 0.0), (5, radius * 0.82, 0.8, 0.5), (4, radius * 0.62, 1.12, 0.2),
+             (3, radius * 0.44, 1.38, 0.6)]
+    petal_rings(c, centre, facing, rings, pal, rng, golden, width=0.78, ruffle=0.3, cup=0.6, lift=0.34)
+    F = rp.unit(facing)
+    cm = rp.Mat(pal["dark"], spec=0.4 if not golden else 1.2, shin=30, metal=1.0 if golden else 0.0)
+    c.ellipsoid(tuple(np.asarray(centre, float) + F * radius * 0.42), (radius * 0.2, radius * 0.24, radius * 0.2), cm)
+
+
+def bell(c, top, axis, L, R, pal, rng, golden=False, glow=0.0):
+    """A hanging bell: a sheet of revolution around `axis` (pointing down), scalloped rim."""
+    top = np.asarray(top, float)
+    A = rp.unit(axis)
+    e1 = rp.unit(np.cross(A, (0, 0, 1.0)))
+    e2 = rp.unit(np.cross(A, e1))
+    kw = dict(pal["mat"])
+    if glow > 0 and not golden:
+        kw["emit"] = lin(pal["light"]) * glow
+    m = rp.Mat(pal["petal"], **kw)
+    petal, dark, light = lin(pal["petal"]), lin(pal["dark"]), lin(pal["light"])
+    ph = rng.uniform(0, 2 * math.pi)
+
+    def fn(U, V):
+        ang = V * 2 * math.pi + ph
+        lobes = 0.5 + 0.5 * np.cos(ang * 5)
+        s = U * (0.84 + 0.16 * lobes)
+        r = R * (0.2 + 0.8 * np.sin(np.clip(s, 0, 1) * math.pi / 2) ** 0.7) + R * 0.4 * rp.smoothstep(0.72, 1.0, s)
+        P = top + (s * L)[..., None] * A + (r * np.cos(ang))[..., None] * e1 + (r * np.sin(ang))[..., None] * e2
+        return P, np.ones(U.shape, bool)
+
+    def tex(ctx):
+        s = ctx["U"]
+        ang = ctx["V"] * 2 * math.pi
+        col = rp.mix(dark, petal, rp.smoothstep(0.0, 0.35, s))
+        col = rp.mix(col, light, rp.smoothstep(0.55, 1.0, s) * 0.8)
+        veins = np.clip(np.cos(ang * 10) - 0.8, 0, 1) * 3.0
+        return col * (1 - 0.12 * veins)[..., None]
+    inside = lambda ctx: np.broadcast_to(mix_in, ctx["U"].shape + (3,))
+    mix_in = (dark * 0.7 + petal * 0.3) if not golden else petal * 0.7
+    c.surface(fn, m, tex=tex, back_tex=inside)
+    # little green cap + the clapper peeking out
+    c.ellipsoid(tuple(top + A * 0.6), (R * 0.42, R * 0.34, R * 0.4), rp.Mat((84, 150, 110), spec=0.3))
+    sm = rp.Mat(pal["stamen"], spec=0.8, shin=40, metal=0.7 if golden else 0.0,
+                emit=None if golden else lin(pal["stamen"]) * (0.25 + glow))
+    c.sphere(tuple(top + A * L * 0.98 + np.array((0, 0, 1.0))), R * 0.24 + 0.3, sm)
+
+
+def seeds(c, ax, ay, rng, variant, kind):
+    """Stage 1: a poked hole with this kind's seeds around it."""
+    c.ellipsoid((ax, ay - 2.6, 0.0), (4.2, 2.0, 0.3), rp.Mat((26, 17, 12), spec=0.0))
+    c.ellipsoid((ax, ay - 1.8, 0.2), (3.2, 1.1, 0.3), rp.Mat((60, 40, 28), spec=0.0))
+    looks = {
+        # colour, tip colour, radii, emit
+        "marigold": ((52, 40, 34), (224, 196, 150), (4.2, 1.1, 1.0), None),
+        "sunflower": ((60, 56, 60), (232, 228, 214), (4.2, 2.6, 2.0), None),
+        "thornrose": ((150, 44, 40), (214, 110, 70), (2.6, 2.3, 2.1), None),
+        "moonbell": ((190, 204, 240), (240, 248, 255), (2.4, 2.2, 2.0), lin((120, 150, 255)) * 0.35),
+    }
+    col, tip, radii, emit = looks[kind]
+    seed_m = rp.Mat(col, spec=0.5, shin=34, emit=emit)
+    spots = [(-8.0, -3.5, 0.4), (7.0, -1.6, -0.5), (-1.5, 2.4, 0.9)]
+    for dx, dy, rot in spots[: 2 + variant % 2]:
+        if kind == "sunflower":
+            tex = lambda ctx: rp.mix(seed_m.col, lin(tip), (np.cos(ctx["v"] * 7.0) > 0.2) * 0.9)
+        else:
+            tex = lambda ctx: rp.mix(seed_m.col, lin(tip), np.clip(ctx["u"] * 0.6 + 0.25, 0, 1))
+        c.ellipsoid((ax + dx + rng.uniform(-1, 1), ay + dy, 2.0), radii, seed_m, rot=rot + rng.uniform(-0.3, 0.3), tex=tex)
+    for _ in range(4):
+        a = rng.uniform(0, 2 * math.pi)
+        c.ellipsoid((ax + math.cos(a) * 9, ay - 2 + math.sin(a) * 3.5, 1.0), (1.4, 1.0, 1.0), rp.Mat((88, 62, 44), spec=0.05))
+    c.shadow_blob(ax, ay - 1, 9, 3, alpha=0.15)
+    return c.render(outline=1.2, inner=0.0, shadow_len=4, outline_col=(40, 26, 16))
+
+
+def thorns(c, pts, rng, every=2, size=3.4):
+    """Little spikes sticking out of a cane."""
+    tm = rp.Mat((150, 60, 44), spec=0.4, shin=30)
+    pts = np.asarray(pts, float)
+    for i in range(1, len(pts) - 1, every):
+        d = pts[i + 1] - pts[i - 1]
+        nrm = rp.unit((-d[1], d[0], 0.0)) * (1 if (i // every) % 2 == 0 else -1)
+        p = pts[i] + np.array((0, 0, 1.0))
+        q = p + nrm * size + np.array((0, -size * 0.35, 0.6))
+        c.tube([p, q], [1.15, 0.15], tm)
+
+
+# =============================================================================
+# Plants
+# =============================================================================
+
+def plant_canvas(kind):
+    w, h = PLANT_SIZES[kind]
+    return rp.Canvas(w, h, ss=4), w / 2.0, h - 10.0
+
+
+def render_plant(kind, stage, variant, golden=False):
+    """stage 1..5 = SEEDED, SPROUT, GROWING, BUDDING, BLOOMING."""
+    rng = np.random.default_rng(7000 + 1000 * stage + 17 * variant + 131 * KINDS.index(kind) + (5000 if golden else 0))
+    pal = GOLD if golden else PAL[kind]
+    c, ax, ay = plant_canvas(kind)
+    base = np.array((ax, ay - 2.0, 4.0))
+    if stage == 1:
+        return seeds(c, ax, ay, rng, variant, kind)
+    fn = {"marigold": _marigold, "sunflower": _sunflower, "thornrose": _thornrose, "moonbell": _moonbell}[kind]
+    img = fn(c, base, ax, ay, stage, variant, rng, pal, golden)
+    if golden:
+        img = rp.add_glints(img, rng, 4)
+    return img
+
+
+def _sprout(c, base, rng, variant, kind, height=13.0, leaf_len=9.5, leaf_w=4.4, shape="oval"):
+    LEAF, YOUNG, STEM = leaf_mats(kind)
+    top = base + np.array((rng.uniform(-2, 2), -height - variant * 1.5, 2))
+    pts = rp.bezier(base, base + np.array((rng.uniform(-3, 3), -height * 0.6, 1)), top, 6)
+    rp.stem(c, pts, 1.3, 1.0, STEM.but(col=tuple(int(v * 1.25) for v in GREENS[kind][2])))
+    for side in (-1, 1):
+        a = -math.pi / 2 + side * rng.uniform(0.95, 1.25)
+        rp.leaf(c, top, rp.dir3(a, 0.35), (0, -0.7, 0.7), leaf_len * rng.uniform(0.9, 1.1), leaf_w, YOUNG, shape=shape,
+                fold=0.15, droop=0.05, seed=side + 3)
+    rp.leaf(c, top + np.array((0, 0, 1)), rp.dir3(-math.pi / 2 + 0.25, 0.5), (0, -0.4, 0.9), 4.5, 1.8, LEAF, shape="lance", fold=0.3)
+    return top
+
+
+def _marigold(c, base, ax, ay, stage, variant, rng, pal, golden):
+    LEAF, YOUNG, STEM = leaf_mats("marigold")
+    if stage == 2:
+        _sprout(c, base, rng, variant, "marigold", height=11.0, leaf_len=8.5, leaf_w=2.6, shape="lance")
+        c.shadow_blob(ax + 2, ay - 1, 10, 3.5, alpha=0.25)
+        return c.render(outline=1.6, inner=0.6, inner_alpha=0.35, shadow_len=10)
+    # a low, feathery bush
+    rp.rosette(c, base, rng, 9 + variant % 2, 13, 18, 3.0, 4.2, mat=LEAF, serr=0.75, droop=0.3)
+    if stage == 3:
+        for k in range(3):
+            a = -math.pi / 2 + (k - 1) * 0.5 + rng.uniform(-0.15, 0.15)
+            rp.leaf(c, base + np.array((0, -4, 3)), rp.dir3(a, 0.5), (0, -0.6, 0.8), rng.uniform(15, 20), 3.6,
+                    YOUNG.but(col=(100, 170, 56)), serr=0.75, teeth=7, droop=0.1, seed=k)
+        c.shadow_blob(ax + 2, ay - 1, 15, 5, alpha=0.3)
+        return c.render(outline=1.6, inner=0.7, inner_alpha=0.35, shadow_len=14)
+    n = 4 if variant != 1 else 3
+    xs = [-18, -6, 8, 19][:n] if n == 4 else [-14, 0, 14]
+    hs = list(rng.permutation([24, 36, 29, 40][:n]))
+    order = np.argsort([-h for h in hs])
+    for k in order:
+        hx = xs[k] + rng.uniform(-2, 2)
+        hh = hs[k] * (0.86 if stage == 4 else 1.0) + rng.uniform(-2, 2)
+        top = base + np.array((hx, -hh, 6 + (0 if hh < 34 else -3) + k))
+        pts = rp.bezier(base + np.array((hx * 0.15, 0, 0)), base + np.array((hx * 0.5 + rng.uniform(-2, 2), -hh * 0.55, 4)), top, 7)
+        rp.stem(c, pts, 1.35, 1.0, STEM)
+        i = len(pts) // 2
+        sgn = 1 if hx > 0 else -1
+        rp.leaf(c, pts[i], rp.dir3(-math.pi / 2 + sgn * rng.uniform(0.8, 1.2), 0.35), (0, -0.7, 0.7), rng.uniform(8, 11), 2.8,
+                LEAF.but(col=(82, 150, 50)), serr=0.7, teeth=6, droop=0.25, seed=int(k))
+        d = rp.unit(top - pts[-3])
+        if stage == 4:
+            rp.bud(c, top, d, 4.6 + rng.uniform(-0.3, 0.5), pal, rng, golden=golden, opening=0.2 + 0.12 * k)
+        else:
+            facing = (hx / 30.0 + rng.uniform(-0.12, 0.12), -0.7 + rng.uniform(-0.1, 0.1), 0.72)
+            c.ellipsoid(tuple(top - rp.unit(facing) * 1.6), (3.0, 2.6, 2.4), rp.Mat((70, 130, 46), spec=0.2))
+            marigold_head(c, top, facing, 9.6 + rng.uniform(-0.6, 0.8), pal, rng, golden=golden)
+    c.shadow_blob(ax + 3, ay - 1, 19, 6, alpha=0.32)
+    return c.render(outline=1.7, inner=0.7, inner_alpha=0.35, shadow_len=20)
+
+
+def _sunflower(c, base, ax, ay, stage, variant, rng, pal, golden):
+    LEAF, YOUNG, STEM = leaf_mats("sunflower")
+    if stage == 2:
+        _sprout(c, base, rng, variant, "sunflower", height=16.0, leaf_len=12.0, leaf_w=6.0)
+        c.shadow_blob(ax + 2, ay - 1, 12, 4, alpha=0.25)
+        return c.render(outline=1.6, inner=0.6, inner_alpha=0.35, shadow_len=12)
+    height = {3: 52.0, 4: 92.0, 5: 112.0}[stage] + variant * 3.0
+    lean = rng.uniform(-5, 5)
+    top = base + np.array((lean, -height, 5))
+    mid = base + np.array((lean * 0.2 + rng.uniform(-3, 3), -height * 0.5, 4))
+    pts = rp.bezier(base, mid, top, 12)
+    # big heart-shaped leaves up the stalk (drawn first: the stalk runs in front)
+    n_leaves = {3: 4, 4: 6, 5: 7}[stage]
+    for j in range(n_leaves):
+        h = 0.14 + 0.66 * j / max(1, n_leaves - 1)
+        p = pts[int(h * (len(pts) - 1))]
+        sgn = -1 if j % 2 == 0 else 1
+        L = rng.uniform(19, 24) * (1.08 - 0.42 * h) * (0.8 if stage == 3 else 1.0)
+        rp.leaf(c, p + np.array((0, 0, -1 if j % 3 == 0 else 2)), rp.dir3(-math.pi / 2 + sgn * rng.uniform(1.0, 1.4), 0.3),
+                (0, -0.75, 0.66), L, L * 0.36, LEAF.but(col=tuple(np.asarray(GREENS["sunflower"][0]) * rng.uniform(0.9, 1.1))),
+                shape="oval", serr=0.12, teeth=9, droop=0.3, fold=0.2, seed=j + 7 * variant)
+    rp.stem(c, pts, 2.6, 1.9, STEM)
+    if stage == 3:
+        for side in (-1, 1):
+            rp.leaf(c, top, rp.dir3(-math.pi / 2 + side * 0.6, 0.45), (0, -0.6, 0.8), 11, 4.2, YOUNG, shape="oval", fold=0.25, seed=side + 2)
+        c.shadow_blob(ax + 3, ay - 1, 17, 5.5, alpha=0.3)
+        return c.render(outline=1.7, inner=0.7, inner_alpha=0.35, shadow_len=18)
+    facing = rp.unit((-0.18 + lean / 40.0, -0.38, 0.9))
+    head = top + np.array((0, -2, 5))
+    if stage == 4:
+        # a fat green bud wrapped in pointed bracts, a little yellow showing
+        for k in range(9):
+            a = k * 2 * math.pi / 9 + rng.uniform(-0.1, 0.1)
+            rp.leaf(c, head + np.array((0, 3, -2)), rp.unit((math.cos(a) * 0.9, math.sin(a) * 0.9 - 0.2, 0.45)), (0, -0.5, 0.85), 12, 3.4,
+                    YOUNG.but(col=(96, 160, 52)), shape="lance", fold=0.3, seed=k)
+        c.ellipsoid(tuple(head), (8.5, 8.0, 7.0), rp.Mat((92, 150, 48), spec=0.3, shin=24),
+                    tex=lambda ctx: rp.mix(lin((92, 150, 48)), lin(pal["petal"]), rp.smoothstep(0.35, 0.0, np.sqrt(ctx["u"] ** 2 + (ctx["v"] + 0.25) ** 2))),
+                    bump=lambda ctx: np.cos(np.arctan2(ctx["v"], ctx["u"]) * 7) * 0.3 * ctx["w"])
+    else:
+        # green bracts behind the head
+        for k in range(10):
+            a = k * 2 * math.pi / 10
+            rp.leaf(c, head - facing * 3.0, rp.unit((math.cos(a), math.sin(a), -0.1)), facing, 13, 3.4,
+                    LEAF.but(col=(70, 130, 44)), shape="lance", fold=0.15, seed=k)
+        sunflower_head(c, head, facing, 21.0 + rng.uniform(-0.8, 1.0), pal, rng, golden=golden)
+        if variant == 2:  # a side bud
+            p = pts[7] + np.array((15, -8, 5))
+            rp.stem(c, rp.bezier(pts[6], pts[6] + np.array((9, -1, 3)), p, 5), 1.3, 1.0, STEM)
+            rp.bud(c, p, rp.unit((0.5, -1, 0.2)), 4.6, pal, rng, golden=golden, opening=0.3)
+    c.shadow_blob(ax + 4, ay - 1, 21, 6.5, alpha=0.34)
+    return c.render(outline=1.7, inner=0.7, inner_alpha=0.35, shadow_len=26)
+
+
+def _thornrose(c, base, ax, ay, stage, variant, rng, pal, golden):
+    LEAF, YOUNG, STEM = leaf_mats("thornrose")
+    cane = rp.Mat((104, 66, 46), spec=0.3, shin=22)
+    if stage == 2:
+        top = _sprout(c, base, rng, variant, "thornrose", height=13.0, leaf_len=8.0, leaf_w=3.6)
+        pts = rp.bezier(base, (base + top) / 2, top, 5)
+        thorns(c, pts, rng, every=1, size=2.4)
+        c.shadow_blob(ax + 2, ay - 1, 10, 3.5, alpha=0.25)
+        return c.render(outline=1.6, inner=0.6, inner_alpha=0.35, shadow_len=10)
+    n = {3: 3, 4: 3, 5: 3}[stage]
+    xs = [-17, 1, 18]
+    hs = list(rng.permutation({3: [26, 38, 31], 4: [38, 52, 44], 5: [42, 60, 50]}[stage]))
+    order = np.argsort([-h for h in hs])
+    for k in order[:n]:
+        hx = xs[k] + rng.uniform(-2.5, 2.5)
+        hh = hs[k] + rng.uniform(-2, 2)
+        top = base + np.array((hx, -hh, 6 + (0 if hh < 48 else -4) + k))
+        bow = base + np.array((hx * 0.2 + rng.uniform(-5, 5), -hh * 0.6, 4))
+        pts = rp.bezier(base + np.array((hx * 0.12, 0, 0)), bow, top, 9)
+        rp.stem(c, pts, 1.7, 1.15, cane)
+        thorns(c, pts, rng, every=2, size=3.6)
+        # leaflets in threes
+        for j, h in enumerate((0.3, 0.55, 0.8)):
+            i = int(h * (len(pts) - 1))
+            sgn = 1 if (hx > 0) ^ (j % 2 == 1) else -1
+            for off in (-0.35, 0.0, 0.35):
+                rp.leaf(c, pts[i] + np.array((0, 0, 1.5)), rp.dir3(-math.pi / 2 + sgn * rng.uniform(0.95, 1.2) + off, 0.35), (0, -0.7, 0.7),
+                        rng.uniform(6.5, 8.5) * (1.0 if off == 0.0 else 0.8), 3.0, LEAF.but(col=tuple(np.asarray(GREENS["thornrose"][0]) * rng.uniform(0.9, 1.25))),
+                        shape="oval", serr=0.45, teeth=7, droop=0.2, seed=j + int(k))
+        d = rp.unit(top - pts[-3])
+        if stage == 3:
+            rp.leaf(c, top, d, (0, -0.6, 0.8), 7.5, 2.8, YOUNG.but(col=(140, 96, 70)), shape="lance", fold=0.3)
+        elif stage == 4:
+            rp.bud(c, top, d, 5.0 + rng.uniform(-0.3, 0.5), pal, rng, golden=golden, opening=0.12 + 0.14 * k)
+        else:
+            facing = (hx / 28.0 + rng.uniform(-0.12, 0.12), -0.62 + rng.uniform(-0.1, 0.1), 0.78)
+            for q in range(5):  # sepals
+                a = q * 2 * math.pi / 5
+                rp.leaf(c, top - rp.unit(facing) * 1.5, rp.unit((math.cos(a), math.sin(a) + 0.5, 0.0)), facing, 6.5, 2.2,
+                        LEAF.but(col=(48, 110, 50)), shape="lance", fold=0.2, seed=q)
+            rose_head(c, top, facing, 11.0 + rng.uniform(-0.6, 0.8), pal, rng, golden=golden)
+    c.shadow_blob(ax + 3, ay - 1, 20, 6, alpha=0.32)
+    return c.render(outline=1.7, inner=0.7, inner_alpha=0.35, shadow_len=20)
+
+
+def _moonbell(c, base, ax, ay, stage, variant, rng, pal, golden):
+    LEAF, YOUNG, STEM = leaf_mats("moonbell")
+    if stage == 2:
+        top = base + np.array((rng.uniform(-2, 2), -14 - variant * 1.5, 2))
+        rp.stem(c, rp.bezier(base, base + np.array((rng.uniform(-3, 3), -8, 1)), top, 6), 1.3, 1.0, STEM)
+        # one rolled leaf unfurling, like lily of the valley
+        rp.leaf(c, base + np.array((0, -3, 3)), rp.dir3(-math.pi / 2 + 0.12, 0.3), (0.3, -0.5, 0.8), 17 + variant, 4.6, YOUNG, shape="lance",
+                fold=0.9, curl=0.5, seed=3)
+        rp.leaf(c, base + np.array((0, -2, 1)), rp.dir3(-math.pi / 2 - 0.5, 0.3), (-0.3, -0.5, 0.8), 11, 3.6, LEAF, shape="lance", fold=0.6, seed=4)
+        c.shadow_blob(ax + 2, ay - 1, 10, 3.5, alpha=0.25)
+        return c.render(outline=1.6, inner=0.6, inner_alpha=0.35, shadow_len=10)
+    # broad upright blades
+    blades = {3: 4, 4: 4, 5: 5}[stage]
+    angs = np.linspace(-0.85, 0.85, blades) + rng.uniform(-0.1, 0.1, blades)
+    for i, a in enumerate(angs):
+        L = rng.uniform(30, 38) * (0.78 if stage == 3 else 1.0) * (1.0 - 0.18 * abs(a))
+        rp.leaf(c, base + np.array((a * 6, 0, i % 2 * 2.0)), rp.dir3(-math.pi / 2 + a, 0.25), (a * 0.4, -0.55, 0.8), L, L * 0.2,
+                LEAF.but(col=tuple(np.asarray(GREENS["moonbell"][0]) * rng.uniform(0.9, 1.15))), shape="lance", fold=0.35, droop=0.12,
+                seed=i + 3 * variant)
+    if stage == 3:
+        c.shadow_blob(ax + 2, ay - 1, 15, 5, alpha=0.3)
+        return c.render(outline=1.6, inner=0.7, inner_alpha=0.35, shadow_len=14)
+    stalks = [(-1, 62.0), (1, 50.0)] if variant != 1 else [(1, 62.0), (-1, 48.0)]
+    glow = 0.0 if stage == 4 else 0.45
+    for si, (sgn, hh) in enumerate(stalks):
+        hh *= 0.86 if stage == 4 else 1.0
+        tip = base + np.array((sgn * (24 + rng.uniform(-2, 2)), -hh * 0.72, 8 + si * 2))
+        ctrl = base + np.array((sgn * 2.0, -hh * 1.25, 6))
+        pts = rp.bezier(base + np.array((sgn * 2.0, 0, 2)), ctrl, tip, 12)
+        rp.stem(c, pts, 1.4, 0.8, STEM)
+        n_b = 3 if si == 0 else 2
+        for b in range(n_b):
+            i = len(pts) - 1 - b * 2 - (0 if b == 0 else 1)
+            p = pts[max(4, i)]
+            hang = p + np.array((sgn * 1.5, 4.5 + b * 0.5, 2.5))
+            c.tube([p, hang], [0.7, 0.6], STEM)
+            size = (5.4 if stage == 5 else 3.2) * (1.0 - 0.08 * b)
+            axis = (sgn * 0.22 + rng.uniform(-0.08, 0.08), 1.0, 0.25)
+            if stage == 4:
+                c.ellipsoid(tuple(hang + np.array((0, size * 0.9, 0))), (size * 0.7, size, size * 0.7),
+                            rp.Mat(pal["petal"], spec=0.4, shin=30, trans=0.4),
+                            tex=lambda ctx: rp.mix(lin((120, 180, 150)), lin(pal["petal"]), rp.smoothstep(-0.6, 0.5, ctx["v"])))
+            else:
+                bell(c, hang, axis, size * 2.1, size, pal, rng, golden=golden, glow=glow)
+    c.shadow_blob(ax + 3, ay - 1, 20, 6, alpha=0.32)
+    return c.render(outline=1.7, inner=0.7, inner_alpha=0.35, shadow_len=20)
+
+
+def build_plants():
+    made = {}
+    for kind in KINDS:
+        for stage in range(1, 6):
+            for v in range(VARIANTS):
+                img = render_plant(kind, stage, v)
+                assert img.size == PLANT_SIZES[kind], (kind, img.size)
+                save(img, f"hd/plant_{kind}_{stage}_{v}.png")
+                made[(kind, stage, v)] = img
+        for v in range(VARIANTS):
+            img = render_plant(kind, 5, v, golden=True)
+            save(img, f"hd/plant_gold_{kind}_{v}.png")
+            made[(kind, 6, v)] = img
+    if PREVIEW_DIR:
+        cell_w, cell_h = 104, 160
+        sheet = Image.new("RGBA", (cell_w * 6 * 2, cell_h * len(KINDS) * 2 // 2 * 2), (86, 120, 60, 255))
+        sheet = Image.new("RGBA", (cell_w * 18, cell_h * len(KINDS)), (86, 120, 60, 255))
+        for r, kind in enumerate(KINDS):
+            for stage in range(1, 7):
+                for v in range(VARIANTS):
+                    img = made[(kind, stage, v)]
+                    x = ((stage - 1) * VARIANTS + v) * cell_w + (cell_w - img.width) // 2
+                    y = r * cell_h + cell_h - img.height - 2
+                    sheet.alpha_composite(img, (x, y))
+        os.makedirs(PREVIEW_DIR, exist_ok=True)
+        sheet = sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST)
+        sheet.save(os.path.join(PREVIEW_DIR, "plants.png"))
+        print("preview", os.path.join(PREVIEW_DIR, "plants.png"))
+
+
+# =============================================================================
+# Main
+# =============================================================================
+
+GROUPS = {
+    "plants": lambda: build_plants(),
+}
+
+if __name__ == "__main__":
+    argv = sys.argv[1:]
+    if "--preview" in argv:
+        i = argv.index("--preview")
+        PREVIEW_DIR = argv[i + 1] if i + 1 < len(argv) else "/tmp/v10_farm_preview"
+        argv = argv[:i] + argv[i + 2:]
+    np.seterr(invalid="ignore")
+    for name, fn in GROUPS.items():
+        if not argv or name in argv:
+            fn()
