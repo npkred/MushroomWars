@@ -208,6 +208,8 @@ func _build() -> void:
 	rows.add_theme_constant_override("separation", 4)
 	hbox.add_child(rows)
 	for row in ROWS:
+		if row[0] == "perks" and not GameConfig.PERK_CARDS:
+			continue
 		var made := _make_row(row[0], row[1], 32, MetaStyle.CREAM)
 		rows.add_child(made[0])
 		_row_nodes.append([made[0], made[1], row[0]])

@@ -3,6 +3,17 @@
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/),
 versions follow `application/config/version` in `project.godot`.
 
+## [0.11.0] - 2026-12-15
+### Changed
+- **The world is deeper.** A walkable south meadow below the road: the world is now 1620 px tall (was 1080) and the
+  walk area 990 px deep (was 390). 16 new trees to chop, a winding trail, three footpaths up to the road, clearings.
+- **Much denser scenery.** 2055 props (was about 660): thickets of bushes, boulders and logs with undergrowth, and
+  roughly twice the grass tufts, stalks and wild flowers. Boulders and logs in the meadow are solid; walkers path around them.
+- **Perk cards are off.** A level-up now heals you to full and pays 3 coins x the new level. No pick-a-card screen.
+  `GameConfig.PERK_CARDS = true` brings the old screen back; the perk code and catalog stay in the project.
+### Known
+- The "Perk Hoarder" medal cannot be earned while perk cards are off.
+
 ## [0.10.0] - 2026-12-15
 "More to do, more to defend." The roadmap's idea list, its "Later" list and most known issues, built by nine parallel streams on a contract-first groundwork commit (brief `docs/swarm/BRIEF_v10.md`, notes `docs/swarm/v10-*.md`, decision 0019). Built as "the simplest version that works and is tested": every stream's notes list what was cut. Not in this build: online play and real recorded sounds.
 ### Added

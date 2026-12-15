@@ -117,7 +117,7 @@ var _effects: Node
 func _ready() -> void:
 	var scripted := _is_scripted_run()
 	persist = not scripted
-	offer_perks = not scripted
+	offer_perks = not scripted and GameConfig.PERK_CARDS
 	_load_records()
 	_effects = PerkEffects.new()
 	_effects.name = "PerkEffects"
@@ -255,7 +255,7 @@ func get_xp_to_next() -> int:
 	return roundi(GameConfig.XP_BASE * pow(GameConfig.XP_GROWTH, level - 1))
 
 
-## XP (x the xp_gain perks). Fills levels; every level-up queues a perk pick.
+## XP (x the xp_gain mods). Fills levels; a level-up heals + pays coins (or queues a perk pick if PERK_CARDS).
 func add_xp(amount: int) -> void:
 	if amount <= 0:
 		return
@@ -277,6 +277,19 @@ func _on_level_up() -> void:
 	if offer_perks:
 		pending_perks += 1
 		_try_offer.call_deferred()
+	else:
+		_level_up_reward()
+
+
+## The plain level-up reward (perk cards off): a full heal and a few coins.
+func _level_up_reward() -> void:
+	var coins := GameConfig.LEVEL_UP_COINS * level
+	GameState.add_coins(coins)
+	var player := _player()
+	if player and player.get("health") and not player.health.is_dead():
+		player.health.heal(player.health.max_health)
+	if player:
+		Fx.float_text(player.get_parent(), _player_pos() + Vector2(0, -60), tr("+%d coins") % coins, Color(1, 0.86, 0.3))
 
 
 ## Score + XP + multiplier heat for one thing you did, in that order (the

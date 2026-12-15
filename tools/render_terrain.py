@@ -29,6 +29,7 @@ placed at the farm plots, doors and village lots read from
 scenes/world/overworld.tscn, so they follow the scene if things move
 (rerun this tool after moving a field or a house).
 """
+import math
 import os
 import re
 import sys
@@ -47,7 +48,8 @@ TILE = 1024
 # World area covered by the mask (must match scenes/world/overworld.tscn Terrain
 # node + assets/shaders/terrain.gdshader).
 MASK_ORIGIN = (-1440, 320)
-MASK_WORLD = (3360, 760)
+MASK_WORLD = (3360, 1300)
+SOUTH_ROWS = 540  # v0.11: the south meadow below the sketch (world y 1080..1620)
 MASK_SCALE = 2  # world px per mask texel
 
 # Light (same for every sprite, docs/swarm/BRIEF.md): direction TOWARD the light.
@@ -180,6 +182,11 @@ def render_mask():
     east = np.array(Image.open(os.path.join(ENV, "overworld_ground.png")).convert("RGBA")).astype(np.float32)
     west = np.array(Image.open(os.path.join(ENV, "overworld_ground_west.png")).convert("RGBA")).astype(np.float32)
     full = np.concatenate([west, east], axis=1)  # world x -1440..1920, y 0..1080
+    # v0.11: the south meadow is plain grass below the sketch.
+    south = np.zeros((SOUTH_ROWS, full.shape[1], 4), np.float32)
+    south[...] = (60.0, 180.0, 60.0, 255.0)
+    full[-6:, :, :] = (60.0, 180.0, 60.0, 255.0)  # the sketch's bottom ink line
+    full = np.concatenate([full, south], axis=0)
     r, g, b, a = [full[..., i] for i in range(4)]
     solid = a > 128
     green = solid & (g - np.maximum(r, b) > 40)
@@ -255,6 +262,16 @@ def render_mask():
         if name in nodes:
             px, py = nodes[name]
             add(blob(px, py + 40, 20, 50, 2.0, 1.3))
+    # v0.11 south meadow: a worn trail that winds across it, three paths up to the
+    # road and a few bare clearings.
+    for tx in range(-1380, 1900, 14):
+        ty = 1290 + 60 * math.sin(tx / 260.0) + 28 * math.sin(tx / 97.0 + 1.3)
+        add(blob(tx, ty, 26, 15, 2.0, 1.25))
+    for cx in (-900, 120, 1180):
+        for ty in range(930, 1300, 12):
+            add(blob(cx + 40 * math.sin(ty / 70.0), ty, 15, 20, 2.0, 1.15))
+    for cx, cy, rx, ry in ((-1150, 1420, 80, 34), (-420, 1150, 70, 30), (560, 1440, 90, 36), (1560, 1180, 76, 32)):
+        add(blob(cx, cy, rx, ry, 2.2, 1.2))
     soil_noise = ndimage.gaussian_filter(rng.standard_normal((h, w)), 6.0)
     soil_noise /= np.abs(soil_noise).max()
     soil = np.clip(soil + soil_noise * 0.35 - 0.1, 0.0, 1.0)

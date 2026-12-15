@@ -98,7 +98,7 @@ zoom = Vector2(2, 2)
 limit_left = -1440
 limit_top = 0
 limit_right = 1920
-limit_bottom = 1080
+limit_bottom = 1620
 position_smoothing_enabled = true
 
 [node name="HealthBar" type="ProgressBar" parent="."]

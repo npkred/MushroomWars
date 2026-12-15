@@ -181,3 +181,4 @@ This is the memory of the project; write in it every session, even a single line
 - Lesson: a `-s` test script compiles before autoloads exist, so it can't name
   classes that use autoloads. Tests use untyped vars.
 - Next: sounds and animations (ROADMAP v0.2).
+- 2026-12-15 (v0.11.0): world extended south to y 1620 (walk area to 1490), terrain mask padded + trail, layout tool makes 2055 props, 16 new trees (Tree9..24), grass field doubled. Perk cards off behind `GameConfig.PERK_CARDS`; level-up = full heal + coins. Player camera's bottom limit now comes from WORLD_RECT.

@@ -20,10 +20,10 @@ const MID := Color(0.29, 0.52, 0.13)
 const TIP := Color(0.58, 0.77, 0.27)
 const DRY_TIP := Color(0.74, 0.68, 0.38)
 
-@export var area: Rect2 = Rect2(-1440, 330, 3360, 750)
-@export var tuft_count: int = 10000
-@export var stalk_count: int = 420
-@export var flower_count: int = 640
+@export var area: Rect2 = Rect2(-1440, 330, 3360, 1290)
+@export var tuft_count: int = 19000
+@export var stalk_count: int = 800
+@export var flower_count: int = 1300
 @export var seed: int = 7
 
 static var _cache: Dictionary = {}

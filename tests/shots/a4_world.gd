@@ -126,6 +126,10 @@ func _run() -> void:
 	await shot("a4_18_blood_moon_ground", NIGHT, 40.0, Vector3(500, 830, 0), 5)
 	await shot("a4_19_wide_blood_moon", NIGHT, 40.0, Vector3(960, 540, 1), 5)
 	await shot("a4_20_wide_west_night", NIGHT, 30.0, Vector3(-480, 540, 1))
+	# v0.11: the south meadow.
+	await shot("a4_21_south_meadow", DAY, 70.0, Vector3(400, 1250, 0))
+	await shot("a4_22_south_wide", DAY, 70.0, Vector3(480, 1080, 1))
+	await shot("a4_23_south_night", NIGHT, 40.0, Vector3(-600, 1300, 0))
 
 	# How it looks in play, with the HUD.
 	current_scene.get_node("HUD").visible = true

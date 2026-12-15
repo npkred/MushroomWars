@@ -2,7 +2,7 @@ class_name Terrain
 extends Sprite2D
 ## The overworld ground (stream A4, v0.6). One Sprite2D whose texture is the
 ## splat mask (assets/sprites/terrain/terrain_mask.png, 2 world px per texel,
-## covering x -1440..1920, y 320..1080) drawn with assets/shaders/terrain.gdshader,
+## covering x -1440..1920, y 320..1620) drawn with assets/shaders/terrain.gdshader,
 ## which blends tileable grass / dirt / cobble / packed-soil textures in world
 ## space. Replaces the sketch backgrounds (the sketch PNGs stay in the repo:
 ## tools/render_terrain.py derives the road and the horizon from them).

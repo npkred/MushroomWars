@@ -131,9 +131,9 @@ const CAMERA_SMOOTHING_SPEED := 6.0
 # --- World ----------------------------------------------------------------------
 ## The outdoor world. The original sketch is x 0..1920; v0.4 added the
 ## "homestead" west of the shop (x -1440..0: extra fields, trees, village).
-const WORLD_RECT := Rect2(-1440, 0, 3360, 1080)
+const WORLD_RECT := Rect2(-1440, 0, 3360, 1620)
 ## Rectangle characters can walk in outdoors. Rooms have their own walk_rect (Interior).
-const WALK_AREA := Rect2(-1410, 500, 3300, 390)
+const WALK_AREA := Rect2(-1410, 500, 3300, 990)
 
 # --- Combat feel (v0.5) -----------------------------------------------------------
 ## Dodge roll (Shift / K): a quick dash you can't be hurt during.
@@ -289,6 +289,10 @@ const SCORE_UNTOUCHABLE := 300
 ## Multiplier milestones that shout a callout when you climb past them.
 const MULT_MILESTONES := [3.0, 5.0, 8.0]
 
+## LEVEL UPS (v0.11): perk cards are off. A level-up heals you to full and pays
+## LEVEL_UP_COINS x the new level. Set PERK_CARDS true to get the old pick-a-card screen back.
+const PERK_CARDS := false
+const LEVEL_UP_COINS := 3
 ## LEVEL-UP PERK CARDS: how many cards, and how likely each rarity is
 ## (weight + weight_per_level x (level - 2): rarer cards get likelier later).
 const PERK_CHOICES := 3

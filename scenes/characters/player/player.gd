@@ -156,6 +156,7 @@ func _ready() -> void:
 	_on_weapon_equipped(GameState.equipped_weapon)
 	_setup_world_fx.call_deferred()
 	camera.zoom = Vector2.ONE * GameConfig.CAMERA_ZOOM
+	camera.limit_bottom = int(GameConfig.WORLD_RECT.end.y)
 	camera.position_smoothing_speed = GameConfig.CAMERA_SMOOTHING_SPEED
 	camera.reset_smoothing.call_deferred()
 	_on_health_changed(health.current_health, health.max_health)

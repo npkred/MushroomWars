@@ -24,7 +24,7 @@ showing the overworld and the flower-growing animation).
    `GameConfig.SAVE_VERSION` bumped + a migration in `SaveManager._migrate()`.
 5. Scripts sit next to their scene (`scenes/<feature>/<thing>/<thing>.gd`).
    Shared code goes in `scripts/`.
-6. World is `GameConfig.WORLD_RECT` (x -1440..1920, y 0..1080); the sketch part is x 0..1920. Every world sprite is anchored at its
+6. World is `GameConfig.WORLD_RECT` (x -1440..1920, y 0..1620); the sketch part is x 0..1920, y 0..1080; below it is the south meadow (v0.11). Every world sprite is anchored at its
    **bottom-centre** (feet/stem), so y-sorting works. Positions came from
    `reference/sprite_positions.json`.
 7. After any change: run the smoke test (`godot --headless --path . -s res://tests/smoke_test.gd`),
@@ -65,6 +65,8 @@ showing the overworld and the flower-growing animation).
   tinkerer, fortune teller), build mode (walls, traps, mines) + guard snail + arrows, field thieves + wreckable blue
   huts, a neighbor who buys upgrades / tramples / follows you indoors / ambushes, boss moves + MEGA MOLD, 3 save slots +
   mid-night saves, grid pathfinding (`Nav`), terrain tiles. Save format v11.
+- v0.11.0: deeper world (south meadow, walk area y 500..1490), about 3x the props, 16 more trees; perk cards off
+  (`GameConfig.PERK_CARDS`): a level-up heals and pays coins.
 - Art is rendered by the Python tools in `tools/` (`docs/ART_AND_ASSETS.md`, decision 0014);
   hand-made OpenToonz art can replace any file (`docs/OPENTOONZ_PIPELINE.md`).
 - Next up: see `docs/ROADMAP.md` (v0.10.x: balance by play and what the fast build left out; v0.9.x: playtests, store page).
@@ -191,4 +193,5 @@ showing the overworld and the flower-growing animation).
   for 30 frames, also across a scene change: `40_vs` fails otherwise).
 - Flower kinds live in `FlowerCatalog`; a spot saves `kind` (missing = daisy). `CropSpot.steal_bloom(by)` returns the
   kind's yield and `trample(by)` a bool; a thornrose may refuse both: respect the result.
+- Perk cards are off (`GameConfig.PERK_CARDS`); tests that want them set `Arcade.offer_perks = true` themselves.
 - Deleted old art comes back if you rerun `make_placeholder_art.py` or `extract_sprites_from_sketch.py`.

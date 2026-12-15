@@ -3139,7 +3139,9 @@ def contact_sheet(path):
 # =============================================================================
 
 WORLD_X0, WORLD_X1 = -1440, 1920
-WALK_Y0, WALK_Y1 = 500, 890
+WALK_Y0, WALK_Y1 = 500, 1490
+SOUTH_Y0 = 960  # v0.11: the south meadow starts below the road
+WORLD_Y1 = 1620
 PROP_GD = os.path.join(ROOT, "scenes/world/decor/prop_scatter.gd")
 
 # Game-px footprint radius (for spacing) and size class of every prop kind.
@@ -3286,7 +3288,7 @@ def make_layout():
 
     def ok(kind, x, y, gap=0.65):
         r, cls = PROP_INFO[kind]
-        if not (WORLD_X0 + 20 <= x <= WORLD_X1 - 20 and 385 <= y <= 1072):
+        if not (WORLD_X0 + 20 <= x <= WORLD_X1 - 20 and 385 <= y <= WORLD_Y1 - 8):
             return False
         if on_road(x, y, r + 8):
             return False
@@ -3297,8 +3299,8 @@ def make_layout():
             for a, b in lanes:
                 if _seg_dist(x, y, a, b) < 30 + r:
                     return False
-        if cls == "b" and (WALK_Y0 - 12 < y < WALK_Y1 + 12 + r):
-            return False  # solid props only where nobody walks
+        if cls == "b" and (WALK_Y0 - 12 < y < SOUTH_Y0):
+            return False  # solid props stay out of the village and off the road
         if y > WALK_Y1 and y - PROP_HEIGHT.get(kind, 30) < WALK_Y1 + 8:
             return False  # foreground props are drawn over characters: keep them below their feet
         for (k2, x2, y2, f2) in placed:
@@ -3369,17 +3371,24 @@ def make_layout():
         return n
 
     # 1) Background strip behind the walk area: dense clusters.
-    fill(70, 3000, lambda: cluster(rng.uniform(WORLD_X0 + 30, WORLD_X1 - 30), rng.uniform(430, 488),
-                                   anchors_bg, int(rng.integers(2, 5)), 40))
-    fill(110, 3000, lambda: put(pick(small), rng.uniform(WORLD_X0 + 20, WORLD_X1 - 20), rng.uniform(392, 500), gap=1.0))
+    fill(110, 4000, lambda: cluster(rng.uniform(WORLD_X0 + 30, WORLD_X1 - 30), rng.uniform(430, 488),
+                                    anchors_bg, int(rng.integers(3, 7)), 40))
+    fill(220, 5000, lambda: put(pick(small), rng.uniform(WORLD_X0 + 20, WORLD_X1 - 20), rng.uniform(392, 500), gap=0.9))
 
-    # 2) Middle band (where everyone walks): small decor in free spots, sparse.
-    fill(170, 6000, lambda: put(pick(small), rng.uniform(WORLD_X0 + 20, WORLD_X1 - 20), rng.uniform(505, 885), gap=1.6))
+    # 2) Village band (where everyone walks): small decor in free spots.
+    fill(380, 9000, lambda: put(pick(small), rng.uniform(WORLD_X0 + 20, WORLD_X1 - 20), rng.uniform(505, 885), gap=1.15))
 
-    # 3) Foreground below the road: a few low clusters and scattered bits.
-    fill(34, 3000, lambda: cluster(rng.uniform(WORLD_X0 + 30, WORLD_X1 - 30), rng.uniform(925, 1060),
-                                   anchors_fg, int(rng.integers(1, 4)), 34))
-    fill(110, 4000, lambda: put(pick(small), rng.uniform(WORLD_X0 + 20, WORLD_X1 - 20), rng.uniform(905, 1070), gap=1.8))
+    # 3) South meadow (v0.11): thickets of bushes, boulders and logs with undergrowth,
+    #    then a carpet of small decor between them.
+    fill(150, 9000, lambda: cluster(rng.uniform(WORLD_X0 + 40, WORLD_X1 - 40), rng.uniform(SOUTH_Y0, WALK_Y1 - 10),
+                                    anchors_bg, int(rng.integers(3, 8)), 46))
+    fill(760, 16000, lambda: put(pick(small), rng.uniform(WORLD_X0 + 20, WORLD_X1 - 20), rng.uniform(905, WALK_Y1), gap=1.05))
+
+    # 4) Foreground below the walk area: low clusters and scattered bits.
+    fill(60, 4000, lambda: cluster(rng.uniform(WORLD_X0 + 30, WORLD_X1 - 30), rng.uniform(WALK_Y1 + 45, WORLD_Y1 - 12),
+                                   anchors_fg, int(rng.integers(2, 5)), 34))
+    fill(170, 5000, lambda: put(pick(small), rng.uniform(WORLD_X0 + 20, WORLD_X1 - 20),
+                                rng.uniform(WALK_Y1 + 20, WORLD_Y1 - 10), gap=1.2))
 
     placed.sort(key=lambda p: (p[2], p[1]))
     return placed, rects, lanes, road

@@ -41,7 +41,7 @@ const STEPS := [
 	{"title": "GROW YOUR TOWN", "color": Color(0.5, 1.0, 0.5), "art": "upgrade",
 		"text": "Press T for the Town Hall. Each level unlocks new guns, buildings and lots. Build huts and defenses!"},
 	{"title": "ARCADE MAYHEM", "color": Color(1, 0.55, 0.85), "art": "arcade",
-		"text": "Combos multiply your score. Level up, pick a perk card, chase medals and the high score."},
+		"text": "Combos multiply your score. Level up for a full heal and coins, chase medals and the high score."},
 ]
 const WIN_STEPS := [
 	{"title": "FINAL NIGHT", "color": Color(1, 0.45, 0.4), "art": "final",
