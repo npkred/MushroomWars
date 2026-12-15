@@ -45,6 +45,10 @@ const PATHS: Array[String] = [
 	# v0.11 [FOLK]: add below
 	#
 	# v0.11 [RANCH]: add below
+	"res://data/upgrades/ranch_pen.tres",
+	"res://data/upgrades/ranch_fence.tres",
+	"res://data/upgrades/ranch_feeder.tres",
+	"res://data/upgrades/ranch_breeds.tres",
 	#
 ]
 

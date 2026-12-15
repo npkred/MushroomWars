@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/upgrade_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"ranch_pen"
+display_name = "Ranch: Bigger Pen"
+description = "Room for 2 more animals per level, and a shed: bad weather no longer upsets them."
+category = 1
+max_level = 2
+base_cost = 60
+cost_multiplier = 1.8
+value_per_level = 2.0

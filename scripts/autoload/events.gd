@@ -398,3 +398,15 @@ signal open_bag_requested(forge: bool)
 
 # --- v0.11 [RANCH] signals: add below ---
 
+## The ranch changed (pen built, an animal bought / born / stolen, fed, petted, a dawn).
+signal ranch_changed
+## You collected `amount` of product `item` from an animal at `world_position`.
+signal ranch_product_collected(item: StringName, amount: int, world_position: Vector2)
+## You petted an animal (kind: bee, ladybug, snail, beetle).
+signal ranch_animal_petted(kind: StringName, world_position: Vector2)
+## A rustler is coming for the pen tonight (once a night, when he appears).
+signal ranch_rustler_warned(night: int)
+## A rustler carried the animal off the map (`saved` = false) or you got it back (`saved` = true).
+signal ranch_animal_rustled(kind: StringName, saved: bool)
+
+

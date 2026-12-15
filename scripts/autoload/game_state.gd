@@ -2751,3 +2751,407 @@ func get_item_sell_price(id: StringName, at_shop: bool = false) -> int:
 
 # --- v0.11 [RANCH] (vars and derived stats): add below ---
 
+## The ranch (scenes/ranch/) is saved in get_extra(&"ranch"):
+##   "pen" (bool, the pen is built), "feed" (portions in the trough), "watch" (bool, the
+##   watch beetle), "next_id", "animals": [{"id", "kind", "name", "mood" 0..100, "ready"
+##   (products waiting), "petted", "treated" (today), "baby" (dawns until it is grown),
+##   "baby_season" (the season index it last had a baby in), "taken" (a rustler is
+##   carrying it right now)}].
+## Reading never creates it. State mods others may set: &"ranch_mood" (mood gains),
+## &"ranch_yield" (products of a morning), &"ranch_price", &"ranch_capacity".
+func _ranch_peek() -> Dictionary:
+	var ranch = extras.get("ranch")
+	return ranch if ranch is Dictionary else {}
+
+
+func has_ranch_pen() -> bool:
+	return bool(_ranch_peek().get("pen", false))
+
+
+func get_ranch_pen_cost() -> Vector2i:
+	return GameConfig.RANCH_PEN_COST
+
+
+## Why you can't build the pen ("" = you can).
+func get_ranch_pen_problem() -> String:
+	if has_ranch_pen():
+		return "The pen is already built"
+	var cost := get_ranch_pen_cost()
+	if coins < cost.x:
+		return "Not enough coins"
+	if wood < cost.y:
+		return "Not enough wood"
+	return ""
+
+
+func build_ranch_pen() -> bool:
+	if get_ranch_pen_problem() != "":
+		return false
+	var cost := get_ranch_pen_cost()
+	try_spend(cost.x)
+	add_wood(-cost.y)
+	get_extra(&"ranch")["pen"] = true
+	Events.ranch_changed.emit()
+	return true
+
+
+## The saved animals (the live array: don't keep it; [] before the first animal).
+func get_ranch_animals() -> Array:
+	var list = _ranch_peek().get("animals")
+	return list if list is Array else []
+
+
+## The saved dictionary of animal `id` ({} if it is gone).
+func get_ranch_animal(id: int) -> Dictionary:
+	for animal: Dictionary in get_ranch_animals():
+		if int(animal.get("id", 0)) == id:
+			return animal
+	return {}
+
+
+func get_ranch_capacity() -> int:
+	return maxi(0, roundi(Arcade.modify(GameConfig.RANCH_CAPACITY + get_upgrade_value(&"ranch_pen"), &"ranch_capacity")))
+
+
+func get_ranch_kind_count(kind: StringName) -> int:
+	var n := 0
+	for animal: Dictionary in get_ranch_animals():
+		if String(animal.get("kind", "")) == String(kind):
+			n += 1
+	return n
+
+
+func get_ranch_animal_cost(kind: StringName) -> int:
+	var def: Dictionary = GameConfig.RANCH_KINDS.get(kind, {})
+	return roundi(int(def.get("cost", 0)) * (1.0 + GameConfig.RANCH_COST_GROWTH * get_ranch_kind_count(kind)))
+
+
+## Why you can't buy an animal of `kind` ("" = you can).
+func get_ranch_buy_problem(kind: StringName) -> String:
+	if not GameConfig.RANCH_KINDS.has(kind):
+		return "Unknown animal"
+	if not has_ranch_pen():
+		return "Build the pen first"
+	if get_ranch_animals().size() >= get_ranch_capacity():
+		return "The pen is full"
+	if coins < get_ranch_animal_cost(kind):
+		return "Not enough coins"
+	return ""
+
+
+## Buys an animal: its saved dictionary ({} if you can't).
+func buy_ranch_animal(kind: StringName) -> Dictionary:
+	if get_ranch_buy_problem(kind) != "":
+		return {}
+	try_spend(get_ranch_animal_cost(kind))
+	return add_ranch_animal(kind)
+
+
+## Puts an animal into the pen for free (a baby, a test). No capacity check.
+func add_ranch_animal(kind: StringName, baby: bool = false) -> Dictionary:
+	var ranch := get_extra(&"ranch")
+	if not (ranch.get("animals") is Array):
+		ranch["animals"] = []
+	var id := int(ranch.get("next_id", 1))
+	ranch["next_id"] = id + 1
+	var animal := {
+		"id": id, "kind": String(kind), "name": GameConfig.RANCH_NAMES[(id * 7 + day_number * 3) % GameConfig.RANCH_NAMES.size()],
+		"mood": GameConfig.RANCH_MOOD_START, "ready": 0, "petted": false, "treated": false,
+		"baby": GameConfig.RANCH_BABY_DAYS if baby else 0, "baby_season": -1,
+	}
+	(ranch["animals"] as Array).append(animal)
+	Medals.bump("animals_owned")
+	Events.ranch_changed.emit()
+	return animal
+
+
+func remove_ranch_animal(id: int) -> void:
+	var list := get_ranch_animals()
+	for i in list.size():
+		if int((list[i] as Dictionary).get("id", 0)) == id:
+			list.remove_at(i)
+			Events.ranch_changed.emit()
+			return
+
+
+## The next name of the list for animal `id` (you rename them at the sign).
+func rename_ranch_animal(id: int) -> String:
+	var animal := get_ranch_animal(id)
+	if animal.is_empty():
+		return ""
+	var names := GameConfig.RANCH_NAMES
+	animal["name"] = names[(names.find(String(animal.get("name", ""))) + 1) % names.size()]
+	Events.ranch_changed.emit()
+	return animal["name"]
+
+
+## The shed (from pen level 1) keeps bad weather off the animals.
+func has_ranch_shelter() -> bool:
+	return get_upgrade_level(&"ranch_pen") >= 1
+
+
+func get_ranch_fence_level() -> int:
+	return get_upgrade_level(&"ranch_fence")
+
+
+func has_ranch_watch() -> bool:
+	return bool(_ranch_peek().get("watch", false))
+
+
+func get_ranch_watch_problem() -> String:
+	if not has_ranch_pen():
+		return "Build the pen first"
+	if has_ranch_watch():
+		return "He is already on watch"
+	if coins < GameConfig.RANCH_WATCH_COST:
+		return "Not enough coins"
+	return ""
+
+
+func buy_ranch_watch() -> bool:
+	if get_ranch_watch_problem() != "":
+		return false
+	try_spend(GameConfig.RANCH_WATCH_COST)
+	get_extra(&"ranch")["watch"] = true
+	Events.ranch_changed.emit()
+	return true
+
+
+## THE rule of the night: rustlers can't take anything while the watch beetle is on
+## duty or the fence is at RANCH_FENCE_GUARD_LEVEL.
+func is_ranch_guarded() -> bool:
+	return has_ranch_watch() or get_ranch_fence_level() >= GameConfig.RANCH_FENCE_GUARD_LEVEL
+
+
+## True if a rustler comes on `night` (the area still asks its own enabled_override).
+func is_ranch_rustler_night(night: int) -> bool:
+	if night < GameConfig.RANCH_RUSTLER_FROM_NIGHT or not has_ranch_pen() or is_ranch_guarded():
+		return false
+	return not get_ranch_animals().is_empty()
+
+
+## Seconds a rustler needs at the gate (fence level 1 doubles it).
+func get_ranch_rustler_break_sec() -> float:
+	return GameConfig.RANCH_RUSTLER_BREAK_SEC * (2.0 if get_ranch_fence_level() >= 1 else 1.0)
+
+
+## Today's weather upsets animals that have no shed (clear / fog, or no SEASON stream: false).
+func is_ranch_bad_weather() -> bool:
+	if not has_method(&"get_weather"):
+		return false
+	return GameConfig.RANCH_BAD_WEATHER.has(StringName(call(&"get_weather")))
+
+
+## A mood change after the &"ranch_mood" mods (they only help the good ones).
+func get_ranch_mood_gain(base: int) -> int:
+	return roundi(Arcade.modify(float(base), &"ranch_mood")) if base > 0 else base
+
+
+## Products an animal of `kind` gives in a morning at `mood` (`blooms` = blooming
+## flowers on your fields: bees make more honey).
+func get_ranch_yield(kind: StringName, mood: int, blooms: int = 0) -> int:
+	var felt := mood + roundi(get_upgrade_value(&"ranch_breeds"))
+	if felt < GameConfig.RANCH_MOOD_SAD:
+		return 0
+	var n := 1
+	if felt >= GameConfig.RANCH_MOOD_PRIME:
+		n = 3
+	elif felt >= GameConfig.RANCH_MOOD_HAPPY:
+		n = 2
+	if kind == &"bee":
+		n += mini(GameConfig.RANCH_BEE_BLOOM_MAX, blooms / GameConfig.RANCH_BEE_BLOOMS_PER_HONEY)
+	return maxi(0, roundi(Arcade.modify(float(n), &"ranch_yield")))
+
+
+func get_ranch_product_price(item: StringName) -> int:
+	return maxi(0, roundi(Arcade.modify(float(GameConfig.RANCH_PRODUCT_PRICES.get(item, 0)), &"ranch_price")))
+
+
+## Ranch products in the bag.
+func get_ranch_product_count() -> int:
+	var n := 0
+	for item: StringName in GameConfig.RANCH_PRODUCT_PRICES:
+		n += get_item_count(item)
+	return n
+
+
+func get_ranch_product_value() -> int:
+	var coins_ := 0
+	for item: StringName in GameConfig.RANCH_PRODUCT_PRICES:
+		coins_ += get_item_count(item) * get_ranch_product_price(item)
+	return coins_
+
+
+## Sells every ranch product in the bag. Returns the coins.
+func sell_ranch_products() -> int:
+	var earned := get_ranch_product_value()
+	if earned <= 0:
+		return 0
+	for item: StringName in GameConfig.RANCH_PRODUCT_PRICES:
+		take_item(item, get_item_count(item))
+	add_coins(earned)
+	return earned
+
+
+func get_ranch_feed() -> int:
+	return int(_ranch_peek().get("feed", 0))
+
+
+## What the next portion of feed would be taken from: an item id of RANCH_FEED_ITEMS,
+## &"flowers", or &"" if you carry nothing they eat.
+func get_ranch_feed_source() -> StringName:
+	for item in GameConfig.RANCH_FEED_ITEMS:
+		if get_item_count(item) > 0:
+			return item
+	return &"flowers" if flowers >= GameConfig.RANCH_FEED_FLOWERS else &""
+
+
+func get_ranch_feed_problem() -> String:
+	if not has_ranch_pen():
+		return "Build the pen first"
+	if get_ranch_feed() >= GameConfig.RANCH_TROUGH_SIZE:
+		return "The trough is full"
+	if get_ranch_feed_source() == &"":
+		return "You carry nothing they eat"
+	return ""
+
+
+## Puts one portion into the trough. Returns what it was made of (&"" = nothing happened).
+func add_ranch_feed() -> StringName:
+	if get_ranch_feed_problem() != "":
+		return &""
+	var source := get_ranch_feed_source()
+	if source == &"flowers":
+		add_flowers(-GameConfig.RANCH_FEED_FLOWERS)
+	else:
+		take_item(source, 1)
+	get_extra(&"ranch")["feed"] = get_ranch_feed() + 1
+	Events.ranch_changed.emit()
+	return source
+
+
+func _ranch_cheer(animal: Dictionary, amount: int) -> void:
+	animal["mood"] = clampi(int(animal.get("mood", 0)) + amount, 0, 100)
+
+
+## Pets animal `id` (once a day). True if it counted.
+func pet_ranch_animal(id: int) -> bool:
+	var animal := get_ranch_animal(id)
+	if animal.is_empty() or bool(animal.get("petted", false)):
+		return false
+	animal["petted"] = true
+	_ranch_cheer(animal, get_ranch_mood_gain(GameConfig.RANCH_MOOD_PET))
+	Events.progress_made.emit(&"pet", 1)
+	Events.ranch_changed.emit()
+	return true
+
+
+## What animal `id` would get as today's treat: its favourite item, &"flowers" (the
+## favourite of bees, a snack for the others), or &"" (had one already / you have nothing).
+func get_ranch_treat_source(id: int) -> StringName:
+	var animal := get_ranch_animal(id)
+	if animal.is_empty() or bool(animal.get("treated", false)):
+		return &""
+	var def: Dictionary = GameConfig.RANCH_KINDS.get(StringName(animal.get("kind", "")), {})
+	var treat: StringName = def.get("treat", &"flowers")
+	var amount := int(def.get("treat_amount", 1))
+	if treat == &"flowers":
+		return &"flowers" if flowers >= amount else &""
+	if get_item_count(treat) >= amount:
+		return treat
+	return &"flowers" if flowers >= GameConfig.RANCH_SNACK_FLOWERS else &""
+
+
+## Gives animal `id` its treat of the day. Returns the mood it gained (0 = nothing given).
+func treat_ranch_animal(id: int) -> int:
+	var source := get_ranch_treat_source(id)
+	if source == &"":
+		return 0
+	var animal := get_ranch_animal(id)
+	var def: Dictionary = GameConfig.RANCH_KINDS[StringName(animal["kind"])]
+	var favourite: bool = source == def.treat
+	if source == &"flowers":
+		add_flowers(-(int(def.treat_amount) if favourite else GameConfig.RANCH_SNACK_FLOWERS))
+	else:
+		take_item(source, int(def.treat_amount))
+	var gain := get_ranch_mood_gain(GameConfig.RANCH_MOOD_TREAT if favourite else GameConfig.RANCH_MOOD_SNACK)
+	animal["treated"] = true
+	_ranch_cheer(animal, gain)
+	Events.ranch_changed.emit()
+	return gain
+
+
+## Takes the products animal `id` has ready into the bag. Returns how many.
+func collect_ranch_animal(id: int) -> int:
+	var animal := get_ranch_animal(id)
+	var n := int(animal.get("ready", 0))
+	if n <= 0:
+		return 0
+	animal["ready"] = 0
+	var item: StringName = GameConfig.RANCH_KINDS[StringName(animal["kind"])].product
+	add_item(item, n)
+	Medals.bump("products_collected", n)
+	Events.progress_made.emit(&"ranch", n)
+	Events.ranch_changed.emit()
+	return n
+
+
+## A rustler got into the pen: everybody is scared.
+func scare_ranch() -> void:
+	for animal: Dictionary in get_ranch_animals():
+		_ranch_cheer(animal, GameConfig.RANCH_MOOD_SCARED)
+	Events.ranch_changed.emit()
+
+
+## The morning at the ranch: the feeder fills the trough, every animal eats, moods move
+## by what yesterday was like, grown animals make products (`blooms` = blooming flowers
+## on your fields), babies grow, and one happy animal may have a baby.
+## Returns {"products", "hungry", "baby" (kind or ""), "weather" (bool: it upset them)}.
+func ranch_dawn(blooms: int = 0) -> Dictionary:
+	var report := {"products": 0, "hungry": 0, "baby": "", "weather": false}
+	var list := get_ranch_animals()
+	if not has_ranch_pen() or list.is_empty():
+		return report
+	var ranch := get_extra(&"ranch")
+	var feed := get_ranch_feed()
+	if get_upgrade_level(&"ranch_feeder") > 0:
+		feed = mini(GameConfig.RANCH_TROUGH_SIZE, feed + roundi(get_upgrade_value(&"ranch_feeder")))
+	var wet := is_ranch_bad_weather() and not has_ranch_shelter()
+	report["weather"] = wet
+	for animal: Dictionary in list:
+		if feed > 0:
+			feed -= 1
+			_ranch_cheer(animal, get_ranch_mood_gain(GameConfig.RANCH_MOOD_FED))
+		else:
+			report["hungry"] += 1
+			_ranch_cheer(animal, GameConfig.RANCH_MOOD_HUNGRY)
+		if not bool(animal.get("petted", false)):
+			_ranch_cheer(animal, GameConfig.RANCH_MOOD_LONELY)
+		if wet:
+			_ranch_cheer(animal, GameConfig.RANCH_MOOD_WEATHER)
+		animal["petted"] = false
+		animal["treated"] = false
+		animal.erase("taken")
+		if int(animal.get("baby", 0)) > 0:
+			animal["baby"] = int(animal["baby"]) - 1
+			animal["baby_season"] = (maxi(day_number, 1) - 1) / GameConfig.SEASON_DAYS  # no baby of its own the season it grows up
+			continue
+		var made := get_ranch_yield(StringName(animal["kind"]), int(animal["mood"]), blooms)
+		var ready := mini(GameConfig.RANCH_READY_MAX, int(animal.get("ready", 0)) + made)
+		report["products"] += ready - int(animal.get("ready", 0))
+		animal["ready"] = ready
+	ranch["feed"] = feed
+	var season := (maxi(day_number, 1) - 1) / GameConfig.SEASON_DAYS
+	if list.size() < get_ranch_capacity():
+		for animal: Dictionary in list.duplicate():
+			if int(animal.get("baby", 0)) > 0 or int(animal["mood"]) < GameConfig.RANCH_BABY_MOOD \
+					or int(animal.get("baby_season", -1)) == season:
+				continue
+			animal["baby_season"] = season
+			add_ranch_animal(StringName(animal["kind"]), true)
+			report["baby"] = String(animal["kind"])
+			break
+	Events.ranch_changed.emit()
+	return report
+
+

@@ -2250,3 +2250,84 @@ const GEAR_CLOVER_COINS := 3          # Lucky Clover: extra coins per knock-out
 
 # --- v0.11 [RANCH] numbers: add below ---
 
+## The pen stands in the west meadow (Overworld/YSort/Ranch builds it there). Centre of
+## the fenced ground; half size and gate half width in world px (keep in sync with
+## tools/render_v11_ranch.py). The gate is in the middle of the front (south) rail.
+const RANCH_PEN_CENTER := Vector2(-520, 1140)
+const RANCH_PEN_HALF := Vector2(150, 62)
+const RANCH_GATE_HALF := 26.0
+## The sign you buy the pen at (and open the ranch menu), right of the gate.
+const RANCH_SIGN_OFFSET := Vector2(64, 82)
+const RANCH_PEN_COST := Vector2i(70, 10)  # coins, wood
+## Animals the pen holds: base + per level of the "ranch_pen" upgrade.
+const RANCH_CAPACITY := 3
+## Animal kinds: what they cost, what they make, the treat they love (an item id, or
+## &"flowers" = your flower counter), how fast they wander (px/s). Looks: RanchCatalog.
+const RANCH_KINDS := {
+	&"bee": {"cost": 50, "product": &"honey", "treat": &"flowers", "treat_amount": 3, "speed": 0.0},
+	&"ladybug": {"cost": 70, "product": &"ladybug_egg", "treat": &"herb", "treat_amount": 1, "speed": 26.0},
+	&"snail": {"cost": 90, "product": &"snail_silk", "treat": &"fiber", "treat_amount": 1, "speed": 9.0},
+	&"beetle": {"cost": 130, "product": &"beetle_milk", "treat": &"berry", "treat_amount": 1, "speed": 18.0},
+}
+const RANCH_KIND_ORDER: Array[StringName] = [&"bee", &"ladybug", &"snail", &"beetle"]
+## Every animal of a kind you already own makes the next one this much dearer.
+const RANCH_COST_GROWTH := 0.25
+## Coins a product sells for (ItemCatalog "price" repeats these for the bag).
+const RANCH_PRODUCT_PRICES := {&"honey": 12, &"ladybug_egg": 14, &"snail_silk": 16, &"beetle_milk": 22}
+## Mood 0..100. A new animal starts at START; every dawn it moves by what happened the
+## day before, then the mood decides the products of the morning.
+const RANCH_MOOD_START := 55
+const RANCH_MOOD_FED := 10
+const RANCH_MOOD_HUNGRY := -18
+const RANCH_MOOD_PET := 12       # at once, when you pet it (once a day)
+const RANCH_MOOD_LONELY := -6    # at dawn, if nobody petted it yesterday
+const RANCH_MOOD_TREAT := 15     # at once, its favourite treat (once a day)
+## No favourite in the bag? It takes this many flowers instead, for a smaller cheer.
+const RANCH_SNACK_FLOWERS := 3
+const RANCH_MOOD_SNACK := 8
+
+const RANCH_MOOD_WEATHER := -15  # at dawn, bad weather and no shed
+const RANCH_MOOD_SCARED := -25   # a rustler got into the pen
+const RANCH_BAD_WEATHER: Array[StringName] = [&"rain", &"storm", &"snow", &"heat"]
+## Products of a morning by mood: below SAD none, then 1, from HAPPY 2, from PRIME 3.
+const RANCH_MOOD_SAD := 30
+const RANCH_MOOD_HAPPY := 65
+const RANCH_MOOD_PRIME := 90
+## The "ranch_breeds" upgrade counts as this much extra mood per level when the products are counted.
+const RANCH_BREED_MOOD := 10
+## Bees: +1 honey per this many blooming flowers on your fields at dawn (at most BEE_BLOOM_MAX extra).
+const RANCH_BEE_BLOOMS_PER_HONEY := 6
+const RANCH_BEE_BLOOM_MAX := 2
+## Products an animal can hold before you collect (they wait for you, up to this).
+const RANCH_READY_MAX := 4
+## The trough: portions it holds; what one portion costs (the first you have is used:
+## fiber, berry, herb, then flowers). Every animal eats one portion at dawn.
+const RANCH_TROUGH_SIZE := 8
+const RANCH_FEED_ITEMS: Array[StringName] = [&"fiber", &"berry", &"herb"]
+const RANCH_FEED_FLOWERS := 2
+## The "ranch_feeder" upgrade fills this many portions by itself every dawn.
+const RANCH_AUTO_FEED := 4
+## Babies: a grown animal at this mood or better has one baby per season if the pen has
+## room (one birth per dawn at most). A baby grows up after BABY_DAYS dawns; until then no products.
+const RANCH_BABY_MOOD := 85
+const RANCH_BABY_DAYS := 1
+## The watch beetle (bought once at the ranch sign): rustlers run from it.
+const RANCH_WATCH_COST := 120
+## Rustlers: from this night on, one comes for an animal each night unless the pen is
+## guarded (the watch beetle, or fence level 2). Fence level 1 doubles the time he needs
+## to break in. He arrives this long after dusk, from the west edge of the meadow.
+const RANCH_RUSTLER_FROM_NIGHT := 2
+const RANCH_RUSTLER_DELAY_SEC := 9.0
+const RANCH_RUSTLER_BREAK_SEC := 5.0
+const RANCH_RUSTLER_SPEED := 120.0
+const RANCH_RUSTLER_CARRY_SPEED := 82.0
+const RANCH_RUSTLER_SPAWN := Vector2(-1390, 1250)
+const RANCH_FENCE_GUARD_LEVEL := 2
+## Score / xp for a product collected.
+const RANCH_COLLECT_SCORE := 15
+const RANCH_COLLECT_XP := 2
+## Names a new animal gets (you can change it at the sign: the next one of the list).
+const RANCH_NAMES: Array[String] = ["Biscuit", "Pickle", "Mochi", "Dumpling", "Clover", "Pebble", "Truffle", "Noodle",
+	"Sprout", "Button", "Waffle", "Peanut", "Nugget", "Bean", "Toffee", "Pudding", "Tater", "Muffin", "Gizmo", "Olive"]
+
+
