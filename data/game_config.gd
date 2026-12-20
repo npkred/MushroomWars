@@ -39,6 +39,10 @@ const GROWS_AT_NIGHT := false
 ## One watering lasts this many seconds of growth. A plant needs
 ## 4 x GROWTH_STAGE_SEC = 20 s of growth, so about 2 waterings.
 const WATER_LASTS_SEC := 10.0
+## v0.13.1: every flower kind's stage and watering seconds are multiplied by this (days went
+## from 70 s to 150 s). Kinds that only grow at night use FARM_PACE_NIGHT (nights: 50 s -> 60 s).
+const FARM_PACE := 2.0
+const FARM_PACE_NIGHT := 1.2
 
 # --- Player (red mushroom) ------------------------------------------------------
 const PLAYER_MAX_HP := 100
@@ -586,11 +590,11 @@ const WAVES_EVERY_NIGHTS := 2
 const WAVES_MAX := 4
 ## Raiders in wave w of night n (GameState.get_wave_size()): base + per_night x (n - 1)
 ## + per_wave x (w - 1) + per blue village level above 1, rounded down, capped.
-const WAVE_RAIDERS_BASE := 2.0
-const WAVE_RAIDERS_PER_NIGHT := 0.6
+const WAVE_RAIDERS_BASE := 2.3  # v0.13.1: was 2.0 (60 s nights)
+const WAVE_RAIDERS_PER_NIGHT := 0.7  # v0.13.1: was 0.6
 const WAVE_RAIDERS_PER_WAVE := 1.0
 const WAVE_RAIDERS_PER_BLUE_LEVEL := 0.75
-const WAVE_RAIDERS_MAX := 10
+const WAVE_RAIDERS_MAX := 11
 ## Blood moon: bigger waves (MEGA BLUE is out too, so fewer raiders at once while he stands).
 const WAVE_BLOOD_MOON_SIZE_MULT := 1.3
 ## At most this many raiders in the world at once; the rest wait their turn at the edge.
@@ -1325,7 +1329,7 @@ const WELL_PULL_SEC := 0.4
 const WELL_POSITION := Vector2(-4, 652)
 ## Sprinkler building, per level (index = level - 1): seconds between pulses, thirsty
 ## spots watered per pulse, and how many of the nearest unlocked fields it reaches.
-const SPRINKLER_INTERVAL_SEC: Array[float] = [5.0, 4.0, 3.0]
+const SPRINKLER_INTERVAL_SEC: Array[float] = [10.0, 8.0, 6.0]  # v0.13.1: x2 with FARM_PACE
 const SPRINKLER_SPOTS: Array[int] = [2, 3, 4]
 const SPRINKLER_FIELDS: Array[int] = [1, 2, 5]
 ## Seconds the little water arc flies from the pipe to the plant.
@@ -1338,8 +1342,8 @@ const _V10_DAY_SECTION := true
 const FISH_CAST_SEC := 0.7
 ## Seconds until the bite: random between x and y, x the perk stat "fish_bite_time", sooner
 ## with the rod upgrade (data/upgrades/day_fishing_rod.tres), never under FISH_BITE_WAIT_MIN_SEC.
-const FISH_BITE_WAIT_SEC := Vector2(3.2, 6.4)
-const FISH_BITE_WAIT_MIN_SEC := 1.2
+const FISH_BITE_WAIT_SEC := Vector2(4.5, 9.0)  # v0.13.1: was 3.2..6.4 (longer days)
+const FISH_BITE_WAIT_MIN_SEC := 1.7
 ## The timing bar stays FISH_METER_SEC; its marker sweeps FISH_METER_SPEED bar lengths per
 ## second (x the fish's "speed"). A strike inside the zone = caught; inside its gold middle
 ## (FISH_GOLD_PART of the zone) = a BIG one (coins x FISH_BIG_COINS_MULT). The zone starts
@@ -2049,13 +2053,13 @@ const CRAFT_MAX_BATCH := 20
 ## Meals: one at a time; `mods` in the Arcade state-mod format {stat: [add, mult]}, `sec` it
 ## lasts (day and night seconds both count), `heal` HP at the first bite.
 const CRAFT_MEALS := {
-	&"meal_skewer": {"sec": 60.0, "heal": 20, "mods": {&"reload": [0.0, 0.85], &"knockback": [0.0, 1.2]}},
-	&"meal_salad": {"sec": 75.0, "heal": 10, "mods": {&"move_speed": [0.0, 1.12], &"dodge_cooldown": [0.0, 0.85]}},
-	&"meal_stew": {"sec": 100.0, "heal": 30, "mods": {&"max_hp": [25.0, 1.0]}},
-	&"meal_pie": {"sec": 100.0, "heal": 10, "mods": {&"growth": [0.0, 1.3], &"golden_chance": [0.05, 1.0]}},
-	&"meal_tea": {"sec": 100.0, "heal": 10, "mods": {&"attack_cooldown": [0.0, 0.85], &"dodge_cooldown": [0.0, 0.75]}},
-	&"meal_cake": {"sec": 110.0, "heal": 15, "mods": {&"crit_chance": [0.15, 1.0], &"damage": [0.0, 1.1]}},
-	&"meal_feast": {"sec": 130.0, "heal": 50, "mods": {&"damage": [0.0, 1.25], &"max_hp": [40.0, 1.0], &"move_speed": [0.0, 1.1]}},
+	&"meal_skewer": {"sec": 120.0, "heal": 20, "mods": {&"reload": [0.0, 0.85], &"knockback": [0.0, 1.2]}},
+	&"meal_salad": {"sec": 150.0, "heal": 10, "mods": {&"move_speed": [0.0, 1.12], &"dodge_cooldown": [0.0, 0.85]}},
+	&"meal_stew": {"sec": 200.0, "heal": 30, "mods": {&"max_hp": [25.0, 1.0]}},
+	&"meal_pie": {"sec": 200.0, "heal": 10, "mods": {&"growth": [0.0, 1.3], &"golden_chance": [0.05, 1.0]}},
+	&"meal_tea": {"sec": 200.0, "heal": 10, "mods": {&"attack_cooldown": [0.0, 0.85], &"dodge_cooldown": [0.0, 0.75]}},
+	&"meal_cake": {"sec": 220.0, "heal": 15, "mods": {&"crit_chance": [0.15, 1.0], &"damage": [0.0, 1.1]}},
+	&"meal_feast": {"sec": 260.0, "heal": 50, "mods": {&"damage": [0.0, 1.25], &"max_hp": [40.0, 1.0], &"move_speed": [0.0, 1.1]}},
 }
 ## Each cooking skill level (SKILL stream, if it is there) makes a meal last this much longer.
 const CRAFT_MEAL_SEC_PER_COOKING_LEVEL := 0.05
