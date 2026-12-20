@@ -70,6 +70,8 @@ showing the overworld and the flower-growing animation).
 - v0.12.0: "A deeper game" swarm (7 streams, notes `docs/swarm/v11-*.md`, decision 0020): item bag + `ItemCatalog`,
   seasons + weather, 8 skills with techniques, crafting + cooking, wild meadow (mining, creatures, a 5-floor mine,
   ruins), gear + loot, named folk (friendship, favours, story, festivals), ranch. Save format still v11.
+- v0.13.0: calmer start: 150 s days / 60 s nights, v0.12 places open one per day (`Main/Guide`,
+  `GameConfig.GUIDE_OPEN_DAY`), a NEXT hint chip, calm screen (`GameConfig.CALM_SCREEN`).
 - Art is rendered by the Python tools in `tools/` (`docs/ART_AND_ASSETS.md`, decision 0014);
   hand-made OpenToonz art can replace any file (`docs/OPENTOONZ_PIPELINE.md`).
 - Next up: see `docs/ROADMAP.md` (v0.12.x: balance by play, pad buttons for the new menus; v0.10.x: balance by play and what the fast build left out; v0.9.x: playtests, store page).
@@ -208,4 +210,7 @@ showing the overworld and the flower-growing animation).
 - Wild creatures are in groups `wild_creature` + `any_time_target`, not `enemy` (guards and turrets ignore them).
   Crop eaters and thieves must skip spots in group `scarecrow_guarded`.
 - Keys: I bag, L skills, N journal (`open_bag`, `open_skills`, `open_journal`); no pad buttons yet.
+- `Main/Guide` hides + disables the `FolkPlaces` / `CraftYard` / `Wild` / `Ranch` slots until their day in the real
+  game (never in scripted runs unless `Guide.enabled_override = 1`). `Arcade.calm` (real game only) mutes non-`epic`
+  callouts, score pops and the combo counter: a moment that must show uses style `&"epic"`.
 - Deleted old art comes back if you rerun `make_placeholder_art.py` or `extract_sprites_from_sketch.py`.

@@ -14,8 +14,8 @@ enum HelperJob { NONE, FARMER, WOODCUTTER, GUARD, MINION }
 
 # --- Day / night ----------------------------------------------------------------
 ## v0.7: shorter days and nights (were 120 / 75 s), so the loop comes round faster.
-const DAY_LENGTH_SEC := 70.0
-const NIGHT_LENGTH_SEC := 50.0
+const DAY_LENGTH_SEC := 150.0  # v0.13: was 70; days felt rushed
+const NIGHT_LENGTH_SEC := 60.0  # v0.13: was 50
 ## Seconds of colour fade at dusk and dawn.
 const TWILIGHT_SEC := 6.0
 ## World tints per time of day: see GRADE_*_TINT (A4 world section).
@@ -2383,3 +2383,15 @@ const RANCH_NAMES: Array[String] = ["Biscuit", "Pickle", "Mochi", "Dumpling", "C
 	"Sprout", "Button", "Waffle", "Peanut", "Nugget", "Bean", "Toffee", "Pudding", "Tater", "Muffin", "Gizmo", "Olive"]
 
 
+# --- v0.13 [GUIDE] (scenes/guide/guide.gd) -------------------------------------------------
+## The day each v0.12 place opens (slot path under Main). Before that it is hidden and off.
+const GUIDE_OPEN_DAY := {
+	"Overworld/YSort/FolkPlaces": 2,
+	"Overworld/YSort/CraftYard": 3,
+	"Overworld/YSort/Wild": 4,
+	"Overworld/YSort/Ranch": 5,
+}
+## v0.13 calm screen: no small callouts (CRIT!, SPLAT!, combo and multiplier shouts), no
+## score numbers over every action, no big combo counter. Big moments (level up, bosses,
+## high score) still show. Set false for the loud arcade look.
+const CALM_SCREEN := true

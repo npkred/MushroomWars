@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/world/overworld.tscn" id="2_world"]
@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://scenes/craft/craft_director.tscn" id="v11_craft"]
 [ext_resource type="PackedScene" path="res://scenes/gear/gear_director.tscn" id="v11_gear"]
 [ext_resource type="PackedScene" path="res://scenes/folk/folk_director.tscn" id="v11_folk"]
+[ext_resource type="Script" path="res://scenes/guide/guide.gd" id="v13_guide"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_script")
@@ -86,3 +87,6 @@ color = Color(0, 0, 0, 0)
 [node name="Gear" parent="." instance=ExtResource("v11_gear")]
 
 [node name="Folk" parent="." instance=ExtResource("v11_folk")]
+
+[node name="Guide" type="Node" parent="."]
+script = ExtResource("v13_guide")

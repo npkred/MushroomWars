@@ -3,6 +3,20 @@
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/),
 versions follow `application/config/version` in `project.godot`.
 
+## [0.13.0] - 2026-12-20
+### Changed
+- **Longer days.** A day is 150 s (was 70), a night 60 s (was 50).
+- **One new thing per day.** The v0.12 places open in turn, each with one banner at its dawn: villagers and the
+  mailbox on day 2, the crafting yard on day 3, the meadow's rocks, creatures and mine on day 4, the ranch on day 5
+  (`GameConfig.GUIDE_OPEN_DAY`). Before its day a place is not in the world at all.
+- **A "NEXT" hint** on the right of the screen with one suggested step at a time (12 steps, from selling flowers to
+  building a pen); it moves on when you do the thing. Day only, hidden in menus and during the tutorial.
+- **Calm screen** (`GameConfig.CALM_SCREEN`): no small callouts (CRIT!, SPLAT!, multiplier shouts), no score numbers
+  over every action, no big combo counter. Combos still count and still pay their coin bonus. Level ups, bosses and
+  a new high score still announce themselves.
+### Known
+- Growth, prices and raids are not retuned for the longer day: you can harvest about twice as much per day.
+
 ## [0.12.0] - 2026-12-15
 "A deeper game": seven systems built in parallel (notes `docs/swarm/v11-*.md`, brief `docs/swarm/BRIEF_v11.md`,
 decision 0020). No save format change (everything lives in `GameState.extras`).

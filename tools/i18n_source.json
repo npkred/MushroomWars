@@ -366,7 +366,7 @@
    "scenes/village/blue_camp/blue_building.gd:215"
   ],
   "+%d coins!": [
-   "scenes/ui/hud/widgets/combo_counter.gd:52"
+   "scenes/ui/hud/widgets/combo_counter.gd:54"
   ],
   "+%d Defense lot": [
    "scenes/ui/town_menu/town_menu.gd:379"
@@ -977,6 +977,9 @@
   "A shady mushroom": [
    "data/quests/quest_catalog.gd:56"
   ],
+  "A sign in the west meadow: build a pen, keep animals.": [
+   "scenes/guide/guide.gd:126"
+  ],
   "A slow, very tough snail moves in beside your house and bites raiders that come close. Knocked out, it is back at dawn.": [
    "data/upgrades/arms_guard_snail.tres"
   ],
@@ -1030,6 +1033,9 @@
   ],
   "A woodcutter moves in and chops trees for you all day. Lv 2: two woodcutters. Lv 3: they chop faster.": [
    "data/buildings/woodcutter_hut.tres"
+  ],
+  "A workbench and a cooking pot, just south of your house.": [
+   "scenes/guide/guide.gd:124"
   ],
   "Acorn Helmet": [
    "data/gear/gear_catalog.gd:22"
@@ -1387,7 +1393,7 @@
    "data/upgrades/farm_watering_can.tres"
   ],
   "BIG WIN!": [
-   "scripts/autoload/arcade.gd:594"
+   "scripts/autoload/arcade.gd:599"
   ],
   "Big, red and very comfy.": [
    "data/furniture/furniture_catalog.gd:46"
@@ -1537,7 +1543,7 @@
    "data/medals/medal_catalog.gd:132"
   ],
   "BOSS DOWN!": [
-   "scripts/autoload/arcade.gd:529"
+   "scripts/autoload/arcade.gd:534"
   ],
   "Bottom Dweller": [
    "data/medals/medal_catalog.gd:163"
@@ -1646,6 +1652,9 @@
   "Build or upgrade %d buildings": [
    "data/goals/goal_catalog.gd:51"
   ],
+  "Build something on an empty lot in your village.": [
+   "scenes/guide/guide.gd:108"
+  ],
   "BUILD THE PEN": [
    "scenes/ranch/ranch_menu.gd:202"
   ],
@@ -1720,6 +1729,9 @@
   ],
   "Buy 8 pieces of furniture.": [
    "data/medals/medal_catalog.gd:125"
+  ],
+  "Buy a gun at the shop before night falls.": [
+   "scenes/guide/guide.gd:106"
   ],
   "Buy another field west of the shop: 8 more spots. You can also buy it at its FOR SALE sign.": [
    "data/upgrades/farm_more_fields.tres"
@@ -1809,6 +1821,9 @@
   "Catch 50 fish.": [
    "data/medals/medal_catalog.gd:112"
   ],
+  "Catch a fish at the pond north of the blue house.": [
+   "scenes/guide/guide.gd:110"
+  ],
   "Catch a loot goblin.": [
    "data/medals/medal_catalog.gd:79"
   ],
@@ -1880,6 +1895,9 @@
   ],
   "Chop 100 wood.": [
    "data/medals/medal_catalog.gd:37"
+  ],
+  "Chop a tree for wood: hold [E] next to one.": [
+   "scenes/guide/guide.gd:107"
   ],
   "Chop chop!": [
    "scenes/village/villager/village_lines.gd:65"
@@ -1994,7 +2012,7 @@
    "data/medals/medal_catalog.gd:44"
   ],
   "COMBO x%d!": [
-   "scripts/autoload/arcade.gd:507"
+   "scripts/autoload/arcade.gd:512"
   ],
   "Combos multiply your score. Level up for a full heal and coins, chase medals and the high score.": [
    "scenes/ui/meta/how_to_play.gd:44"
@@ -2048,6 +2066,9 @@
   ],
   "Cook 75 meals.": [
    "data/medals/medal_catalog.gd:156"
+  ],
+  "Cook or craft something at the yard south of your house.": [
+   "scenes/guide/guide.gd:111"
   ],
   "Cooking": [
    "data/skills/skill_catalog.gd:38"
@@ -2944,7 +2965,7 @@
    "data/medals/medal_catalog.gd:50"
   ],
   "FLAWLESS!": [
-   "scripts/autoload/arcade.gd:572"
+   "scripts/autoload/arcade.gd:577"
   ],
   "Fletcher": [
    "data/medals/medal_catalog.gd:137",
@@ -3314,6 +3335,9 @@
   ],
   "Go down 5 floors of the mine.": [
    "data/medals/medal_catalog.gd:162"
+  ],
+  "Go down the mine in the south-east. Be back before dusk!": [
+   "scenes/guide/guide.gd:115"
   ],
   "Go home, Blue!": [
    "scenes/village/villager/village_lines.gd:56"
@@ -3960,7 +3984,7 @@
   ],
   "Hut": [
    "scenes/village/blue_camp/blue_camp.gd:60",
-   "scenes/world/decor/prop_scatter.gd:2196"
+   "scenes/world/decor/prop_scatter.gd:2194"
   ],
   "Huts bring a mushroom helper. Chop trees for wood ([E] on a tree).": [
    "scenes/ui/build_menu/build_menu.gd:363"
@@ -4605,7 +4629,7 @@
   ],
   "LEVEL UP!": [
    "scenes/ui/arcade/perk_cards.gd:248",
-   "scripts/autoload/arcade.gd:276"
+   "scripts/autoload/arcade.gd:279"
   ],
   "LEVEL UP: PICK A PERK": [
    "scenes/ui/tutorial/tutorial.gd:95"
@@ -4770,7 +4794,7 @@
    "scenes/village/blue_camp/blue_camp.gd:149",
    "scenes/village/blue_camp/blue_camp.gd:193",
    "scenes/village/blue_camp/blue_camp.gd:215",
-   "scenes/world/decor/prop_scatter.gd:2198"
+   "scenes/world/decor/prop_scatter.gd:2196"
   ],
   "Lv %d": [
    "scenes/arms/ui/arms_build_bar.gd:85",
@@ -4874,7 +4898,7 @@
    "scenes/ui/shop_menu/shop_menu.gd:452"
   ],
   "MAXED OUT!": [
-   "scripts/autoload/arcade.gd:684"
+   "scripts/autoload/arcade.gd:689"
   ],
   "Maxed out. The best there is!": [
    "scenes/ui/shop_menu/shop_menu.gd:599"
@@ -5001,6 +5025,9 @@
   ],
   "Mine 300 rocks.": [
    "data/medals/medal_catalog.gd:159"
+  ],
+  "Mine a glinting rock in the south-east meadow: hold [E].": [
+   "scenes/guide/guide.gd:113"
   ],
   "Mine floor %d": [
    "scenes/wild/mine/mine_room.gd:179"
@@ -5251,6 +5278,9 @@
   "NEW BEST!": [
    "scenes/ui/arcade/score_panel.gd:147"
   ],
+  "NEW FACES": [
+   "scenes/guide/guide.gd:123"
+  ],
   "New field! 8 more spots to plant.": [
    "scenes/farm/farm_plot/farm_plot.gd:111"
   ],
@@ -5265,7 +5295,7 @@
   ],
   "NEW HIGH SCORE!": [
    "scenes/ui/meta/results_screen.gd:373",
-   "scripts/autoload/arcade.gd:249"
+   "scripts/autoload/arcade.gd:252"
   ],
   "New lot!": [
    "scenes/village/build_site/build_site.gd:386"
@@ -5297,6 +5327,7 @@
    "scenes/folk/ui/folk_talk_menu.gd:315"
   ],
   "NEXT": [
+   "scenes/guide/guide.gd:186",
    "scenes/ui/build_menu/build_menu.gd:435",
    "scenes/ui/build_menu/build_menu.gd:491"
   ],
@@ -5832,7 +5863,7 @@
    "data/game_config.gd:2382"
   ],
   "PERFECT NIGHT!": [
-   "scripts/autoload/arcade.gd:584"
+   "scripts/autoload/arcade.gd:589"
   ],
   "Perks": [
    "scenes/ui/meta/results_screen.gd:48"
@@ -5957,6 +5988,9 @@
   ],
   "Plant, water and harvest yourself. Golden flowers count extra.": [
    "data/skills/skill_catalog.gd:20"
+  ],
+  "Plant, water and pick flowers, then sell them at the shop.": [
+   "scenes/guide/guide.gd:105"
   ],
   "Plant, water, harvest, sell!": [
    "scenes/ui/hud/hud.gd:322"
@@ -6088,6 +6122,12 @@
   ],
   "Press 1 / 2 / 3%s  or click a card": [
    "scenes/ui/arcade/perk_cards.gd:263"
+  ],
+  "Press [I] and wear a piece of gear. Enemies drop them at night.": [
+   "scenes/guide/guide.gd:114"
+  ],
+  "Press [L]: your skills grow as you work. Pick a technique at level 3.": [
+   "scenes/guide/guide.gd:112"
   ],
   "PRESS A": [
    "scenes/ui/meta/how_to_play.gd:500"
@@ -6307,6 +6347,9 @@
    "scenes/ranch/ranch_area.gd:125",
    "scenes/ranch/ranch_menu.gd:26"
   ],
+  "RANCH FOR SALE": [
+   "scenes/guide/guide.gd:126"
+  ],
   "Ranch Tycoon": [
    "data/medals/medal_catalog.gd:177"
   ],
@@ -6358,6 +6401,9 @@
   ],
   "Reach level 5.": [
    "data/medals/medal_catalog.gd:59"
+  ],
+  "Read the ranch sign in the west meadow and build a pen.": [
+   "scenes/guide/guide.gd:116"
   ],
   "Read the targets before you shoot.": [
    "data/medals/medal_catalog.gd:95"
@@ -6449,6 +6495,9 @@
   ],
   "Rockets. Big explosions. Everything nearby goes flying. Two in the tube.": [
    "data/weapons/rocket.tres"
+  ],
+  "Rocks, ore, creatures and a mine: south-east of the road.": [
+   "scenes/guide/guide.gd:125"
   ],
   "Roll": [
    "scenes/ui/meta/how_to_play.gd:74",
@@ -6560,6 +6609,9 @@
   "SAVE SLOTS": [
    "scenes/ui/title_screen/save_slots_panel.gd:135",
    "scenes/ui/title_screen/title_screen.gd:390"
+  ],
+  "Say hello to a villager with [E]. Friends pay you back.": [
+   "scenes/guide/guide.gd:109"
   ],
   "Scarecrow Kit": [
    "data/items/items_craft.gd:33"
@@ -7001,10 +7053,10 @@
    "scenes/ui/meta/settings_panel.gd:18"
   ],
   "Sound off (M)": [
-   "scripts/autoload/audio.gd:721"
+   "scripts/autoload/audio.gd:722"
   ],
   "Sound on (M)": [
-   "scripts/autoload/audio.gd:721"
+   "scripts/autoload/audio.gd:722"
   ],
   "SOUND: OFF": [
    "scenes/ui/meta/settings_panel.gd:316"
@@ -7686,6 +7738,9 @@
   "The meadow is SECURE. Tell the one that looked at me I said hello.": [
    "data/folk/folk_catalog.gd:120"
   ],
+  "THE MEADOW STIRS": [
+   "scenes/guide/guide.gd:125"
+  ],
   "The Mine": [
    "scenes/wild/mine/mine_room.gd:38"
   ],
@@ -7862,6 +7917,9 @@
   ],
   "The whole table. Damage, health and speed for a long time.": [
    "data/items/items_craft.gd:25"
+  ],
+  "THE YARD IS OPEN": [
+   "scenes/guide/guide.gd:124"
   ],
   "Then came the Spring Festival, thirty years back. The flower contest.": [
    "data/folk/folk_story.gd:21"
@@ -8334,7 +8392,7 @@
    "data/medals/medal_catalog.gd:47"
   ],
   "UNTOUCHABLE!": [
-   "scripts/autoload/arcade.gd:366"
+   "scripts/autoload/arcade.gd:369"
   ],
   "UP": [
    "scenes/town/ui/town_board.gd:307"
@@ -8472,6 +8530,9 @@
   ],
   "VILLAGERS 0": [
    "scenes/ui/town_menu/town_menu.gd:190"
+  ],
+  "Villagers are out and about. Talk to them, and check your mailbox.": [
+   "scenes/guide/guide.gd:123"
   ],
   "Villagers farm and chop wood for you by day. Choose how many do what.": [
    "scenes/ui/tutorial/tutorial.gd:76"

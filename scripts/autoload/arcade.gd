@@ -75,6 +75,8 @@ var paused: bool = false
 var persist: bool = true
 ## false = level-ups don't ask for perk cards (scripted runs).
 var offer_perks: bool = true
+## v0.13: GameConfig.CALM_SCREEN in the real game (scripted runs keep the loud look their tests check).
+var calm: bool = false
 
 ## Global records {high_score, best_level, best_day} (all runs).
 var records: Dictionary = {}
@@ -118,6 +120,7 @@ func _ready() -> void:
 	var scripted := _is_scripted_run()
 	persist = not scripted
 	offer_perks = not scripted and GameConfig.PERK_CARDS
+	calm = GameConfig.CALM_SCREEN and not scripted
 	_load_records()
 	_effects = PerkEffects.new()
 	_effects.name = "PerkEffects"
@@ -242,7 +245,7 @@ func add_score(points: int, world_position: Vector2 = Vector2.INF, reason: Strin
 	var gained := roundi(points * multiplier * modify(1.0, &"score_gain"))
 	score += gained
 	Events.score_changed.emit(score, multiplier)
-	if world_position != Vector2.INF:
+	if world_position != Vector2.INF and not calm:
 		Events.score_popped.emit(gained, world_position, reason)
 	if not _shouted_high_score and record_at_start > 0 and score > record_at_start:
 		_shouted_high_score = true
@@ -373,6 +376,8 @@ func _tick_multiplier(delta: float) -> void:
 ## small chatter (crits, dodges) at most every CALLOUT_SMALL_COOLDOWN_SEC.
 ## Returns true if it was shown.
 func shout(text: String, style: StringName, small: bool = false) -> bool:
+	if calm and style != &"epic":
+		return false
 	var now := Time.get_ticks_msec() / 1000.0
 	var priority: int = CALLOUT_PRIORITY.get(style, 1)
 	if small and now - _small_callout_time < GameConfig.CALLOUT_SMALL_COOLDOWN_SEC:

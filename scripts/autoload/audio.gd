@@ -367,6 +367,7 @@ const CUE_SOUNDS := {
 	&"folk_prize": [&"tax_collected", 0.0, false], &"folk_ally": [&"villager_cheer", -2.0, true],
 	#
 	# v0.11 [RANCH] cues (existing sounds only): add below
+	&"guide_step": [&"shine", -4.0, false],
 	&"ranch_pet": [&"boing", -6.0, true], &"ranch_collect": [&"harvest", -2.0, true],
 	&"ranch_feed": [&"plant", -2.0, true], &"ranch_buy": [&"villager_cheer", -3.0, false],
 	&"ranch_built": [&"building_repair", 0.0, true], &"ranch_baby": [&"shine", -2.0, true],

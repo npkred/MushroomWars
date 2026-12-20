@@ -39,6 +39,8 @@ func _make_label(font_size: int, outline: int) -> Label:
 
 
 func show_count(count: int) -> void:
+	if Arcade.calm:
+		return  # v0.13 calm screen
 	if _tween:
 		_tween.kill()
 	if count < 2:
