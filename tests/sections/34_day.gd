@@ -169,7 +169,7 @@ func run(t) -> void:
 	t.check(is_equal_approx(gs.get_fish_bite_wait(0.0), GameConfig.FISH_BITE_WAIT_SEC.x) and is_equal_approx(gs.get_fish_bite_wait(1.0), GameConfig.FISH_BITE_WAIT_SEC.y),
 		"a bite takes %.1f to %.1f s" % [GameConfig.FISH_BITE_WAIT_SEC.x, GameConfig.FISH_BITE_WAIT_SEC.y])
 	var longest: float = GameConfig.FISH_CAST_SEC + GameConfig.FISH_BITE_WAIT_SEC.y + GameConfig.FISH_METER_SEC + GameConfig.FISH_REEL_SEC
-	t.check(longest <= 12.0 and GameConfig.FISH_CAST_SEC + GameConfig.FISH_BITE_WAIT_SEC.x + GameConfig.FISH_REEL_SEC >= 4.0, "one catch takes at most %.1f s" % longest)
+	t.check(longest <= 14.0 and GameConfig.FISH_CAST_SEC + GameConfig.FISH_BITE_WAIT_SEC.x + GameConfig.FISH_REEL_SEC >= 4.0, "one catch takes at most %.1f s" % longest)
 	t.check(gs.get_fish_coins(&"koi") > gs.get_fish_coins(&"pike") and gs.get_fish_coins(&"pike") > gs.get_fish_coins(&"minnow")
 		and gs.get_fish_coins(&"carp", false, 10) > pay, "rarer fish pay more, and catches pay more on later days")
 	arcade.add_perk(&"smelly_bait")

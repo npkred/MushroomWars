@@ -72,6 +72,8 @@ showing the overworld and the flower-growing animation).
   ruins), gear + loot, named folk (friendship, favours, story, festivals), ranch. Save format still v11.
 - v0.13.0: calmer start: 150 s days / 60 s nights, v0.12 places open one per day (`Main/Guide`,
   `GameConfig.GUIDE_OPEN_DAY`), a NEXT hint chip, calm screen (`GameConfig.CALM_SCREEN`).
+- v0.13.1: retune for the long day: growth + watering x`GameConfig.FARM_PACE` (real game only, via
+  `GameState.get_farm_pace()`; tests keep the table seconds unless `farm_pace_override`), bigger waves.
 - Art is rendered by the Python tools in `tools/` (`docs/ART_AND_ASSETS.md`, decision 0014);
   hand-made OpenToonz art can replace any file (`docs/OPENTOONZ_PIPELINE.md`).
 - Next up: see `docs/ROADMAP.md` (v0.12.x: balance by play, pad buttons for the new menus; v0.10.x: balance by play and what the fast build left out; v0.9.x: playtests, store page).

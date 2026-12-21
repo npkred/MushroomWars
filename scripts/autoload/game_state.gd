@@ -1347,12 +1347,26 @@ func get_seed_cost(kind: StringName = &"") -> int:
 ## Seconds per growth stage of `kind` (Fertilizer and perks speed the clock up
 ## instead: get_growth_multiplier()).
 func get_flower_stage_sec(kind: StringName) -> float:
-	return FlowerCatalog.get_stage_sec(kind)
+	return FlowerCatalog.get_stage_sec(kind) * get_farm_pace(kind)
 
 
 ## Growth seconds one watering of `kind` lasts.
 func get_flower_water_sec(kind: StringName) -> float:
-	return FlowerCatalog.get_water_sec(kind)
+	return FlowerCatalog.get_water_sec(kind) * get_farm_pace(kind)
+
+
+## v0.13.1: the flower table's seconds are for the old 70 s day; the real game stretches
+## them (GameConfig.FARM_PACE, night-only kinds FARM_PACE_NIGHT). Scripted runs keep x1.0
+## (their tests are written in the table's seconds) unless farm_pace_override >= 0.
+var farm_pace_override: float = -1.0
+
+
+func get_farm_pace(kind: StringName) -> float:
+	if farm_pace_override >= 0.0:
+		return farm_pace_override
+	if Arcade.paused:
+		return 1.0
+	return GameConfig.FARM_PACE_NIGHT if FlowerCatalog.is_night_only(kind) else GameConfig.FARM_PACE
 
 
 ## Flowers from harvesting ONE of your spots of `kind`: the kind's yield plus what

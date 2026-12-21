@@ -67,16 +67,12 @@ static func get_seed_cost(id: StringName) -> int:
 
 
 static func get_stage_sec(id: StringName) -> float:
-	return float(get_kind(id)["stage_sec"]) * get_pace(id)
+	return float(get_kind(id)["stage_sec"])
 
 
 static func get_water_sec(id: StringName) -> float:
-	return float(get_kind(id)["water_sec"]) * get_pace(id)
+	return float(get_kind(id)["water_sec"])
 
-
-## v0.13.1: the table's seconds are for the old 70 s day; this stretches them to today's.
-static func get_pace(id: StringName) -> float:
-	return GameConfig.FARM_PACE_NIGHT if bool(get_kind(id).get("night_only", false)) else GameConfig.FARM_PACE
 
 
 static func get_yield(id: StringName) -> int:

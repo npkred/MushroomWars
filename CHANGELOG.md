@@ -3,6 +3,15 @@
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/),
 versions follow `application/config/version` in `project.godot`.
 
+## [0.13.1] - 2026-12-21
+### Changed
+- **Retuned for the 150 s day.** Flowers take twice as long to grow and stay watered twice as long (moonbells,
+  which only grow at night, 1.2x): `GameConfig.FARM_PACE` / `FARM_PACE_NIGHT`, applied in
+  `GameState.get_farm_pace()`. A day's harvest and income are back near the old level, so prices stay as they were.
+- Sprinklers tick half as often (10 / 8 / 6 s), a fish bites after 4.5 to 9 s (was 3 to 6), meals last twice as long.
+- Raid waves are about 15% bigger for the 60 s night (base 2.3, +0.7 per night, cap 11).
+- Scripted runs keep the table's growth seconds (`farm_pace_override` to test the real pace).
+
 ## [0.13.0] - 2026-12-20
 ### Changed
 - **Longer days.** A day is 150 s (was 70), a night 60 s (was 50).
